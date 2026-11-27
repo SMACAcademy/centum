@@ -123,6 +123,18 @@ importers:
         specifier: workspace:*
         version: link:../units
 
+  packages/learning:
+    dependencies:
+      '@centum/content-schema':
+        specifier: workspace:*
+        version: link:../content-schema
+      '@centum/generators':
+        specifier: workspace:*
+        version: link:../generators
+      '@centum/progress-store':
+        specifier: workspace:*
+        version: link:../progress-store
+
   packages/play:
     dependencies:
       '@centum/content-schema':
