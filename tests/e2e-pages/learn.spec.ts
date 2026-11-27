@@ -45,7 +45,8 @@ test('the Home continue card says why and opens the next level', async ({ page }
   await page.goto('./home/');
   await expect(page.getByText(/why this\?/i)).toBeVisible();
   await page.getByRole('link', { name: /^go$/i }).click();
-  await expect(page).toHaveURL(/play\/\?level=phy12-99\.L01/);
+  // The first level of whichever chapter Home recommends (the staged XII-3 shows in test builds too).
+  await expect(page).toHaveURL(/play\/\?level=phy12-\d\d\.L01/);
 });
 
 test('a wrong answer appears in Mistakes and clears only after a correct answer in a later session', async ({ page }) => {

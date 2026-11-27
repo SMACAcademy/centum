@@ -4,14 +4,16 @@ import { CHAPTERS, type ChapterEntry } from '@centum/content';
 import { useEffect, useState } from 'react';
 
 /**
- * The chapters this build can show. Fixture chapters are imported only inside the test-mode branch: the production
+ * The chapters this build can show. Fixture and staged chapters are imported only inside the test-mode branch: the production
  * build inlines NEXT_PUBLIC_TEST_MODE as '', the branch is dead code, and scripts/check-no-test-code.mjs proves the
  * fixtures never reach out/.
  */
 export async function loadChapters(): Promise<ChapterEntry[]> {
   if (process.env.NEXT_PUBLIC_TEST_MODE === '1') {
     const { FIXTURE_CHAPTERS } = await import('@centum/content/fixtures');
-    return [...CHAPTERS, ...FIXTURE_CHAPTERS];
+    // Staged chapters (written, not yet examined) are visible to the browser tests only, never in production.
+    const { STAGED } = await import('@centum/content/staged');
+    return [...CHAPTERS, ...STAGED.filter((s) => !CHAPTERS.some((c) => c.id === s.id)), ...FIXTURE_CHAPTERS];
   }
   return CHAPTERS;
 }
