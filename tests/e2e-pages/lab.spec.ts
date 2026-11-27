@@ -57,6 +57,8 @@ test('each activity completes and Finish lab passes the Discover level once', as
   await page.getByRole('tab', { name: 'Predict' }).click();
   await page.getByRole('group', { name: /your prediction/i }).first().getByRole('button', { name: /decrease/i }).click();
   await expect(page.getByText(/predict: 1 of 4 made/i)).toBeVisible({ timeout: 15_000 });
+  // The load is matched to r now (1 Ω), but an unopened challenge must not count (final review, Important 1).
+  await expect(page.getByText(/challenge: 0 of 2 solved/i)).toBeVisible();
   // Challenge: the most power, at R = r = 1.5 Ω.
   await page.getByRole('tab', { name: 'Challenge' }).click();
   await page.getByRole('button', { name: /the most power/i }).click();

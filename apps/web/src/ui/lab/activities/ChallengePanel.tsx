@@ -10,7 +10,8 @@ import { formatQuantity } from '../format';
 import { useLab } from '../lab-context';
 import { useLabSnapshot } from '../useLabSession';
 
-export function ChallengePanel({ solved }: { solved: ReadonlySet<string> }) {
+/** `onOpen` tells progress the learner opened a challenge: only an opened challenge can be solved (final review). */
+export function ChallengePanel({ solved, onOpen }: { solved: ReadonlySet<string>; onOpen?: (id: string) => void }) {
   const { spec, session, dispatch } = useLab();
   const challenges = spec.activities.challenges;
   const [activeId, setActiveId] = useState<string | undefined>(undefined);
@@ -22,6 +23,7 @@ export function ChallengePanel({ solved }: { solved: ReadonlySet<string> }) {
     session.pause();
     if (c.mode) dispatch({ type: 'setMode', mode: c.mode });
     applyWrites(session, resolveGiven(spec, c.given));
+    onOpen?.(c.id);
   };
 
   return (

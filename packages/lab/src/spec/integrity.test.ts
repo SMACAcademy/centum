@@ -22,6 +22,26 @@ describe('checkLab', () => {
     expect(checkLab(l, model).join('\n')).toMatch(/predict grow: the model gives "increase"/);
   });
 
+  // Final review, Important 2 (plan Review Focus 2): a no-change prediction is measured as "same".
+  it('accepts a prediction whose quantity does not depend on the variable, measured as "same"', () => {
+    const l = lab();
+    // x is a state output; changing the parameter k leaves it untouched.
+    l.quantities.push({ id: 'xq', symbol: 'x', name: 'x', meaning: 'input', result: 'x', format: { kind: 'number', digits: 2 }, color: 'curve' });
+    l.activities.predict.push({ id: 'k-up', question: 'k goes up; x?', variable: 'k', from: 1, to: 3, quantity: 'x', options: ['increase', 'same'], explanation: 'x does not depend on k.' });
+    expect(checkLab(l, model)).toEqual([]);
+  });
+
+  it('reads float noise as "same", not "increase"', () => {
+    const noisy = { ...model, derive: (s: { x: number }, p: { k: number }) => ({ y: 1000 + (p.k - 1) * 1e-10, x: s.x }) } as typeof model;
+    const l = lab();
+    l.activities.predict.push({ id: 'noise', question: 'k goes up; y?', variable: 'k', from: 1, to: 3, quantity: 'y', options: ['increase', 'same'], explanation: 'Only noise.' });
+    l.activities.challenges = [];
+    l.activities.observe = [];
+    // The noise prediction's only wrong option is "increase": a noise reading of "increase" would be reported.
+    l.activities.predict = l.activities.predict.filter((p) => p.id === 'noise').map((p) => ({ ...p, options: ['decrease', 'same'] }));
+    expect(checkLab(l, noisy)).toEqual([]);
+  });
+
   it('flags {{unknown}} in an Explain card', () => {
     const l = lab();
     l.activities.explain[0]!.body = 'z is {{z}}.';

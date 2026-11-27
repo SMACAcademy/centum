@@ -72,7 +72,7 @@ export function ActivityDock() {
           {t === 'predict' && <PredictPanel />}
           {t === 'experiment' && <ExperimentPanel />}
           {t === 'explain' && tab === 'explain' && <ExplainPanel />}
-          {t === 'challenge' && <ChallengePanel solved={progress.solved} />}
+          {t === 'challenge' && <ChallengePanel solved={progress.solved} onOpen={progress.openChallenge} />}
         </div>
       ))}
     </Panel>

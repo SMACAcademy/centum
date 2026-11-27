@@ -16,13 +16,19 @@ export interface ActivityProgress {
   /** Prediction ids the learner has run. */
   predicted: ReadonlySet<string>;
   recordPrediction: (id: string) => void;
-  /** While a prediction run or a Watch step moves the lab, challenges must not complete by themselves. */
+  /** While a prediction run or a Watch step moves the lab, nothing completes by itself. */
   setBusy: (busy: boolean) => void;
+  /** The learner opened a challenge (its given values are applied): only an opened challenge can be solved. */
+  openChallenge: (id: string) => void;
 }
 
 /**
  * Watches the simulation and lab events, and latches observe checkpoints and challenge goals declared in the spec.
- * Nothing here is lab-specific.
+ *
+ * Centum (final review, Important 1): only the learner completes tasks. While a Watch step or a prediction run
+ * moves the lab (`busy`) nothing latches, and any goal that holds in the state such a script leaves behind, or in the
+ * state a challenge starts from, is suppressed until the learner leaves it and comes back. A challenge counts only
+ * after the learner has opened it.
  */
 export function useActivityProgress({
   spec,
@@ -36,56 +42,95 @@ export function useActivityProgress({
   onEvent: (listener: LabEventListener) => () => void;
 }): ActivityProgress {
   const { observe, challenges } = spec.activities;
+  // The tracker keeps the history (events, visited values); latching is decided here.
   const tracker = useMemo(() => new ConditionTracker(new Map<string, Condition>(observe.map((s) => [s.id, s.condition]))), [observe]);
+  const events = useRef(new Set<string>());
   const [observed, setObserved] = useState<ReadonlySet<string>>(new Set());
   const [solved, setSolved] = useState<ReadonlySet<string>>(new Set());
   const [predicted, setPredicted] = useState<ReadonlySet<string>>(new Set());
   const busy = useRef(false);
+  const opened = useRef(new Set<string>());
+  /** Task ids (observe or challenge) whose goal holds in a state the learner did not reach themselves. */
+  const suppressed = useRef(new Set<string>());
   const modeRef = useRef(mode);
   useEffect(() => {
     modeRef.current = mode;
   }, [mode]);
 
-  useEffect(() => {
-    const update = () => {
-      const snap = session.getSnapshot();
-      const ctx = { results: snap.results, mode: modeRef.current, traceCoverage: snap.trace ? traceCoverage(snap.trace) : 0 };
-      const newly = tracker.update(ctx);
-      if (newly.length > 0) setObserved(new Set(tracker.satisfied()));
+  const context = useCallback(() => {
+    const snap = session.getSnapshot();
+    tracker.update({ results: snap.results, mode: modeRef.current, traceCoverage: snap.trace ? traceCoverage(snap.trace) : 0 });
+    return { snap, ctx: { results: snap.results, mode: modeRef.current, traceCoverage: snap.trace ? traceCoverage(snap.trace) : 0, events: events.current } };
+  }, [session, tracker]);
 
-      // A challenge counts only when the learner has placed the lab there on purpose.
-      if (snap.playback.playing || busy.current) return;
-      setSolved((prev) => {
-        let next: Set<string> | null = null;
-        for (const c of challenges) {
-          if (prev.has(c.id)) continue;
-          if (evaluateCondition(c.goal, { ...ctx, events: new Set() })) (next ??= new Set(prev)).add(c.id);
-        }
-        return next ?? prev;
-      });
+  /** Marks every goal that holds right now as not earned by the learner. */
+  const suppressCurrent = useCallback(() => {
+    const { ctx } = context();
+    for (const s of observe) if (evaluateCondition(s.condition, ctx)) suppressed.current.add(s.id);
+    for (const c of challenges) if (evaluateCondition(c.goal, ctx)) suppressed.current.add(c.id);
+  }, [context, observe, challenges]);
+
+  const update = useCallback(() => {
+    if (busy.current) return;
+    const { snap, ctx } = context();
+    const holds = (id: string, condition: Condition) => {
+      if (!evaluateCondition(condition, ctx)) {
+        suppressed.current.delete(id);
+        return false;
+      }
+      return !suppressed.current.has(id);
     };
+    setObserved((prev) => {
+      let next: Set<string> | null = null;
+      for (const s of observe) if (!prev.has(s.id) && holds(s.id, s.condition)) (next ??= new Set(prev)).add(s.id);
+      return next ?? prev;
+    });
+    // A challenge counts only when the learner has opened it and placed the lab there on purpose.
+    if (snap.playback.playing) return;
+    setSolved((prev) => {
+      let next: Set<string> | null = null;
+      for (const c of challenges) {
+        if (prev.has(c.id) || !opened.current.has(c.id)) continue;
+        if (holds(c.id, c.goal)) (next ??= new Set(prev)).add(c.id);
+      }
+      return next ?? prev;
+    });
+  }, [context, observe, challenges]);
+
+  useEffect(() => {
     update();
     const offSession = session.subscribe(update);
     const offEvents = onEvent((name) => {
       tracker.recordEvent(name);
+      events.current.add(name);
       update();
     });
     return () => {
       offSession();
       offEvents();
     };
-  }, [session, tracker, challenges, onEvent]);
+  }, [session, tracker, update, onEvent]);
 
   // Mode is UI state, not simulation state: re-evaluate when it changes.
   useEffect(() => {
-    const snap = session.getSnapshot();
-    const newly = tracker.update({ results: snap.results, mode, traceCoverage: snap.trace ? traceCoverage(snap.trace) : 0 });
-    if (newly.length > 0) setObserved(new Set(tracker.satisfied()));
-  }, [mode, session, tracker]);
+    update();
+  }, [mode, update]);
 
   const recordPrediction = useCallback((id: string) => setPredicted((prev) => (prev.has(id) ? prev : new Set([...prev, id]))), []);
-  const setBusy = useCallback((b: boolean) => {
-    busy.current = b;
-  }, []);
-  return useMemo(() => ({ observed, solved, predicted, recordPrediction, setBusy }), [observed, solved, predicted, recordPrediction, setBusy]);
+  const setBusy = useCallback(
+    (b: boolean) => {
+      busy.current = b;
+      // The state a script leaves behind was not reached by the learner.
+      if (!b) suppressCurrent();
+    },
+    [suppressCurrent],
+  );
+  const openChallenge = useCallback(
+    (id: string) => {
+      opened.current.add(id);
+      suppressCurrent();
+    },
+    [suppressCurrent],
+  );
+  return useMemo(() => ({ observed, solved, predicted, recordPrediction, setBusy, openChallenge }), [observed, solved, predicted, recordPrediction, setBusy, openChallenge]);
 }

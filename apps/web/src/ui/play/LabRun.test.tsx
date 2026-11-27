@@ -45,6 +45,9 @@ function passTheLab() {
   setSlider(/load/i, 2);
   fireEvent.click(screen.getByRole('tab', { name: /predict/i }));
   fireEvent.click(within(screen.getByRole('tabpanel', { name: /predict/i })).getByRole('button', { name: /decrease/i }));
+  // A challenge counts only once the learner opens it (final review, Important 1).
+  fireEvent.click(screen.getByRole('tab', { name: /challenge/i }));
+  fireEvent.click(screen.getByRole('button', { name: /exactly 9 v/i }));
   setSlider(/emf/i, 12);
   setSlider(/internal resistance/i, 1);
   setSlider(/load/i, 3);

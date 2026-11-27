@@ -91,6 +91,34 @@ describe('activities', () => {
     expect(panel.getByRole('heading', { name: /a small load/i })).toBeTruthy();
   });
 
+  // Final review, Important 1: the learner must do the tasks; Watch, Predict and unopened challenges must not.
+  it('Watch steps that place the lab in a goal state complete no checkpoint and no challenge', () => {
+    const scripted: LabSpec = { ...spec, watch: [{ narration: 'Large load.', set: { load: 16 } }, { narration: 'Small load.', set: { load: 2 } }, { narration: 'Nine volts.', set: { emf: 12, intR: 1, load: 3 } }] };
+    render(<LabView spec={scripted} lab={lab} initialTab="watch" />);
+    for (let i = 0; i < 2; i++) fireEvent.click(screen.getByRole('button', { name: /^next$/i }));
+    openTab(/activities/i);
+    expect(screen.getByRole('tab', { name: /observe/i }).textContent).toContain('0/2');
+    expect(screen.getByRole('tab', { name: /challenge/i }).textContent).toContain('0/1');
+    // Leaving the scripted state and coming back by hand counts.
+    setSlider(/load/i, 5);
+    setSlider(/load/i, 2);
+    expect(screen.getByRole('tab', { name: /observe/i }).textContent).toContain('1/2');
+  });
+
+  it('a challenge counts only after the learner opens it, even if its goal already holds', () => {
+    render(<LabView spec={spec} lab={lab} initialTab="activities" />);
+    setSlider(/emf/i, 12);
+    setSlider(/internal resistance/i, 1);
+    setSlider(/load/i, 3);
+    const challenge = screen.getByRole('tab', { name: /challenge/i });
+    expect(challenge.textContent).toContain('0/1');
+    openTab(/challenge/i);
+    fireEvent.click(screen.getByRole('button', { name: /exactly 9 v/i }));
+    setSlider(/load/i, 4);
+    setSlider(/load/i, 3);
+    expect(challenge.textContent).toContain('1/1');
+  });
+
   it('challenges complete when the learner meets the goal, and starting one sets its given values', () => {
     const onActivity = vi.fn<(s: ActivitySummary) => void>();
     render(<LabView spec={spec} lab={lab} initialTab="activities" onActivity={onActivity} />);
