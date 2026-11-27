@@ -34,7 +34,8 @@ export function eventsForAttempt(s: SessionState, learnerId: string, index: numb
       payload: {
         sessionId: s.plan.sessionId,
         levelId: s.plan.levelId,
-        chapterId: s.plan.chapterId,
+        // The question's own chapter: a mistake review can mix chapters (review I2).
+        chapterId: q.chapterId,
         questionId: q.id,
         templateId: q.templateId,
         conceptId: q.conceptId,

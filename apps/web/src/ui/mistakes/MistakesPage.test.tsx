@@ -78,3 +78,38 @@ describe('MistakesPage', () => {
     expect(await screen.findByText(/no mistakes to clear/i)).toBeTruthy();
   });
 });
+
+describe('MistakesPage review fixes', () => {
+  it('the review serves a fresh seed of a generated mistake, not the question whose answer is shown', async () => {
+    await store.appendEvents([wrong('gen:phy12-99.speed-mcq:1:5', { kind: 'mcq', option: 'a' })]);
+    show();
+    const review = await screen.findByRole('button', { name: /review these mistakes/i });
+    await waitFor(() => expect((review as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(review);
+    const q = await screen.findByTestId('question');
+    expect(q.getAttribute('data-question-id')).toMatch(/^gen:phy12-99\.speed-mcq:1:/);
+    expect(q.getAttribute('data-question-id')).not.toBe('gen:phy12-99.speed-mcq:1:5');
+  });
+
+  it('the review stays on screen after the last mistake is cleared', async () => {
+    await store.appendEvents([wrong('hw:phy12-99:04', { kind: 'mcq', option: 'a' })]);
+    show();
+    const review = await screen.findByRole('button', { name: /review these mistakes/i });
+    await waitFor(() => expect((review as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(review);
+    fireEvent.click(await screen.findByRole('radio', { name: /the speed/i }));
+    fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
+    expect(await screen.findByText(/^correct$/i)).toBeTruthy();
+    await waitFor(async () => expect((await store.eventsFor(learnerId)).filter((e) => e.type === 'attempt')).toHaveLength(2));
+    fireEvent.click(screen.getByRole('button', { name: /see result/i }));
+    expect(await screen.findByRole('heading', { name: /review done/i })).toBeTruthy();
+  });
+
+  it('a mistake whose question was removed can be dismissed', async () => {
+    await store.appendEvents([wrong('gen:phy12-99.gone:1:3', { kind: 'mcq', option: 'a' })]);
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: /dismiss/i }));
+    await waitFor(async () => expect((await store.eventsFor(learnerId)).some((e) => e.type === 'mistake_dismissed')).toBe(true));
+    expect(await screen.findByText(/no mistakes to clear/i)).toBeTruthy();
+  });
+});

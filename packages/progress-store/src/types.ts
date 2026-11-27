@@ -27,6 +27,7 @@ export const EVENT_TYPES = [
   'card_review',
   'xp',
   'mistake_tagged',
+  'mistake_dismissed',
   'preference_set',
 ] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
@@ -60,6 +61,8 @@ export interface EventPayloads {
   card_review: { cardId: string; chapterId: string; grade: CardGrade; step: number; ease: number; interval: number; due: number; lapses: number };
   xp: { amount: number; reason: XpReason };
   mistake_tagged: { sessionId: string; questionId: string; tag: MissTag };
+  /** Closes a mistake whose question no longer exists; `key` is its template id, or its question id if hand-written. */
+  mistake_dismissed: { key: string };
   preference_set: Record<string, unknown>;
 }
 

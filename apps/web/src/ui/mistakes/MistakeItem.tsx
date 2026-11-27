@@ -43,9 +43,25 @@ function describe(response: unknown, q: Question): string {
 }
 
 /** One open mistake: the question, what was entered, the named mistake with why, the right answer, and its cause. */
-export function MistakeItem({ mistake, question, changed }: { mistake: Mistake; question: Question | null; changed: boolean }) {
+export function MistakeItem({ mistake, question, changed, removed }: { mistake: Mistake; question: Question | null; changed: boolean; removed: boolean }) {
   const { active, write } = useStore();
   const tag = (t: MissTag) => active && void write([{ type: 'mistake_tagged', learnerId: active.id, at: Date.now(), payload: { sessionId: mistake.sessionId, questionId: mistake.questionId, tag: t } }]);
+  if (removed) {
+    return (
+      <li className="card mistake">
+        <p>
+          <strong>This question was removed</strong> from the chapter, so it can no longer be reviewed.
+        </p>
+        <button
+          type="button"
+          className="btn btn-ghost"
+          onClick={() => active && void write([{ type: 'mistake_dismissed', learnerId: active.id, at: Date.now(), payload: { key: mistake.key } }])}
+        >
+          Dismiss it
+        </button>
+      </li>
+    );
+  }
   if (changed || !question) {
     return (
       <li className="card mistake">

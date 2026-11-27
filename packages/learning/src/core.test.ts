@@ -13,13 +13,13 @@ function ev(type: StoredEvent['type'], at: number, payload: Record<string, unkno
   uid += 1;
   return { type, at, payload, learnerId, uid: String(uid).padStart(8, '0') };
 }
-function attempt(at: number, o: { sessionId: string; questionId?: string; chapterId?: string; conceptId?: string; correct: boolean; difficulty?: string; hints?: number }) {
+function attempt(at: number, o: { sessionId: string; questionId?: string; templateId?: string | null; chapterId?: string; conceptId?: string; correct: boolean; difficulty?: string; hints?: number }) {
   return ev('attempt', at, {
     sessionId: o.sessionId,
     levelId: `${o.chapterId ?? 'phy12-99'}.L03`,
     chapterId: o.chapterId ?? 'phy12-99',
     questionId: o.questionId ?? 'q1',
-    templateId: null,
+    templateId: o.templateId ?? null,
     conceptId: o.conceptId ?? 'speed',
     kind: 'mcq',
     difficulty: o.difficulty ?? 'medium',
@@ -195,5 +195,34 @@ describe('review fixes: performance', () => {
     deriveProgress(events, now, { tz: 'UTC' });
     expect(spy.mock.calls.length).toBeLessThan(5);
     spy.mockRestore();
+  });
+});
+
+describe('review fixes: mistakes clear by template', () => {
+  const t = Date.UTC(2026, 10, 28);
+  it('a generated mistake clears on a right answer to another seed of the same template in a later session', () => {
+    const m = deriveMistakes([
+      attempt(t, { sessionId: 's1', questionId: 'gen:T:1:5', templateId: 'T', correct: false }),
+      attempt(t + DAY, { sessionId: 's2', questionId: 'gen:T:1:9', templateId: 'T', correct: true }),
+    ]);
+    expect(m.mistakes.filter((x) => x.open)).toHaveLength(0);
+    expect(m.corrected).toBe(1);
+  });
+
+  it('a right answer to the new version of a changed template also clears it', () => {
+    const m = deriveMistakes([
+      attempt(t, { sessionId: 's1', questionId: 'gen:T:1:5', templateId: 'T', correct: false }),
+      attempt(t + DAY, { sessionId: 's2', questionId: 'gen:T:2:7', templateId: 'T', correct: true }),
+    ]);
+    expect(m.corrected).toBe(1);
+  });
+
+  it('a dismissed mistake closes without counting as corrected', () => {
+    const m = deriveMistakes([
+      attempt(t, { sessionId: 's1', questionId: 'gen:Gone:1:5', templateId: 'Gone', correct: false }),
+      ev('mistake_dismissed', t + 1, { key: 'Gone' }),
+    ]);
+    expect(m.mistakes.filter((x) => x.open)).toHaveLength(0);
+    expect(m.corrected).toBe(0);
   });
 });

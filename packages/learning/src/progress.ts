@@ -139,7 +139,7 @@ export function deriveProgress(all: StoredEvent[], now: number, opts: { chapterP
     }
   }
 
-  const { mistakes, corrected } = deriveMistakes(events.filter((e) => (e.type === 'attempt' || e.type === 'mistake_tagged') && (e.type === 'mistake_tagged' || inScope(e))));
+  const { mistakes, corrected } = deriveMistakes(events.filter((e) => e.type === 'mistake_tagged' || e.type === 'mistake_dismissed' || (e.type === 'attempt' && inScope(e))));
   const xpByDay: [string, number][] = [];
   for (let i = 6; i >= 0; i--) {
     const d = dayKey(now - i * DAY_MS, opts.tz);

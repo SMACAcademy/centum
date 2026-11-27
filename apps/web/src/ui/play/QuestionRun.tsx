@@ -50,7 +50,8 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
       const i = written.current;
       written.current += 1;
       const a = s.attempts[i]!;
-      const fixes = fixesMistake(progress?.mistakes ?? [], a.questionId, s.plan.sessionId);
+      const asked = s.plan.questions.find((x) => x.id === a.questionId);
+      const fixes = fixesMistake(progress?.mistakes ?? [], { questionId: a.questionId, templateId: asked?.templateId ?? null }, s.plan.sessionId);
       const firstTry = !events.some((e) => e.type === 'attempt' && (e.payload as { questionId?: string }).questionId === a.questionId);
       void write(eventsForAttempt(s, active.id, i, { fixesMistake: fixes, firstTry }));
     }

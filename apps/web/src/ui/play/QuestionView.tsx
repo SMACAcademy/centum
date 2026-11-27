@@ -19,7 +19,7 @@ const EXAM_CHIP: Record<ExamTag, [ChipKind, string]> = {
 export function QuestionView({ question: q }: { question: Question }) {
   const chips = [...new Map(q.exams.map((e) => [EXAM_CHIP[e][1], EXAM_CHIP[e]])).values()];
   return (
-    <div className="question">
+    <div className="question" data-testid="question" data-question-id={q.id}>
       <div className="row-wrap">
         {chips.map(([kind, label]) => (
           <Chip key={label} kind={kind}>
