@@ -1,0 +1,178 @@
+import type { NumericQuestion } from '@centum/content-schema';
+import { describe, expect, it } from 'vitest';
+import { buildQuestion, type Template } from './api';
+import { mcqFromErrors } from './errors';
+import { runHarness } from './harness';
+import { makeRng } from './rng';
+
+type Body = Omit<NumericQuestion, 'id' | 'templateId' | 'chapterId' | 'conceptId' | 'kind' | 'difficulty' | 'learningStage' | 'exams' | 'marks'>;
+
+/** A correct v = d/t template; `edit` breaks one thing for a rule test. */
+function speed(edit: (b: Body, seed: number) => Body | null = (b) => b, extra: Partial<Template> = {}): Template {
+  return {
+    id: 'phy12-99.speed',
+    chapterId: 'phy12-99',
+    conceptId: 'speed',
+    kind: 'numeric',
+    difficulty: 'easy',
+    learningStage: 'foundation',
+    exams: ['cbse11'],
+    version: 1,
+    marks: 1,
+    generate(rng, ctx) {
+      const d = rng.step(100, 900, 50);
+      const t = rng.pick([4, 5, 8, 10, 20, 25]);
+      const v = d / t;
+      const body: Body = {
+        prompt: `A cyclist covers ${d} m in ${t} s at a steady speed. What is the speed?`,
+        conventions: ['Give the answer in m/s.'],
+        hints: ['Speed is distance divided by time.'],
+        working: [{ title: 'Use v = d/t', text: `$v = ${d}/${t}$` }],
+        explanation: 'Steady speed means equal distance in each second.',
+        answer: v,
+        display: String(v),
+        unit: 'm/s',
+        errors: [{ value: t / d, mistake: 'Divided time by distance', why: 'Speed is distance per time, not time per distance.', misconceptionId: 'speed-inverted' }],
+      };
+      return edit(body, ctx.seed);
+    },
+    verify: (q) => q.kind === 'numeric' && Math.abs(q.answer - Number(/covers (\d+) m/.exec(q.prompt)?.[1]) / Number(/in (\d+) s/.exec(q.prompt)?.[1])) < 1e-9,
+    ...extra,
+  } as Template;
+}
+
+/** A correct MCQ whose options come from mcqFromErrors. */
+function speedMcq(edit: (o: { options: { id: string; text: string }[]; answer: string }) => void = () => undefined): Template {
+  return {
+    ...speed(),
+    id: 'phy12-99.speed-mcq',
+    kind: 'mcq',
+    generate(rng) {
+      const d = rng.step(100, 900, 50);
+      const t = rng.pick([4, 5, 8, 10]);
+      const v = d / t;
+      const built = mcqFromErrors(rng, `${v} m/s`, [
+        { value: `${t / d} m/s`, mistake: 'Divided time by distance', why: 'Speed is distance per time.', misconceptionId: 'speed-inverted', key: true },
+        { value: `${d * t} m/s`, mistake: 'Multiplied', why: 'Distance times time is not a speed.', misconceptionId: 'speed-product' },
+        { value: `${d + t} m/s`, mistake: 'Added', why: 'Adding metres to seconds has no meaning.', misconceptionId: 'speed-sum' },
+        { value: `${2 * v} m/s`, mistake: 'Doubled', why: 'Nothing in the question doubles the speed.', misconceptionId: 'speed-double' },
+      ]);
+      edit(built);
+      return {
+        prompt: `A runner covers ${d} m in ${t} s. What is the speed?`,
+        conventions: [],
+        hints: ['Distance over time.'],
+        working: [{ title: 'Divide', text: `$${d}/${t}$` }],
+        explanation: 'Speed is distance per unit time.',
+        ...built,
+      };
+    },
+    verify: (q) => q.kind === 'mcq' && q.options.some((o) => o.id === q.answer),
+  } as Template;
+}
+
+function rules(t: Template, seeds = 60): string[] {
+  return [...new Set(runHarness([t], { seeds }).issues.map((i) => i.rule))];
+}
+
+describe('rng and building', () => {
+  it('makeRng is deterministic: the same seed string gives the same numbers; another differs', () => {
+    const a = makeRng('x');
+    const b = makeRng('x');
+    const c = makeRng('y');
+    const first = [a.next(), a.next(), a.next(), a.next(), a.next()];
+    expect([b.next(), b.next(), b.next(), b.next(), b.next()]).toEqual(first);
+    expect(c.next()).not.toBe(first[0]);
+  });
+
+  it('buildQuestion gives the same question for the same seed and the id gen:<id>:<version>:<seed>', () => {
+    const t = speed();
+    const one = buildQuestion(t, 7).question;
+    expect(buildQuestion(t, 7).question).toEqual(one);
+    expect(one.id).toBe('gen:phy12-99.speed:1:7');
+    expect(one.chapterId).toBe('phy12-99');
+  });
+});
+
+describe('runHarness', () => {
+  it('a well-made numeric template and a well-made MCQ template pass with no issues', () => {
+    expect(runHarness([speed(), speedMcq()], { seeds: 300 }).issues).toEqual([]);
+  });
+
+  const broken: [string, Template][] = [
+    ['verify', speed(undefined, { verify: () => false })],
+    ['stable-id', speed((b) => ({ ...b, prompt: `${b.prompt} ${Math.random()}` }))],
+    ['text:leak', speed((b) => ({ ...b, prompt: `${b.prompt} undefined` }))],
+    ['text:placeholder', speed((b) => ({ ...b, prompt: `${b.prompt} {{d}}` }))],
+    ['text:double-space', speed((b) => ({ ...b, prompt: b.prompt.replace(' ', '  ') }))],
+    ['text:pronoun', speed((b) => ({ ...b, prompt: `${b.prompt} He rides fast.` }))],
+    ['hints', speed((b) => ({ ...b, hints: [] }))],
+    ['working', speed((b) => ({ ...b, working: [] }))],
+    ['reject-rate', speed((b, seed) => (seed % 2 === 0 ? null : b))],
+    ['rounding-boundary', speed((b) => ({ ...b, sigFigs: 3, exact: 2.745, answer: 2.74, display: '2.74' }))],
+    ['unit-missing', speed((b) => ({ ...b, unit: '' }))],
+    ['misconception-missing', speed((b) => ({ ...b, errors: [{ ...b.errors[0]!, misconceptionId: '' }] }))],
+  ];
+
+  it.each(broken)('reports %s', (rule, template) => {
+    expect(rules(template)).toContain(rule);
+  });
+
+  it('reports text:denylist', () => {
+    const issues = runHarness([speed()], { seeds: 5, denylist: ['cyclist'] }).issues;
+    expect(issues.map((i) => i.rule)).toContain('text:denylist');
+  });
+
+  it('reports options-distinct and answer-present', () => {
+    expect(rules(speedMcq((o) => (o.options[1]!.text = o.options[0]!.text)))).toContain('options-distinct');
+    expect(rules(speedMcq((o) => (o.answer = 'z')))).toContain('answer-present');
+  });
+
+  it('reports key-mistake-shown when no option carries the key error', () => {
+    const t = speedMcq();
+    const gen = t.generate;
+    t.generate = (rng, ctx) => {
+      const q = gen(rng, ctx) as { errors: { key?: true }[] } | null;
+      if (q) q.errors = q.errors.map((e) => ({ ...e, key: undefined }));
+      return q as never;
+    };
+    expect(rules(t)).toContain('key-mistake-shown');
+  });
+
+  it('reports option-gap for numeric options within 3% of each other', () => {
+    expect(rules(speedMcq((o) => (o.options[(o.options.findIndex((x) => x.id !== o.answer))]!.text = `${parseFloat(o.options.find((x) => x.id === o.answer)!.text) * 1.01} m/s`)))).toContain('option-gap');
+  });
+
+  it('reports option-equivalent when 0.5 and 1/2 are both shown', () => {
+    expect(
+      rules(
+        speedMcq((o) => {
+          o.options[0]!.text = '0.5';
+          o.options[1]!.text = '1/2';
+        }),
+      ),
+    ).toContain('option-equivalent');
+  });
+
+  it('reports answer-position when the answer sits in one place more than 40% of the time', () => {
+    expect(
+      rules(
+        speedMcq((o) => {
+          const right = o.options.find((x) => x.id === o.answer)!;
+          const first = o.options[0]!;
+          [right.text, first.text] = [first.text, right.text];
+          o.answer = 'a';
+        }),
+        300,
+      ),
+    ).toContain('answer-position');
+  });
+
+  it('reports figure-aria for a figure without a summary', () => {
+    const t = speed((b) => ({
+      ...b,
+      figure: { type: 'graph', xLabel: 't', yLabel: 'x', xUnit: 's', yUnit: 'm', x: [0, 10], y: [0, 100], series: [{ label: 'x', points: [[0, 0], [10, 100]], style: 'solid' }], ariaSummary: '' },
+    }));
+    expect(rules(t)).toContain('figure-aria');
+  });
+});

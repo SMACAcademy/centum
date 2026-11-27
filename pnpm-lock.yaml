@@ -96,6 +96,15 @@ importers:
 
   packages/facts: {}
 
+  packages/generators:
+    dependencies:
+      '@centum/content-schema':
+        specifier: workspace:*
+        version: link:../content-schema
+      '@centum/units':
+        specifier: workspace:*
+        version: link:../units
+
   packages/progress-store:
     dependencies:
       dexie:

@@ -1,0 +1,158 @@
+import type { Question } from '@centum/content-schema';
+import { isRoundingBoundary, parseNumber } from '@centum/units';
+import { SeedRejectedError, buildQuestion, type Template } from './api';
+import { HARNESS_DEFAULTS, type HarnessOptions } from './config';
+
+/**
+ * Runs every template over many seeds and reports every broken rule (master prompt §6.5). The rules are CA
+ * Foundation's (ported from src/generators/harness.ts) plus science rules: option gap, equivalent options, answer
+ * position balance, exact-5 rounding boundaries, units, misconception ids and figure summaries.
+ */
+export interface HarnessIssue {
+  templateId: string;
+  seed: number;
+  rule: string;
+  detail: string;
+}
+
+const LEAK = /\bundefined\b|\bNaN\b|\[object /;
+const PRONOUN = /\b(he|she|him|his|hers|her|himself|herself)\b/i;
+
+export function runHarness(templates: Template[], options: Partial<HarnessOptions> = {}): { issues: HarnessIssue[]; rejectRate: Record<string, number> } {
+  const opts = { ...HARNESS_DEFAULTS, ...options };
+  const issues: HarnessIssue[] = [];
+  const rejectRate: Record<string, number> = {};
+
+  for (const t of templates) {
+    let built = 0;
+    let rejected = 0;
+    const positions: number[] = [];
+    const add = (seed: number, rule: string, detail: string) => issues.push({ templateId: t.id, seed, rule, detail });
+
+    for (let seed = 1; seed <= opts.seeds; seed++) {
+      let q: Question;
+      try {
+        const result = buildQuestion(t, seed);
+        q = result.question;
+        rejected += result.rejected;
+        built += 1;
+      } catch (error) {
+        if (error instanceof SeedRejectedError) {
+          rejected += error.attempts;
+          add(seed, 'seed-rejected', error.message);
+        } else add(seed, 'build-error', String(error));
+        continue;
+      }
+
+      try {
+        if (!t.verify(q as never)) add(seed, 'verify', 'verify disagrees with the answer');
+      } catch (error) {
+        add(seed, 'verify', `verify threw: ${String(error)}`);
+      }
+      if (JSON.stringify(buildQuestion(t, seed).question) !== JSON.stringify(q)) add(seed, 'stable-id', 'the same seed built a different question');
+
+      checkText(q, opts.denylist, opts.maxPromptChars, (rule, detail) => add(seed, rule, detail));
+      checkShape(q, (rule, detail) => add(seed, rule, detail));
+      const position = answerPosition(q);
+      if (position !== null) positions.push(position);
+      checkOptions(q, opts.minOptionGap, (rule, detail) => add(seed, rule, detail));
+    }
+
+    const rate = rejected / Math.max(1, built + rejected);
+    rejectRate[t.id] = rate;
+    if (rate > opts.maxRejectRate) add(0, 'reject-rate', `${(rate * 100).toFixed(1)}% of attempts rejected (limit ${opts.maxRejectRate * 100}%)`);
+
+    if (positions.length >= opts.minPositionSamples) {
+      const [low, high] = opts.answerPositionShare;
+      for (let p = 0; p < 4; p++) {
+        const share = positions.filter((x) => x === p).length / positions.length;
+        if (share < low || share > high) add(0, 'answer-position', `answer in position ${p + 1} for ${(share * 100).toFixed(0)}% of seeds`);
+      }
+    }
+  }
+  return { issues, rejectRate };
+}
+
+/** Every string a learner can see. */
+export function visibleStrings(q: Question): string[] {
+  const out = [q.prompt, q.explanation, ...q.conventions, ...q.hints, ...q.working.flatMap((w) => [w.title, w.text])];
+  if (q.kind === 'mcq') out.push(...q.options.map((o) => o.text), ...q.errors.flatMap((e) => [e.mistake, e.why]));
+  if (q.kind === 'ar') out.push(q.assertion, q.reason, ...q.errors.flatMap((e) => [e.mistake, e.why]));
+  if (q.kind === 'numeric') out.push(q.display, ...q.errors.flatMap((e) => [e.mistake, e.why]));
+  if (q.kind === 'order') out.push(...q.items.map((i) => i.text), ...q.errors.flatMap((e) => [e.mistake, e.why]));
+  if (q.kind === 'long') out.push(...q.model.map((m) => m.text));
+  if (q.figure) out.push(q.figure.xLabel, q.figure.yLabel, q.figure.ariaSummary, ...q.figure.series.map((s) => s.label));
+  return out;
+}
+
+function checkText(q: Question, denylist: string[], maxPrompt: number, add: (rule: string, detail: string) => void) {
+  for (const s of visibleStrings(q)) {
+    if (LEAK.test(s)) add('text:leak', s);
+    if (s.includes('{{') || s.includes('}}')) add('text:placeholder', s);
+    if (/\bTODO\b/.test(s)) add('text:todo', s);
+    if (/ {2}/.test(s)) add('text:double-space', s);
+    if (s !== s.trim()) add('text:edge-space', s);
+    if (PRONOUN.test(s)) add('text:pronoun', s);
+    for (const term of denylist) if (term && s.toLowerCase().includes(term.toLowerCase())) add('text:denylist', `contains a denylisted term`);
+  }
+  if (!q.prompt.trim()) add('text:empty', 'empty prompt');
+  if (q.prompt.length > maxPrompt) add('size', `prompt is ${q.prompt.length} characters`);
+}
+
+function checkShape(q: Question, add: (rule: string, detail: string) => void) {
+  if (q.hints.length < 1 || q.hints.length > 3 || q.hints.some((h) => !h.trim())) add('hints', `${q.hints.length} hints; needs 1–3`);
+  if (q.working.length < 1) add('working', 'no working steps');
+  if (!(q.marks > 0)) add('marks-positive', `marks ${q.marks}`);
+  if (q.figure && !q.figure.ariaSummary.trim()) add('figure-aria', 'figure has no summary for screen readers');
+  if ('errors' in q && q.errors.some((e) => !e.misconceptionId.trim())) add('misconception-missing', 'an error has no misconceptionId');
+  if (q.kind === 'numeric') {
+    if (!q.unit.trim()) add('unit-missing', "numeric answer has no unit (use '1' when dimensionless)");
+    if (q.conventions.length === 0) add('conventions-stated', 'a numeric question must state its conventions');
+    if (q.sigFigs !== undefined && q.exact !== undefined && isRoundingBoundary(q.exact, q.sigFigs)) {
+      add('rounding-boundary', `${q.exact} to ${q.sigFigs} significant figures ends on an exact 5`);
+    }
+  }
+  if (q.kind === 'mcq') {
+    const ids = q.options.map((o) => o.id);
+    if (!ids.includes(q.answer)) add('answer-present', `answer ${q.answer} is not an option`);
+    const keys = q.errors.filter((e) => e.key === true);
+    if (keys.length === 0 || keys.some((k) => !ids.includes(k.value))) add('key-mistake-shown', 'the key mistake is not among the options');
+  }
+}
+
+function checkOptions(q: Question, minGap: number, add: (rule: string, detail: string) => void) {
+  if (q.kind !== 'mcq') return;
+  const texts = q.options.map((o) => o.text.trim().toLowerCase().replace(/\s+/g, ' '));
+  if (new Set(texts).size !== texts.length || new Set(q.options.map((o) => o.id)).size !== q.options.length) add('options-distinct', texts.join(' | '));
+  const values = q.options.map((o) => optionValue(o.text));
+  if (values.some((v) => v === null)) return;
+  const nums = values as number[];
+  for (let i = 0; i < nums.length; i++) {
+    for (let j = i + 1; j < nums.length; j++) {
+      const a = nums[i]!;
+      const b = nums[j]!;
+      const scale = Math.max(Math.abs(a), Math.abs(b));
+      const gap = scale === 0 ? 0 : Math.abs(a - b) / scale;
+      if (gap < 1e-12 && texts[i] !== texts[j]) add('option-equivalent', `"${q.options[i]!.text}" and "${q.options[j]!.text}" are the same value`);
+      else if (gap > 0 && gap < minGap) add('option-gap', `"${q.options[i]!.text}" and "${q.options[j]!.text}" are within ${(minGap * 100).toFixed(0)}%`);
+    }
+  }
+}
+
+/** A number shown as an option, including a fraction a/b; null when the option is not a single number. */
+function optionValue(text: string): number | null {
+  const fraction = /^\s*(-?\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)\s*(.*)$/.exec(text);
+  if (fraction) {
+    const den = Number(fraction[2]);
+    return den === 0 ? null : Number(fraction[1]) / den;
+  }
+  return parseNumber(text)?.value ?? null;
+}
+
+function answerPosition(q: Question): number | null {
+  if (q.kind === 'mcq') {
+    const i = q.options.findIndex((o) => o.id === q.answer);
+    return i >= 0 ? i : null;
+  }
+  return null;
+}

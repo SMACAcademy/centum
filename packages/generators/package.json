@@ -1,0 +1,12 @@
+{
+  "name": "@centum/generators",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc -p . --noEmit" },
+  "dependencies": {
+    "@centum/content-schema": "workspace:*",
+    "@centum/units": "workspace:*"
+  }
+}
