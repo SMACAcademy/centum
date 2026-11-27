@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Centum · design mockup</title>
+<style>
+:root{
+  --r-panel:16px;--r-card:12px;--r-ctl:10px;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --font-display:"Outfit","Segoe UI",system-ui,sans-serif;
+  --font-text:"Inter","Segoe UI",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono","Cascadia Code",Consolas,monospace;
+}
+[data-theme=dark]{
+  --bg:#0b1020;--surface:#121a2e;--surface-2:#18223a;--line:#26314d;--ink:#e8ecf6;--ink-soft:#9aa6c2;
+  --primary:#7c86ff;--primary-ink:#0b1020;--good:#34d399;--bad:#fb7185;--warn:#fbbf24;
+  --phy:#38bdf8;--chem:#f472b6;--math:#f5a524;--bio:#34d399;
+  --glass:rgba(18,26,46,.72);--glow:0 0 0 1px rgba(124,134,255,.25),0 12px 40px rgba(0,0,0,.45);
+}
+[data-theme=light]{
+  --bg:#f6f7fb;--surface:#ffffff;--surface-2:#eef1f8;--line:#dfe4ef;--ink:#141a2b;--ink-soft:#55607a;
+  --primary:#4f58e6;--primary-ink:#ffffff;--good:#0f9f6e;--bad:#d83a56;--warn:#b77a00;
+  --phy:#0b84c6;--chem:#c42f86;--math:#b26a00;--bio:#118a5c;
+  --glass:rgba(255,255,255,.75);--glow:0 0 0 1px rgba(79,88,230,.18),0 12px 32px rgba(20,26,43,.12);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--font-text);-webkit-font-smoothing:antialiased}
+h1,h2,h3,.display{font-family:var(--font-display);letter-spacing:-.01em;margin:0}
+.soft{color:var(--ink-soft)}
+.mono{font-family:var(--font-mono)}
+.page{max-width:1280px;margin:0 auto;padding:32px 24px 80px}
+.intro{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:24px}
+.intro h1{font-size:36px}
+.intro p{margin:4px 0 0}
+button{font:inherit;color:inherit}
+.btn{border:0;border-radius:var(--r-ctl);padding:10px 16px;font-weight:600;cursor:pointer;background:var(--surface-2);transition:transform .15s var(--ease)}
+.btn:hover{transform:translateY(-1px)}
+.btn.primary{background:var(--primary);color:var(--primary-ink)}
+.label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);font-weight:600}
+.frame-title{margin:40px 0 12px;display:flex;align-items:baseline;gap:12px}
+.frame-title h2{font-size:22px}
+.frame{border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--bg);box-shadow:var(--glow)}
+/* app shell */
+.shell{display:grid;grid-template-columns:232px 1fr;min-height:640px}
+.side{border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 16px}
+.brand b{font-family:var(--font-display);font-size:22px}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;color:var(--ink-soft);text-decoration:none;font-weight:500}
+.nav a.on{background:var(--surface-2);color:var(--ink)}
+.nav svg{width:18px;height:18px}
+.subjects{margin-top:14px;display:grid;gap:6px}
+.subj{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;font-weight:500}
+.subj i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.subj.on{background:var(--surface-2)}
+.subj small{margin-left:auto;color:var(--ink-soft)}
+.main{display:flex;flex-direction:column}
+.top{position:sticky;top:0;display:flex;align-items:center;gap:12px;padding:14px 24px;border-bottom:1px solid var(--line);background:var(--glass);backdrop-filter:blur(14px)}
+.search{flex:1;max-width:420px;display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:10px;background:var(--surface-2);color:var(--ink-soft)}
+.kbd{margin-left:auto;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:var(--surface-2);font-weight:600;font-size:13px}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--phy));display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px}
+.content{padding:24px;display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:18px}
+.span-8{grid-column:span 8}.span-4{grid-column:span 4}.span-6{grid-column:span 6}.span-12{grid-column:span 12}.span-3{grid-column:span 3}
+/* continue card */
+.continue{position:relative;overflow:hidden;display:flex;gap:20px;align-items:center;background:
+ radial-gradient(600px 220px at 100% 0%,color-mix(in oklab,var(--phy) 22%,transparent),transparent 70%),var(--surface)}
+.continue h3{font-size:24px;margin:6px 0 4px}
+.why{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--ink-soft);margin:10px 0 14px}
+.why b{color:var(--ink);font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--line);color:var(--ink-soft)}
+.chip.board{border-color:color-mix(in oklab,var(--primary) 50%,var(--line));color:var(--ink)}
+.chip.jee{border-color:color-mix(in oklab,var(--math) 60%,var(--line));color:var(--ink)}
+.chip.neet{border-color:color-mix(in oklab,var(--bio) 60%,var(--line));color:var(--ink)}
+.ring text{font-family:var(--font-display);fill:var(--ink)}
+.stat{display:flex;flex-direction:column;gap:2px}
+.stat .big{font-family:var(--font-display);font-size:28px;font-weight:700}
+.mission li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.mission li:last-child{border:0}
+.tick{width:20px;height:20px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;font-size:12px}
+.tick.done{background:var(--good);border-color:var(--good);color:#06281c}
+.band{position:relative;height:10px;border-radius:999px;background:var(--surface-2);margin:10px 0 6px}
+.band span{position:absolute;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,color-mix(in oklab,var(--primary) 50%,transparent),var(--primary))}
+.band em{position:absolute;top:-4px;width:2px;height:18px;background:var(--ink)}
+.subjectcard{display:flex;gap:14px;align-items:center;border-top:3px solid var(--c)}
+.subjectcard h3{font-size:18px}
+.subjectcard .soft{font-size:13px}
+.week{display:flex;gap:8px;align-items:end;height:90px;margin-top:10px}
+.week div{flex:1;border-radius:6px 6px 2px 2px;background:color-mix(in oklab,var(--primary) 70%,transparent)}
+.week div.today{background:var(--primary)}
+.weekl{display:flex;gap:8px;font-size:11px;color:var(--ink-soft)}.weekl span{flex:1;text-align:center}
+/* chapter */
+.chhead{grid-column:span 12;display:flex;gap:20px;align-items:center;padding:22px;border-radius:var(--r-panel);background:
+ linear-gradient(120deg,color-mix(in oklab,var(--phy) 26%,var(--surface)),var(--surface) 60%);border:1px solid var(--line)}
+.chhead h2{font-size:30px}
+.ladder{display:grid;gap:10px}
+.lvl{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--surface-2);border:1px solid transparent}
+.lvl .n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--surface);border:2px solid var(--line)}
+.lvl.done .n{background:var(--good);border-color:var(--good);color:#06281c}
+.lvl.now{border-color:var(--primary);background:color-mix(in oklab,var(--primary) 12%,var(--surface-2))}
+.lvl.now .n{border-color:var(--primary);color:var(--primary)}
+.lvl.lock{opacity:.55}
+.lvl .stars{margin-left:auto;letter-spacing:2px;color:var(--warn)}
+.lvl small{display:block;color:var(--ink-soft);font-size:12px}
+.check li{display:flex;gap:10px;align-items:center;padding:7px 0}
+.concepts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.concept{display:flex;gap:10px;align-items:center;padding:10px;border-radius:10px;background:var(--surface-2);font-size:13px;font-weight:500}
+.concept small{display:block;color:var(--ink-soft);font-weight:400}
+/* lab */
+.lab{display:grid;grid-template-columns:1fr 340px;min-height:620px}
+.stage{position:relative;border-right:1px solid var(--line);display:flex;flex-direction:column}
+.stage canvas{width:100%;height:auto;aspect-ratio:900/460;display:block;background:
+ linear-gradient(var(--line) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/40px 40px;background-color:var(--bg)}
+.labbar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.labbar h3{font-size:18px}
+.ctrls{display:flex;gap:8px;margin-left:auto}
+.icon{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;cursor:pointer}
+.dock{display:flex;gap:4px;padding:10px 16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--surface)}
+.dock button{border:0;background:transparent;padding:8px 12px;border-radius:8px;font-weight:600;color:var(--ink-soft);cursor:pointer}
+.dock button.on{background:var(--surface-2);color:var(--ink)}
+.predict{margin:14px 16px;padding:14px;border-radius:12px;background:var(--glass);backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:var(--glow)}
+.predict .opts{display:flex;gap:8px;margin-top:10px}
+.panel{padding:16px;display:flex;flex-direction:column;gap:16px;background:var(--surface)}
+.slider label{display:flex;justify-content:space-between;font-weight:600;font-size:14px}
+.slider label span{font-family:var(--font-mono);color:var(--primary)}
+input[type=range]{width:100%;accent-color:var(--primary)}
+.formula{padding:14px;border-radius:12px;background:var(--surface-2);font-family:"Cambria Math","Times New Roman",serif;font-size:18px;line-height:1.9}
+.formula .v{color:var(--phy);font-weight:700}
+.readouts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.readouts div{padding:10px;border-radius:10px;background:var(--surface-2);text-align:center}
+.readouts b{display:block;font-family:var(--font-mono);font-size:16px}
+.readouts small{color:var(--ink-soft);font-size:11px}
+.exam{padding:12px 14px;border-radius:12px;border:1px dashed color-mix(in oklab,var(--warn) 60%,var(--line));font-size:13px}
+.exam b{color:var(--warn)}
+/* phone */
+.phones{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;padding:28px;background:var(--surface-2)}
+.phone{width:360px;border-radius:34px;border:8px solid #05070d;background:var(--bg);overflow:hidden;box-shadow:var(--glow);display:flex;flex-direction:column;min-height:720px}
+.pbar{display:flex;align-items:center;gap:10px;padding:16px 16px 10px}
+.prog{flex:1;height:8px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.prog span{display:block;height:100%;width:60%;background:var(--primary);border-radius:999px}
+.q{padding:4px 18px 16px;display:flex;flex-direction:column;gap:12px;flex:1}
+.q .prompt{font-size:16px}
+.opt{display:flex;gap:10px;align-items:center;padding:13px 14px;border-radius:12px;border:2px solid var(--line);background:var(--surface);font-weight:500}
+.opt .k{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font-size:13px;font-weight:700}
+.opt.wrong{border-color:var(--bad);background:color-mix(in oklab,var(--bad) 10%,var(--surface))}
+.opt.right{border-color:var(--good);background:color-mix(in oklab,var(--good) 10%,var(--surface))}
+.opt .tag{margin-left:auto;font-size:12px;font-weight:700}
+.feedback{padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:14px}
+.feedback h4{margin:0 0 6px;font-family:var(--font-display);font-size:15px;color:var(--bad)}
+.steps{margin:8px 0 0;padding-left:18px;font-family:"Cambria Math","Times New Roman",serif}
+.pfoot{display:flex;gap:8px;padding:12px 16px 18px;border-top:1px solid var(--line);background:var(--surface)}
+.pfoot .btn{flex:1}
+.tabs{display:flex;justify-content:space-around;padding:10px 0 16px;border-top:1px solid var(--line);background:var(--surface);font-size:11px;color:var(--ink-soft)}
+.tabs div{display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabs .on{color:var(--primary);font-weight:700}
+.tabs svg{width:20px;height:20px}
+.note{margin-top:10px;font-size:13px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<div class="intro">
+  <div>
+    <span class="label">Phase 0 · design mockup</span>
+    <h1>Centum</h1>
+    <p class="soft">Learn it, practise it, score a centum. Static picture of the intended look; numbers are illustrative.</p>
+  </div>
+  <button class="btn primary" id="themeBtn" type="button">Switch to light theme</button>
+</div>
+
+<!-- ===================== 1. HOME ===================== -->
+<div class="frame-title"><h2>1 · Home</h2><span class="soft">laptop, 1280 px</span></div>
+<div class="frame">
+ <div class="shell">
+  <aside class="side">
+   <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" fill="none" stroke="var(--surface-2)" stroke-width="5"/><circle cx="18" cy="18" r="14" fill="none" stroke="var(--primary)" stroke-width="5" stroke-linecap="round" stroke-dasharray="88 100" transform="rotate(-90 18 18)"/></svg>
+    <b>Centum</b>
+   </div>
+   <nav class="nav">
+    <a class="on" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Home</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg>Learn</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Practice</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6"/></svg>Exam room</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19l4-10 4 6 3-4 5 8z"/></svg>Labs</a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h14v16l-7-4-7 4z"/></svg>Revise</a>
+   </nav>
+   <div class="subjects">
+    <span class="label" style="padding:0 10px">Subjects</span>
+    <div class="subj on"><i style="background:var(--phy)"></i>Physics<small>Class 11</small></div>
+    <div class="subj"><i style="background:var(--math)"></i>Maths<small>soon</small></div>
+    <div class="subj"><i style="background:var(--chem)"></i>Chemistry<small>soon</small></div>
+    <div class="subj"><i style="background:var(--bio)"></i>Biology<small>soon</small></div>
+   </div>
+  </aside>
+  <div class="main">
+   <div class="top">
+    <div class="search">Search chapters, formulas, labs… <span class="kbd">Ctrl K</span></div>
+    <span class="pill"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="2.4"><path d="M12 3c1 4 5 5 5 10a5 5 0 01-10 0c0-3 2-4 2-6 2 1 3 2 3 4"/></svg>12-day streak</span>
+    <span class="pill"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.4"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>2,340 XP</span>
+    <div class="avatar">AK</div>
+   </div>
+   <div class="content">
+    <div class="card continue span-8">
+     <div style="flex:1">
+      <span class="label">Continue</span>
+      <h3>Motion in a Plane · Projectile motion</h3>
+      <div style="display:flex;gap:6px"><span class="chip board">Board</span><span class="chip jee">JEE Main</span><span class="chip neet">NEET</span></div>
+      <div class="why"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg><span><b>Why this?</b> You passed Medium practice yesterday; Complex practice is next, and "time of flight" is your weakest concept (62%).</span></div>
+      <button class="btn primary">Resume level 7 · Complex practice</button>
+     </div>
+     <svg class="ring" width="130" height="130" viewBox="0 0 130 130" aria-label="Chapter Full-Marks progress 68 percent"><circle cx="65" cy="65" r="54" fill="none" stroke="var(--surface-2)" stroke-width="12"/><circle cx="65" cy="65" r="54" fill="none" stroke="var(--phy)" stroke-width="12" stroke-linecap="round" stroke-dasharray="230.7 339.3" transform="rotate(-90 65 65)"/><text x="65" y="66" text-anchor="middle" font-size="28" font-weight="700">68</text><text x="65" y="86" text-anchor="middle" font-size="11" fill="var(--ink-soft)" style="fill:var(--ink-soft)">of 100</text></svg>
+    </div>
+    <div class="card span-4">
+     <span class="label">Daily goal</span>
+     <div style="display:flex;gap:16px;align-items:center;margin-top:10px">
+      <svg class="ring" width="92" height="92" viewBox="0 0 92 92"><circle cx="46" cy="46" r="38" fill="none" stroke="var(--surface-2)" stroke-width="10"/><circle cx="46" cy="46" r="38" fill="none" stroke="var(--primary)" stroke-width="10" stroke-linecap="round" stroke-dasharray="167 239" transform="rotate(-90 46 46)"/><text x="46" y="52" text-anchor="middle" font-size="18" font-weight="700">35/50</text></svg>
+      <div class="stat"><span class="big">15 XP</span><span class="soft">to reach today's goal: about one short level</span></div>
+     </div>
+    </div>
+    <div class="card span-4">
+     <span class="label">Today's mission · +50 XP</span>
+     <ul class="mission" style="list-style:none;padding:0;margin:8px 0 0">
+      <li><span class="tick done">✓</span>Review 5 due cards</li>
+      <li><span class="tick done">✓</span>8 smart-practice questions</li>
+      <li><span class="tick"></span>2 hard questions · Laws of Motion</li>
+      <li><span class="tick"></span>Clear 1 mistake</li>
+     </ul>
+    </div>
+    <div class="card span-4">
+     <span class="label">Readiness · Physics</span>
+     <div style="margin-top:10px">
+      <div style="display:flex;justify-content:space-between"><b>CBSE Class 11</b><span class="mono">54–66 / 70</span></div>
+      <div class="band"><span style="left:77%;width:17%"></span><em style="left:86%"></em></div>
+      <div style="display:flex;justify-content:space-between;margin-top:14px"><b>JEE Main (Physics)</b><span class="mono">48–64 / 100</span></div>
+      <div class="band"><span style="left:48%;width:16%"></span><em style="left:56%"></em></div>
+      <p class="soft note">An indicator, not a prediction. Built from mastery × exam weight and your last full mock.</p>
+     </div>
+    </div>
+    <div class="card span-4">
+     <span class="label">Countdown</span>
+     <div class="stat" style="margin-top:10px"><span class="big">96 days</span><span class="soft">to Class 11 annual exam · 3 Mar</span></div>
+     <div class="stat" style="margin-top:12px"><span class="big">408 days</span><span class="soft">to JEE Main session 1</span></div>
+    </div>
+    <div class="card span-6">
+     <span class="label">This week</span>
+     <div class="week"><div style="height:40%"></div><div style="height:70%"></div><div style="height:55%"></div><div style="height:90%"></div><div style="height:30%"></div><div style="height:65%"></div><div class="today" style="height:50%"></div></div>
+     <div class="weekl"><span>Fri</span><span>Sat</span><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Today</span></div>
+    </div>
+    <div class="card span-6" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+     <div class="subjectcard card" style="--c:var(--phy)"><svg width="54" height="54" viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" fill="none" stroke="var(--surface-2)" stroke-width="7"/><circle cx="27" cy="27" r="22" fill="none" stroke="var(--phy)" stroke-width="7" stroke-linecap="round" stroke-dasharray="55 138" transform="rotate(-90 27 27)"/></svg><div><h3>Physics</h3><span class="soft">5 of 14 chapters Full-Marks Ready</span></div></div>
+     <div class="subjectcard card" style="--c:var(--math)"><svg width="54" height="54" viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" fill="none" stroke="var(--surface-2)" stroke-width="7"/></svg><div><h3>Maths</h3><span class="soft">Coming next</span></div></div>
+     <div class="subjectcard card" style="--c:var(--chem)"><svg width="54" height="54" viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" fill="none" stroke="var(--surface-2)" stroke-width="7"/></svg><div><h3>Chemistry</h3><span class="soft">Coming</span></div></div>
+     <div class="subjectcard card" style="--c:var(--bio)"><svg width="54" height="54" viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" fill="none" stroke="var(--surface-2)" stroke-width="7"/></svg><div><h3>Biology</h3><span class="soft">Coming</span></div></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<!-- ===================== 2. CHAPTER ===================== -->
+<div class="frame-title"><h2>2 · Chapter</h2><span class="soft">ladder, concept rings, Full-Marks checklist</span></div>
+<div class="frame">
+ <div class="content" style="padding:24px">
+  <div class="chhead">
+   <svg class="ring" width="110" height="110" viewBox="0 0 110 110"><circle cx="55" cy="55" r="45" fill="none" stroke="var(--surface-2)" stroke-width="11"/><circle cx="55" cy="55" r="45" fill="none" stroke="var(--phy)" stroke-width="11" stroke-linecap="round" stroke-dasharray="192 283" transform="rotate(-90 55 55)"/><text x="55" y="62" text-anchor="middle" font-size="24" font-weight="700">68</text></svg>
+   <div style="flex:1">
+    <span class="label">Physics · Class 11 · Chapter 3</span>
+    <h2>Motion in a Plane</h2>
+    <div style="display:flex;gap:6px;margin-top:8px"><span class="chip board">Board · 3 questions in blueprint</span><span class="chip jee">JEE Main</span><span class="chip jee">JEE Adv</span><span class="chip neet">NEET</span></div>
+   </div>
+   <div style="display:flex;gap:8px"><button class="btn">Open lab</button><button class="btn">Quick sheet</button><button class="btn">Mind map</button></div>
+  </div>
+  <div class="card span-6">
+   <span class="label">Ladder</span>
+   <div class="ladder" style="margin-top:10px">
+    <div class="lvl done"><span class="n">✓</span><div>Discover · Throw it!<small>Lab: angle and range</small></div><span class="stars">★★★</span></div>
+    <div class="lvl done"><span class="n">✓</span><div>Lesson · Vectors in a plane<small>6 short steps</small></div><span class="stars">★★★</span></div>
+    <div class="lvl done"><span class="n">✓</span><div>Cards · 18 formulas and rules</div><span class="stars">★★☆</span></div>
+    <div class="lvl done"><span class="n">✓</span><div>Easy · Guided · Medium</div><span class="stars">★★☆</span></div>
+    <div class="lvl now"><span class="n">7</span><div>Complex practice<small>Pass mark 70% · 10 questions</small></div><button class="btn primary" style="margin-left:auto">Start</button></div>
+    <div class="lvl lock"><span class="n">8</span><div>Board form · 2, 3 and 5 markers<small>Derivation: equation of trajectory</small></div></div>
+    <div class="lvl lock"><span class="n">9</span><div>Entrance form · JEE and NEET patterns</div></div>
+    <div class="lvl lock"><span class="n">10</span><div>Mastery checkpoint</div></div>
+   </div>
+  </div>
+  <div class="card span-6" style="display:flex;flex-direction:column;gap:16px">
+   <div>
+    <span class="label">Concepts</span>
+    <div class="concepts" style="margin-top:10px">
+     <div class="concept"><svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="var(--surface)" stroke-width="5"/><circle cx="16" cy="16" r="12" fill="none" stroke="var(--good)" stroke-width="5" stroke-dasharray="70 75" transform="rotate(-90 16 16)"/></svg><div>Vector addition<small>Mastered</small></div></div>
+     <div class="concept"><svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="var(--surface)" stroke-width="5"/><circle cx="16" cy="16" r="12" fill="none" stroke="var(--phy)" stroke-width="5" stroke-dasharray="58 75" transform="rotate(-90 16 16)"/></svg><div>Resolution<small>Proficient</small></div></div>
+     <div class="concept"><svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="var(--surface)" stroke-width="5"/><circle cx="16" cy="16" r="12" fill="none" stroke="var(--warn)" stroke-width="5" stroke-dasharray="40 75" transform="rotate(-90 16 16)"/></svg><div>Relative velocity<small>Fading</small></div></div>
+     <div class="concept"><svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="var(--surface)" stroke-width="5"/><circle cx="16" cy="16" r="12" fill="none" stroke="var(--phy)" stroke-width="5" stroke-dasharray="47 75" transform="rotate(-90 16 16)"/></svg><div>Time of flight<small>Familiar · 62%</small></div></div>
+     <div class="concept"><svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="var(--surface)" stroke-width="5"/><circle cx="16" cy="16" r="12" fill="none" stroke="var(--phy)" stroke-width="5" stroke-dasharray="52 75" transform="rotate(-90 16 16)"/></svg><div>Range and height<small>Familiar</small></div></div>
+     <div class="concept"><svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="var(--surface)" stroke-width="5"/></svg><div>Circular motion<small>Not started</small></div></div>
+    </div>
+   </div>
+   <div>
+    <span class="label">Full-Marks checklist</span>
+    <ul class="check" style="list-style:none;padding:0;margin:8px 0 0">
+     <li><span class="tick done">✓</span>All cards known</li>
+     <li><span class="tick done">✓</span>No open mistakes from this chapter</li>
+     <li><span class="tick"></span>Every ladder level passed <span class="soft">· 6 of 10</span></li>
+     <li><span class="tick"></span>Chapter test ≥ 90% <span class="soft">· best 78%</span></li>
+     <li><span class="tick"></span>Board form ≥ 90% · derivations self-marked full once</li>
+     <li><span class="tick"></span>Entrance form ≥ 80% (your profile: Board + JEE)</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</div>
+
+<!-- ===================== 3. LAB ===================== -->
+<div class="frame-title"><h2>3 · Lab</h2><span class="soft">live model: move the sliders</span></div>
+<div class="frame">
+ <div class="lab">
+  <div class="stage">
+   <div class="labbar">
+    <span class="chip" style="border-color:var(--phy);color:var(--ink)">Physics lab</span>
+    <h3>Projectile from level ground</h3>
+    <div class="ctrls">
+     <button class="icon" id="playBtn" type="button" aria-label="Play">▶</button>
+     <button class="icon" id="resetBtn" type="button" aria-label="Reset">↺</button>
+    </div>
+   </div>
+   <canvas id="stage" width="900" height="460" aria-label="Projectile path drawn to scale"></canvas>
+   <div class="dock" role="tablist">
+    <button class="on">Observe</button><button>Predict</button><button>Experiment</button><button>Explain</button><button>Challenge</button>
+   </div>
+   <div class="predict">
+    <b>Predict before you try:</b> if you raise the angle from 30° to 60° at the same speed, the range will…
+    <div class="opts"><button class="btn">increase</button><button class="btn">decrease</button><button class="btn">stay the same</button></div>
+    <p class="soft" style="margin:8px 0 0;font-size:13px">The answer is measured by running the model, never typed in.</p>
+   </div>
+  </div>
+  <div class="panel">
+   <div class="slider"><label>Launch speed u <span id="uOut">20 m/s</span></label><input id="u" type="range" min="5" max="30" value="20"></div>
+   <div class="slider"><label>Angle θ <span id="tOut">30°</span></label><input id="t" type="range" min="5" max="85" value="30"></div>
+   <div class="slider"><label>g <span>10 m/s²</span></label><input type="range" min="10" max="10" value="10" disabled></div>
+   <div class="formula" id="formula"></div>
+   <div class="readouts"><div><b id="rT">2.0 s</b><small>time of flight</small></div><div><b id="rH">5.0 m</b><small>max height</small></div><div><b id="rR">34.6 m</b><small>range</small></div></div>
+   <div class="exam"><b>In the exam:</b> write T = 2u sin θ / g, substitute with units, box the answer with its unit. Say which value of g you used.</div>
+  </div>
+ </div>
+</div>
+
+<!-- ===================== 4. PHONE ===================== -->
+<div class="frame-title"><h2>4 · Question</h2><span class="soft">phone, 360 px, after a wrong answer</span></div>
+<div class="frame">
+ <div class="phones">
+  <div class="phone">
+   <div class="pbar"><span class="soft">✕</span><div class="prog"><span></span></div><span class="pill">6/10</span></div>
+   <div class="q">
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip board">Board · 1 mark</span><span class="chip jee">JEE Main</span><span class="chip">Medium</span></div>
+    <div class="prompt">A ball is thrown from level ground at <b>20 m/s</b>, <b>30°</b> above the horizontal. Take g = 10 m/s². How long is it in the air?</div>
+    <div class="opt"><span class="k">A</span>1.0 s</div>
+    <div class="opt right"><span class="k">B</span>2.0 s<span class="tag" style="color:var(--good)">✓ correct</span></div>
+    <div class="opt"><span class="k">C</span>3.5 s</div>
+    <div class="opt wrong"><span class="k">D</span>4.0 s<span class="tag" style="color:var(--bad)">✕ your answer</span></div>
+    <div class="feedback">
+     <h4>Mistake: the angle was left out</h4>
+     4.0 s comes from 2u/g. Only the <b>vertical</b> part of the velocity, u sin θ, decides how long the ball stays up.
+     <ol class="steps"><li>u<sub>y</sub> = u sin θ = 20 × 0.5 = 10 m/s</li><li>T = 2u<sub>y</sub>/g = 2 × 10 / 10</li><li>T = 2.0 s</li></ol>
+    </div>
+   </div>
+   <div class="pfoot"><button class="btn">Try a similar one</button><button class="btn primary">Continue</button></div>
+  </div>
+  <div class="phone">
+   <div class="pbar"><b class="display" style="font-size:20px">Practice</b><span class="pill" style="margin-left:auto"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--warn)" stroke-width="2.4"><path d="M12 3c1 4 5 5 5 10a5 5 0 01-10 0c0-3 2-4 2-6 2 1 3 2 3 4"/></svg>12</span></div>
+   <div class="q">
+    <div class="card" style="padding:14px"><span class="label">Smart practice · 10 min</span><p style="margin:6px 0 10px">4 weak · 3 due · 2 new · 1 maintenance. Weighted by exam marks.</p><button class="btn primary" style="width:100%">Start</button></div>
+    <div class="card" style="padding:14px"><span class="label">Marathon</span><p style="margin:6px 0 0" class="soft">Endless, adaptive. Best run: 23 in a row.</p></div>
+    <div class="card" style="padding:14px"><span class="label">Mistakes · 3 to clear</span><p style="margin:6px 0 0" class="soft">Each one clears only when you get it right in a later session.</p></div>
+    <div class="card" style="padding:14px"><span class="label">Daily challenge</span><p style="margin:6px 0 0" class="soft">Same 5 questions for everyone today.</p></div>
+   </div>
+   <nav class="tabs">
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9H3z"/></svg>Home</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg>Learn</div>
+    <div class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Practice</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l3 3v15H6z"/></svg>Exam</div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Me</div>
+   </nav>
+  </div>
+ </div>
+</div>
+
+</div>
+<script>
+const root=document.documentElement, btn=document.getElementById('themeBtn');
+btn.onclick=()=>{const d=root.dataset.theme==='dark';root.dataset.theme=d?'light':'dark';btn.textContent=d?'Switch to dark theme':'Switch to light theme';draw(t)};
+const cv=document.getElementById('stage'),cx=cv.getContext('2d');
+const uIn=document.getElementById('u'),tIn=document.getElementById('t');
+const g=10;let t=0,playing=true,last=0;
+const css=n=>getComputedStyle(root).getPropertyValue(n).trim();
+function model(){const u=+uIn.value,th=+tIn.value*Math.PI/180;const T=2*u*Math.sin(th)/g,H=(u*Math.sin(th))**2/(2*g),R=u*u*Math.sin(2*th)/g;return{u,th,T,H,R}}
+function fmt(x,d=1){return x.toFixed(d)}
+function draw(time){
+  const m=model(),W=cv.width,Hh=cv.height,pad=40,Rmax=30*30/g,scale=Math.min((W-2*pad)/(Rmax*1.05),(Hh-2*pad)/(Rmax/2*1.1));
+  cx.clearRect(0,0,W,Hh);
+  const X=x=>pad+x*scale,Y=y=>Hh-pad-y*scale;
+  cx.strokeStyle=css('--ink-soft');cx.lineWidth=2;cx.beginPath();cx.moveTo(pad-10,Y(0));cx.lineTo(W-10,Y(0));cx.stroke();
+  // full path (faint), visited path (bright)
+  const tt=Math.min(time,m.T);
+  cx.setLineDash([6,6]);cx.strokeStyle=css('--line');cx.beginPath();
+  for(let s=0;s<=m.T+1e-9;s+=m.T/120){const x=m.u*Math.cos(m.th)*s,y=m.u*Math.sin(m.th)*s-g*s*s/2;s===0?cx.moveTo(X(x),Y(y)):cx.lineTo(X(x),Y(y))}
+  cx.stroke();cx.setLineDash([]);
+  cx.strokeStyle=css('--phy');cx.lineWidth=3;cx.beginPath();
+  for(let s=0;s<=tt;s+=m.T/120){const x=m.u*Math.cos(m.th)*s,y=m.u*Math.sin(m.th)*s-g*s*s/2;s===0?cx.moveTo(X(x),Y(y)):cx.lineTo(X(x),Y(y))}
+  cx.stroke();
+  const bx=m.u*Math.cos(m.th)*tt,by=m.u*Math.sin(m.th)*tt-g*tt*tt/2,vx=m.u*Math.cos(m.th),vy=m.u*Math.sin(m.th)-g*tt;
+  // velocity components: x dashed pink, y solid sky
+  const k=1.2;
+  cx.lineWidth=2.5;cx.setLineDash([5,4]);cx.strokeStyle=css('--chem');cx.beginPath();cx.moveTo(X(bx),Y(by));cx.lineTo(X(bx+vx*k),Y(by));cx.stroke();
+  cx.setLineDash([]);cx.strokeStyle=css('--phy');cx.beginPath();cx.moveTo(X(bx),Y(by));cx.lineTo(X(bx),Y(by+vy*k));cx.stroke();
+  cx.fillStyle=css('--ink');cx.beginPath();cx.arc(X(bx),Y(by),8,0,Math.PI*2);cx.fill();
+  cx.fillStyle=css('--ink-soft');cx.font='13px '+css('--font-mono');
+  cx.fillText("R = "+fmt(m.R)+" m",X(m.R)+12,Y(0)-8);cx.fillText('H = '+fmt(m.H)+' m',X(m.R/2)-30,Y(m.H)-12);
+  cx.fillStyle=css('--chem');cx.fillText('vx (dashed)',W-170,24);cx.fillStyle=css('--phy');cx.fillText('vy (solid)',W-170,42);
+  document.getElementById('uOut').textContent=m.u+' m/s';document.getElementById('tOut').textContent=tIn.value+'°';
+  document.getElementById('rT').textContent=fmt(m.T)+' s';document.getElementById('rH').textContent=fmt(m.H)+' m';document.getElementById('rR').textContent=fmt(m.R)+' m';
+  document.getElementById('formula').innerHTML='T = 2u sin θ / g<br>= 2 × <span class="v">'+m.u+'</span> × sin <span class="v">'+tIn.value+'°</span> / 10<br>= <span class="v">'+fmt(m.T,2)+' s</span>';
+}
+function loop(ts){if(playing){const dt=last?(ts-last)/1000:0;t+=dt;if(t>model().T+0.8)t=0}last=ts;draw(t);requestAnimationFrame(loop)}
+uIn.oninput=tIn.oninput=()=>{t=0;draw(t)};
+document.getElementById('playBtn').onclick=e=>{playing=!playing;e.currentTarget.textContent=playing?'❚❚':'▶'};
+document.getElementById('resetBtn').onclick=()=>{t=0};
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){playing=false;t=1e9;draw(t)}else{document.getElementById('playBtn').textContent='❚❚';requestAnimationFrame(loop)}
+</script>
+</body>
+</html>
