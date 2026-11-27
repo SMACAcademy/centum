@@ -26,7 +26,7 @@ describe('LessonRun', () => {
   it('a double click on Finish lesson writes one result and one XP award', async () => {
     render(
       <StoreProvider open={() => Promise.resolve(store)}>
-        <LessonRun pack={pack} levelId="phy12-99.L01" />
+        <LessonRun pack={pack} levelId="phy12-99.L02" />
       </StoreProvider>,
     );
     await screen.findByRole('region', { name: 'Lesson' });

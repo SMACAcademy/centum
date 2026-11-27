@@ -16,29 +16,29 @@ const level = (n: number) => pack.ladder[n - 1]!;
 
 describe('planSession', () => {
   it('is deterministic for the same learner, level and attempt, and differs for attempt 2', () => {
-    const a = planSession(pack, templates, level(4), 'L', 1);
-    expect(planSession(pack, templates, level(4), 'L', 1)).toEqual(a);
-    expect(a.sessionId).toBe('L:phy12-99.L04:1');
+    const a = planSession(pack, templates, level(5), 'L', 1);
+    expect(planSession(pack, templates, level(5), 'L', 1)).toEqual(a);
+    expect(a.sessionId).toBe('L:phy12-99.L05:1');
     expect(a.questions).toHaveLength(4);
-    expect(planSession(pack, templates, level(4), 'L', 2).questions.map((q) => q.id)).not.toEqual(a.questions.map((q) => q.id));
+    expect(planSession(pack, templates, level(5), 'L', 2).questions.map((q) => q.id)).not.toEqual(a.questions.map((q) => q.id));
   });
 
   it('puts hand-written questions first, then generated ones', () => {
-    const plan = planSession(pack, templates, level(3), 'L', 1);
+    const plan = planSession(pack, templates, level(4), 'L', 1);
     const kinds = plan.questions.map((q) => (q.id.startsWith('hw:') ? 'hw' : 'gen'));
-    // L03 lists three hand-written questions and draws one generated question to make four.
+    // L04 lists three hand-written questions and draws one generated question to make four.
     expect(kinds).toEqual(['hw', 'hw', 'hw', 'gen']);
   });
 
-  it('gives no questions for lesson and cards levels, and opens hints on guided levels', () => {
-    expect(planSession(pack, templates, level(1), 'L', 1).questions).toEqual([]);
-    expect(planSession(pack, templates, { ...level(4), kind: 'guided' }, 'L', 1).hintsOpen).toBe(true);
+  it('gives no questions for discover, lesson and cards levels, and opens hints on guided levels', () => {
+    for (const n of [1, 2, 3]) expect(planSession(pack, templates, level(n), 'L', 1).questions).toEqual([]);
+    expect(planSession(pack, templates, { ...level(5), kind: 'guided' }, 'L', 1).hintsOpen).toBe(true);
   });
 });
 
 describe('rebuildQuestions', () => {
   it('rebuilds generated and hand-written ids, and reports a bumped template version under changed', () => {
-    const plan = planSession(pack, templates, level(4), 'L', 1);
+    const plan = planSession(pack, templates, level(5), 'L', 1);
     const ids = plan.questions.map((q) => q.id);
     expect(rebuildQuestions(pack, templates, ids).questions.map((q) => q.id)).toEqual(ids);
     const bumped = templates.map((t) => ({ ...t, version: t.version + 1 }));
@@ -51,12 +51,13 @@ describe('rebuildQuestions', () => {
 
 describe('isUnlocked', () => {
   const passed = (ids: string[]): Progress['levels'] => Object.fromEntries(ids.map((id) => [id, { bestScore: 1, max: 1, stars: 3, passed: true, attempts: 1, lastAt: 0 }]));
-  it('the first two levels are always open; later ones need the previous one passed; unlockAll opens all', () => {
+  it('the first three levels (discover, lesson, cards) are always open; later ones need the previous one passed; unlockAll opens all', () => {
     expect(isUnlocked(pack.ladder, 'phy12-99.L01', {}, false)).toBe(true);
     expect(isUnlocked(pack.ladder, 'phy12-99.L02', {}, false)).toBe(true);
-    expect(isUnlocked(pack.ladder, 'phy12-99.L03', {}, false)).toBe(false);
-    expect(isUnlocked(pack.ladder, 'phy12-99.L03', passed(['phy12-99.L02']), false)).toBe(true);
-    expect(isUnlocked(pack.ladder, 'phy12-99.L05', {}, true)).toBe(true);
+    expect(isUnlocked(pack.ladder, 'phy12-99.L03', {}, false)).toBe(true);
+    expect(isUnlocked(pack.ladder, 'phy12-99.L04', {}, false)).toBe(false);
+    expect(isUnlocked(pack.ladder, 'phy12-99.L04', passed(['phy12-99.L03']), false)).toBe(true);
+    expect(isUnlocked(pack.ladder, 'phy12-99.L06', {}, true)).toBe(true);
   });
 });
 
@@ -126,18 +127,18 @@ describe('recommendNext', () => {
 
 describe('resumePlan', () => {
   it('resumes the stored questions even when the level pool has grown', () => {
-    const first = planSession(pack, templates, level(4), 'L', 1);
+    const first = planSession(pack, templates, level(5), 'L', 1);
     const open = { sessionId: first.sessionId, questionIds: first.questions.map((q) => q.id) };
     const grown = [...templates, { ...templates[0]!, id: 'phy12-99.extra' }];
-    const r = resumePlan(pack, grown, { ...level(4), count: 6 }, open);
+    const r = resumePlan(pack, grown, { ...level(5), count: 6 }, open);
     expect('plan' in r && r.plan.questions.map((q) => q.id)).toEqual(open.questionIds);
     expect('plan' in r && r.plan.sessionId).toBe(first.sessionId);
   });
 
   it('asks to abandon when a stored question changed or vanished', () => {
-    const first = planSession(pack, templates, level(4), 'L', 1);
+    const first = planSession(pack, templates, level(5), 'L', 1);
     const open = { sessionId: first.sessionId, questionIds: first.questions.map((q) => q.id) };
     const bumped = templates.map((t) => ({ ...t, version: t.version + 1 }));
-    expect(resumePlan(pack, bumped, level(4), open)).toEqual({ abandon: first.sessionId });
+    expect(resumePlan(pack, bumped, level(5), open)).toEqual({ abandon: first.sessionId });
   });
 });

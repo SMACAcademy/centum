@@ -1,4 +1,5 @@
 import type { ChapterPack } from '@centum/content-schema';
+import { demoLab } from './lab';
 
 /**
  * Test-only demo chapter (centum-fixture). Small but correct physics, used to exercise every part of the
@@ -212,14 +213,15 @@ export const pack: ChapterPack = {
     },
   ],
   ladder: [
-    { id: `${CH}.L01`, kind: 'lesson', title: 'Lesson: steady and average speed', count: 0, passMark: 1, source: {} },
-    { id: `${CH}.L02`, kind: 'cards', title: 'Cards', count: 0, passMark: 1, source: {} },
-    { id: `${CH}.L03`, kind: 'recognition', title: 'Recognise', count: 4, passMark: 0.75, source: { handwrittenIds: [`hw:${CH}:04`, `hw:${CH}:01`, `hw:${CH}:05`], templateIds: ['phy12-99.speed-mcq'] } },
-    { id: `${CH}.L04`, kind: 'easy', title: 'Easy practice', count: 4, passMark: 0.7, source: { templateIds: ['phy12-99.speed-numeric', 'phy12-99.speed-mcq'], handwrittenIds: [`hw:${CH}:02`] } },
-    { id: `${CH}.L05`, kind: 'challenge', title: 'Challenge', count: 3, passMark: 0.6, timerSeconds: 20, source: { templateIds: ['phy12-99.speed-numeric'] } },
+    { id: `${CH}.L01`, kind: 'discover', title: 'Discover: a cell and its load', count: 0, passMark: 1, source: {}, labId: `${CH}.lab.demo` },
+    { id: `${CH}.L02`, kind: 'lesson', title: 'Lesson: steady and average speed', count: 0, passMark: 1, source: {} },
+    { id: `${CH}.L03`, kind: 'cards', title: 'Cards', count: 0, passMark: 1, source: {} },
+    { id: `${CH}.L04`, kind: 'recognition', title: 'Recognise', count: 4, passMark: 0.75, source: { handwrittenIds: [`hw:${CH}:04`, `hw:${CH}:01`, `hw:${CH}:05`], templateIds: ['phy12-99.speed-mcq'] } },
+    { id: `${CH}.L05`, kind: 'easy', title: 'Easy practice', count: 4, passMark: 0.7, source: { templateIds: ['phy12-99.speed-numeric', 'phy12-99.speed-mcq'], handwrittenIds: [`hw:${CH}:02`] } },
+    { id: `${CH}.L06`, kind: 'challenge', title: 'Challenge', count: 3, passMark: 0.6, timerSeconds: 20, source: { templateIds: ['phy12-99.speed-numeric'] } },
   ],
   glossary: [{ term: 'Speed', definition: 'Distance covered per unit time.' }],
-  labs: [],
+  labs: [demoLab],
   quickSheet: {
     formulas: [{ id: 'speed', name: 'Steady speed', tex: 'v = \\dfrac{d}{t}', symbols: '$v$ speed, $d$ distance, $t$ time', validity: 'Steady speed only.', why: 'Equal distances in equal times.' }],
     derivations: [],

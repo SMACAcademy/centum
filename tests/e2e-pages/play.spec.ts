@@ -36,7 +36,7 @@ async function answerAndContinue(page: Page) {
 
 test('the lesson level completes and opens the next level', async ({ page }) => {
   await seed(page);
-  await page.goto(`./play/?level=${CH}.L01`);
+  await page.goto(`./play/?level=${CH}.L02`);
   await expect(page.getByRole('region', { name: 'Lesson' })).toBeVisible();
   const next = page.getByRole('button', { name: /^next$/i });
   while (await next.isVisible()) await next.click();
@@ -46,8 +46,8 @@ test('the lesson level completes and opens the next level', async ({ page }) => 
 });
 
 test('a recognition level can be played to the result screen, with stars and XP shown', async ({ page }) => {
-  await seed(page, [`${CH}.L01`, `${CH}.L02`]);
-  await page.goto(`./play/?level=${CH}.L03`);
+  await seed(page, [`${CH}.L02`, `${CH}.L03`]);
+  await page.goto(`./play/?level=${CH}.L04`);
   await expect(page.getByText('1 / 4')).toBeVisible();
   for (let i = 0; i < 4; i++) await answerAndContinue(page);
   await expect(page.getByRole('heading', { name: /level passed|not passed yet/i })).toBeVisible();
@@ -56,8 +56,8 @@ test('a recognition level can be played to the result screen, with stars and XP 
 });
 
 test('reloading mid-level resumes at the next unanswered question with the same questions', async ({ page }) => {
-  await seed(page, [`${CH}.L01`, `${CH}.L02`]);
-  await page.goto(`./play/?level=${CH}.L03`);
+  await seed(page, [`${CH}.L02`, `${CH}.L03`]);
+  await page.goto(`./play/?level=${CH}.L04`);
   await answerAndContinue(page);
   await expect(page.getByText('2 / 4')).toBeVisible();
   const prompt = await page.locator('.question-prompt').first().innerText();
@@ -67,8 +67,8 @@ test('reloading mid-level resumes at the next unanswered question with the same 
 });
 
 test('the challenge countdown pauses while the tab is hidden', async ({ page }) => {
-  await seed(page, [`${CH}.L01`, `${CH}.L02`, `${CH}.L03`, `${CH}.L04`]);
-  await page.goto(`./play/?level=${CH}.L05`);
+  await seed(page, [`${CH}.L02`, `${CH}.L03`, `${CH}.L04`, `${CH}.L05`]);
+  await page.goto(`./play/?level=${CH}.L06`);
   const value = page.locator('.countdown-value');
   await expect(value).toBeVisible();
   const setHidden = (hidden: boolean) =>
@@ -101,8 +101,8 @@ async function fitsPhone(page: Page, where: string) {
 
 test('play pages fit a 320px phone: long formulas, wide tables and long options stay inside', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  await seed(page, [`${CH}.L01`, `${CH}.L02`]);
-  await page.goto(`./play/?level=${CH}.L01`);
+  await seed(page, [`${CH}.L02`, `${CH}.L03`]);
+  await page.goto(`./play/?level=${CH}.L02`);
   await expect(page.getByRole('region', { name: 'Lesson' })).toBeVisible();
   const next = page.getByRole('button', { name: /^next$/i });
   for (let step = 1; ; step++) {
@@ -110,7 +110,7 @@ test('play pages fit a 320px phone: long formulas, wide tables and long options 
     if (!(await next.isVisible())) break;
     await next.click();
   }
-  await page.goto(`./play/?level=${CH}.L03`);
+  await page.goto(`./play/?level=${CH}.L04`);
   for (let i = 0; i < 4; i++) {
     await page.locator('.question-prompt').first().waitFor();
     await fitsPhone(page, `question ${i + 1}`);
@@ -121,7 +121,7 @@ test('play pages fit a 320px phone: long formulas, wide tables and long options 
 test('KaTeX fonts and play assets load under the base path', async ({ page }) => {
   const failures = collectFailures(page);
   await seed(page);
-  await page.goto(`./play/?level=${CH}.L01`);
+  await page.goto(`./play/?level=${CH}.L02`);
   await expect(page.locator('.katex').first()).toBeVisible();
   await page.waitForLoadState('networkidle');
   expect(failures).toEqual([]);

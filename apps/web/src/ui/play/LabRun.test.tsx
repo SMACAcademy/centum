@@ -1,0 +1,92 @@
+import type { ChapterPack } from '@centum/content-schema';
+import { openStore, type Store } from '@centum/progress-store';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { StoreProvider } from '@/state/StoreProvider';
+import { demo, setSlider, stubCanvas } from '@/ui/lab/testing';
+import { LabRun } from './LabRun';
+import { LessonRun } from './LessonRun';
+
+vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: vi.fn(), push: vi.fn() }), usePathname: () => '/play/', useSearchParams: () => new URLSearchParams() }));
+
+let pack: ChapterPack;
+let store: Store;
+let learnerId: string;
+beforeAll(async () => {
+  ({ pack } = await demo());
+  stubCanvas();
+});
+beforeEach(async () => {
+  store = await openStore({ forceMemory: true });
+  const l = await store.createLearner({ nickname: 'Asha', classLevel: 'XII', subject: 'physics', target: 'board', dailyGoalXp: 50, avatar: 0 });
+  learnerId = l.id;
+  // Reduced motion (the device setting, applied by the theme): a prediction run jumps to its end at once.
+  await store.setSettings({ activeLearnerId: l.id, motion: 'reduce' });
+});
+afterEach(() => {
+  cleanup();
+  document.documentElement.removeAttribute('data-motion');
+});
+
+const results = async () => (await store.eventsFor(learnerId)).filter((e) => e.type === 'level_result');
+
+function renderRun() {
+  return render(
+    <StoreProvider open={() => Promise.resolve(store)}>
+      <LabRun pack={pack} levelId="phy12-99.L01" />
+    </StoreProvider>,
+  );
+}
+
+/** Every observe checkpoint, one prediction and one challenge: what the discover level asks for. */
+function passTheLab() {
+  fireEvent.click(screen.getByRole('tab', { name: 'Activities' }));
+  setSlider(/load/i, 16);
+  setSlider(/load/i, 2);
+  fireEvent.click(screen.getByRole('tab', { name: /predict/i }));
+  fireEvent.click(within(screen.getByRole('tabpanel', { name: /predict/i })).getByRole('button', { name: /decrease/i }));
+  setSlider(/emf/i, 12);
+  setSlider(/internal resistance/i, 1);
+  setSlider(/load/i, 3);
+}
+
+describe('LabRun (discover level)', () => {
+  it('opens the lab in Watch and says what is left before the level is passed', async () => {
+    renderRun();
+    expect((await screen.findByRole('tab', { name: 'Watch' })).getAttribute('aria-selected')).toBe('true');
+    const finish = screen.getByRole('button', { name: /finish lab/i }) as HTMLButtonElement;
+    expect(finish.disabled).toBe(true);
+    expect(screen.getByText(/observe: 0 of 2 done/i)).toBeTruthy();
+    expect(screen.getByText(/predict: 0 of 1 made/i)).toBeTruthy();
+    expect(screen.getByText(/challenge: 0 of 1 solved/i)).toBeTruthy();
+    expect(await results()).toHaveLength(0);
+  });
+
+  it('LabRun writes one level_result after the last activity even when Finish is clicked twice', async () => {
+    renderRun();
+    await screen.findByRole('tab', { name: 'Activities' });
+    passTheLab();
+    const finish = screen.getByRole('button', { name: /finish lab/i }) as HTMLButtonElement;
+    expect(finish.disabled).toBe(false);
+    fireEvent.click(finish);
+    fireEvent.click(finish);
+    expect(await screen.findByRole('heading', { name: /lab complete/i })).toBeTruthy();
+    await waitFor(async () => expect(await results()).toHaveLength(1));
+    expect((await store.eventsFor(learnerId)).filter((e) => e.type === 'xp')).toHaveLength(1);
+    expect(screen.getByRole('link', { name: /lesson/i }).getAttribute('href')).toMatch(/^\/play\/?\?level=phy12-99\.L02$/);
+  });
+});
+
+describe('lab blocks in a lesson', () => {
+  it('a lab block in a lesson renders the lab in Play mode', async () => {
+    const withLab: ChapterPack = { ...pack, lessons: [{ ...pack.lessons[0]!, blocks: [{ type: 'lab', labId: 'phy12-99.lab.demo', mode: 'numbers' }] }] };
+    render(
+      <StoreProvider open={() => Promise.resolve(store)}>
+        <LessonRun pack={withLab} levelId="phy12-99.L02" />
+      </StoreProvider>,
+    );
+    expect((await screen.findByRole('tab', { name: 'Play' })).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('button', { name: /with numbers/i }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('slider', { name: /load/i })).toBeTruthy();
+  });
+});

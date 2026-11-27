@@ -1,0 +1,16 @@
+import type { AnySimulationModel } from '@centum/lab';
+import type { AnySimulationRenderer } from '@centum/lab-render';
+
+/** A lab's simulation: the pure model and the canvas renderer that draws it. */
+export interface LabModule {
+  model: AnySimulationModel;
+  renderer: AnySimulationRenderer;
+}
+
+/**
+ * Lab models by id, each loaded on demand with `import()`, so model and renderer code is a separate chunk that only a
+ * lab screen downloads (plan 1C: each lab is lazy-loaded; Home never carries it).
+ */
+export const LAB_MODELS: Record<string, () => Promise<LabModule>> = {
+  dccircuit: () => import('./models/dccircuit').then((m) => m.dccircuitLab),
+};

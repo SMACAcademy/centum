@@ -13,7 +13,7 @@ const nextConfig: NextConfig = {
   images: { unoptimized: true },
   ...(basePath ? { basePath } : {}),
   // Workspace packages ship TypeScript source; Next compiles them.
-  transpilePackages: ['@centum/units', '@centum/facts', '@centum/progress-store', '@centum/content-schema', '@centum/generators', '@centum/learning', '@centum/play', '@centum/content'],
+  transpilePackages: ['@centum/units', '@centum/facts', '@centum/progress-store', '@centum/content-schema', '@centum/generators', '@centum/learning', '@centum/play', '@centum/content', '@centum/lab', '@centum/lab-render', '@centum/physics-models'],
   // The test build (pnpm build:pages:test) exports to out-test, so it can never be mistaken for the production out/.
   ...(process.env.CENTUM_OUT_DIR ? { distDir: process.env.CENTUM_OUT_DIR } : {}),
   turbopack: { root: path.resolve(process.cwd(), '../..') },

@@ -4,11 +4,15 @@ import type { ChapterPack, LessonBlock, Response } from '@centum/content-schema'
 import { mark } from '@centum/play';
 import { eventsForReading } from '@centum/play';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '@/state/StoreProvider';
+import { LazyLab } from '@/ui/lab/LazyLab';
 import { Button } from '@/ui/primitives/Button';
+import { CircuitFigure } from '@/ui/rich/CircuitFigure';
 import { GraphFigure } from '@/ui/rich/GraphFigure';
 import { RichText } from '@/ui/rich/RichText';
+import { StepPlayer } from '@/ui/story/StepPlayer';
 import { AnswerInput, initialResponse } from './AnswerInput';
 import { Feedback } from './Feedback';
 import { QuestionView } from './QuestionView';
@@ -32,7 +36,7 @@ function CheckBlock({ block }: { block: Extract<LessonBlock, { type: 'check' }> 
   );
 }
 
-function Block({ block }: { block: LessonBlock }) {
+function Block({ block, pack, storyStep }: { block: LessonBlock; pack: ChapterPack; storyStep?: number }) {
   switch (block.type) {
     case 'text':
       return <RichText as="div" className="lesson-text" text={block.md} />;
@@ -85,11 +89,13 @@ function Block({ block }: { block: LessonBlock }) {
         </div>
       );
     case 'figure':
-      return block.figure.type === 'graph' ? <GraphFigure figure={block.figure} /> : null;
-    case 'lab':
+      return block.figure.type === 'graph' ? <GraphFigure figure={block.figure} /> : <CircuitFigure figure={block.figure} />;
+    case 'lab': {
+      const spec = pack.labs.find((l) => l.id === block.labId);
+      return spec ? <LazyLab key={block.labId} spec={spec} initialTab="play" initialMode={block.mode} /> : <p className="soft">This lab is not ready yet.</p>;
+    }
     case 'storyboard':
-      // Drawn from Phase 1C Tasks 6 and 7 on.
-      return null;
+      return <StepPlayer key={block.id} board={block} initialStep={storyStep} />;
     case 'check':
       return <CheckBlock block={block} />;
     case 'why':
@@ -122,7 +128,11 @@ export function LessonRun({ pack, levelId }: { pack: ChapterPack; levelId: strin
   }, [owner, active]);
   const mine = active !== null && active.id === owner;
   const steps = pack.lessons.flatMap((l) => l.blocks.map((block) => ({ concept: pack.concepts.find((c) => c.id === l.conceptId)?.title ?? '', block })));
-  const [at, setAt] = useState(0);
+  // `?step=N` (1-based) opens the first storyboard at step N, clamped by the player (a deep link to a derivation step).
+  const stepParam = useSearchParams().get('step');
+  const firstBoard = steps.findIndex((s) => s.block.type === 'storyboard');
+  const deepLink = stepParam !== null && firstBoard >= 0;
+  const [at, setAt] = useState(() => (deepLink ? firstBoard : 0));
   const [done, setDone] = useState(false);
   // One write at a time: a double click must not award the level twice (review).
   const saving = useRef(false);
@@ -158,7 +168,7 @@ export function LessonRun({ pack, levelId }: { pack: ChapterPack; levelId: strin
         </span>
       </div>
       <p className="label">{step.concept}</p>
-      <Block block={step.block} />
+      <Block key={at} block={step.block} pack={pack} storyStep={deepLink && at === firstBoard ? Number(stepParam) - 1 : undefined} />
       <div className="row-wrap">
         {at > 0 && (
           <Button variant="ghost" onClick={() => setAt(at - 1)}>

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "exports": { ".": "./src/index.ts", "./testing": "./src/testing/recorder.ts" },
+  "exports": { ".": "./src/index.ts", "./figures": "./src/figures.ts", "./testing": "./src/testing/recorder.ts" },
   "scripts": { "typecheck": "tsc -p . --noEmit" },
   "dependencies": {
     "@centum/content-schema": "workspace:*",
