@@ -38,7 +38,7 @@ function matchingTemplates(level: LevelSpec, templates: Template[]): Template[] 
 export function planSession(pack: ChapterPack, templates: Template[], level: LevelSpec, learnerId: string, attemptNo: number): SessionPlan {
   const seed = `${learnerId}:${level.id}:${attemptNo}`;
   const rng = makeRng(seed);
-  const reading = level.kind === 'lesson' || level.kind === 'cards';
+  const reading = isReadingLevel(level.kind);
   const questions: Question[] = [];
   if (!reading) {
     const handwritten = (level.source.handwrittenIds ?? []).map((id) => pack.handwritten.find((q) => q.id === id)).filter((q): q is Question => q !== undefined);
@@ -96,12 +96,22 @@ export function rebuildQuestions(pack: ChapterPack, templates: Template[], ids: 
   return { questions, missing, changed };
 }
 
-/** The first two levels (lesson, cards) are always open; each later level needs the one before it passed. */
+/** Levels with no questions: the discover lab, the lesson and the cards. */
+export function isReadingLevel(kind: LevelKind): boolean {
+  return kind === 'discover' || kind === 'lesson' || kind === 'cards';
+}
+
+/**
+ * The leading reading levels (discover, lesson, cards) are always open (master prompt §7.2: lessons, labs and cards
+ * are never locked). Each later level needs the nearest earlier non-optional level passed, so an optional level
+ * (entrance form) never blocks the ones after it.
+ */
 export function isUnlocked(ladder: LevelSpec[], levelId: string, levels: Record<string, LevelProgress>, unlockAll: boolean): boolean {
   const i = ladder.findIndex((l) => l.id === levelId);
   if (i < 0) return false;
-  if (unlockAll || i < 2) return true;
-  const previous = ladder[i - 1];
+  const leading = ladder.findIndex((l) => !isReadingLevel(l.kind));
+  if (unlockAll || leading < 0 || i < leading) return true;
+  const previous = ladder.slice(0, i).reverse().find((l) => !l.optional);
   return previous ? Boolean(levels[previous.id]?.passed) : true;
 }
 

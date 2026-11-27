@@ -2,9 +2,10 @@
  * The chapter pack model (master prompt §6). Adapted from CA_Foundation src/content/types.ts: subject-neutral,
  * with exam and depth tags (content-plan §3.3), learning stages, rich text with maths, and science question kinds.
  */
+import type { LabSpec } from '@centum/lab';
 import type { ClassLevel, Difficulty, SubjectId } from '@centum/progress-store';
 
-export type { ClassLevel, Difficulty, SubjectId };
+export type { ClassLevel, Difficulty, LabSpec, SubjectId };
 
 export type ExamTag = 'cbse11' | 'cbse12' | 'jee-main' | 'jee-adv' | 'neet' | 'cuet' | 'other';
 export type DepthTag = 'full' | 'qualitative' | 'statement-only' | 'formula-only' | 'derivation-required' | 'phasors-only';
@@ -25,7 +26,20 @@ export interface GraphFigure {
   ariaSummary: string;
   gridStep?: [number, number];
 }
-export type Figure = GraphFigure;
+/**
+ * A circuit diagram drawn by the lab renderer from one of its scenes, with fixed values (plan 1C). Only `labels`
+ * are printed, so a figure can never show a value the question asks for (harness rule figure-reveals-answer).
+ */
+export interface CircuitFigure {
+  type: 'circuit';
+  /** A `dccircuit` scene id, such as `wheatstone`. */
+  scene: string;
+  params: Record<string, number>;
+  /** Element id → printed label, such as `{ r1: '10 Ω' }`. */
+  labels: Record<string, string>;
+  ariaSummary: string;
+}
+export type Figure = GraphFigure | CircuitFigure;
 
 export interface CommonError<V> {
   value: V;
@@ -140,6 +154,8 @@ export type LessonBlock =
   | { type: 'steps'; title: string; steps: { title: string; md: RichText }[] }
   | { type: 'table'; caption?: string; head: string[]; rows: string[][] }
   | { type: 'figure'; figure: Figure }
+  | { type: 'lab'; labId: string; mode?: string }
+  | { type: 'storyboard'; id: string; title: string; steps: StoryStep[] }
   | { type: 'check'; question: Question }
   | { type: 'why'; md: RichText }
   | { type: 'exam'; md: RichText };
@@ -154,7 +170,15 @@ export interface Card {
   usualMistake: RichText;
 }
 
+/** One step of a derivation storyboard: what is written, what changed, and the marks it earns. */
+export interface StoryStep {
+  md: RichText;
+  changed: string[];
+  marks?: number;
+}
+
 export type LevelKind =
+  | 'discover'
   | 'lesson'
   | 'cards'
   | 'recognition'
@@ -185,6 +209,25 @@ export interface LevelSpec {
   };
   hintsOpen?: boolean;
   timerSeconds?: number;
+  /** Required for a `discover` level: the lab it opens. */
+  labId?: string;
+  /** An optional level (such as entrance form) never blocks the levels after it. */
+  optional?: true;
+}
+
+/** The chapter's one-page revision sheet (master prompt §7.6). */
+export interface QuickSheet {
+  formulas: { id: string; name: string; tex: string; symbols: RichText; validity: RichText; why: RichText }[];
+  derivations: { title: string; storyboardId: string }[];
+  diagrams: { title: string; labels: string[] }[];
+  traps: RichText[];
+}
+
+/** One syllabus line and the pack items (concept, level, lab or storyboard ids) that cover it (master prompt §5.3). */
+export interface SyllabusLine {
+  line: string;
+  exams: ExamTag[];
+  covers: string[];
 }
 
 export interface ChapterPack {
@@ -204,6 +247,9 @@ export interface ChapterPack {
   handwritten: Question[];
   ladder: LevelSpec[];
   glossary: { term: string; definition: RichText }[];
+  labs: LabSpec[];
+  quickSheet: QuickSheet;
+  syllabus: SyllabusLine[];
 }
 
 /** The four fixed assertion–reason options (CBSE 2026-27 sample paper key; docs/research/cbse-physics.md §5.3). */

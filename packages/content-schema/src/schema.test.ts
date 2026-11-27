@@ -1,3 +1,4 @@
+import { lineLab } from '@centum/lab/testing';
 import { describe, expect, it } from 'vitest';
 import { genId, isChapterId, levelId, parseGenId } from './ids';
 import { PACK_RULES, validatePack } from './schema';
@@ -74,6 +75,9 @@ function makePack(overrides: Partial<ChapterPack> = {}): ChapterPack {
       { id: levelId(CH, 3), kind: 'recognition', title: 'Recognise', count: 1, passMark: 0.8, source: { handwrittenIds: [`hw:${CH}:01`] } },
     ],
     glossary: [{ term: 'Current', definition: 'Rate of flow of charge.' }],
+    labs: [],
+    quickSheet: { formulas: [{ id: 'ohm', name: "Ohm's law", tex: 'V = IR', symbols: 'V, I, R', validity: 'Ohmic conductors', why: 'Current is proportional to voltage.' }], derivations: [], diagrams: [], traps: [] },
+    syllabus: [],
     ...overrides,
   };
 }
@@ -170,5 +174,58 @@ describe('AR_OPTIONS', () => {
     expect(AR_OPTIONS.B).toMatch(/not the correct explanation/i);
     expect(AR_OPTIONS.C).toMatch(/A is true, but R is false/i);
     expect(AR_OPTIONS.D).toMatch(/both A and R are false/i);
+  });
+});
+
+describe('labs, discover levels, lab blocks, storyboards, syllabus and circuit figures (plan 1C Task 2)', () => {
+  const p = makePack();
+  const lab = { ...lineLab(), id: `${CH}.lab.line`, conceptIds: ['c1'] };
+  const discover = { id: levelId(CH, 1), kind: 'discover' as const, title: 'Discover', count: 0, passMark: 1, source: {}, labId: lab.id };
+  const shifted = p.ladder.map((l, i) => ({ ...l, id: levelId(CH, i + 2) }));
+  const withDiscover = makePack({ labs: [lab], ladder: [discover, ...shifted] });
+
+  it('accepts discover, then lesson, then cards', () => {
+    expect(errorsOf(withDiscover)).toBe('');
+  });
+
+  it('rejects a discover level without a labId', () => {
+    const { labId: _drop, ...noLab } = discover;
+    expect(errorsOf({ ...withDiscover, ladder: [noLab, ...shifted] })).toMatch(/labId/);
+  });
+
+  it('rejects a discover level naming an unknown lab', () => {
+    expect(errorsOf({ ...withDiscover, ladder: [{ ...discover, labId: `${CH}.lab.ghost` }, ...shifted] })).toMatch(/unknown lab/);
+  });
+
+  it('rejects a lab block naming an unknown lab', () => {
+    const lessons = [{ ...p.lessons[0]!, blocks: [...p.lessons[0]!.blocks, { type: 'lab', labId: `${CH}.lab.ghost` }] }, ...p.lessons.slice(1)];
+    expect(errorsOf(makePack({ labs: [lab], lessons: lessons as ChapterPack['lessons'] }))).toMatch(/unknown lab/);
+  });
+
+  it('rejects a lab teaching an unknown concept', () => {
+    expect(errorsOf(makePack({ labs: [{ ...lab, conceptIds: ['nope'] }] }))).toMatch(/unknown concept/);
+  });
+
+  it('accepts a storyboard block and rejects a duplicate storyboard id', () => {
+    const board = { type: 'storyboard' as const, id: 'sb-drift', title: 'Drift', steps: [{ md: 'Step.', changed: ['v_d'], marks: 0.5 }] };
+    const once = [{ ...p.lessons[0]!, blocks: [...p.lessons[0]!.blocks, board] }, ...p.lessons.slice(1)];
+    expect(errorsOf(makePack({ lessons: once }))).toBe('');
+    const twice = [{ ...p.lessons[0]!, blocks: [...p.lessons[0]!.blocks, board] }, { ...p.lessons[1]!, blocks: [...p.lessons[1]!.blocks, board] }, ...p.lessons.slice(2)];
+    expect(errorsOf(makePack({ lessons: twice }))).toMatch(/duplicate storyboard/);
+  });
+
+  it('rejects a syllabus line covering an unknown id and accepts one covering a concept or level', () => {
+    expect(errorsOf(makePack({ syllabus: [{ line: "Ohm's law", exams: ['cbse12'], covers: ['ghost'] }] }))).toMatch(/syllabus/);
+    expect(errorsOf(makePack({ syllabus: [{ line: "Ohm's law", exams: ['cbse12'], covers: ['c1', levelId(CH, 3)] }] }))).toBe('');
+  });
+
+  it('accepts a circuit figure on a question', () => {
+    const q = { ...mcq(1), figure: { type: 'circuit' as const, scene: 'wheatstone', params: { r1: 10 }, labels: { r1: '10 Ω' }, ariaSummary: 'A bridge.' } };
+    expect(errorsOf(makePack({ handwritten: [q] }))).toBe('');
+  });
+
+  it('rejects a quick sheet with duplicate formula ids', () => {
+    const f = p.quickSheet.formulas[0]!;
+    expect(errorsOf(makePack({ quickSheet: { ...p.quickSheet, formulas: [f, f] } }))).toMatch(/duplicate formula/);
   });
 });

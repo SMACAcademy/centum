@@ -1,6 +1,7 @@
 import { FIXTURE_CHAPTERS } from '@centum/content/fixtures';
 import type { Template } from '@centum/generators';
 import { beforeAll, describe, expect, it } from 'vitest';
+import type { LevelSpec } from '@centum/content-schema';
 import { isUnlocked, planSession, rebuildQuestions, resumePlan } from './ladder';
 import type { Progress } from './progress';
 import { recommendNext } from './recommend';
@@ -56,6 +57,28 @@ describe('isUnlocked', () => {
     expect(isUnlocked(pack.ladder, 'phy12-99.L03', {}, false)).toBe(false);
     expect(isUnlocked(pack.ladder, 'phy12-99.L03', passed(['phy12-99.L02']), false)).toBe(true);
     expect(isUnlocked(pack.ladder, 'phy12-99.L05', {}, true)).toBe(true);
+  });
+});
+
+describe('isUnlocked with discover and optional levels (plan 1C Task 2)', () => {
+  const lv = (n: number, kind: LevelSpec['kind'], optional?: true): LevelSpec => ({ id: `phy12-03.L0${n}`, kind, title: kind, count: kind === 'discover' || kind === 'lesson' || kind === 'cards' ? 0 : 3, passMark: 0.8, source: {}, ...(optional ? { optional } : {}) });
+  const ladder = [lv(1, 'discover'), lv(2, 'lesson'), lv(3, 'cards'), lv(4, 'easy'), lv(5, 'entrance', true), lv(6, 'mixed')];
+  const passed = (ids: string[]): Progress['levels'] => Object.fromEntries(ids.map((id) => [id, { bestScore: 1, max: 1, stars: 3, passed: true, attempts: 1, lastAt: 0 }]));
+
+  it('keeps discover, lesson and cards always open', () => {
+    for (const id of ['phy12-03.L01', 'phy12-03.L02', 'phy12-03.L03']) expect(isUnlocked(ladder, id, {}, false)).toBe(true);
+    expect(isUnlocked(ladder, 'phy12-03.L04', {}, false)).toBe(false);
+    expect(isUnlocked(ladder, 'phy12-03.L04', passed(['phy12-03.L03']), false)).toBe(true);
+  });
+
+  it('opens the level after an optional level when the level before the optional one is passed', () => {
+    expect(isUnlocked(ladder, 'phy12-03.L05', passed(['phy12-03.L04']), false)).toBe(true);
+    expect(isUnlocked(ladder, 'phy12-03.L06', passed(['phy12-03.L04']), false)).toBe(true);
+    expect(isUnlocked(ladder, 'phy12-03.L06', passed(['phy12-03.L03']), false)).toBe(false);
+  });
+
+  it('plans no questions for a discover level', () => {
+    expect(planSession(pack, templates, ladder[0]!, 'l1', 1).questions).toEqual([]);
   });
 });
 

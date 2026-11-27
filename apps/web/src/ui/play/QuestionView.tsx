@@ -44,7 +44,7 @@ export function QuestionView({ question: q }: { question: Question }) {
           </p>
         </div>
       )}
-      {q.figure && <GraphFigure figure={q.figure} />}
+      {q.figure?.type === 'graph' && <GraphFigure figure={q.figure} />}
       {q.conventions.length > 0 && <p className="soft small">{q.conventions.join(' ')}</p>}
     </div>
   );

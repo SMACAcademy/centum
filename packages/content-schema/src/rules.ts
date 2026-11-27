@@ -43,16 +43,43 @@ export function checkRules(pack: ChapterPack, rules: PackRules): string[] {
   }
   for (const l of pack.lessons) for (const b of l.blocks) if (b.type === 'check') checkQuestion(b.question, conceptIds, ch, say);
 
-  if (pack.ladder[0]?.kind !== 'lesson' || pack.ladder[1]?.kind !== 'cards') say('ladder must start with a lesson level and then a cards level');
+  // Plan 1C: an optional discover level may come first, then the lesson and cards levels.
+  const reading = pack.ladder[0]?.kind === 'discover' ? pack.ladder.slice(1) : pack.ladder;
+  if (reading[0]?.kind !== 'lesson' || reading[1]?.kind !== 'cards') say('ladder must start with a lesson level and then a cards level (after an optional discover level)');
+  if (pack.ladder.slice(1).some((l) => l.kind === 'discover')) say('a discover level may only be the first level');
+
+  const labIds = new Set(pack.labs.map((l) => l.id));
+  duplicates(pack.labs.map((l) => l.id), 'lab', say);
+  for (const lab of pack.labs) {
+    if (!lab.id.startsWith(`${ch}.lab.`)) say(`lab ${lab.id} must start with ${ch}.lab.`);
+    for (const c of lab.conceptIds) if (!conceptIds.has(c)) say(`lab ${lab.id}: unknown concept ${c}`);
+  }
+  const storyIds: string[] = [];
+  for (const l of pack.lessons) {
+    for (const b of l.blocks) {
+      if (b.type === 'lab' && !labIds.has(b.labId)) say(`lesson ${l.conceptId}: unknown lab ${b.labId}`);
+      if (b.type === 'storyboard') storyIds.push(b.id);
+    }
+  }
+  duplicates(storyIds, 'storyboard', say);
+  for (const d of pack.quickSheet.derivations) if (!storyIds.includes(d.storyboardId)) say(`quick sheet: unknown storyboard ${d.storyboardId}`);
+  duplicates(pack.quickSheet.formulas.map((f) => f.id), 'formula', say);
   const hwIds = new Set(pack.handwritten.map((q) => q.id));
   pack.ladder.forEach((lv, i) => {
     const want = levelId(ch, i + 1);
     if (lv.id !== want) say(`level ${i + 1} has id ${lv.id}, expected ${want}`);
     if (!(lv.passMark > 0 && lv.passMark <= 1)) say(`level ${lv.id}: passMark ${lv.passMark} must be above 0 and at most 1`);
-    if (lv.kind !== 'lesson' && lv.kind !== 'cards' && lv.count < 1) say(`level ${lv.id}: count must be at least 1`);
+    if (lv.kind !== 'discover' && lv.kind !== 'lesson' && lv.kind !== 'cards' && lv.count < 1) say(`level ${lv.id}: count must be at least 1`);
     for (const id of lv.source.handwrittenIds ?? []) if (!hwIds.has(id)) say(`level ${lv.id}: unknown hand-written question ${id}`);
     for (const id of lv.source.conceptIds ?? []) if (!conceptIds.has(id)) say(`level ${lv.id}: unknown concept ${id}`);
+    if (lv.kind === 'discover' && !lv.labId) say(`level ${lv.id}: a discover level needs a labId`);
+    if (lv.labId && !labIds.has(lv.labId)) say(`level ${lv.id}: unknown lab ${lv.labId}`);
   });
+
+  const coverable = new Set([...conceptIds, ...pack.ladder.map((l) => l.id), ...labIds, ...storyIds]);
+  for (const s of pack.syllabus) {
+    for (const id of s.covers) if (!coverable.has(id)) say(`syllabus "${s.line}": covers unknown id ${id}`);
+  }
 
   return errors;
 }

@@ -1,3 +1,4 @@
+import { LabSpecSchema } from '@centum/lab';
 import { SUBJECT_IDS } from '@centum/progress-store';
 import { z } from 'zod';
 import { checkRules } from './rules';
@@ -30,6 +31,15 @@ const graph = z.strictObject({
   gridStep: z.tuple([z.number().positive(), z.number().positive()]).optional(),
 });
 
+const circuit = z.strictObject({
+  type: z.literal('circuit'),
+  scene: text,
+  params: z.record(z.string(), z.number().finite()),
+  labels: z.record(z.string(), text),
+  ariaSummary: text,
+});
+const figure = z.discriminatedUnion('type', [graph, circuit]);
+
 const error = <T extends z.ZodType>(value: T) =>
   z.strictObject({ value, mistake: text, why: text, misconceptionId: text, key: z.literal(true).optional() });
 
@@ -43,7 +53,7 @@ const base = {
   exams: z.array(exam).min(1),
   marks: z.number().positive(),
   prompt: text,
-  figure: graph.optional(),
+  figure: figure.optional(),
   conventions: z.array(z.string()),
   hints: z.array(text),
   working: z.array(z.strictObject({ title: text, text })),
@@ -89,7 +99,14 @@ const lessonBlock = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('example'), title: text, md: text }),
   z.strictObject({ type: z.literal('steps'), title: text, steps: z.array(z.strictObject({ title: text, md: text })).min(1) }),
   z.strictObject({ type: z.literal('table'), caption: z.string().optional(), head: z.array(z.string()).min(1), rows: z.array(z.array(z.string())).min(1) }),
-  z.strictObject({ type: z.literal('figure'), figure: graph }),
+  z.strictObject({ type: z.literal('figure'), figure }),
+  z.strictObject({ type: z.literal('lab'), labId: text, mode: text.optional() }),
+  z.strictObject({
+    type: z.literal('storyboard'),
+    id: text,
+    title: text,
+    steps: z.array(z.strictObject({ md: text, changed: z.array(text), marks: z.number().positive().optional() })).min(1),
+  }),
   z.strictObject({ type: z.literal('check'), question: questionSchema }),
   z.strictObject({ type: z.literal('why'), md: text }),
   z.strictObject({ type: z.literal('exam'), md: text }),
@@ -97,7 +114,7 @@ const lessonBlock = z.discriminatedUnion('type', [
 
 const level = z.strictObject({
   id: text,
-  kind: z.enum(['lesson', 'cards', 'recognition', 'easy', 'guided', 'medium', 'complex', 'board', 'entrance', 'mixed', 'challenge', 'lookback', 'checkpoint']),
+  kind: z.enum(['discover', 'lesson', 'cards', 'recognition', 'easy', 'guided', 'medium', 'complex', 'board', 'entrance', 'mixed', 'challenge', 'lookback', 'checkpoint']),
   title: text,
   count: z.number().int().nonnegative(),
   passMark: z.number(),
@@ -111,6 +128,8 @@ const level = z.strictObject({
   }),
   hintsOpen: z.boolean().optional(),
   timerSeconds: z.number().positive().optional(),
+  labId: text.optional(),
+  optional: z.literal(true).optional(),
 });
 
 export const chapterPackSchema = z.strictObject({
@@ -151,6 +170,14 @@ export const chapterPackSchema = z.strictObject({
   handwritten: z.array(questionSchema),
   ladder: z.array(level),
   glossary: z.array(z.strictObject({ term: text, definition: text })),
+  labs: z.array(LabSpecSchema),
+  quickSheet: z.strictObject({
+    formulas: z.array(z.strictObject({ id: text, name: text, tex: text, symbols: text, validity: text, why: text })),
+    derivations: z.array(z.strictObject({ title: text, storyboardId: text })),
+    diagrams: z.array(z.strictObject({ title: text, labels: z.array(text).min(1) })),
+    traps: z.array(text),
+  }),
+  syllabus: z.array(z.strictObject({ line: text, exams: z.array(exam).min(1), covers: z.array(text).min(1) })),
 });
 
 /** Shape first, then the cross-field rules. Every problem is listed, so an author can fix them in one pass. */

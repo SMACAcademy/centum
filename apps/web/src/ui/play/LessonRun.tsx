@@ -85,7 +85,11 @@ function Block({ block }: { block: LessonBlock }) {
         </div>
       );
     case 'figure':
-      return <GraphFigure figure={block.figure} />;
+      return block.figure.type === 'graph' ? <GraphFigure figure={block.figure} /> : null;
+    case 'lab':
+    case 'storyboard':
+      // Drawn from Phase 1C Tasks 6 and 7 on.
+      return null;
     case 'check':
       return <CheckBlock block={block} />;
     case 'why':

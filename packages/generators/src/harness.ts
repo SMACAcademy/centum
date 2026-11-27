@@ -102,7 +102,8 @@ export function visibleStrings(q: Question): string[] {
   if (q.kind === 'numeric') out.push(q.display, ...q.errors.flatMap((e) => [e.mistake, e.why]));
   if (q.kind === 'order') out.push(...q.items.map((i) => i.text), ...q.errors.flatMap((e) => [e.mistake, e.why]));
   if (q.kind === 'long') out.push(...q.model.map((m) => m.text));
-  if (q.figure) out.push(q.figure.xLabel, q.figure.yLabel, q.figure.ariaSummary, ...q.figure.series.map((s) => s.label));
+  if (q.figure?.type === 'graph') out.push(q.figure.xLabel, q.figure.yLabel, q.figure.ariaSummary, ...q.figure.series.map((s) => s.label));
+  if (q.figure?.type === 'circuit') out.push(q.figure.ariaSummary, ...Object.values(q.figure.labels));
   return out;
 }
 

@@ -6,3 +6,4 @@ export * from "./trace";
 export * from "./session";
 export * from "./conditions";
 export * from "./prediction";
+export * from "./spec";

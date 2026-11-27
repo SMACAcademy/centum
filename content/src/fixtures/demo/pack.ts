@@ -219,4 +219,12 @@ export const pack: ChapterPack = {
     { id: `${CH}.L05`, kind: 'challenge', title: 'Challenge', count: 3, passMark: 0.6, timerSeconds: 20, source: { templateIds: ['phy12-99.speed-numeric'] } },
   ],
   glossary: [{ term: 'Speed', definition: 'Distance covered per unit time.' }],
+  labs: [],
+  quickSheet: {
+    formulas: [{ id: 'speed', name: 'Steady speed', tex: 'v = \\dfrac{d}{t}', symbols: '$v$ speed, $d$ distance, $t$ time', validity: 'Steady speed only.', why: 'Equal distances in equal times.' }],
+    derivations: [],
+    diagrams: [],
+    traps: ['Averaging two speeds instead of dividing total distance by total time.'],
+  },
+  syllabus: [{ line: 'Speed and average speed', exams: ['cbse11'], covers: ['speed', 'average'] }],
 };
