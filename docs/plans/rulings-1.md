@@ -83,6 +83,16 @@ reason. Rulings that become general are copied into the house rules.
   the same copper data; they now use other areas and currents with the same answers.
 - **Reason.** ADR 0005 and house rule 14: no reuse of the book's examples or exercises.
 
+## R1-09 Rounding boundaries hidden by float noise
+
+- **Point.** House rule 4: a generator rejects a seed whose answer sits exactly on a rounding boundary. The probes
+  found `mobility` printing 2.4 V across 20 m with a drift of 1.5 × 10⁻⁴ m s⁻¹ and showing 1.3 × 10⁻³: the true
+  value is 1.25 × 10⁻³, which the book's parity rule rounds to 1.2 × 10⁻³. The kit computed 0.0012500000000000002,
+  so its boundary test missed it.
+- **Decision.** The kit tests the boundary on the value rounded to 12 significant figures. That removes such seeds
+  from `drift-speed` and `temp-resistance` (now v2) and from `mobility` and `wire-resistance` (already v2 here).
+- **Reason.** The learner works from the printed numbers, not from the float.
+
 ## R1-08 Misconception tags
 
 - **Point.** Hand-written item 8 tagged "changed one arm" with `balance-needs-emf`.

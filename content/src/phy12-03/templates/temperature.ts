@@ -12,7 +12,7 @@ export const tempResistance: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const aMant = rng.pick([2.0, 3.0, 4.0, 5.0]);
