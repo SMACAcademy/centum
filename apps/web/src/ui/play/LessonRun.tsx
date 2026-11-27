@@ -4,7 +4,7 @@ import type { ChapterPack, LessonBlock, Response } from '@centum/content-schema'
 import { mark } from '@centum/play';
 import { eventsForReading } from '@centum/play';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useStore } from '@/state/StoreProvider';
 import { Button } from '@/ui/primitives/Button';
 import { GraphFigure } from '@/ui/rich/GraphFigure';
@@ -120,6 +120,8 @@ export function LessonRun({ pack, levelId }: { pack: ChapterPack; levelId: strin
   const steps = pack.lessons.flatMap((l) => l.blocks.map((block) => ({ concept: pack.concepts.find((c) => c.id === l.conceptId)?.title ?? '', block })));
   const [at, setAt] = useState(0);
   const [done, setDone] = useState(false);
+  // One write at a time: a double click must not award the level twice (review).
+  const saving = useRef(false);
   const step = steps[at];
 
   if (done) {
@@ -167,7 +169,11 @@ export function LessonRun({ pack, levelId }: { pack: ChapterPack; levelId: strin
           <Button
             variant="primary"
             onClick={async () => {
-              if (mine && active && (await write(eventsForReading(levelId, pack.chapter.id, active.id, Date.now(), Boolean(progress?.levels[levelId]?.passed))))) setDone(true);
+              if (saving.current || !mine || !active) return;
+              saving.current = true;
+              const ok = await write(eventsForReading(levelId, pack.chapter.id, active.id, Date.now(), Boolean(progress?.levels[levelId]?.passed)));
+              if (ok) setDone(true);
+              else saving.current = false;
             }}
           >
             Finish lesson

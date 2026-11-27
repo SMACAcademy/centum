@@ -5,7 +5,7 @@ import { dueCards, nextReview } from '@centum/learning';
 import { advanceCards, eventsForCardReview, eventsForReading, startCardsRun } from '@centum/play';
 import type { CardGrade } from '@centum/progress-store';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useStore } from '@/state/StoreProvider';
 import { Button } from '@/ui/primitives/Button';
 import { RichText } from '@/ui/rich/RichText';
@@ -35,16 +35,27 @@ export function CardsRun({ pack, levelId }: { pack: ChapterPack; levelId: string
   });
   const [flipped, setFlipped] = useState(false);
   const [finished, setFinished] = useState(false);
+  // One grade at a time: a double click must not grade twice or award the level twice (review).
+  const saving = useRef(false);
   const card = pack.cards.find((c) => c.id === run.queue[0]);
 
   const grade = async (g: CardGrade) => {
-    if (!mine || !active || !card) return;
-    const state = nextReview(progress?.cards[card.id], g, Date.now());
-    if (!(await write(eventsForCardReview(card.id, pack.chapter.id, g, state, active.id, Date.now())))) return;
+    if (saving.current || !mine || !active || !card) return;
+    saving.current = true;
+    try {
+      await gradeOnce(g, active.id, card.id);
+    } finally {
+      saving.current = false;
+    }
+  };
+
+  const gradeOnce = async (g: CardGrade, learnerId: string, cardId: string) => {
+    const state = nextReview(progress?.cards[cardId], g, Date.now());
+    if (!(await write(eventsForCardReview(cardId, pack.chapter.id, g, state, learnerId, Date.now())))) return;
     const next = advanceCards(run, g);
     setRun(next);
     setFlipped(false);
-    if (next.done && (await write(eventsForReading(levelId, pack.chapter.id, active.id, Date.now(), Boolean(progress?.levels[levelId]?.passed))))) setFinished(true);
+    if (next.done && (await write(eventsForReading(levelId, pack.chapter.id, learnerId, Date.now(), Boolean(progress?.levels[levelId]?.passed))))) setFinished(true);
   };
 
   if (finished || !card) {
