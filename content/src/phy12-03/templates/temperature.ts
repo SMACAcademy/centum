@@ -96,17 +96,18 @@ export const tempFindT: Template<NumericQuestion> = {
   difficulty: 'complex',
   learningStage: 'board',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 3,
   generate(rng) {
     const R0 = rng.pick([20, 40, 50, 80]);
     const aMant = rng.pick([2.0, 4.0, 5.0]);
     const alpha = aMant * 1e-3;
-    const dT = rng.pick([50, 75, 100, 150, 200]);
+    // A motor coil of a pure metal, run hot: rises of up to 150 °C (rulings-1 R1-05).
+    const dT = rng.pick([50, 75, 100, 150]);
     const R = Number(n(R0 * (1 + alpha * dT), 2));
     const T = 20 + (R / R0 - 1) / alpha;
     return numeric({
-      prompt: `The heating element of an oven has a resistance of ${R0} Ω at 20 °C and a temperature coefficient of $${aMant.toFixed(1)}\\times10^{-3}$ per °C. At its working temperature the resistance is ${n(R, 2)} Ω. Find the working temperature.`,
+      prompt: `The coil of an electric motor has a resistance of ${R0} Ω at 20 °C. Its metal has a temperature coefficient of resistance of $${aMant.toFixed(1)}\\times10^{-3}$ per °C. After a long run the coil’s resistance is ${n(R, 2)} Ω. Find the temperature of the coil.`,
       hints: ['R = R₀[1 + α(T − T₀)]: solve for T − T₀ first.', 'Then add the reference temperature, 20 °C.'],
       working: [
         { title: 'Rise', text: `$T - 20 = \\dfrac{R/R_0 - 1}{\\alpha} = \\dfrac{${n(R, 2)}/${R0} - 1}{${aMant.toFixed(1)}\\times10^{-3}} = ${dT}$` },
