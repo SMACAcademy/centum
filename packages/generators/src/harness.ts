@@ -1,4 +1,4 @@
-import type { Question } from '@centum/content-schema';
+import { parseRich, type Question } from '@centum/content-schema';
 import { isRoundingBoundary, parseNumber } from '@centum/units';
 import { SeedRejectedError, buildQuestion, type Template } from './api';
 import { HARNESS_DEFAULTS, type HarnessOptions } from './config';
@@ -87,10 +87,14 @@ export function visibleStrings(q: Question): string[] {
 
 function checkText(q: Question, denylist: string[], maxPrompt: number, add: (rule: string, detail: string) => void) {
   for (const s of visibleStrings(q)) {
+    // Prose rules skip $…$ maths: TeX legitimately has nested braces and spacing; leaks are checked everywhere.
+    const prose = parseRich(s)
+      .map((seg) => (seg.t === 'text' || seg.t === 'bold' ? seg.v : ' '))
+      .join('');
     if (LEAK.test(s)) add('text:leak', s);
-    if (s.includes('{{') || s.includes('}}')) add('text:placeholder', s);
+    if (prose.includes('{{') || prose.includes('}}')) add('text:placeholder', s);
     if (/\bTODO\b/.test(s)) add('text:todo', s);
-    if (/ {2}/.test(s)) add('text:double-space', s);
+    if (/ {2}/.test(prose)) add('text:double-space', s);
     if (s !== s.trim()) add('text:edge-space', s);
     if (PRONOUN.test(s)) add('text:pronoun', s);
     for (const term of denylist) if (term && s.toLowerCase().includes(term.toLowerCase())) add('text:denylist', `contains a denylisted term`);

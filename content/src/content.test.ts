@@ -1,0 +1,58 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { PACK_RULES, validatePack } from '@centum/content-schema';
+import { runHarness } from '@centum/generators';
+import { describe, expect, it } from 'vitest';
+import { FIXTURE_CHAPTERS, FIXTURE_RULES } from './fixtures';
+import { templateHashes } from './hash';
+import { CHAPTERS } from './registry';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const pins = JSON.parse(readFileSync(join(here, '..', 'content-hash.json'), 'utf8')) as Record<string, string>;
+
+describe('content', () => {
+  it('the production registry is empty in Phase 1B', () => {
+    expect(CHAPTERS).toHaveLength(0);
+  });
+
+  it.each(FIXTURE_CHAPTERS.map((c) => [c.id, c] as const))('fixture %s validates with relaxed rules', async (_id, entry) => {
+    const { pack } = await entry.load();
+    const result = validatePack(pack, FIXTURE_RULES);
+    expect(result.ok ? [] : result.errors).toEqual([]);
+    expect(FIXTURE_RULES.minConcepts).toBeLessThan(PACK_RULES.minConcepts);
+  });
+
+  it.each(FIXTURE_CHAPTERS.map((c) => [c.id, c] as const))('fixture %s templates pass the harness at 300 seeds', async (_id, entry) => {
+    const { templates } = await entry.load();
+    expect(runHarness(templates, { seeds: 300 }).issues).toEqual([]);
+  });
+
+  it.each(FIXTURE_CHAPTERS.map((c) => [c.id, c] as const))('fixture %s ladder template ids and hand-written ids resolve', async (_id, entry) => {
+    const { pack, templates } = await entry.load();
+    const templateIds = new Set(templates.map((t) => t.id));
+    const hwIds = new Set(pack.handwritten.map((q) => q.id));
+    for (const level of pack.ladder) {
+      for (const id of level.source.templateIds ?? []) expect(templateIds.has(id), `${level.id} → ${id}`).toBe(true);
+      for (const id of level.source.handwrittenIds ?? []) expect(hwIds.has(id), `${level.id} → ${id}`).toBe(true);
+    }
+  });
+
+  it('fixture packs carry the centum-fixture marker that the production leak guard looks for', async () => {
+    for (const entry of FIXTURE_CHAPTERS) expect(JSON.stringify((await entry.load()).pack)).toContain('centum-fixture');
+  });
+
+  it('released templates still match their pinned hash', async () => {
+    const all = [...CHAPTERS, ...FIXTURE_CHAPTERS];
+    const current = await templateHashes(all);
+    expect(Object.keys(pins).length, 'run pnpm content:hash to create the pins').toBeGreaterThan(0);
+    for (const [key, hash] of Object.entries(pins)) {
+      if (key in current) expect(current[key], `content changed for ${key}; bump version and run content:hash`).toBe(hash);
+      else {
+        const [id, version] = key.split('@');
+        const newer = Object.keys(current).some((k) => k.startsWith(`${id}@`) && Number(k.split('@')[1]) > Number(version));
+        expect(newer, `${key} disappeared without a higher version`).toBe(true);
+      }
+    }
+  });
+});

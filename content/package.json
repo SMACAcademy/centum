@@ -1,0 +1,15 @@
+{
+  "name": "@centum/content",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/registry.ts",
+    "./fixtures": "./src/fixtures/index.ts"
+  },
+  "scripts": { "typecheck": "tsc -p . --noEmit" },
+  "dependencies": {
+    "@centum/content-schema": "workspace:*",
+    "@centum/generators": "workspace:*"
+  }
+}

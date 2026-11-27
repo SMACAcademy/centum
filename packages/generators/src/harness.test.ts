@@ -176,3 +176,15 @@ describe('runHarness', () => {
     expect(rules(t)).toContain('figure-aria');
   });
 });
+
+describe('runHarness and maths', () => {
+  it('nested TeX braces inside $…$ are not placeholders, but {{name}} in prose is', () => {
+    const tex = speed((b) => ({ ...b, working: [{ title: 'Substitute', text: String.raw`$v = \dfrac{100\,\text{m}}{5\,\text{s}}$` }] }));
+    expect(rules(tex)).not.toContain('text:placeholder');
+    expect(rules(speed((b) => ({ ...b, explanation: 'Use {{d}} here.' })))).toContain('text:placeholder');
+  });
+
+  it('NaN inside maths is still a leak', () => {
+    expect(rules(speed((b) => ({ ...b, working: [{ title: 'Answer', text: '$v = NaN$' }] })))).toContain('text:leak');
+  });
+});

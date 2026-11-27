@@ -48,3 +48,6 @@ desktop.ini
 
 # Generated at build time
 apps/web/public/version.json
+
+# Examiner reports (generated)
+docs/reports/

@@ -1,0 +1,28 @@
+// Validates every chapter pack (full rules for real chapters, relaxed for fixtures) and runs the harness on every
+// template at 300 seeds. Prints each issue and exits 1 if there are any. Usage: pnpm content:check
+import { validatePack } from '@centum/content-schema';
+import { runHarness } from '@centum/generators';
+import { FIXTURE_CHAPTERS, FIXTURE_RULES } from '../content/src/fixtures';
+import { CHAPTERS, type ChapterEntry } from '../content/src/registry';
+
+let problems = 0;
+async function check(entries: ChapterEntry[], relaxed: boolean) {
+  for (const entry of entries) {
+    const { pack, templates } = await entry.load();
+    const result = relaxed ? validatePack(pack, FIXTURE_RULES) : validatePack(pack);
+    if (!result.ok) {
+      for (const e of result.errors) {
+        problems++;
+        console.error(`${entry.id}: ${e}`);
+      }
+    }
+    for (const issue of runHarness(templates, { seeds: 300 }).issues) {
+      problems++;
+      console.error(`${issue.templateId} seed ${issue.seed}: ${issue.rule}: ${issue.detail}`);
+    }
+  }
+}
+await check(CHAPTERS, false);
+await check(FIXTURE_CHAPTERS, true);
+console.log(`content:check ${CHAPTERS.length} chapters, ${FIXTURE_CHAPTERS.length} fixtures, ${problems} issues`);
+process.exit(problems > 0 ? 1 : 0);
