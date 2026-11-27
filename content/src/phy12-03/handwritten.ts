@@ -181,7 +181,7 @@ export const handwritten: Question[] = [
       { id: 'd', text: 'Drift speed is the same as the speed of light' },
     ],
     answer: 'a',
-    hints: ['Do the electrons at the lamp have to wait for electrons from the switch?'],
+    hints: ['Must an electron travel all the way from the switch before the filament glows?'],
     working: [{ title: 'Reason', text: 'The field travels round the circuit very fast; every free electron, including those in the filament, starts drifting at once.' }],
     explanation: 'The signal is fast; the drift is slow.',
     errors: [
@@ -372,9 +372,9 @@ export const handwritten: Question[] = [
     ],
   }),
   long(24, 'drift', 'complex', {
-    prompt: '(a) Show that the resistivity of a metal is ρ = m/(ne²τ). (2) (b) Use this to explain why the resistivity of a metal rises with temperature while that of a semiconductor falls. (2) (c) A copper wire of cross-section 2.0 × 10⁻⁶ m² carries 3.4 A. Taking n = 8.5 × 10²⁸ m⁻³ and e = 1.6 × 10⁻¹⁹ C, find the drift speed of its electrons. (1) (5 marks)',
+    prompt: '(a) Show that the resistivity of a metal is ρ = m/(ne²τ). (2) (b) Use this to explain why the resistivity of a metal rises with temperature while that of a semiconductor falls. (2) (c) A copper wire of cross-section 4.0 × 10⁻⁶ m² carries 6.8 A. Taking n = 8.5 × 10²⁸ m⁻³ and e = 1.6 × 10⁻¹⁹ C, find the drift speed of its electrons. (1) (5 marks)',
     hints: ['(a) Start from v_d = eEτ/m and I = neAv_d.', '(b) Ask which of n and τ changes in each material.', '(c) v_d = I/(neA).'],
-    working: [{ title: 'Numerical', text: '$v_d = \\dfrac{3.4}{8.5\\times10^{28}\\times1.6\\times10^{-19}\\times2.0\\times10^{-6}} = 1.25\\times10^{-4}\\,\\text{m s}^{-1}$' }],
+    working: [{ title: 'Numerical', text: '$v_d = \\dfrac{6.8}{8.5\\times10^{28}\\times1.6\\times10^{-19}\\times4.0\\times10^{-6}} = 1.25\\times10^{-4}\\,\\text{m s}^{-1}$' }],
     explanation: 'Part (b) earns its marks only when it names the quantity that changes.',
     model: [
       { text: '(a) Drift velocity $v_d = \\dfrac{eE\\tau}{m}$.', marks: 0.5 },
