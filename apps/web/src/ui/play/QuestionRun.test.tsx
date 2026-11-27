@@ -78,8 +78,20 @@ describe('QuestionRun', () => {
     show(planWith(mcq));
     await screen.findByRole('radio', { name: /the speed/i });
     await store.deleteLearner(learnerId);
-    fireEvent.click(screen.getByRole('radio', { name: /the speed/i }));
-    fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
+    // The run stops at once, so nothing can be written for a profile that no longer exists.
     expect(await screen.findByText(/this profile was removed in another tab/i)).toBeTruthy();
+    expect(screen.queryByRole('radio', { name: /the speed/i })).toBeNull();
+  });
+
+  it('stops writing when another tab switches to a different profile', async () => {
+    const mcq = pack.handwritten.find((q) => q.id === 'hw:phy12-99:04')!;
+    show(planWith(mcq));
+    await screen.findByRole('radio', { name: /the speed/i });
+    const ravi = await store.createLearner({ nickname: 'Ravi', classLevel: 'XII', subject: 'physics', target: 'board', dailyGoalXp: 50, avatar: 1 });
+    await store.setSettings({ activeLearnerId: ravi.id });
+    expect(await screen.findByText(/the profile changed in another tab/i)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /check answer/i })).toBeNull();
+    expect((await store.eventsFor(ravi.id)).filter((e) => e.type === 'attempt')).toHaveLength(0);
+    expect((await store.eventsFor(learnerId)).filter((e) => e.type === 'attempt')).toHaveLength(0);
   });
 });

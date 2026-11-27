@@ -5,7 +5,7 @@ import { dueCards, nextReview } from '@centum/learning';
 import { advanceCards, eventsForCardReview, eventsForReading, startCardsRun } from '@centum/play';
 import type { CardGrade } from '@centum/progress-store';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useStore } from '@/state/StoreProvider';
 import { Button } from '@/ui/primitives/Button';
 import { RichText } from '@/ui/rich/RichText';
@@ -23,6 +23,12 @@ const GRADES: [CardGrade, string][] = [
  */
 export function CardsRun({ pack, levelId }: { pack: ChapterPack; levelId: string }) {
   const { active, progress, write } = useStore();
+  // The run belongs to the profile it started with (review I3).
+  const [owner, setOwner] = useState(() => active?.id ?? null);
+  useEffect(() => {
+    if (owner === null && active) setOwner(active.id);
+  }, [owner, active]);
+  const mine = active !== null && active.id === owner;
   const [run, setRun] = useState(() => {
     const ids = dueCards(progress?.cards ?? {}, pack.cards.map((c) => c.id), Date.now());
     return startCardsRun(ids.length > 0 ? ids : pack.cards.map((c) => c.id));
@@ -32,7 +38,7 @@ export function CardsRun({ pack, levelId }: { pack: ChapterPack; levelId: string
   const card = pack.cards.find((c) => c.id === run.queue[0]);
 
   const grade = async (g: CardGrade) => {
-    if (!active || !card) return;
+    if (!mine || !active || !card) return;
     const state = nextReview(progress?.cards[card.id], g, Date.now());
     if (!(await write(eventsForCardReview(card.id, pack.chapter.id, g, state, active.id, Date.now())))) return;
     const next = advanceCards(run, g);

@@ -4,7 +4,7 @@ import type { ChapterPack, LessonBlock, Response } from '@centum/content-schema'
 import { mark } from '@centum/play';
 import { eventsForReading } from '@centum/play';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useStore } from '@/state/StoreProvider';
 import { Button } from '@/ui/primitives/Button';
 import { GraphFigure } from '@/ui/rich/GraphFigure';
@@ -111,6 +111,12 @@ function Block({ block }: { block: LessonBlock }) {
  */
 export function LessonRun({ pack, levelId }: { pack: ChapterPack; levelId: string }) {
   const { active, progress, write } = useStore();
+  // The run belongs to the profile it started with (review I3).
+  const [owner, setOwner] = useState(() => active?.id ?? null);
+  useEffect(() => {
+    if (owner === null && active) setOwner(active.id);
+  }, [owner, active]);
+  const mine = active !== null && active.id === owner;
   const steps = pack.lessons.flatMap((l) => l.blocks.map((block) => ({ concept: pack.concepts.find((c) => c.id === l.conceptId)?.title ?? '', block })));
   const [at, setAt] = useState(0);
   const [done, setDone] = useState(false);
@@ -161,7 +167,7 @@ export function LessonRun({ pack, levelId }: { pack: ChapterPack; levelId: strin
           <Button
             variant="primary"
             onClick={async () => {
-              if (active && (await write(eventsForReading(levelId, pack.chapter.id, active.id, Date.now(), Boolean(progress?.levels[levelId]?.passed))))) setDone(true);
+              if (mine && active && (await write(eventsForReading(levelId, pack.chapter.id, active.id, Date.now(), Boolean(progress?.levels[levelId]?.passed))))) setDone(true);
             }}
           >
             Finish lesson

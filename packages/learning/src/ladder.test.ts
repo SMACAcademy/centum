@@ -73,7 +73,7 @@ describe('recommendNext', () => {
     mistakesCorrected: 0,
   });
   const chapters = () => [{ id: 'phy12-99', ladder: pack.ladder }];
-  const mistake = (q: string) => ({ questionId: q, chapterId: 'phy12-99', conceptId: 'speed', firstAt: 0, lastAt: 0, sessionId: 's', response: null, result: { correct: false, score: 0, maxScore: 1 }, open: true });
+  const mistake = (q: string) => ({ key: q, questionId: q, templateId: null, chapterId: 'phy12-99', conceptId: 'speed', firstAt: 0, lastAt: 0, sessionId: 's', response: null, result: { correct: false, score: 0, maxScore: 1 }, open: true });
 
   it('an open session beats everything', () => {
     const p = { ...empty(), openSession: { sessionId: 's', levelId: 'phy12-99.L03', questionIds: [], answered: 1 }, mistakes: [mistake('a'), mistake('b'), mistake('c')] };

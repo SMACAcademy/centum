@@ -5,7 +5,7 @@ import { buildQuestion, type Template } from '@centum/generators';
 import { fixesMistake, type SessionPlan } from '@centum/learning';
 import { createSession, eventsForAttempt, eventsForCompletion, reduce, summary, type SessionAction, type SessionAttempt, type SessionState } from '@centum/play';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useStore } from '@/state/StoreProvider';
+import { REMOVED_ELSEWHERE, useStore } from '@/state/StoreProvider';
 import { Button } from '@/ui/primitives/Button';
 import { AnswerInput, initialResponse } from './AnswerInput';
 import { Countdown } from './Countdown';
@@ -38,6 +38,12 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
   const [draft, setDraft] = useState<Response | null>(() => (q ? initialResponse(q) : null));
   const [revealed, setRevealed] = useState(false);
   const [similarDraft, setSimilarDraft] = useState<Response | null>(null);
+  // A run belongs to the profile it started with; if another tab switches profile, nothing more is written (review I3).
+  const [owner, setOwner] = useState(() => active?.id ?? null);
+  useEffect(() => {
+    if (owner === null && active) setOwner(active.id);
+  }, [owner, active]);
+  const switched = owner !== null && active?.id !== owner;
   const written = useRef(resumeAttempts.length);
   const completed = useRef(false);
 
@@ -45,7 +51,7 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
 
   // Write each new attempt exactly once (answers and timeouts alike).
   useEffect(() => {
-    if (!active) return;
+    if (!active || active.id !== owner) return;
     while (written.current < s.attempts.length) {
       const i = written.current;
       written.current += 1;
@@ -59,7 +65,7 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
       completed.current = true;
       void write(eventsForCompletion(s, active.id, Boolean(progress?.levels[s.plan.levelId]?.passed), Date.now()));
     }
-  }, [s, active, progress, events, write, practice]);
+  }, [s, active, owner, progress, events, write, practice]);
 
   // The challenge clock ticks, and stops while the tab is hidden (master prompt §7.2).
   const hasTimer = s.timer !== null;
@@ -112,6 +118,15 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
     dispatch({ type: 'try_similar', question: other, now: Date.now() });
   };
 
+  if (switched) {
+    return (
+      <p className="field-error" role="alert">
+        {active
+          ? 'The profile changed in another tab, so this level stopped. Your answers so far are saved to the profile that started it.'
+          : REMOVED_ELSEWHERE}
+      </p>
+    );
+  }
   return (
     <section className="question-run" aria-label={`Question ${s.index + 1} of ${s.plan.questions.length}`}>
       {notice && (
