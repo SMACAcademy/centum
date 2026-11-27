@@ -64,7 +64,7 @@ export const pack: ChapterPack = {
         { type: 'why', md: 'A straight distance–time line means equal distances in equal times, so its slope is the speed.' },
         {
           type: 'text',
-          md: 'Over several stages the speed is $$v_{\text{average}} = \dfrac{d_1 + d_2 + d_3 + d_4 + d_5 + d_6}{t_1 + t_2 + t_3 + t_4 + t_5 + t_6} = \dfrac{120\,\text{m} + 240\,\text{m} + 360\,\text{m} + 480\,\text{m} + 600\,\text{m} + 720\,\text{m}}{12\,\text{s} + 24\,\text{s} + 36\,\text{s} + 48\,\text{s} + 60\,\text{s} + 72\,\text{s}}$$',
+          md: 'Over several stages the speed is $$v_{\\text{average}} = \\dfrac{d_1 + d_2 + d_3 + d_4 + d_5 + d_6}{t_1 + t_2 + t_3 + t_4 + t_5 + t_6} = \\dfrac{120\\,\\text{m} + 240\\,\\text{m} + 360\\,\\text{m} + 480\\,\\text{m} + 600\\,\\text{m} + 720\\,\\text{m}}{12\\,\\text{s} + 24\\,\\text{s} + 36\\,\\text{s} + 48\\,\\text{s} + 60\\,\\text{s} + 72\\,\\text{s}}$$',
         },
         {
           type: 'table',
@@ -195,10 +195,10 @@ export const pack: ChapterPack = {
       marks: 1,
       prompt: 'Which expression gives the average speed over two stages?',
       options: [
-        { id: 'a', text: '$\dfrac{d_{\text{first stage}} + d_{\text{second stage}}}{t_{\text{first stage}} + t_{\text{second stage}}}$ (total distance over total time)' },
-        { id: 'b', text: '$\dfrac{1}{2}\left(\dfrac{d_{\text{first stage}}}{t_{\text{first stage}}} + \dfrac{d_{\text{second stage}}}{t_{\text{second stage}}}\right)$ (mean of the two speeds)' },
-        { id: 'c', text: '$\dfrac{t_{\text{first stage}} + t_{\text{second stage}}}{d_{\text{first stage}} + d_{\text{second stage}}}$ (total time over total distance)' },
-        { id: 'd', text: '$\left(d_{\text{first stage}} + d_{\text{second stage}}\right) \times \left(t_{\text{first stage}} + t_{\text{second stage}}\right)$ (distance times time)' },
+        { id: 'a', text: '$\\dfrac{d_{\\text{first stage}} + d_{\\text{second stage}}}{t_{\\text{first stage}} + t_{\\text{second stage}}}$ (total distance over total time)' },
+        { id: 'b', text: '$\\dfrac{1}{2}\\left(\\dfrac{d_{\\text{first stage}}}{t_{\\text{first stage}}} + \\dfrac{d_{\\text{second stage}}}{t_{\\text{second stage}}}\\right)$ (mean of the two speeds)' },
+        { id: 'c', text: '$\\dfrac{t_{\\text{first stage}} + t_{\\text{second stage}}}{d_{\\text{first stage}} + d_{\\text{second stage}}}$ (total time over total distance)' },
+        { id: 'd', text: '$\\left(d_{\\text{first stage}} + d_{\\text{second stage}}\\right) \\times \\left(t_{\\text{first stage}} + t_{\\text{second stage}}\\right)$ (distance times time)' },
       ],
       answer: 'a',
       conventions: [],

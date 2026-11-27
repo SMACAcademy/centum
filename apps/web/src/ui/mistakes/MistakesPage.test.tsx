@@ -99,7 +99,7 @@ describe('MistakesPage review fixes', () => {
     fireEvent.click(review);
     fireEvent.click(await screen.findByRole('radio', { name: /the speed/i }));
     fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
-    expect(await screen.findByText(/^correct$/i)).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: /^correct$/i })).toBeTruthy();
     await waitFor(async () => expect((await store.eventsFor(learnerId)).filter((e) => e.type === 'attempt')).toHaveLength(2));
     fireEvent.click(screen.getByRole('button', { name: /see result/i }));
     expect(await screen.findByRole('heading', { name: /review done/i })).toBeTruthy();

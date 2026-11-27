@@ -25,7 +25,8 @@ describe('planSession', () => {
   it('puts hand-written questions first, then generated ones', () => {
     const plan = planSession(pack, templates, level(3), 'L', 1);
     const kinds = plan.questions.map((q) => (q.id.startsWith('hw:') ? 'hw' : 'gen'));
-    expect(kinds).toEqual(['hw', 'hw', 'gen', 'gen']);
+    // L03 lists three hand-written questions and draws one generated question to make four.
+    expect(kinds).toEqual(['hw', 'hw', 'hw', 'gen']);
   });
 
   it('gives no questions for lesson and cards levels, and opens hints on guided levels', () => {

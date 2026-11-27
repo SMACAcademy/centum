@@ -94,4 +94,16 @@ describe('QuestionRun', () => {
     expect((await store.eventsFor(ravi.id)).filter((e) => e.type === 'attempt')).toHaveLength(0);
     expect((await store.eventsFor(learnerId)).filter((e) => e.type === 'attempt')).toHaveLength(0);
   });
+
+  it('moves focus to the verdict after answering and to the next question after Next, and announces the verdict', async () => {
+    const q1 = pack.handwritten.find((q) => q.id === 'hw:phy12-99:04')!;
+    const q2 = buildQuestion(numericTemplate(), 5).question;
+    show({ ...planWith(q1), questions: [q1, q2] });
+    fireEvent.click(await screen.findByRole('radio', { name: /the distance covered/i }));
+    fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
+    await waitFor(() => expect(document.activeElement?.textContent).toMatch(/not quite/i));
+    expect(screen.getByRole('status').textContent).toMatch(/not quite/i);
+    fireEvent.click(screen.getByRole('button', { name: /next question/i }));
+    await waitFor(() => expect(document.activeElement?.classList.contains('question-prompt')).toBe(true));
+  });
 });

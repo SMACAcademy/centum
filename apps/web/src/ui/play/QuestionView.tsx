@@ -31,7 +31,9 @@ export function QuestionView({ question: q }: { question: Question }) {
         </Chip>
         <Chip kind="neutral">{q.difficulty[0]!.toUpperCase() + q.difficulty.slice(1)}</Chip>
       </div>
-      <RichText as="div" className="question-prompt" text={q.prompt} />
+      <div className="question-prompt" tabIndex={-1}>
+        <RichText as="div" text={q.prompt} />
+      </div>
       {q.kind === 'ar' && (
         <div className="ar-pair">
           <p>

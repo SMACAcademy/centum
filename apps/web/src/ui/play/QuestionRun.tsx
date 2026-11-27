@@ -9,7 +9,7 @@ import { REMOVED_ELSEWHERE, useStore } from '@/state/StoreProvider';
 import { Button } from '@/ui/primitives/Button';
 import { AnswerInput, initialResponse } from './AnswerInput';
 import { Countdown } from './Countdown';
-import { Feedback } from './Feedback';
+import { Feedback, verdictText } from './Feedback';
 import { HintPanel } from './HintPanel';
 import { LevelResult } from './LevelResult';
 import { QuestionView } from './QuestionView';
@@ -45,6 +45,7 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
   }, [owner, active]);
   const switched = owner !== null && active?.id !== owner;
   const written = useRef(resumeAttempts.length);
+  const region = useRef<HTMLElement>(null);
   const completed = useRef(false);
 
   const dispatch = useCallback((a: SessionAction) => setS((cur) => reduce(cur, a)), []);
@@ -66,6 +67,19 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
       void write(eventsForCompletion(s, active.id, Boolean(progress?.levels[s.plan.levelId]?.passed), Date.now()));
     }
   }, [s, active, owner, progress, events, write, practice]);
+
+  // Keyboard and screen-reader users keep their place (WCAG 2.4.3, review I9): after an answer focus moves to the
+  // verdict, and after Next to the new question's prompt.
+  const firstQuestion = useRef(true);
+  useEffect(() => {
+    const root = region.current;
+    if (!root) return;
+    if (s.phase === 'feedback') root.querySelector<HTMLElement>('[data-focus="verdict"]')?.focus();
+    else if (s.phase === 'answering') {
+      if (firstQuestion.current) firstQuestion.current = false;
+      else root.querySelector<HTMLElement>('.question-prompt')?.focus();
+    }
+  }, [s.phase, s.index]);
 
   // The challenge clock ticks, and stops while the tab is hidden (master prompt §7.2).
   const hasTimer = s.timer !== null;
@@ -128,7 +142,10 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
     );
   }
   return (
-    <section className="question-run" aria-label={`Question ${s.index + 1} of ${s.plan.questions.length}`}>
+    <section ref={region} className="question-run" aria-label={`Question ${s.index + 1} of ${s.plan.questions.length}`}>
+      <p className="sr-only" role="status" aria-live="polite">
+        {last ? verdictText(last.result) : ''}
+      </p>
       {notice && (
         <p className="field-error" role="alert">
           {notice}
