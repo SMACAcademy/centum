@@ -13,6 +13,8 @@ export interface ChapterEntry {
 
 /**
  * Chapters that ship to students. A chapter is added here only after its independent examiner has signed it off
- * (master prompt §2.3, §10). Empty until Phase 1C adds XII-3 Current Electricity.
+ * (master prompt §2.3, §10). XII-3 was examined in Phase 1C: "sound after corrections" (docs/plans/rulings-1.md).
  */
-export const CHAPTERS: ChapterEntry[] = [];
+export const CHAPTERS: ChapterEntry[] = [
+  { id: 'phy12-03', subject: 'physics', classLevel: 'XII', number: 3, title: 'Current Electricity', load: () => import('./phy12-03') },
+];

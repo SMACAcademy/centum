@@ -116,8 +116,8 @@ describe('real chapter ladders (plan 1C Task 11)', () => {
 });
 
 describe('content', () => {
-  it('the production registry is empty in Phase 1B', () => {
-    expect(CHAPTERS).toHaveLength(0);
+  it('the production registry holds only examined chapters: XII-3 after Phase 1C', () => {
+    expect(CHAPTERS.map((c) => c.id)).toEqual(['phy12-03']);
   });
 
   it.each(FIXTURE_CHAPTERS.map((c) => [c.id, c] as const))('fixture %s validates with relaxed rules', async (_id, entry) => {

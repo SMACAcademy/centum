@@ -26,11 +26,12 @@ function show() {
 }
 
 describe('LearnPage', () => {
-  it('with no chapters shows coming soon and no links', async () => {
+  it('in production lists only the examined chapter, XII-3 Current Electricity, and no test fixture', async () => {
     vi.stubEnv('NEXT_PUBLIC_TEST_MODE', '');
     show();
-    expect(await screen.findByText(/coming soon/i)).toBeTruthy();
-    expect(screen.queryAllByRole('link')).toHaveLength(0);
+    const link = await screen.findByRole('link', { name: /current electricity/i });
+    expect(link.getAttribute('href')).toMatch(/\/learn\/chapter\/?\?id=phy12-03/);
+    expect(screen.queryByRole('link', { name: /demo chapter/i })).toBeNull();
   });
 
   it('in test mode lists the demo chapter with its progress ring', async () => {
