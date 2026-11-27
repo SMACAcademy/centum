@@ -262,6 +262,7 @@ All Phase 1A and 1B Global Constraints still hold:
 
 **Files:**
 - Create: `packages/physics-models/src/{dccircuit,index}.ts`
+- Modify: `packages/facts/src/{constants,constants.test}.ts` (material data)
 - Test: `packages/physics-models/src/{dccircuit,dccircuit.mna}.test.ts`
 
 **Interfaces:**
@@ -535,7 +536,7 @@ All Phase 1A and 1B Global Constraints still hold:
 ### Task 10: Chapter XII-3, part 2: generators
 
 **Files:**
-- Create: `content/src/phy12-03/templates/{current,ohm,drift,temperature,power,cell,combination,kirchhoff,wheatstone}.ts`, plus `templates/index.ts`
+- Create: `content/src/phy12-03/templates/{current,ohm,drift,temperature,power,cell,combination,kirchhoff,wheatstone}.ts`, plus `templates/index.ts` (`metre-bridge` goes in `wheatstone.ts`; `series-parallel` and `mixed-network` in `combination.ts`)
 - Modify: `packages/generators/src/harness.ts` (new rule)
 - Test: `packages/generators/src/harness.test.ts`, `content/src/content.test.ts` (harness 300 seeds per template)
 
@@ -548,7 +549,7 @@ All Phase 1A and 1B Global Constraints still hold:
 - **New harness rule `figure-reveals-answer`:** for a numeric question with a `circuit` figure, no printed
   label may parse (`parseNumber`) to a value within tolerance of the answer **with the same unit**.
 
-**Templates** (at least 34; "E" marks an entrance extra, never used in CBSE levels):
+**Templates** (36; "E" marks an entrance extra, never used in CBSE levels):
 
 | name | kind | difficulty | stage | asks |
 |---|---|---|---|---|
