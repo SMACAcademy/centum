@@ -58,3 +58,6 @@ export async function requestPersistence(): Promise<'granted' | 'denied' | 'unsu
     return 'unsupported';
   }
 }
+
+export { backupFileName, exportBackup, importBackup, sealBackup, validateBackup } from './backup';
+export type { BackupFile, BackupValidation } from './backup';

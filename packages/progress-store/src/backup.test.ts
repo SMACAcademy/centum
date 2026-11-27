@@ -1,0 +1,128 @@
+import { describe, expect, it } from 'vitest';
+import { backupFileName, exportBackup, importBackup, sealBackup, validateBackup, type BackupFile } from './backup';
+import { openStore, type Learner, type Store } from './index';
+
+const input: Omit<Learner, 'id' | 'createdAt'> = {
+  nickname: 'Asha',
+  classLevel: 'XII',
+  subject: 'physics',
+  target: 'board-jee',
+  dailyGoalXp: 50,
+  avatar: 1,
+};
+
+async function storeWith(nickname = 'Asha', sessions = 0): Promise<{ store: Store; learner: Learner }> {
+  const store = await openStore({ forceMemory: true });
+  const learner = await store.createLearner({ ...input, nickname });
+  for (let i = 0; i < sessions; i++) await store.appendEvents([{ type: 'session_started', learnerId: learner.id, at: i + 1, payload: {} }]);
+  return { store, learner };
+}
+
+async function expectRejected(json: unknown, reason: RegExp) {
+  const result = await validateBackup(json);
+  expect(result.ok).toBe(false);
+  if (!result.ok) expect(result.reason).toMatch(reason);
+}
+
+describe('exportBackup and validateBackup', () => {
+  it('export then validate round-trips and preview counts events per learner', async () => {
+    const { store } = await storeWith('Asha', 2);
+    const file = await exportBackup(store);
+    const result = await validateBackup(JSON.parse(JSON.stringify(file)));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.file).toEqual(file);
+    expect(result.preview.learners).toEqual([{ nickname: 'Asha', classLevel: 'XII', events: 3 }]);
+    expect(result.preview.exportedAt).toBe(file.exportedAt);
+  });
+
+  it('accepts the file as text too', async () => {
+    const { store } = await storeWith();
+    const file = await exportBackup(store);
+    expect((await validateBackup(JSON.stringify(file))).ok).toBe(true);
+  });
+
+  it('exportBackup(store, id) contains only that learner and their events', async () => {
+    const { store, learner } = await storeWith('Asha', 1);
+    await store.createLearner({ ...input, nickname: 'Ravi' });
+    const file = await exportBackup(store, learner.id);
+    expect(file.learners.map((l) => l.nickname)).toEqual(['Asha']);
+    expect(file.events.every((e) => e.learnerId === learner.id)).toBe(true);
+    expect(file.events).toHaveLength(2);
+  });
+
+  it('names the file after the learner and the date', async () => {
+    const { store, learner } = await storeWith('Asha K');
+    const one = await exportBackup(store, learner.id);
+    expect(backupFileName(one)).toBe(`centum-backup-asha-k-${one.exportedAt.slice(0, 10)}.json`);
+    await store.createLearner({ ...input, nickname: 'Ravi' });
+    const all = await exportBackup(store);
+    expect(backupFileName(all)).toBe(`centum-backup-all-${all.exportedAt.slice(0, 10)}.json`);
+  });
+});
+
+describe('validateBackup rejects wrong files', () => {
+  it('another app', async () => {
+    await expectRejected({ app: 'foundation-ladder', schemaVersion: 1 }, /not a Centum backup/);
+  });
+
+  it('a PDF or other non-JSON text', async () => {
+    await expectRejected('%PDF-1.7', /not a Centum backup/);
+  });
+
+  it('a newer schema version', async () => {
+    const { store } = await storeWith();
+    const file = await exportBackup(store);
+    await expectRejected({ ...file, schemaVersion: 2 }, /newer version of Centum/);
+  });
+
+  it('a tampered event (checksum mismatch)', async () => {
+    const { store } = await storeWith('Asha', 1);
+    const file = await exportBackup(store);
+    const tampered = structuredClone(file);
+    tampered.events[0]!.at = 999;
+    await expectRejected(tampered, /damaged/);
+  });
+
+  it('a file missing its events', async () => {
+    const { store } = await storeWith();
+    const file: Partial<BackupFile> = { ...(await exportBackup(store)) };
+    delete file.events;
+    await expectRejected(file, /damaged/);
+  });
+
+  it('an event whose learner is not in the file', async () => {
+    const { store } = await storeWith('Asha', 1);
+    const file = await exportBackup(store);
+    const orphaned = await sealBackup({ ...file, events: file.events.map((e) => ({ ...e, learnerId: 'nobody' })) });
+    await expectRejected(orphaned, /damaged/);
+  });
+});
+
+describe('importBackup', () => {
+  it('merge import from a device that shares history adds only new events', async () => {
+    const { store: a, learner } = await storeWith('Asha', 1);
+    const b = await openStore({ forceMemory: true });
+    await importBackup(b, await exportBackup(a), 'replace');
+
+    for (let i = 0; i < 3; i++) await a.appendEvents([{ type: 'session_started', learnerId: learner.id, at: 100 + i, payload: {} }]);
+    const result = await importBackup(b, await exportBackup(a), 'merge');
+    expect(result).toEqual({ learnersAdded: 0, eventsAdded: 3 });
+    expect(await b.eventsFor(learner.id)).toHaveLength(5);
+  });
+
+  it('replace import leaves no learner that was only on this device', async () => {
+    const { store: a } = await storeWith('Asha');
+    const { store: b } = await storeWith('Only here');
+    await importBackup(b, await exportBackup(a), 'replace');
+    expect((await b.listLearners()).map((l) => l.nickname)).toEqual(['Asha']);
+  });
+
+  it('a rejected file changes nothing', async () => {
+    const { store } = await storeWith('Asha', 1);
+    const before = await store.dump();
+    const bad = { ...(await exportBackup(store)), schemaVersion: 2 } as unknown as BackupFile;
+    await expect(importBackup(store, bad, 'replace')).rejects.toThrow(/newer version of Centum/);
+    expect(await store.dump()).toEqual(before);
+  });
+});
