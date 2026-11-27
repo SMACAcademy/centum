@@ -136,6 +136,9 @@ importers:
       '@centum/lab':
         specifier: workspace:*
         version: link:../packages/lab
+      '@centum/learning':
+        specifier: workspace:*
+        version: link:../packages/learning
       '@centum/physics-models':
         specifier: workspace:*
         version: link:../packages/physics-models

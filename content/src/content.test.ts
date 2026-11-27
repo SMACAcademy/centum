@@ -5,6 +5,7 @@ import { PACK_RULES, validatePack } from '@centum/content-schema';
 import { checkLab } from '@centum/lab';
 import { dcCircuitModel } from '@centum/physics-models';
 import { buildQuestion, runHarness } from '@centum/generators';
+import { planSession } from '@centum/learning';
 import { describe, expect, it } from 'vitest';
 import { FIXTURE_CHAPTERS, FIXTURE_RULES } from './fixtures';
 import { coverageGaps } from './coverage';
@@ -74,6 +75,43 @@ describe('phy12-03 generators (plan 1C Task 10)', () => {
   it('entrance extras never carry cbse12', async () => {
     const { templates } = await import('./phy12-03');
     for (const t of templates.filter((x) => x.learningStage === 'entrance')) expect(t.exams, t.id).not.toContain('cbse12');
+  });
+});
+
+describe('real chapter ladders (plan 1C Task 11)', () => {
+  it.each(REAL.map((c) => [c.id, c] as const))('%s: no CBSE level draws a template or question without cbse12', async (_id, entry) => {
+    const { pack, templates } = await entry.load();
+    for (const level of pack.ladder.filter((l) => l.kind !== 'entrance')) {
+      for (let attempt = 1; attempt <= 5; attempt++) {
+        for (const q of planSession(pack, templates, level, 'learner', attempt).questions) expect(q.exams, `${level.id} → ${q.id}`).toContain('cbse12');
+      }
+    }
+  });
+
+  it.each(REAL.map((c) => [c.id, c] as const))('%s: every question level plans a full session for 20 learners', async (_id, entry) => {
+    const { pack, templates } = await entry.load();
+    for (const level of pack.ladder.filter((l) => l.count > 0)) {
+      for (let i = 0; i < 20; i++) expect(planSession(pack, templates, level, `learner-${i}`, 1).questions, `${level.id} learner-${i}`).toHaveLength(level.count);
+    }
+  });
+
+  it('phy12-03 checkpoint passes at 80% and always includes a numeric item and a transfer item (two-loop or cells-parallel)', async () => {
+    const { pack, templates } = await import('./phy12-03');
+    const checkpoint = pack.ladder.find((l) => l.kind === 'checkpoint')!;
+    expect(checkpoint.passMark).toBe(0.8);
+    for (let i = 0; i < 20; i++) {
+      const qs = planSession(pack, templates, checkpoint, `learner-${i}`, 1).questions;
+      expect(qs.some((q) => q.kind === 'numeric')).toBe(true);
+      expect(qs.some((q) => q.templateId === 'phy12-03.two-loop' || q.templateId === 'phy12-03.cells-parallel')).toBe(true);
+    }
+  });
+
+  it('phy12-03 has 13 levels, with entrance form optional and a 45 s challenge', async () => {
+    const { pack } = await import('./phy12-03');
+    expect(pack.ladder.map((l) => l.kind)).toEqual(['discover', 'lesson', 'cards', 'recognition', 'easy', 'guided', 'medium', 'complex', 'board', 'entrance', 'mixed', 'challenge', 'checkpoint']);
+    expect(pack.ladder.find((l) => l.kind === 'entrance')!.optional).toBe(true);
+    expect(pack.ladder.find((l) => l.kind === 'challenge')!.timerSeconds).toBe(45);
+    expect(pack.handwritten.length).toBeGreaterThanOrEqual(24);
   });
 });
 

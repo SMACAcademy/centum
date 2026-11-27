@@ -19,6 +19,7 @@
   },
   "devDependencies": {
     "@centum/lab": "workspace:*",
-    "@centum/physics-models": "workspace:*"
+    "@centum/physics-models": "workspace:*",
+    "@centum/learning": "workspace:*"
   }
 }
