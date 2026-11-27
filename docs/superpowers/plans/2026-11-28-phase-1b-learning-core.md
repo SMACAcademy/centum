@@ -838,3 +838,25 @@ All Phase 1A Global Constraints still hold:
   Electricity authored to the full pack rules, with its examiner, `content:report` review and originality audit.
 - **Plan 1D:** service worker and offline packs, CSP, auto-backup and the weekly reminder, and the Phase 1A backlog
   items.
+
+## Outcome (2026-11-28)
+
+All 10 tasks are done and deployed (last commit 3808057). Checks: 356 unit tests and 54 end-to-end tests on phone
+and laptop. The production export carries no test code or fixtures; CI checks this too.
+
+A whole-branch review found 1 Critical issue and 9 Important ones. All are fixed test-first, together with four
+minors that were re-graded upward. The rulings and deferred minors are in the git history of this file's run.
+
+**Carried into the backlog:**
+- focus on Next in lessons and cards;
+- card XP for Again;
+- a lapse followed by Good gives a 3-day interval;
+- notices that never clear;
+- similar-question seed errors;
+- radiogroup arrow keys;
+- order-answer text in Mistakes;
+- the Home Physics ring;
+- a session started just by visiting a level;
+- the challenge clock resetting on reload.
+
+**Before Plan 1C:** apply ADR 0006 (one subject table) so Computer Science and Informatics Practices can be added later.
