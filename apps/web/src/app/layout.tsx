@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { StoreProvider } from '@/state/StoreProvider';
+import { TestHooks } from '@/test/TestHooks';
 import { themeScript } from '@/ui/theme/themeScript';
 import './globals.css';
 
@@ -26,7 +27,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>
-        <StoreProvider>{children}</StoreProvider>
+        <StoreProvider>
+          {children}
+          <TestHooks />
+        </StoreProvider>
       </body>
     </html>
   );

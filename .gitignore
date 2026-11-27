@@ -51,3 +51,6 @@ apps/web/public/version.json
 
 # Examiner reports (generated)
 docs/reports/
+
+# Test-mode export
+apps/web/out-test/

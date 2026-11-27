@@ -511,3 +511,240 @@
     gap: 6px;
   }
 }
+
+@layer components {
+  /* Level player (mockup frame 4) */
+  .play {
+    max-width: 720px;
+  }
+  .run-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .run-head progress {
+    flex: 1;
+    min-width: 120px;
+    height: 8px;
+    accent-color: var(--primary);
+  }
+  .question-run,
+  .lesson-run,
+  .cards-run {
+    display: grid;
+    gap: 14px;
+  }
+  .question {
+    display: grid;
+    gap: 10px;
+  }
+  .question-prompt {
+    font-size: 17px;
+  }
+  .ar-pair p {
+    margin: 4px 0;
+  }
+  .options {
+    display: grid;
+    gap: 8px;
+  }
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 10px 14px;
+    border-radius: var(--r-card);
+    border: 2px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .option.on {
+    border-color: var(--primary);
+    background: color-mix(in oklab, var(--primary) 12%, var(--surface));
+  }
+  .option:disabled {
+    cursor: default;
+  }
+  .option-key {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    background: var(--surface-2);
+    font-weight: 700;
+    font-size: 13px;
+  }
+  .numeric {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .numeric input,
+  .numeric select {
+    min-height: 48px;
+    padding: 10px 12px;
+    border-radius: var(--r-ctl);
+    border: 2px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 18px;
+    max-width: 220px;
+  }
+  .numeric-unit {
+    font-weight: 600;
+  }
+  .order-list {
+    display: grid;
+    gap: 8px;
+    padding-left: 1.4em;
+  }
+  .order-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    background: var(--surface);
+  }
+  .order-moves {
+    display: flex;
+    gap: 4px;
+  }
+  .long-steps {
+    border: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .long-step {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .long-step input {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--primary);
+    flex: none;
+  }
+  .hints {
+    display: grid;
+    gap: 6px;
+  }
+  .hint {
+    margin: 0;
+    padding: 8px 12px;
+    border-left: 3px solid var(--primary);
+    background: var(--surface-2);
+    border-radius: 6px;
+  }
+  .feedback {
+    display: grid;
+    gap: 8px;
+    padding: 14px;
+    border-radius: var(--r-card);
+    border: 2px solid var(--line);
+    background: var(--surface);
+  }
+  .feedback.good {
+    border-color: var(--good);
+  }
+  .feedback.bad {
+    border-color: var(--bad);
+  }
+  .feedback-verdict {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+  }
+  .feedback.good .feedback-verdict {
+    color: var(--good);
+  }
+  .feedback.bad .feedback-verdict {
+    color: var(--bad);
+  }
+  .feedback-mistake p {
+    margin: 2px 0;
+  }
+  .working {
+    margin: 0;
+    padding-left: 1.4em;
+    display: grid;
+    gap: 4px;
+  }
+  .similar {
+    display: grid;
+    gap: 10px;
+  }
+  .countdown {
+    margin: 0;
+    font-family: var(--font-mono);
+  }
+  .countdown.low .countdown-value {
+    color: var(--warn);
+    font-weight: 700;
+  }
+  .level-result {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    text-align: center;
+    padding: 20px 0;
+  }
+  .stars {
+    font-size: 28px;
+    color: var(--warn);
+    letter-spacing: 4px;
+  }
+  .stars-empty {
+    color: var(--line);
+  }
+  .flashcard {
+    min-height: 160px;
+    display: grid;
+    gap: 10px;
+    align-content: center;
+    text-align: center;
+    font-size: 18px;
+  }
+  .flashcard-back {
+    display: grid;
+    gap: 6px;
+    border-top: 1px dashed var(--line);
+    padding-top: 10px;
+  }
+  .lesson-why,
+  .lesson-exam {
+    padding: 12px 14px;
+    border-radius: var(--r-card);
+    border-left: 4px solid var(--primary);
+    background: var(--surface-2);
+  }
+  .lesson-exam {
+    border-left-color: var(--warn);
+  }
+  .table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .table-wrap table {
+    border-collapse: collapse;
+  }
+  .table-wrap th,
+  .table-wrap td {
+    border: 1px solid var(--line);
+    padding: 6px 10px;
+  }
+}

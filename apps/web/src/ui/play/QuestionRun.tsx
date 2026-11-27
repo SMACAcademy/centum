@@ -1,0 +1,177 @@
+'use client';
+
+import type { ChapterPack, Question, Response } from '@centum/content-schema';
+import { buildQuestion, type Template } from '@centum/generators';
+import { fixesMistake, type SessionPlan } from '@centum/learning';
+import { createSession, eventsForAttempt, eventsForCompletion, reduce, summary, type SessionAction, type SessionAttempt, type SessionState } from '@centum/play';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useStore } from '@/state/StoreProvider';
+import { Button } from '@/ui/primitives/Button';
+import { AnswerInput, initialResponse } from './AnswerInput';
+import { Countdown } from './Countdown';
+import { Feedback } from './Feedback';
+import { HintPanel } from './HintPanel';
+import { LevelResult } from './LevelResult';
+import { QuestionView } from './QuestionView';
+
+const UNREADABLE = "Couldn't read that number. Type it like 36, 0.036, 3.6e-2 or 3.6 × 10^-2.";
+
+interface Props {
+  pack: ChapterPack;
+  templates: Template[];
+  plan: SessionPlan;
+  resumeAttempts?: SessionAttempt[];
+  onRetry?(): void;
+}
+
+/**
+ * Plays a question level. The session is a pure reducer; every new attempt is written once, in one transaction, as
+ * soon as it happens, so leaving at any moment loses nothing (master prompt §8.3; plan 1B Review Focus 2).
+ */
+export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetry }: Props) {
+  const { active, settings, progress, events, write, notice } = useStore();
+  const [startedAt] = useState(() => Date.now());
+  const [s, setS] = useState<SessionState>(() => createSession(plan, settings.challengeTimer, startedAt, resumeAttempts));
+  const q = s.plan.questions[s.index];
+  const [draft, setDraft] = useState<Response | null>(() => (q ? initialResponse(q) : null));
+  const [revealed, setRevealed] = useState(false);
+  const [similarDraft, setSimilarDraft] = useState<Response | null>(null);
+  const written = useRef(resumeAttempts.length);
+  const completed = useRef(false);
+
+  const dispatch = useCallback((a: SessionAction) => setS((cur) => reduce(cur, a)), []);
+
+  // Write each new attempt exactly once (answers and timeouts alike).
+  useEffect(() => {
+    if (!active) return;
+    while (written.current < s.attempts.length) {
+      const i = written.current;
+      written.current += 1;
+      const a = s.attempts[i]!;
+      const fixes = fixesMistake(progress?.mistakes ?? [], a.questionId, s.plan.sessionId);
+      const firstTry = !events.some((e) => e.type === 'attempt' && (e.payload as { questionId?: string }).questionId === a.questionId);
+      void write(eventsForAttempt(s, active.id, i, { fixesMistake: fixes, firstTry }));
+    }
+    if (s.phase === 'done' && !completed.current) {
+      completed.current = true;
+      void write(eventsForCompletion(s, active.id, Boolean(progress?.levels[s.plan.levelId]?.passed), Date.now()));
+    }
+  }, [s, active, progress, events, write]);
+
+  // The challenge clock ticks, and stops while the tab is hidden (master prompt §7.2).
+  const hasTimer = s.timer !== null;
+  useEffect(() => {
+    if (!hasTimer) return;
+    const tick = setInterval(() => dispatch({ type: 'tick', now: Date.now() }), 250);
+    const onVisibility = () => dispatch({ type: document.hidden ? 'pause' : 'resume', now: Date.now() });
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      clearInterval(tick);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [hasTimer, s.index, dispatch]);
+
+  if (s.phase === 'done') {
+    const sum = summary(s);
+    const xp = events.filter((e) => e.type === 'xp' && e.at >= startedAt).reduce((t, e) => t + Number((e.payload as { amount?: number }).amount ?? 0), 0);
+    const i = pack.ladder.findIndex((l) => l.id === s.plan.levelId);
+    return (
+      <LevelResult
+        {...sum}
+        xp={xp}
+        passMark={s.plan.passMark}
+        nextLevelId={pack.ladder[i + 1]?.id ?? null}
+        chapterId={pack.chapter.id}
+        onRetry={() => onRetry?.()}
+      />
+    );
+  }
+  if (!q) return null;
+  const last = s.phase === 'feedback' ? s.attempts[s.attempts.length - 1] : undefined;
+
+  const similar = () => {
+    const t = templates.find((x) => x.id === q.templateId);
+    if (!t) return;
+    let other: Question = q;
+    for (let seed = (Date.now() % 1_000_000) + 1; other.id === q.id; seed++) other = buildQuestion(t, seed).question;
+    setSimilarDraft(initialResponse(other));
+    dispatch({ type: 'try_similar', question: other, now: Date.now() });
+  };
+
+  return (
+    <section className="question-run" aria-label={`Question ${s.index + 1} of ${s.plan.questions.length}`}>
+      {notice && (
+        <p className="field-error" role="alert">
+          {notice}
+        </p>
+      )}
+      <div className="run-head">
+        <progress max={s.plan.questions.length} value={s.index} aria-label="Progress through the level" />
+        <span className="soft small">
+          {s.index + 1} / {s.plan.questions.length}
+        </span>
+        {s.timer && s.phase === 'answering' && <Countdown remainingMs={s.timer.remainingMs} />}
+      </div>
+      <QuestionView question={q} />
+      <AnswerInput question={q} value={draft} onChange={setDraft} disabled={s.phase !== 'answering'} revealed={revealed || s.phase !== 'answering'} />
+      {s.unreadable && (
+        <p className="field-error" role="alert">
+          {UNREADABLE}
+        </p>
+      )}
+      {s.phase === 'answering' && (
+        <>
+          <HintPanel hints={q.hints} shown={s.hintsShown} open={s.plan.hintsOpen} onHint={() => dispatch({ type: 'hint', now: Date.now() })} />
+          <div className="row-wrap">
+            {q.kind === 'long' && !revealed ? (
+              <Button variant="primary" onClick={() => setRevealed(true)}>
+                Show the model answer
+              </Button>
+            ) : (
+              <Button variant="primary" disabled={!draft} onClick={() => draft && dispatch({ type: 'answer', response: draft, now: Date.now() })}>
+                Check answer
+              </Button>
+            )}
+          </div>
+        </>
+      )}
+      {last && (
+        <>
+          <Feedback question={q} result={last.result} />
+          {s.practice && (
+            <div className="similar card" data-testid="similar-question">
+              <p className="label">Similar question (not scored)</p>
+              <QuestionView question={s.practice.question} />
+              <AnswerInput question={s.practice.question} value={similarDraft} onChange={setSimilarDraft} disabled={Boolean(s.practice.result)} revealed />
+              {s.practice.result ? (
+                <Feedback question={s.practice.question} result={s.practice.result} />
+              ) : (
+                <Button variant="secondary" disabled={!similarDraft} onClick={() => similarDraft && dispatch({ type: 'practice_answer', response: similarDraft, now: Date.now() })}>
+                  Check this one
+                </Button>
+              )}
+            </div>
+          )}
+          <div className="row-wrap">
+            {q.templateId && (
+              <Button variant="ghost" onClick={similar}>
+                Try a similar question
+              </Button>
+            )}
+            <Button
+              variant="primary"
+              onClick={() => {
+                const next = s.plan.questions[s.index + 1];
+                setDraft(next ? initialResponse(next) : null);
+                setRevealed(false);
+                dispatch({ type: 'next', now: Date.now() });
+              }}
+            >
+              {s.index + 1 < s.plan.questions.length ? 'Next question' : 'See result'}
+            </Button>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}

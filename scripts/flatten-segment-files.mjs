@@ -37,7 +37,7 @@ export function flattenSegmentFiles(outDir) {
 const isCli = process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isCli) {
   const root = join(fileURLToPath(new URL('.', import.meta.url)), '..');
-  const outDir = process.argv[2] ?? join(root, 'apps', 'web', 'out');
+  const outDir = process.argv[2] ?? join(root, 'apps', 'web', process.env.CENTUM_OUT_DIR ?? 'out');
   if (!statSync(outDir, { throwIfNoEntry: false })?.isDirectory()) {
     console.error(`flatten-segment-files: ${outDir} does not exist`);
     process.exit(1);

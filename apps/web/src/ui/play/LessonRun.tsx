@@ -1,0 +1,173 @@
+'use client';
+
+import type { ChapterPack, LessonBlock, Response } from '@centum/content-schema';
+import { mark } from '@centum/play';
+import { eventsForReading } from '@centum/play';
+import Link from 'next/link';
+import { useState } from 'react';
+import { useStore } from '@/state/StoreProvider';
+import { Button } from '@/ui/primitives/Button';
+import { GraphFigure } from '@/ui/rich/GraphFigure';
+import { RichText } from '@/ui/rich/RichText';
+import { AnswerInput, initialResponse } from './AnswerInput';
+import { Feedback } from './Feedback';
+import { QuestionView } from './QuestionView';
+
+function CheckBlock({ block }: { block: Extract<LessonBlock, { type: 'check' }> }) {
+  const [draft, setDraft] = useState<Response | null>(() => initialResponse(block.question));
+  const [result, setResult] = useState<ReturnType<typeof mark> | null>(null);
+  return (
+    <div className="card check-block">
+      <p className="label">Quick check</p>
+      <QuestionView question={block.question} />
+      <AnswerInput question={block.question} value={draft} onChange={setDraft} disabled={Boolean(result)} revealed />
+      {result ? (
+        <Feedback question={block.question} result={result} />
+      ) : (
+        <Button variant="secondary" disabled={!draft} onClick={() => draft && setResult(mark(block.question, draft))}>
+          Check
+        </Button>
+      )}
+    </div>
+  );
+}
+
+function Block({ block }: { block: LessonBlock }) {
+  switch (block.type) {
+    case 'text':
+      return <RichText as="div" className="lesson-text" text={block.md} />;
+    case 'example':
+      return (
+        <div className="card lesson-example">
+          <p className="label">Worked example: {block.title}</p>
+          <RichText as="div" text={block.md} />
+        </div>
+      );
+    case 'steps':
+      return (
+        <div className="lesson-steps">
+          <h3>{block.title}</h3>
+          <ol>
+            {block.steps.map((s, i) => (
+              <li key={i}>
+                <strong>{s.title}.</strong> <RichText text={s.md} />
+              </li>
+            ))}
+          </ol>
+        </div>
+      );
+    case 'table':
+      return (
+        <div className="table-wrap">
+          <table>
+            {block.caption && <caption>{block.caption}</caption>}
+            <thead>
+              <tr>
+                {block.head.map((h) => (
+                  <th key={h} scope="col">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {block.rows.map((r, i) => (
+                <tr key={i}>
+                  {r.map((c, j) => (
+                    <td key={j}>
+                      <RichText text={c} />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    case 'figure':
+      return <GraphFigure figure={block.figure} />;
+    case 'check':
+      return <CheckBlock block={block} />;
+    case 'why':
+      return (
+        <div className="lesson-why">
+          <p className="label">Why it works</p>
+          <RichText as="div" text={block.md} />
+        </div>
+      );
+    case 'exam':
+      return (
+        <div className="lesson-exam">
+          <p className="label">In the exam</p>
+          <RichText as="div" text={block.md} />
+        </div>
+      );
+  }
+}
+
+/**
+ * A lesson level: each concept's blocks, one at a time (master prompt §7.2). Reading never changes mastery; finishing
+ * passes the level so the cards unlock.
+ */
+export function LessonRun({ pack, levelId }: { pack: ChapterPack; levelId: string }) {
+  const { active, progress, write } = useStore();
+  const steps = pack.lessons.flatMap((l) => l.blocks.map((block) => ({ concept: pack.concepts.find((c) => c.id === l.conceptId)?.title ?? '', block })));
+  const [at, setAt] = useState(0);
+  const [done, setDone] = useState(false);
+  const step = steps[at];
+
+  if (done) {
+    const i = pack.ladder.findIndex((l) => l.id === levelId);
+    const next = pack.ladder[i + 1];
+    return (
+      <section className="level-result">
+        <h2>Lesson complete</h2>
+        <p>The next level is open.</p>
+        <div className="row-wrap">
+          {next && (
+            <Link className="btn btn-primary" href={`/play/?level=${next.id}`}>
+              {next.title}
+            </Link>
+          )}
+          <Link className="btn btn-ghost" href={`/learn/chapter/?id=${pack.chapter.id}`}>
+            Back to chapter
+          </Link>
+        </div>
+      </section>
+    );
+  }
+  if (!step) return null;
+  return (
+    <section className="lesson-run" aria-label="Lesson">
+      <div className="run-head">
+        <progress max={steps.length} value={at} aria-label="Progress through the lesson" />
+        <span className="soft small">
+          {at + 1} / {steps.length}
+        </span>
+      </div>
+      <p className="label">{step.concept}</p>
+      <Block block={step.block} />
+      <div className="row-wrap">
+        {at > 0 && (
+          <Button variant="ghost" onClick={() => setAt(at - 1)}>
+            Back
+          </Button>
+        )}
+        {at + 1 < steps.length ? (
+          <Button variant="primary" onClick={() => setAt(at + 1)}>
+            Next
+          </Button>
+        ) : (
+          <Button
+            variant="primary"
+            onClick={async () => {
+              if (active && (await write(eventsForReading(levelId, pack.chapter.id, active.id, Date.now(), Boolean(progress?.levels[levelId]?.passed))))) setDone(true);
+            }}
+          >
+            Finish lesson
+          </Button>
+        )}
+      </div>
+    </section>
+  );
+}

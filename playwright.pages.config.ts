@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * The GitHub Pages run: the export built with NEXT_PUBLIC_BASE_PATH=/centum-pcmb (pnpm build:pages), served
+ * The GitHub Pages run: the test-mode export built with NEXT_PUBLIC_BASE_PATH=/centum-pcmb (pnpm build:pages:test), served
  * under that sub-path with nothing at the domain's root, as Pages serves a project site. Every file the app
  * asks for must be found under the base path. Ported from CA_Foundation playwright.pages.config.ts.
  */
@@ -30,7 +30,7 @@ export default defineConfig({
     { name: 'laptop', use: { ...devices['Desktop Chrome'], viewport: { width: 1366, height: 768 } } },
   ],
   webServer: {
-    command: `node scripts/static-server.mjs apps/web/out ${PORT} ${PAGES_BASE}`,
+    command: `node scripts/static-server.mjs apps/web/out-test ${PORT} ${PAGES_BASE}`,
     url: `${ORIGIN}${PAGES_BASE}/`,
     reuseExistingServer: false,
     timeout: 60_000,

@@ -27,7 +27,7 @@ function NotSavingBanner() {
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { ready, active, persistent } = useStore();
+  const { ready, active, persistent, reloadNeeded, notice } = useStore();
 
   useEffect(() => {
     if (ready && !active) router.replace('/');
@@ -89,6 +89,19 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
         </header>
         {!persistent && <NotSavingBanner />}
+        {reloadNeeded && (
+          <p className="not-saving" role="status">
+            Centum was updated in another tab.{" "}
+            <button type="button" className="btn btn-ghost" onClick={() => window.location.reload()}>
+              Reload to continue
+            </button>
+          </p>
+        )}
+        {notice && (
+          <p className="not-saving" role="alert">
+            {notice}
+          </p>
+        )}
         <main id="main" className="content" tabIndex={-1}>
           {children}
         </main>

@@ -1,6 +1,7 @@
 'use client';
 
-import { DEFAULT_SETTINGS, openStore, type DeviceSettings, type Learner, type Store } from '@centum/progress-store';
+import { chapterPrefixFor, deriveProgress, type Progress } from '@centum/learning';
+import { DEFAULT_SETTINGS, UnknownLearnerError, openStore, type DeviceSettings, type Learner, type NewEvent, type Store, type StoredEvent } from '@centum/progress-store';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { applyTheme } from '@/ui/theme/themeScript';
 
@@ -12,9 +13,22 @@ interface StoreState {
   learners: Learner[];
   settings: DeviceSettings;
   active: Learner | null;
+  /** The active learner's event log, in (at, uid) order. */
+  events: StoredEvent[];
+  /** A message the screens must show, such as a profile removed in another tab. */
+  notice: string | null;
+  /** Another tab upgraded the database; this page must reload. */
+  reloadNeeded: boolean;
 }
 
-const StoreContext = createContext<StoreState | null>(null);
+interface StoreContextValue extends StoreState {
+  /** Progress for the active learner's current course (master prompt §8.3: derived, never stored). */
+  progress: Progress | null;
+  /** Writes events in one transaction. Returns false (and sets `notice`) when the write cannot be made. */
+  write(events: NewEvent[]): Promise<boolean>;
+}
+
+const StoreContext = createContext<StoreContextValue | null>(null);
 
 /** One store per page load, even when React mounts the provider twice in development. */
 let shared: Promise<Store> | null = null;
@@ -23,7 +37,9 @@ function openShared(): Promise<Store> {
   return shared;
 }
 
-/** Opens the progress store once and keeps learners and settings in React state; applies the theme. */
+export const REMOVED_ELSEWHERE = 'This profile was removed in another tab. Choose or create a profile to carry on.';
+
+/** Opens the progress store once and keeps learners, settings, events and progress in React state; applies the theme. */
 export function StoreProvider({ children, open = openShared }: { children: ReactNode; open?: () => Promise<Store> }) {
   const [state, setState] = useState<StoreState>({
     store: null,
@@ -32,25 +48,29 @@ export function StoreProvider({ children, open = openShared }: { children: React
     learners: [],
     settings: DEFAULT_SETTINGS,
     active: null,
+    events: [],
+    notice: null,
+    reloadNeeded: false,
   });
 
   const load = useCallback(async (store: Store) => {
     const [learners, settings] = await Promise.all([store.listLearners(), store.getSettings()]);
     const active = learners.find((l) => l.id === settings.activeLearnerId) ?? null;
-    setState({ store, ready: true, persistent: store.persistent, learners, settings, active });
+    const events = active ? await store.eventsFor(active.id) : [];
+    setState((s) => ({ ...s, store, ready: true, persistent: store.persistent, learners, settings, active, events }));
   }, []);
 
   useEffect(() => {
-    let stop: (() => void) | undefined;
+    let stops: (() => void)[] = [];
     let cancelled = false;
     void open().then(async (store) => {
       if (cancelled) return;
-      stop = store.subscribe(() => void load(store));
+      stops = [store.subscribe(() => void load(store)), store.onReloadNeeded(() => setState((s) => ({ ...s, reloadNeeded: true })))];
       await load(store);
     });
     return () => {
       cancelled = true;
-      stop?.();
+      for (const stop of stops) stop();
     };
   }, [open, load]);
 
@@ -58,17 +78,38 @@ export function StoreProvider({ children, open = openShared }: { children: React
     if (state.ready) applyTheme(state.settings);
   }, [state.ready, state.settings]);
 
-  return <StoreContext.Provider value={state}>{children}</StoreContext.Provider>;
+  const progress = useMemo(
+    () => (state.active ? deriveProgress(state.events, Date.now(), { chapterPrefix: chapterPrefixFor(state.active) }) : null),
+    [state.active, state.events],
+  );
+
+  const write = useCallback(
+    async (events: NewEvent[]) => {
+      if (!state.store) return false;
+      try {
+        await state.store.appendEvents(events);
+        return true;
+      } catch (error) {
+        const notice = error instanceof UnknownLearnerError ? REMOVED_ELSEWHERE : 'Your progress could not be saved just now. Back up from Me, then reload.';
+        setState((s) => ({ ...s, notice }));
+        return false;
+      }
+    },
+    [state.store],
+  );
+
+  const value = useMemo(() => ({ ...state, progress, write }), [state, progress, write]);
+  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 
-function useStoreState(): StoreState {
+function useStoreState(): StoreContextValue {
   const value = useContext(StoreContext);
   if (!value) throw new Error('useStore must be used inside <StoreProvider>');
   return value;
 }
 
-/** The whole store state: store (null until open), ready, persistent, learners, settings, active learner. */
-export function useStore(): StoreState {
+/** The whole store state: store (null until open), ready, persistent, learners, settings, active learner, events, progress. */
+export function useStore(): StoreContextValue {
   return useStoreState();
 }
 
