@@ -1,7 +1,7 @@
 import { FIXTURE_CHAPTERS } from '@centum/content/fixtures';
 import type { Template } from '@centum/generators';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { isUnlocked, planSession, rebuildQuestions } from './ladder';
+import { isUnlocked, planSession, rebuildQuestions, resumePlan } from './ladder';
 import type { Progress } from './progress';
 import { recommendNext } from './recommend';
 
@@ -69,6 +69,7 @@ describe('recommendNext', () => {
     concepts: {},
     cards: {},
     openSession: null,
+    openSessions: {},
     mistakes: [],
     mistakesCorrected: 0,
   });
@@ -96,5 +97,23 @@ describe('recommendNext', () => {
 
   it('always says why', () => {
     for (const chs of [chapters(), []]) expect(recommendNext({ progress: empty(), chapters: chs, unlockAll: false, now }).why.trim()).not.toBe('');
+  });
+});
+
+describe('resumePlan', () => {
+  it('resumes the stored questions even when the level pool has grown', () => {
+    const first = planSession(pack, templates, level(4), 'L', 1);
+    const open = { sessionId: first.sessionId, questionIds: first.questions.map((q) => q.id) };
+    const grown = [...templates, { ...templates[0]!, id: 'phy12-99.extra' }];
+    const r = resumePlan(pack, grown, { ...level(4), count: 6 }, open);
+    expect('plan' in r && r.plan.questions.map((q) => q.id)).toEqual(open.questionIds);
+    expect('plan' in r && r.plan.sessionId).toBe(first.sessionId);
+  });
+
+  it('asks to abandon when a stored question changed or vanished', () => {
+    const first = planSession(pack, templates, level(4), 'L', 1);
+    const open = { sessionId: first.sessionId, questionIds: first.questions.map((q) => q.id) };
+    const bumped = templates.map((t) => ({ ...t, version: t.version + 1 }));
+    expect(resumePlan(pack, bumped, level(4), open)).toEqual({ abandon: first.sessionId });
   });
 });

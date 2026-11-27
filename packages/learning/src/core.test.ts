@@ -226,3 +226,14 @@ describe('review fixes: mistakes clear by template', () => {
     expect(m.corrected).toBe(0);
   });
 });
+
+describe('review fixes: open sessions per level', () => {
+  it('keeps the open session of every level, not only the latest', () => {
+    const now = Date.UTC(2026, 10, 28);
+    const start = (sessionId: string, levelId: string, at: number) => ev('session_started', at, { sessionId, levelId, chapterId: 'phy12-99', seed: sessionId, questionIds: ['q1'] });
+    const p = deriveProgress([start('S4', 'phy12-99.L04', now - 2), start('S3b', 'phy12-99.L03', now - 1)], now);
+    expect(p.openSession?.sessionId).toBe('S3b');
+    expect(p.openSessions['phy12-99.L04']?.sessionId).toBe('S4');
+    expect(p.openSessions['phy12-99.L03']?.sessionId).toBe('S3b');
+  });
+});

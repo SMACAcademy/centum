@@ -2,7 +2,7 @@
 
 import type { ChapterPack, MarkResult, Response } from '@centum/content-schema';
 import type { Template } from '@centum/generators';
-import { isUnlocked, planSession, type SessionPlan } from '@centum/learning';
+import { isUnlocked, planSession, resumePlan, type SessionPlan } from '@centum/learning';
 import { eventsForStart, type SessionAttempt } from '@centum/play';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -47,22 +47,22 @@ export function PlayScreen() {
     const key = `${levelId}#${retry}`;
     if (planned.current === key) return;
     planned.current = key;
-    const open = progress.openSession?.levelId === levelId ? progress.openSession : null;
+    // This level's own unfinished try, rebuilt from its stored question ids (review I6, I7).
+    const open = progress.openSessions[levelId] ?? null;
     void (async () => {
       if (open) {
-        const n = Number(open.sessionId.split(':').pop());
-        const again = planSession(pack, loaded.templates, level, active.id, n);
-        if (again.sessionId === open.sessionId && again.questions.map((q) => q.id).join() === open.questionIds.join()) {
+        const resumed = resumePlan(pack, loaded.templates, level, open);
+        if ('plan' in resumed) {
           const resume = events
             .filter((e) => e.type === 'attempt' && (e.payload as { sessionId?: string }).sessionId === open.sessionId)
             .map((e) => {
               const p = e.payload as { questionId: string; response: Response; result: MarkResult; hintsUsed: number; ms: number };
               return { questionId: p.questionId, response: p.response, result: p.result, hintsUsed: p.hintsUsed, ms: p.ms, at: e.at };
             });
-          setRun({ plan: again, resume });
+          setRun({ plan: resumed.plan, resume });
           return;
         }
-        await write([{ type: 'session_abandoned', learnerId: active.id, at: Date.now(), payload: { sessionId: open.sessionId } }]);
+        await write([{ type: 'session_abandoned', learnerId: active.id, at: Date.now(), payload: { sessionId: resumed.abandon } }]);
       }
       const tries = events.filter((e) => e.type === 'session_started' && (e.payload as { levelId?: string }).levelId === levelId).length;
       const plan = planSession(pack, loaded.templates, level, active.id, tries + 1);

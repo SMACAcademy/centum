@@ -25,6 +25,13 @@ export interface ConceptProgress {
   fading: boolean;
 }
 
+export interface OpenSession {
+  sessionId: string;
+  levelId: string;
+  questionIds: string[];
+  answered: number;
+}
+
 export interface Progress {
   xpTotal: number;
   xpToday: number;
@@ -33,7 +40,10 @@ export interface Progress {
   levels: Record<string, LevelProgress>;
   concepts: Record<string, ConceptProgress>;
   cards: Record<string, CardState>;
-  openSession: { sessionId: string; levelId: string; questionIds: string[]; answered: number } | null;
+  /** The most recent unfinished try of any level (for Home's resume card). */
+  openSession: OpenSession | null;
+  /** The latest unfinished try of each level, so returning to a level resumes its own try (review I6). */
+  openSessions: Record<string, OpenSession>;
   mistakes: Mistake[];
   mistakesCorrected: number;
 }
@@ -131,12 +141,15 @@ export function deriveProgress(all: StoredEvent[], now: number, opts: { chapterP
     c.fading = fading(c.lastAt, now);
   }
 
-  let openSession: Progress['openSession'] = null;
+  let openSession: OpenSession | null = null;
+  const openSessions: Record<string, OpenSession> = {};
+  const startedAt = (id: string) => sessions.get(id)?.at ?? 0;
   for (const [sessionId, s] of sessions) {
     if (closed.has(sessionId)) continue;
-    if (!openSession || s.at >= (sessions.get(openSession.sessionId)?.at ?? 0)) {
-      openSession = { sessionId, levelId: s.levelId, questionIds: s.questionIds, answered: answeredBySession.get(sessionId) ?? 0 };
-    }
+    const open: OpenSession = { sessionId, levelId: s.levelId, questionIds: s.questionIds, answered: answeredBySession.get(sessionId) ?? 0 };
+    const sameLevel = openSessions[s.levelId];
+    if (!sameLevel || s.at >= startedAt(sameLevel.sessionId)) openSessions[s.levelId] = open;
+    if (!openSession || s.at >= startedAt(openSession.sessionId)) openSession = open;
   }
 
   const { mistakes, corrected } = deriveMistakes(events.filter((e) => e.type === 'mistake_tagged' || e.type === 'mistake_dismissed' || (e.type === 'attempt' && inScope(e))));
@@ -155,6 +168,7 @@ export function deriveProgress(all: StoredEvent[], now: number, opts: { chapterP
     concepts,
     cards,
     openSession,
+    openSessions,
     mistakes,
     mistakesCorrected: corrected,
   };

@@ -104,3 +104,30 @@ export function isUnlocked(ladder: LevelSpec[], levelId: string, levels: Record<
   const previous = ladder[i - 1];
   return previous ? Boolean(levels[previous.id]?.passed) : true;
 }
+
+/**
+ * Resumes an unfinished try from the question ids it stored, so content added to the level since (a new template,
+ * a larger count) does not throw the try away (review I7). Asks to abandon it only when one of its own questions
+ * changed or vanished, since its answers could no longer be marked the same way.
+ */
+export function resumePlan(
+  pack: ChapterPack,
+  templates: Template[],
+  level: LevelSpec,
+  open: { sessionId: string; questionIds: string[] },
+): { plan: SessionPlan } | { abandon: string } {
+  const rebuilt = rebuildQuestions(pack, templates, open.questionIds);
+  if (rebuilt.changed.length > 0 || rebuilt.missing.length > 0) return { abandon: open.sessionId };
+  const plan: SessionPlan = {
+    sessionId: open.sessionId,
+    levelId: level.id,
+    chapterId: pack.chapter.id,
+    levelKind: level.kind,
+    seed: open.sessionId,
+    questions: rebuilt.questions,
+    hintsOpen: level.hintsOpen ?? level.kind === 'guided',
+    passMark: level.passMark,
+  };
+  if (level.timerSeconds !== undefined) plan.timerSeconds = level.timerSeconds;
+  return { plan };
+}
