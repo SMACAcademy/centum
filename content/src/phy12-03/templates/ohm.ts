@@ -54,7 +54,7 @@ export const wireResistance: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const m = MATERIALS[rng.pick(WIRE_MATERIALS)];
@@ -64,7 +64,7 @@ export const wireResistance: Template<NumericQuestion> = {
     const R = (rho * l) / (Amm * 1e-6);
     const rhoTex = show(rho, 2).tex;
     return numeric({
-      prompt: `A ${m.name.toLowerCase()} wire is ${l} m long with a cross-section of ${Amm} mm². The resistivity of ${m.name.toLowerCase()} is $${rhoTex}$ Ω m. Find the wire’s resistance.`,
+      prompt: `${/^[aeiou]/i.test(m.name) ? 'An' : 'A'} ${m.name.toLowerCase()} wire is ${l} m long with a cross-section of ${Amm} mm². The resistivity of ${m.name.toLowerCase()} is $${rhoTex}$ Ω m. Find the wire’s resistance.`,
       hints: ['Use R = ρl/A.', 'Convert the area to m²: 1 mm² = 10⁻⁶ m².'],
       working: [
         { title: 'Formula', text: '$R = \\rho\\dfrac{l}{A}$' },

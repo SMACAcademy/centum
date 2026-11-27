@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readNumbers, show } from './kit';
+import { an, readNumbers, show } from './kit';
 
 /** The authoring kit for XII-3 generators (plan 1C Task 10). */
 describe('show', () => {
@@ -20,5 +20,22 @@ describe('show', () => {
 describe('readNumbers', () => {
   it('reads plain, decimal, negative and TeX powers of ten in order, skipping subscripts', () => {
     expect(readNumbers('A $2.0\\times10^{-6}$ m² wire carries 1.5 A for 20 s at −4 V and $R_2 = 6\\,\\Omega$')).toEqual([2.0e-6, 1.5, 20, -4, 6]);
+  });
+});
+
+describe('an', () => {
+  it.each([
+    [8, 'an'],
+    [80, 'an'],
+    [11, 'an'],
+    [18, 'an'],
+    [8.5, 'an'],
+    [1, 'a'],
+    [10, 'a'],
+    [110, 'a'],
+    [180, 'a'],
+    [2.5, 'a'],
+  ])('an(%d) is %s', (x, article) => {
+    expect(an(x as number)).toBe(article);
   });
 });

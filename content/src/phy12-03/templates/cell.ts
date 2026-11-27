@@ -1,7 +1,7 @@
 import { cell, dcOperatingPoint } from '@centum/circuit-sim';
 import type { NumericQuestion } from '@centum/content-schema';
 import type { Template } from '@centum/generators';
-import { CBSE, CHAPTER, ENTRANCE, agrees, n, numeric, readNumbers, show } from './kit';
+import { CBSE, CHAPTER, ENTRANCE, agrees, an, n, numeric, readNumbers, show } from './kit';
 
 /** Emf and internal resistance (concept `cell`). Circuit answers are checked with the MNA solver in verify. */
 
@@ -19,7 +19,7 @@ export const terminalVoltage: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const I = rng.pick([0.5, 1, 1.5, 2]);
@@ -28,7 +28,7 @@ export const terminalVoltage: Template<NumericQuestion> = {
     const emf = I * (R + r);
     const V = I * R;
     return numeric({
-      prompt: `A cell of emf ${n(emf)} V and internal resistance ${r} Ω drives a current through a ${R} Ω resistor. What is the potential difference across the cell’s terminals?`,
+      prompt: `A cell of emf ${n(emf)} V and internal resistance ${r} Ω drives a current through ${an(R)} ${R} Ω resistor. What is the potential difference across the cell’s terminals?`,
       hints: ['Find the current first: I = ε/(R + r).', 'Then V = ε − Ir, or V = IR.'],
       working: [
         { title: 'Current', text: `$I = \\dfrac{\\varepsilon}{R + r} = \\dfrac{${n(emf)}}{${R} + ${r}} = ${n(I)}\\,\\text{A}$` },
@@ -60,7 +60,7 @@ export const internalResistance: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'board',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const I = rng.pick([0.2, 0.25, 0.4, 0.5]);
@@ -71,7 +71,7 @@ export const internalResistance: Template<NumericQuestion> = {
     const emf = Number(n(I * (R + r)));
     const exactR = ((emf - V) * R) / V;
     return numeric({
-      prompt: `A voltmeter across a battery reads ${n(emf)} V with nothing else connected. When a ${R} Ω resistor is connected across the battery, the voltmeter reads ${n(V)} V. Find the internal resistance of the battery.`,
+      prompt: `A voltmeter across a battery reads ${n(emf)} V with nothing else connected. When ${an(R)} ${R} Ω resistor is connected across the battery, the voltmeter reads ${n(V)} V. Find the internal resistance of the battery.`,
       hints: ['With the resistor, the current is I = V/R.', 'The volts lost inside are ε − V = Ir.'],
       working: [
         { title: 'Current', text: `$I = \\dfrac{V}{R} = \\dfrac{${n(V)}}{${R}} = ${n(I)}\\,\\text{A}$` },

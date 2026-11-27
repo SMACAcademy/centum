@@ -62,7 +62,7 @@ reason. Rulings that become general are copied into the house rules.
     whose α the lesson itself says is tiny. It is now a motor coil of a stated metal α, run hot (rise at most
     150 °C).
   - `terminal-voltage`, `internal-resistance`, `loop-two-cells` and `metre-bridge` (v2) printed "a 8 Ω"; they now
-    print "an 8 Ω".
+    print "an 8 Ω"; `wire-resistance` (v2) printed "A aluminium wire" and now prints "An aluminium wire".
   - `cell-reversed` (v2): the key mistake's reason said the row "loses 2ε", which is wrong when two cells are
     reversed. It now says each reversed cell costs 2ε.
 - **Reason.** Re-working seeds by hand and reading the report.

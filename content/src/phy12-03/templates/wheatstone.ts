@@ -1,7 +1,7 @@
 import { dcOperatingPoint, type Element } from '@centum/circuit-sim';
 import type { ExamTag, McqQuestion, NumericQuestion } from '@centum/content-schema';
 import type { Template } from '@centum/generators';
-import { CBSE, CHAPTER, ENTRANCE, agrees, mcq, n, numeric, readNumbers, show } from './kit';
+import { CBSE, CHAPTER, ENTRANCE, agrees, an, mcq, n, numeric, readNumbers, show } from './kit';
 
 /**
  * The Wheatstone bridge in the textbook’s naming (R₂ = AB, R₄ = BC, R₁ = AD, R₃ = DC, G from B to D, cell from A to C;
@@ -226,14 +226,14 @@ export const metreBridge: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'entrance',
   exams: METRE,
-  version: 1,
+  version: 2,
   marks: 4,
   generate(rng) {
     const R = rng.pick([2, 4, 5, 6, 8, 10]);
     const l = rng.pick([20, 25, 30, 40, 60, 75, 80]);
     const X = (R * l) / (100 - l);
     return numeric({
-      prompt: `In a metre bridge, an unknown resistance X is in the left gap and a ${R} Ω resistor in the right gap. The galvanometer shows no deflection when the jockey is ${l} cm from the left end of the wire. Find X.`,
+      prompt: `In a metre bridge, an unknown resistance X is in the left gap and ${an(R)} ${R} Ω resistor in the right gap. The galvanometer shows no deflection when the jockey is ${l} cm from the left end of the wire. Find X.`,
       figure: {
         type: 'circuit',
         scene: 'metre-bridge',
