@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import '../ui/theme/tokens.css';
 @import '../ui/app.css';
+@import 'katex/dist/katex.min.css';
 @import '@fontsource/outfit/latin-600.css';
 @import '@fontsource/outfit/latin-700.css';
 @import '@fontsource/inter/latin-400.css';
