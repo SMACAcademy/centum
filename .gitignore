@@ -45,3 +45,6 @@ desktop.ini
 
 # Plan-execution scratch (superpowers)
 .superpowers/
+
+# Generated at build time
+apps/web/public/version.json
