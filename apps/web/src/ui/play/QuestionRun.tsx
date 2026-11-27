@@ -22,13 +22,15 @@ interface Props {
   plan: SessionPlan;
   resumeAttempts?: SessionAttempt[];
   onRetry?(): void;
+  /** A practice run (mistake review): attempts are written, but no level result and no level XP. */
+  practice?: boolean;
 }
 
 /**
  * Plays a question level. The session is a pure reducer; every new attempt is written once, in one transaction, as
  * soon as it happens, so leaving at any moment loses nothing (master prompt §8.3; plan 1B Review Focus 2).
  */
-export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetry }: Props) {
+export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetry, practice = false }: Props) {
   const { active, settings, progress, events, write, notice } = useStore();
   const [startedAt] = useState(() => Date.now());
   const [s, setS] = useState<SessionState>(() => createSession(plan, settings.challengeTimer, startedAt, resumeAttempts));
@@ -52,11 +54,11 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
       const firstTry = !events.some((e) => e.type === 'attempt' && (e.payload as { questionId?: string }).questionId === a.questionId);
       void write(eventsForAttempt(s, active.id, i, { fixesMistake: fixes, firstTry }));
     }
-    if (s.phase === 'done' && !completed.current) {
+    if (s.phase === 'done' && !completed.current && !practice) {
       completed.current = true;
       void write(eventsForCompletion(s, active.id, Boolean(progress?.levels[s.plan.levelId]?.passed), Date.now()));
     }
-  }, [s, active, progress, events, write]);
+  }, [s, active, progress, events, write, practice]);
 
   // The challenge clock ticks, and stops while the tab is hidden (master prompt §7.2).
   const hasTimer = s.timer !== null;
@@ -71,6 +73,17 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
     };
   }, [hasTimer, s.index, dispatch]);
 
+  if (s.phase === 'done' && practice) {
+    const sum = summary(s);
+    return (
+      <section className="level-result">
+        <h2>Review done</h2>
+        <p>
+          {sum.score} of {sum.max} right. Mistakes you answered right are now cleared.
+        </p>
+      </section>
+    );
+  }
   if (s.phase === 'done') {
     const sum = summary(s);
     const xp = events.filter((e) => e.type === 'xp' && e.at >= startedAt).reduce((t, e) => t + Number((e.payload as { amount?: number }).amount ?? 0), 0);
@@ -80,7 +93,7 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
         {...sum}
         xp={xp}
         passMark={s.plan.passMark}
-        nextLevelId={pack.ladder[i + 1]?.id ?? null}
+        nextLevelId={i >= 0 ? (pack.ladder[i + 1]?.id ?? null) : null}
         chapterId={pack.chapter.id}
         onRetry={() => onRetry?.()}
       />

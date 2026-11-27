@@ -27,7 +27,7 @@ function NotSavingBanner() {
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { ready, active, persistent, reloadNeeded, notice } = useStore();
+  const { ready, active, persistent, reloadNeeded, notice, progress } = useStore();
 
   useEffect(() => {
     if (ready && !active) router.replace('/');
@@ -84,6 +84,16 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span>Centum</span>
           </Link>
           <span className="topbar-spacer" />
+          {progress && (
+            <>
+              <span className="pill" aria-label={`${progress.streak.current}-day streak`}>
+                <Icon name="streak" size={16} /> {progress.streak.current}
+              </span>
+              <span className="pill" aria-label={`${progress.xpTotal} XP in total`}>
+                <Icon name="xp" size={16} /> {progress.xpTotal}
+              </span>
+            </>
+          )}
           <Link href="/settings/" className="avatar" aria-label={`Profile and settings for ${active.nickname}`}>
             {active.nickname.slice(0, 2).toUpperCase()}
           </Link>
