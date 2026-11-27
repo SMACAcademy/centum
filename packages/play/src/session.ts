@@ -27,6 +27,8 @@ export interface SessionState {
   timerEnabled: boolean;
   /** The last answer could not be read; ask again without counting it. */
   unreadable: boolean;
+  /** What to ask instead (for example, choose a unit); null means the default "couldn't read that number". */
+  ask: string | null;
   /** "Try a similar question": never scored, never written. */
   practice?: { question: Question; result?: MarkResult };
 }
@@ -72,13 +74,14 @@ export function createSession(plan: SessionPlan, timerEnabled: boolean, now: num
     timer: done ? null : timerFor(plan, plan.questions[index], timerEnabled, now),
     timerEnabled,
     unreadable: false,
+    ask: null,
   };
 }
 
 function record(s: SessionState, response: Response, result: MarkResult, now: number): SessionState {
   const q = s.plan.questions[s.index]!;
   const attempt: SessionAttempt = { questionId: q.id, response, result, hintsUsed: s.plan.hintsOpen ? 0 : s.hintsShown, ms: now - s.questionStartedAt, at: now };
-  return { ...s, attempts: [...s.attempts, attempt], phase: 'feedback', unreadable: false, timer: s.timer ? { ...s.timer, running: false } : null };
+  return { ...s, attempts: [...s.attempts, attempt], phase: 'feedback', unreadable: false, ask: null, timer: s.timer ? { ...s.timer, running: false } : null };
 }
 
 export function reduce(s: SessionState, a: SessionAction): SessionState {
@@ -87,7 +90,7 @@ export function reduce(s: SessionState, a: SessionAction): SessionState {
     case 'answer': {
       if (s.phase !== 'answering' || !q) return s;
       const result = mark(q, a.response);
-      return result.unreadable ? { ...s, unreadable: true } : record(s, a.response, result, a.now);
+      return result.unreadable ? { ...s, unreadable: true, ask: result.ask ?? null } : record(s, a.response, result, a.now);
     }
     case 'timeout':
       return s.phase === 'answering' && q ? record(s, { kind: 'timeout' }, mark(q, { kind: 'timeout' }), a.now) : s;

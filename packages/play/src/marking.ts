@@ -42,29 +42,21 @@ export function markAr(q: ArQuestion, r: Extract<Response, { kind: 'ar' }>): Mar
   return choice(q, r.option);
 }
 
-/** One unit in the last digit the display shows, including displays like "3.2 × 10^-4". */
-function lastDigit(display: string): number {
-  const mantissa = /^[+-]?(\d*)(?:\.(\d+))?/.exec(display.trim().replace(/[−–]/g, '-'));
-  const decimals = mantissa?.[2]?.length ?? 0;
-  const exponent = /(?:[eE]|10\s*\^\s*\(?)\s*([+-−]?\d+)/.exec(display)?.[1]?.replace('−', '-');
-  return 10 ** ((exponent ? Number(exponent) : 0) - decimals);
-}
-
 /** max(rel × |answer|, abs, one in the last digit of the display); rel defaults to 1% (house rules §5). */
 export function toleranceFor(q: NumericQuestion): number {
   const rel = q.tolerance?.rel ?? PLAY_CONFIG.defaultRelTolerance;
-  return Math.max(rel * Math.abs(q.answer), q.tolerance?.abs ?? 0, lastDigit(q.display));
+  return Math.max(rel * Math.abs(q.answer), q.tolerance?.abs ?? 0, parseNumber(q.display)?.lastPlace ?? 0);
 }
 
 export function markNumeric(q: NumericQuestion, r: Extract<Response, { kind: 'numeric' }>): MarkResult {
   const parsed = parseNumber(r.text);
   if (!parsed) return { correct: false, score: 0, maxScore: q.marks, unreadable: true };
   const tol = toleranceFor(q);
-  const near = (target: number, value: number) => Math.abs(value - target) <= Math.max(tol, PLAY_CONFIG.defaultRelTolerance * Math.abs(target)) + 1e-12;
   const valueRight = Math.abs(parsed.value - q.answer) <= tol + 1e-12;
 
   if (q.unitChoices) {
     const unit = (r.unit ?? parsed.unitText).trim();
+    if (!unit) return { correct: false, score: 0, maxScore: q.marks, unreadable: true, ask: 'Choose a unit for your answer.' };
     if (valueRight && unit !== q.unit) {
       return { correct: false, score: 0, maxScore: q.marks, feedback: { mistake: 'Wrong unit', why: `The quantity asked for is measured in ${q.unit}.`, misconceptionId: 'unit' } };
     }
@@ -80,7 +72,9 @@ export function markNumeric(q: NumericQuestion, r: Extract<Response, { kind: 'nu
     }
     return { correct: true, score: q.marks, maxScore: q.marks };
   }
-  const feedback = feedbackOf(q.errors, (v) => near(v, parsed.value));
+  // A mistake is named only when the answer sits near that mistake's own value (1% of it, or half the last digit typed).
+  const near = (v: number) => Math.abs(parsed.value - v) <= Math.max(PLAY_CONFIG.defaultRelTolerance * Math.abs(v), parsed.lastPlace / 2) + 1e-12;
+  const feedback = feedbackOf(q.errors, near);
   return feedback ? { correct: false, score: 0, maxScore: q.marks, feedback } : { correct: false, score: 0, maxScore: q.marks };
 }
 

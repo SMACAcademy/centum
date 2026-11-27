@@ -117,6 +117,8 @@ export interface MarkResult {
   maxScore: number;
   /** The answer could not be read as a number; it is not counted as an attempt. */
   unreadable?: true;
+  /** What to ask the learner instead, when the answer was not complete enough to mark (for example, no unit chosen). */
+  ask?: string;
   feedback?: { mistake: string; why: string; misconceptionId: string };
 }
 

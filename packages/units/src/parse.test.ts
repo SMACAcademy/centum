@@ -15,7 +15,7 @@ describe('parseNumber reads numbers the way students type them', () => {
   });
 
   it('separates a typed unit', () => {
-    expect(parseNumber('3.2 A')).toEqual({ value: 3.2, digits: 2, unitText: 'A' });
+    expect(parseNumber('3.2 A')).toMatchObject({ value: 3.2, digits: 2, unitText: 'A' });
     expect(parseNumber('4.0×10^3 Ω')).toMatchObject({ value: 4000, digits: 2, unitText: 'Ω' });
   });
 
@@ -31,5 +31,21 @@ describe('parseNumber reads numbers the way students type them', () => {
     expect(parseNumber('6.0')?.digits).toBe(2);
     expect(parseNumber('0.0450')?.digits).toBe(3);
     expect(parseNumber('3.20 × 10^-4')?.digits).toBe(3);
+  });
+});
+
+describe('parseNumber review fixes', () => {
+  it.each(['3.2 x 10^{-4}', '3.2·10^-4', '3.2 × 10^ - 4', '3.2 E -4', '3.2 ×10^{−4}'])('%s is 0.00032', (text) => {
+    expect(parseNumber(text)?.value).toBeCloseTo(0.00032, 12);
+  });
+
+  it.each(['10²', '3.2 x', '3.2 10^-4', '3.2 ^4', '3.2 {4}', '3.2 e-'])('refuses %j instead of reading the mantissa alone', (text) => {
+    expect(parseNumber(text)).toBeNull();
+  });
+
+  it('reports the place of the last written digit', () => {
+    expect(parseNumber('3.2 × 10⁻⁴')?.lastPlace).toBeCloseTo(1e-5, 18);
+    expect(parseNumber('250')?.lastPlace).toBe(1);
+    expect(parseNumber('2.50')?.lastPlace).toBeCloseTo(0.01, 15);
   });
 });

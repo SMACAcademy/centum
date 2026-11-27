@@ -51,11 +51,9 @@ export function runHarness(templates: Template[], options: Partial<HarnessOption
       }
       if (JSON.stringify(buildQuestion(t, seed).question) !== JSON.stringify(q)) add(seed, 'stable-id', 'the same seed built a different question');
 
-      checkText(q, opts.denylist, opts.maxPromptChars, (rule, detail) => add(seed, rule, detail));
-      checkShape(q, (rule, detail) => add(seed, rule, detail));
+      for (const issue of checkQuestion(q, opts)) add(seed, issue.rule, issue.detail);
       const position = answerPosition(q);
       if (position !== null) positions.push(position);
-      checkOptions(q, opts.minOptionGap, (rule, detail) => add(seed, rule, detail));
     }
 
     const rate = rejected / Math.max(1, built + rejected);
@@ -73,6 +71,29 @@ export function runHarness(templates: Template[], options: Partial<HarnessOption
   return { issues, rejectRate };
 }
 
+/**
+ * The per-question rules (text, shape, options, display), for one question. Generated questions get them through
+ * runHarness; hand-written and lesson-check questions are checked with this directly (content:check, content tests).
+ */
+export function checkQuestion(q: Question, options: Partial<HarnessOptions> = {}): HarnessIssue[] {
+  const opts = { ...HARNESS_DEFAULTS, ...options };
+  const issues: HarnessIssue[] = [];
+  const add = (rule: string, detail: string) => issues.push({ templateId: q.templateId ?? q.id, seed: 0, rule, detail });
+  checkText(q, opts.denylist, opts.maxPromptChars, add);
+  checkShape(q, add);
+  checkOptions(q, opts.minOptionGap, add);
+  if (q.kind === 'numeric') checkDisplay(q, add);
+  return issues;
+}
+
+/** The shown answer must read back as the stored answer, or tolerances and feedback go wrong (review C1). */
+function checkDisplay(q: Extract<Question, { kind: 'numeric' }>, add: (rule: string, detail: string) => void) {
+  const shown = parseNumber(q.display);
+  if (!shown) return add('display-parses', `display "${q.display}" cannot be read as a number`);
+  const tol = Math.max((q.tolerance?.rel ?? 0.01) * Math.abs(q.answer), q.tolerance?.abs ?? 0, shown.lastPlace);
+  if (Math.abs(shown.value - q.answer) > tol) add('display-parses', `display "${q.display}" reads as ${shown.value}, not the answer ${q.answer}`);
+}
+
 /** Every string a learner can see. */
 export function visibleStrings(q: Question): string[] {
   const out = [q.prompt, q.explanation, ...q.conventions, ...q.hints, ...q.working.flatMap((w) => [w.title, w.text])];
@@ -88,8 +109,9 @@ export function visibleStrings(q: Question): string[] {
 function checkText(q: Question, denylist: string[], maxPrompt: number, add: (rule: string, detail: string) => void) {
   for (const s of visibleStrings(q)) {
     // Prose rules skip $…$ maths: TeX legitimately has nested braces and spacing; leaks are checked everywhere.
+    // Maths stands in as a neutral symbol, so "Write $v = d/t$." is not read as "Write  ." (a false double space).
     const prose = parseRich(s)
-      .map((seg) => (seg.t === 'text' || seg.t === 'bold' ? seg.v : ' '))
+      .map((seg) => (seg.t === 'text' || seg.t === 'bold' ? seg.v : seg.t === 'br' ? '\n' : '§'))
       .join('');
     if (LEAK.test(s)) add('text:leak', s);
     if (prose.includes('{{') || prose.includes('}}')) add('text:placeholder', s);

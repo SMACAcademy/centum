@@ -2,25 +2,29 @@ import { countSigFigs } from './sigfig';
 
 /**
  * Reads a number the way students type it (plan 1B Review Focus 1): plain or with a thousands separator, a leading
- * decimal point, a Unicode minus, scientific notation as 3.2e-4, 3.2 × 10^-4, 3.2x10^-4, 3.2*10^-4 or 3.2×10⁻⁴,
- * and an optional unit after it. Returns null when the text is not clearly one number (for example "3,2"), so the
- * caller can ask again instead of marking it wrong.
+ * decimal point, a Unicode minus, scientific notation as 3.2e-4, 3.2 E -4, 3.2 × 10^-4, 3.2x10^-4, 3.2*10^-4,
+ * 3.2·10^-4, 3.2 × 10^{-4} or 3.2×10⁻⁴, and an optional unit after it.
+ *
+ * Returns null when the text is not clearly one number ("3,2"), or when what follows the number looks like a
+ * mis-typed exponent ("3.2 x 10^", "10²"), so the caller asks again instead of marking the mantissa alone.
+ * `lastPlace` is the place value of the last digit written (3.2 × 10⁻⁴ → 1e-5; 250 → 1), used for tolerances.
  */
-export function parseNumber(text: string): { value: number; digits: number; unitText: string } | null {
+export function parseNumber(text: string): { value: number; digits: number; unitText: string; lastPlace: number } | null {
   const normal = text
     .trim()
     .replace(/[−–]/g, '-')
     .replace(/10([⁻⁺]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, (_, sup: string) => `10^${[...sup].map((c) => SUPERSCRIPT[c] ?? c).join('')}`);
   const m = NUMBER.exec(normal);
   if (!m) return null;
-  const [, sign = '', mantissaRaw = '', eExp, timesExp, rest = ''] = m;
+  const [, sign = '', mantissaRaw = '', eSign = '', eDigits, tSign = '', tDigits, rest = ''] = m;
   const unitText = rest.trim();
-  if (/^[\d.,]/.test(unitText)) return null;
+  if (/^[\d.,]/.test(unitText) || EXPONENT_LEFTOVER.test(unitText)) return null;
   const mantissa = mantissaRaw.replace(/,/g, '');
-  const exponent = eExp ?? timesExp ?? '0';
+  const exponent = Number(eDigits !== undefined ? `${eSign}${eDigits}` : tDigits !== undefined ? `${tSign}${tDigits}` : '0');
   const value = Number(`${sign}${mantissa}e${exponent}`);
   if (!Number.isFinite(value)) return null;
-  return { value, digits: countSigFigs(mantissa), unitText };
+  const decimals = mantissa.includes('.') ? (mantissa.split('.')[1]?.length ?? 0) : 0;
+  return { value, digits: countSigFigs(mantissa), unitText, lastPlace: 10 ** (exponent - decimals) };
 }
 
 const SUPERSCRIPT: Record<string, string> = {
@@ -38,6 +42,12 @@ const SUPERSCRIPT: Record<string, string> = {
   '⁺': '+',
 };
 
-/** sign, mantissa (grouped thousands or plain decimal), e-exponent or ×10^ exponent, then whatever follows. */
+/**
+ * sign, mantissa (grouped thousands or plain decimal), then either an e-exponent (spaces allowed around the sign)
+ * or a ×10^ exponent (×, x, X, *, · ; braces or brackets allowed), then whatever follows.
+ */
 const NUMBER =
-  /^([+-]?)(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d*\.\d+|\d+\.?)(?:\s*[eE]([+-]?\d+)|\s*[×xX*]\s*10\s*\^?\s*\(?\s*([+-]?\d+)\s*\)?)?(.*)$/;
+  /^([+-]?)(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d*\.\d+|\d+\.?)(?:\s*[eE]\s*([+-]?)\s*(\d+)(?![\d.])|\s*[×xX*·]\s*10\s*\^?\s*[({]?\s*([+-]?)\s*(\d+)\s*[)}]?)?(.*)$/;
+
+/** Text after a number that is really a broken exponent, not a unit. */
+const EXPONENT_LEFTOVER = /^[×xX*·^{(]|10\s*\^|\^|[{}]|[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]|^[eE]\s*[+-]?\s*\d*$/;

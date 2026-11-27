@@ -146,3 +146,23 @@ describe('markLong', () => {
     expect(markLong(long, { kind: 'long', ticked: [0, 0, 9] }).score).toBe(2);
   });
 });
+
+describe('review fixes: tolerance from the display', () => {
+  it('a display written with superscripts keeps a tight tolerance', () => {
+    const q = numeric({ answer: 3.2e-4, display: '3.2 × 10⁻⁴', unit: 'A', errors: [] });
+    expect(toleranceFor(q)).toBeCloseTo(1e-5, 15);
+    expect(markNumeric(q, { kind: 'numeric', text: '0.05' }).correct).toBe(false);
+    expect(markNumeric(q, { kind: 'numeric', text: '3.2e-4' }).correct).toBe(true);
+  });
+
+  it("names a mistake only when the answer is near that mistake's own value", () => {
+    const q = numeric({ answer: 24, display: '24', errors: [{ value: 0.04, mistake: 'Divided time by distance', why: 'W', misconceptionId: 'm' }] });
+    expect(markNumeric(q, { kind: 'numeric', text: '0.9' }).feedback).toBeUndefined();
+    expect(markNumeric(q, { kind: 'numeric', text: '0.04' }).feedback?.mistake).toBe('Divided time by distance');
+  });
+
+  it('a correct value with no unit chosen asks for the unit instead of counting a mistake', () => {
+    const r = markNumeric(numeric({ unitChoices: ['m/s', 'km/h'] }), { kind: 'numeric', text: '36', unit: '' });
+    expect(r).toMatchObject({ correct: false, score: 0, unreadable: true });
+  });
+});

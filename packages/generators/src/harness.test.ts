@@ -188,3 +188,18 @@ describe('runHarness and maths', () => {
     expect(rules(speed((b) => ({ ...b, working: [{ title: 'Answer', text: '$v = NaN$' }] })))).toContain('text:leak');
   });
 });
+
+describe('review fixes: displays and hand-written questions', () => {
+  it('reports display-parses when the display does not read back to the answer', () => {
+    expect(rules(speed((b) => ({ ...b, display: String.raw`$3.2 \times 10^{-4}$` })))).toContain('display-parses');
+    expect(rules(speed((b) => ({ ...b, display: String(b.answer * 2) })))).toContain('display-parses');
+    expect(rules(speed())).not.toContain('display-parses');
+  });
+
+  it('checkQuestion applies the question rules to a single hand-written question', async () => {
+    const { checkQuestion } = await import('./harness');
+    const q = buildQuestion(speed(), 4).question;
+    expect(checkQuestion(q)).toEqual([]);
+    expect(checkQuestion({ ...q, hints: [] }).map((i) => i.rule)).toContain('hints');
+  });
+});

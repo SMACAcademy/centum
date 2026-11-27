@@ -129,7 +129,7 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
       <AnswerInput question={q} value={draft} onChange={setDraft} disabled={s.phase !== 'answering'} revealed={revealed || s.phase !== 'answering'} />
       {s.unreadable && (
         <p className="field-error" role="alert">
-          {UNREADABLE}
+          {s.ask ?? UNREADABLE}
         </p>
       )}
       {s.phase === 'answering' && (

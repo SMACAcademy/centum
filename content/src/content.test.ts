@@ -56,3 +56,12 @@ describe('content', () => {
     }
   });
 });
+
+describe('hand-written and lesson-check questions', () => {
+  it.each(FIXTURE_CHAPTERS.map((c) => [c.id, c] as const))('fixture %s hand-written and lesson-check questions pass the question rules', async (_id, entry) => {
+    const { checkQuestion } = await import('@centum/generators');
+    const { pack } = await entry.load();
+    const questions = [...pack.handwritten, ...pack.lessons.flatMap((l) => l.blocks.flatMap((b) => (b.type === 'check' ? [b.question] : [])))];
+    expect(questions.flatMap((q) => checkQuestion(q))).toEqual([]);
+  });
+});

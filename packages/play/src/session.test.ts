@@ -167,3 +167,13 @@ describe('cards run', () => {
     expect(run.done).toBe(true);
   });
 });
+
+describe('review fixes: asking instead of counting', () => {
+  it('an answer missing its unit keeps the question open and carries what to ask', () => {
+    const q = { ...plan(5).questions[0]!, unitChoices: ['m/s', 'km/h'] } as Question;
+    let s = createSession({ ...plan(5), questions: [q] }, false, 0);
+    s = reduce(s, { type: 'answer', response: { kind: 'numeric', text: '20', unit: '' }, now: 1 });
+    expect(s.attempts).toHaveLength(0);
+    expect(s.ask).toBe('Choose a unit for your answer.');
+  });
+});
