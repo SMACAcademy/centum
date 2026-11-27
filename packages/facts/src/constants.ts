@@ -1,0 +1,82 @@
+/**
+ * Physical constants with the rounded values Centum's questions use (house rules §7), each with its source and
+ * the date it was checked. Questions read constants from here; a literal constant in a generator is a bug.
+ * Sources: the constants printed in the CBSE Physics sample question paper 2026-27, and the textbook's
+ * appendix (2026-27 reprint). Re-check every session (docs/content-plan.md §1).
+ */
+
+export type FactId = 'e' | 'c' | 'h' | 'eps0' | 'k' | 'mu0' | 'me' | 'mp' | 'NA' | 'u_MeV' | 'g';
+
+export interface Fact {
+  id: FactId;
+  symbol: string;
+  value: number;
+  unit: string;
+  /** KaTeX source for the symbol = value with unit. */
+  tex: string;
+  source: string;
+  /** YYYY-MM-DD */
+  checked: string;
+}
+
+const SQP = 'CBSE Physics sample question paper 2026-27, constants list';
+const APPENDIX = 'NCERT Physics 2026-27 reprint, appendix and text';
+const CHECKED = '2026-11-27';
+
+export const FACTS: Record<FactId, Fact> = {
+  e: { id: 'e', symbol: 'e', value: 1.6e-19, unit: 'C', tex: 'e = 1.6\\times10^{-19}\\,\\mathrm{C}', source: SQP, checked: CHECKED },
+  c: { id: 'c', symbol: 'c', value: 3e8, unit: 'm s^-1', tex: 'c = 3\\times10^{8}\\,\\mathrm{m\\,s^{-1}}', source: SQP, checked: CHECKED },
+  h: { id: 'h', symbol: 'h', value: 6.63e-34, unit: 'J s', tex: 'h = 6.63\\times10^{-34}\\,\\mathrm{J\\,s}', source: SQP, checked: CHECKED },
+  eps0: {
+    id: 'eps0',
+    symbol: 'ε₀',
+    value: 8.854e-12,
+    unit: 'C^2 N^-1 m^-2',
+    tex: '\\varepsilon_0 = 8.854\\times10^{-12}\\,\\mathrm{C^2\\,N^{-1}\\,m^{-2}}',
+    source: SQP,
+    checked: CHECKED,
+  },
+  k: {
+    id: 'k',
+    symbol: '1/(4πε₀)',
+    value: 9e9,
+    unit: 'N m^2 C^-2',
+    tex: '\\tfrac{1}{4\\pi\\varepsilon_0} = 9\\times10^{9}\\,\\mathrm{N\\,m^2\\,C^{-2}}',
+    source: APPENDIX,
+    checked: CHECKED,
+  },
+  mu0: {
+    id: 'mu0',
+    symbol: 'μ₀',
+    value: 4 * Math.PI * 1e-7,
+    unit: 'T m A^-1',
+    tex: '\\mu_0 = 4\\pi\\times10^{-7}\\,\\mathrm{T\\,m\\,A^{-1}}',
+    source: SQP,
+    checked: CHECKED,
+  },
+  me: { id: 'me', symbol: 'mₑ', value: 9.1e-31, unit: 'kg', tex: 'm_e = 9.1\\times10^{-31}\\,\\mathrm{kg}', source: SQP, checked: CHECKED },
+  mp: { id: 'mp', symbol: 'mₚ', value: 1.7e-27, unit: 'kg', tex: 'm_p = 1.7\\times10^{-27}\\,\\mathrm{kg}', source: SQP, checked: CHECKED },
+  NA: {
+    id: 'NA',
+    symbol: 'N_A',
+    value: 6.023e23,
+    unit: 'mol^-1',
+    tex: 'N_A = 6.023\\times10^{23}\\,\\mathrm{mol^{-1}}',
+    source: SQP,
+    checked: CHECKED,
+  },
+  u_MeV: { id: 'u_MeV', symbol: '1 u', value: 931.5, unit: 'MeV/c^2', tex: '1\\,\\mathrm{u} = 931.5\\,\\mathrm{MeV}/c^2', source: APPENDIX, checked: CHECKED },
+  g: {
+    id: 'g',
+    symbol: 'g',
+    value: 9.8,
+    unit: 'm s^-2',
+    tex: 'g = 9.8\\,\\mathrm{m\\,s^{-2}}',
+    source: `${APPENDIX} (house rule: questions using 10 m s^-2 must say so)`,
+    checked: CHECKED,
+  },
+};
+
+export function fact(id: FactId): Fact {
+  return FACTS[id];
+}
