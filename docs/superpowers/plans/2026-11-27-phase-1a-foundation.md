@@ -506,3 +506,34 @@ Base it on the interfaces this plan actually shipped.
 - **Service worker and offline packs (1D).**
 - **The `check-no-test-code` guard (1B):** it arrives with the first test-only seeding bridge.
 - **The originality audit script (1C):** it arrives with the first authored content.
+
+## Outcome (2026-11-27)
+
+All 7 tasks are done and deployed (last commit 4daf41b at https://muthu4all.github.io/centum-pcmb/). The checks
+passed: 152 unit tests and 32 end-to-end tests (phone and laptop, under the Pages base path).
+
+A whole-branch review by a fresh reviewer found 2 Important issues and 17 Minor ones. Both Important issues are
+fixed. Three of the Minor ones were re-graded to Important and fixed, each test-first:
+- **M2:** backing up all profiles.
+- **M7:** refusing an empty backup.
+- **M10:** class-aware copy.
+
+**Carried into Phase 1B. Do these before 1B appends or reduces any events:**
+- **M4:** the store must notify other open tabs (`BroadcastChannel` or Dexie `liveQuery`). Handle `versionchange`
+  with a "reload to update" prompt before any schema v2.
+- **M5:** `eventsFor` must order by `(at, uid)` in both stores, so merged devices agree on the order.
+- **M6:** when merging, take the learner record whose latest `learner_updated` event is newer.
+
+**Carried as backlog** (from the review report):
+- **M1:** a truncated backup is reported as "not a Centum backup" instead of "damaged".
+- **M3:** the not-saving banner should also show on the profile gate; mention private windows.
+- **M8:** handle errors in the async UI paths.
+- **M9:** follow live OS theme and motion changes.
+- **M11:** add a decorative Ring variant for the brand mark.
+- **M12:** make the restore summary at least 44 px tall.
+- **M13:** add a branch guard and `pnpm test` to `pages.yml`; run `--frozen-lockfile` in the release script;
+  check more live files after deploy; fix stale comments.
+- **M14:** check the Android file picker; fix the restore preview key.
+- **M15:** add a same-origin request test.
+- **M16:** move UI tunables to `config.ts`; align the nickname length.
+- **M17:** sequence `load()` in StoreProvider.
