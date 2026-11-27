@@ -158,7 +158,7 @@ export const handwritten: Question[] = [
     working: [{ title: 'Condition', text: '$\\dfrac{R_2}{R_1} = \\dfrac{R_4}{R_3}$ contains no emf, so changing the cell keeps the balance; changing one arm alone upsets it.' }],
     explanation: 'At balance B and D are at the same potential whatever the cell.',
     errors: [
-      { value: 'b', mistake: 'Changed one arm', why: 'Doubling R₁ alone halves R₂/R₁, so the ratios no longer match.', misconceptionId: 'balance-needs-emf', key: true },
+      { value: 'b', mistake: 'Changed one arm', why: 'Doubling R₁ alone halves R₂/R₁, so the ratios no longer match.', misconceptionId: 'balance-ratio-wrong', key: true },
       { value: 'c', mistake: 'Changed one arm', why: 'Halving R₄ alone halves R₄/R₃.', misconceptionId: 'balance-ratio-wrong' },
       { value: 'd', mistake: 'Changed one arm', why: 'Doubling R₂ alone doubles R₂/R₁.', misconceptionId: 'balance-ratio-wrong' },
     ],
