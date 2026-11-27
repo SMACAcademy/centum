@@ -29,6 +29,7 @@ function right(q: Question): Response {
   }
 }
 
+// Ladder positions in the demo chapter: 5 is easy practice, 6 the timed challenge.
 const plan = (n: number, attempt = 1) => planSession(pack, templates, pack.ladder[n - 1]!, 'L', attempt);
 
 describe('starsFor', () => {
@@ -42,7 +43,7 @@ describe('starsFor', () => {
 
 describe('session', () => {
   it('answering every question right gives full marks and 3 stars', () => {
-    let s = createSession(plan(4), true, 0);
+    let s = createSession(plan(5), true, 0);
     for (const q of s.plan.questions) {
       s = reduce(s, { type: 'answer', response: right(q), now: 1 });
       s = reduce(s, { type: 'next', now: 2 });
@@ -52,18 +53,18 @@ describe('session', () => {
   });
 
   it('hints count unless the level has hints open', () => {
-    let s = createSession(plan(4), true, 0);
+    let s = createSession(plan(5), true, 0);
     s = reduce(s, { type: 'hint', now: 1 });
     s = reduce(s, { type: 'answer', response: right(s.plan.questions[0]!), now: 2 });
     expect(s.attempts[0]?.hintsUsed).toBe(1);
-    let open = createSession({ ...plan(4), hintsOpen: true }, true, 0);
+    let open = createSession({ ...plan(5), hintsOpen: true }, true, 0);
     open = reduce(open, { type: 'hint', now: 1 });
     open = reduce(open, { type: 'answer', response: right(open.plan.questions[0]!), now: 2 });
     expect(open.attempts[0]?.hintsUsed).toBe(0);
   });
 
   it('a challenge countdown times out, pauses and resumes', () => {
-    let s = createSession(plan(5), true, 0);
+    let s = createSession(plan(6), true, 0);
     expect(s.timer?.remainingMs).toBe(20_000);
     s = reduce(s, { type: 'pause', now: 5_000 });
     s = reduce(s, { type: 'tick', now: 60_000 });
@@ -75,11 +76,11 @@ describe('session', () => {
   });
 
   it('no countdown when the timer setting is off', () => {
-    expect(createSession(plan(5), false, 0).timer).toBeNull();
+    expect(createSession(plan(6), false, 0).timer).toBeNull();
   });
 
   it('an unreadable numeric answer leaves the question unanswered', () => {
-    let s = createSession(plan(5), false, 0);
+    let s = createSession(plan(6), false, 0);
     s = reduce(s, { type: 'answer', response: { kind: 'numeric', text: '3,6' }, now: 1 });
     expect(s.attempts).toHaveLength(0);
     expect(s.phase).toBe('answering');
@@ -87,7 +88,7 @@ describe('session', () => {
   });
 
   it('a resumed session starts at the next unanswered question', () => {
-    const p = plan(4);
+    const p = plan(5);
     let first = createSession(p, false, 0);
     for (const q of p.questions.slice(0, 2)) {
       first = reduce(first, { type: 'answer', response: right(q), now: 1 });
@@ -99,9 +100,9 @@ describe('session', () => {
   });
 
   it('try a similar question is never scored', () => {
-    let s = createSession(plan(4), false, 0);
+    let s = createSession(plan(5), false, 0);
     s = reduce(s, { type: 'answer', response: right(s.plan.questions[0]!), now: 1 });
-    const other = plan(4, 9).questions.find((q) => q.kind === 'mcq')!;
+    const other = plan(5, 9).questions.find((q) => q.kind === 'mcq')!;
     s = reduce(s, { type: 'try_similar', question: other, now: 2 });
     s = reduce(s, { type: 'practice_answer', response: right(other), now: 3 });
     expect(s.practice?.result?.correct).toBe(true);
@@ -111,7 +112,7 @@ describe('session', () => {
 
 describe('events', () => {
   it('start, attempt and completion produce exactly the right events and XP', () => {
-    const p = plan(4);
+    const p = plan(5);
     expect(eventsForStart(p, 'L', 5).map((e) => e.type)).toEqual(['session_started']);
     let s = createSession(p, false, 0);
     s = reduce(s, { type: 'answer', response: right(p.questions[0]!), now: 1 });
@@ -134,13 +135,13 @@ describe('events', () => {
   });
 
   it('a passed challenge pays 80 and a wrong answer pays nothing', () => {
-    let s = createSession(plan(5), false, 0);
+    let s = createSession(plan(6), false, 0);
     for (const q of s.plan.questions) {
       s = reduce(s, { type: 'answer', response: right(q), now: 1 });
       s = reduce(s, { type: 'next', now: 1 });
     }
     expect(eventsForCompletion(s, 'L', false, 2).find((e) => e.type === 'xp')?.payload.amount).toBe(80);
-    let w = createSession(plan(5), false, 0);
+    let w = createSession(plan(6), false, 0);
     w = reduce(w, { type: 'answer', response: { kind: 'numeric', text: '1' }, now: 1 });
     expect(eventsForAttempt(w, 'L', 0, { fixesMistake: false, firstTry: true }).map((e) => e.type)).toEqual(['attempt']);
   });
@@ -170,8 +171,8 @@ describe('cards run', () => {
 
 describe('review fixes: asking instead of counting', () => {
   it('an answer missing its unit keeps the question open and carries what to ask', () => {
-    const q = { ...plan(5).questions[0]!, unitChoices: ['m/s', 'km/h'] } as Question;
-    let s = createSession({ ...plan(5), questions: [q] }, false, 0);
+    const q = { ...plan(6).questions[0]!, unitChoices: ['m/s', 'km/h'] } as Question;
+    let s = createSession({ ...plan(6), questions: [q] }, false, 0);
     s = reduce(s, { type: 'answer', response: { kind: 'numeric', text: '20', unit: '' }, now: 1 });
     expect(s.attempts).toHaveLength(0);
     expect(s.ask).toBe('Choose a unit for your answer.');

@@ -28,7 +28,7 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 function planWith(question: Question): SessionPlan {
-  return { ...planSession(pack, templates, pack.ladder[3]!, learnerId, 1), questions: [question] };
+  return { ...planSession(pack, templates, pack.ladder[4]!, learnerId, 1), questions: [question] };
 }
 
 function show(plan: SessionPlan) {

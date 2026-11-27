@@ -11,5 +11,9 @@
   "dependencies": {
     "@centum/content-schema": "workspace:*",
     "@centum/generators": "workspace:*"
+  },
+  "devDependencies": {
+    "@centum/lab": "workspace:*",
+    "@centum/physics-models": "workspace:*"
   }
 }

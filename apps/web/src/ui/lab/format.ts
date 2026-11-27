@@ -1,0 +1,96 @@
+// Ported from Lumen apps/web/lib/format.ts@2f04f77. Centum: a quantity with a unit shows its unit symbol.
+import type { LabSpec, Quantity, RangeControl, Results, Variable } from '@centum/lab';
+import { type AngleUnit, type UnitId, UNITS, convert, formatAngle, formatNumber, formatSignificant } from '@centum/units';
+
+/** Unit a range control is displayed in, given the angle preference. */
+export function displayUnitFor(unit: UnitId, angleUnit: AngleUnit): UnitId {
+  const dimension = UNITS[unit].dimension;
+  if (dimension === 'angle') return angleUnit === 'deg' ? 'deg' : 'rad';
+  if (dimension === 'angular-velocity') return angleUnit === 'deg' ? 'deg/s' : 'rad/s';
+  return unit;
+}
+
+export function toDisplay(value: number, control: RangeControl, angleUnit: AngleUnit): number {
+  return convert(value, control.unit, displayUnitFor(control.unit, angleUnit));
+}
+
+export function fromDisplay(value: number, control: RangeControl, angleUnit: AngleUnit): number {
+  return convert(value, displayUnitFor(control.unit, angleUnit), control.unit);
+}
+
+/** Decimal places that make sense for a control's step in the display unit. */
+export function displayDigits(control: RangeControl, angleUnit: AngleUnit): number {
+  const step = toDisplay(control.step, control, angleUnit);
+  if (step >= 1) return 0;
+  return Math.min(4, Math.max(1, Math.ceil(-Math.log10(step) - 1e-9)));
+}
+
+export function formatControlValue(value: number, control: RangeControl, angleUnit: AngleUnit): string {
+  const unit = displayUnitFor(control.unit, angleUnit);
+  if (UNITS[unit].dimension === 'angle') return formatAngle(value, angleUnit === 'deg' ? 'deg' : 'rad');
+  const shown = formatNumber(toDisplay(value, control, angleUnit), displayDigits(control, angleUnit));
+  return `${shown} ${UNITS[unit].symbol}`.trim();
+}
+
+/** A raw number in a quantity's format, without its unit. */
+export function formatQuantityNumber(quantity: Quantity, raw: number, angleUnit: AngleUnit): string {
+  const format = quantity.format;
+  switch (format.kind) {
+    case 'number':
+      return formatNumber(raw, format.digits);
+    case 'angle':
+      return formatAngle(raw, angleUnit);
+    case 'integer':
+      return formatNumber(raw, 0);
+    case 'sig':
+      return formatSignificant(raw, format.figures);
+    case 'label':
+      return format.labels[String(raw)] ?? String(raw);
+  }
+}
+
+/** A number in a quantity's format, with its unit symbol when it has one. */
+export function formatQuantityValue(quantity: Quantity, raw: number, angleUnit: AngleUnit): string {
+  const text = formatQuantityNumber(quantity, raw, angleUnit);
+  const unit = quantity.unit && quantity.format.kind !== 'angle' && quantity.format.kind !== 'label' ? UNITS[quantity.unit].symbol : '';
+  return unit ? `${text} ${unit}` : text;
+}
+
+export function formatQuantity(quantity: Quantity, results: Results, angleUnit: AngleUnit): string {
+  const raw = results[quantity.result];
+  if (typeof raw !== 'number') return String(raw ?? '—');
+  return formatQuantityValue(quantity, raw, angleUnit);
+}
+
+/** A variable's current value as text (a range control with its unit, a choice by its label). */
+export function formatVariable(variable: Variable, value: number | string | boolean | undefined, angleUnit: AngleUnit): string {
+  if (value === undefined) return '—';
+  if (variable.control.type === 'range') return typeof value === 'number' ? formatControlValue(value, variable.control, angleUnit) : String(value);
+  return variable.control.options.find((o) => o.value === value)?.label ?? String(value);
+}
+
+/** Numeric value of a quantity (for tables and comparisons). */
+export function quantityValue(quantity: Quantity, results: Results): number {
+  const raw = results[quantity.result];
+  return typeof raw === 'number' ? raw : Number.NaN;
+}
+
+/** Render "sin θ" with a power as "sin²θ"; plain symbols get a trailing superscript. */
+export function splitSymbolForPower(symbol: string): { head: string; tail: string } {
+  const space = symbol.indexOf(' ');
+  if (space === -1) return { head: symbol, tail: '' };
+  return { head: symbol.slice(0, space), tail: symbol.slice(space + 1) };
+}
+
+export function superscript(n: number): string {
+  const map: Record<string, string> = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '-': '⁻' };
+  return String(n)
+    .split('')
+    .map((c) => map[c] ?? c)
+    .join('');
+}
+
+/** The spec's variable or quantity with this id, for labels. */
+export function symbolOf(spec: LabSpec, id: string): string {
+  return spec.quantities.find((q) => q.id === id)?.symbol ?? spec.variables.find((v) => v.id === id)?.symbol ?? id;
+}

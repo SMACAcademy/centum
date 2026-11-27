@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from 'react';
 import { chapterIdOf, useChapters } from '@/content/chapters';
 import { useStore } from '@/state/StoreProvider';
 import { CardsRun } from './CardsRun';
+import { LabRun } from './LabRun';
 import { LessonRun } from './LessonRun';
 import { QuestionRun } from './QuestionRun';
 
@@ -38,7 +39,8 @@ export function PlayScreen() {
 
   const pack = loaded && loaded !== 'missing' ? loaded.pack : null;
   const level = pack?.ladder.find((l) => l.id === levelId);
-  const reading = level?.kind === 'lesson' || level?.kind === 'cards';
+  // Levels with no questions (as @centum/learning's isReadingLevel): the discover lab, the lesson and the cards.
+  const reading = level?.kind === 'discover' || level?.kind === 'lesson' || level?.kind === 'cards';
   const unlocked = Boolean(pack && level && progress && isUnlocked(pack.ladder, level.id, progress.levels, settings.unlockAll));
 
   // Plan once per level and try: resume the open session if its questions are unchanged, otherwise start a new try.
@@ -100,6 +102,7 @@ export function PlayScreen() {
       </div>
     );
   }
+  if (level.kind === 'discover') return <LabRun key={levelId} pack={pack} levelId={levelId} />;
   if (level.kind === 'lesson') return <LessonRun key={levelId} pack={pack} levelId={levelId} />;
   if (level.kind === 'cards') return <CardsRun key={levelId} pack={pack} levelId={levelId} />;
   if (!run || loaded === null) {

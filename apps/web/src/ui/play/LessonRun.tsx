@@ -6,7 +6,9 @@ import { eventsForReading } from '@centum/play';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '@/state/StoreProvider';
+import { LazyLab } from '@/ui/lab/LazyLab';
 import { Button } from '@/ui/primitives/Button';
+import { CircuitFigure } from '@/ui/rich/CircuitFigure';
 import { GraphFigure } from '@/ui/rich/GraphFigure';
 import { RichText } from '@/ui/rich/RichText';
 import { AnswerInput, initialResponse } from './AnswerInput';
@@ -32,7 +34,7 @@ function CheckBlock({ block }: { block: Extract<LessonBlock, { type: 'check' }> 
   );
 }
 
-function Block({ block }: { block: LessonBlock }) {
+function Block({ block, pack }: { block: LessonBlock; pack: ChapterPack }) {
   switch (block.type) {
     case 'text':
       return <RichText as="div" className="lesson-text" text={block.md} />;
@@ -85,10 +87,13 @@ function Block({ block }: { block: LessonBlock }) {
         </div>
       );
     case 'figure':
-      return block.figure.type === 'graph' ? <GraphFigure figure={block.figure} /> : null;
-    case 'lab':
+      return block.figure.type === 'graph' ? <GraphFigure figure={block.figure} /> : <CircuitFigure figure={block.figure} />;
+    case 'lab': {
+      const spec = pack.labs.find((l) => l.id === block.labId);
+      return spec ? <LazyLab key={block.labId} spec={spec} initialTab="play" initialMode={block.mode} /> : <p className="soft">This lab is not ready yet.</p>;
+    }
     case 'storyboard':
-      // Drawn from Phase 1C Tasks 6 and 7 on.
+      // Drawn from Phase 1C Task 7 on.
       return null;
     case 'check':
       return <CheckBlock block={block} />;
@@ -158,7 +163,7 @@ export function LessonRun({ pack, levelId }: { pack: ChapterPack; levelId: strin
         </span>
       </div>
       <p className="label">{step.concept}</p>
-      <Block block={step.block} />
+      <Block key={at} block={step.block} pack={pack} />
       <div className="row-wrap">
         {at > 0 && (
           <Button variant="ghost" onClick={() => setAt(at - 1)}>

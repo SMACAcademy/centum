@@ -49,8 +49,8 @@ test('the Home continue card says why and opens the next level', async ({ page }
 });
 
 test('a wrong answer appears in Mistakes and clears only after a correct answer in a later session', async ({ page }) => {
-  await seed(page, [`${CH}.L01`, `${CH}.L02`]);
-  await page.goto(`./play/?level=${CH}.L03`);
+  await seed(page, [`${CH}.L02`, `${CH}.L03`]);
+  await page.goto(`./play/?level=${CH}.L04`);
   for (let i = 0; i < 4; i++) await answer(page, 'wrong');
   await page.goto('./practice/mistakes/');
   await expect(page.getByText(/read the height of the line/i).first()).toBeVisible();
@@ -67,7 +67,7 @@ test('a wrong answer appears in Mistakes and clears only after a correct answer 
 
 test('the daily goal ring fills after XP is earned', async ({ page }) => {
   await seed(page);
-  await page.goto(`./play/?level=${CH}.L01`);
+  await page.goto(`./play/?level=${CH}.L02`);
   await expect(page.getByRole('region', { name: 'Lesson' })).toBeVisible();
   const next = page.getByRole('button', { name: /^next$/i });
   while (await next.isVisible()) await next.click();
@@ -78,12 +78,12 @@ test('the daily goal ring fills after XP is earned', async ({ page }) => {
 });
 
 test("two tabs: a level passed in tab A unlocks the next level in tab B without a reload", async ({ page, context }) => {
-  await seed(page, [`${CH}.L01`]);
+  await seed(page, [`${CH}.L02`]);
   const tabB = await context.newPage();
   await tabB.goto(`./learn/chapter/?id=${CH}`);
   await expect(tabB.getByText(/locked: pass “cards” first/i)).toBeVisible();
 
-  await page.goto(`./play/?level=${CH}.L02`);
+  await page.goto(`./play/?level=${CH}.L03`);
   await expect(page.getByRole('button', { name: /show answer/i })).toBeVisible();
   const show = page.getByRole('button', { name: /show answer/i });
   const done = page.getByRole('heading', { name: /cards done/i });

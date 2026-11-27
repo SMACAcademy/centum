@@ -56,9 +56,18 @@ importers:
       '@centum/generators':
         specifier: workspace:*
         version: link:../../packages/generators
+      '@centum/lab':
+        specifier: workspace:*
+        version: link:../../packages/lab
+      '@centum/lab-render':
+        specifier: workspace:*
+        version: link:../../packages/lab-render
       '@centum/learning':
         specifier: workspace:*
         version: link:../../packages/learning
+      '@centum/physics-models':
+        specifier: workspace:*
+        version: link:../../packages/physics-models
       '@centum/play':
         specifier: workspace:*
         version: link:../../packages/play
@@ -123,6 +132,13 @@ importers:
       '@centum/generators':
         specifier: workspace:*
         version: link:../packages/generators
+    devDependencies:
+      '@centum/lab':
+        specifier: workspace:*
+        version: link:../packages/lab
+      '@centum/physics-models':
+        specifier: workspace:*
+        version: link:../packages/physics-models
 
   packages/circuit-sim: {}
 
