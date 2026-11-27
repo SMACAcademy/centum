@@ -57,7 +57,7 @@ export const mobility: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const vMant = rng.pick([1.2, 1.5, 2.0, 2.4, 3.0, 3.6]);
@@ -66,6 +66,8 @@ export const mobility: Template<NumericQuestion> = {
     const v = vMant * 1e-4;
     const E = V / L;
     const mu = v / E;
+    // Metals' electron mobilities are a few times 10⁻³ m² V⁻¹ s⁻¹ (copper about 4 × 10⁻³): reject unbelievable ones.
+    if (mu > 1e-2) return null;
     return numeric({
       prompt: `A potential difference of ${V} V is kept across a wire ${L} m long. The free electrons drift at $${vMant.toFixed(1)}\\times10^{-4}$ m s⁻¹. Find their mobility.`,
       hints: ['First find the field in the wire, E = V/L.', 'Mobility is drift speed per unit field.'],
