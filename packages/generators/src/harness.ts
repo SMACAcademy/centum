@@ -83,7 +83,24 @@ export function checkQuestion(q: Question, options: Partial<HarnessOptions> = {}
   checkShape(q, add);
   checkOptions(q, opts.minOptionGap, add);
   if (q.kind === 'numeric') checkDisplay(q, add);
+  if (q.kind === 'numeric' && q.figure?.type === 'circuit') checkFigureReveals(q, add);
   return issues;
+}
+
+const unitKey = (u: string) => u.replace(/\s+/g, '').replace(/ohm/gi, 'Ω').replace(/Ω/g, 'Ω').toLowerCase();
+
+/**
+ * A circuit figure prints only its labels (plan 1C Review Focus 3). None may read as the answer: a label whose number
+ * is within tolerance of the answer counts when it has the answer's unit or no unit at all.
+ */
+function checkFigureReveals(q: Extract<Question, { kind: 'numeric' }>, add: (rule: string, detail: string) => void) {
+  if (q.figure?.type !== 'circuit') return;
+  const tol = Math.max((q.tolerance?.rel ?? 0.01) * Math.abs(q.answer), q.tolerance?.abs ?? 0);
+  for (const [element, label] of Object.entries(q.figure.labels)) {
+    const value = parseNumber(label.slice(label.lastIndexOf('=') + 1).trim());
+    if (!value || Math.abs(value.value - q.answer) > Math.max(tol, 1e-12)) continue;
+    if (value.unitText === '' || unitKey(value.unitText) === unitKey(q.unit)) add('figure-reveals-answer', `label ${element} "${label}" shows the answer`);
+  }
 }
 
 /** The shown answer must read back as the stored answer, or tolerances and feedback go wrong (review C1). */

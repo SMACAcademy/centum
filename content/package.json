@@ -14,7 +14,8 @@
     "@centum/content-schema": "workspace:*",
     "@centum/generators": "workspace:*",
     "@centum/circuit-sim": "workspace:*",
-    "@centum/facts": "workspace:*"
+    "@centum/facts": "workspace:*",
+    "@centum/units": "workspace:*"
   },
   "devDependencies": {
     "@centum/lab": "workspace:*",

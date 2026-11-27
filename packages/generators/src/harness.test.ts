@@ -175,6 +175,21 @@ describe('runHarness', () => {
     }));
     expect(rules(t)).toContain('figure-aria');
   });
+
+  // Plan 1C Review Focus 3: a circuit figure must never print the value being asked for.
+  const circuit = (label: (v: number) => string) =>
+    speed((b) => ({ ...b, figure: { type: 'circuit', scene: 'cell-load', params: {}, labels: { R: label(b.answer) }, ariaSummary: 'A cell and a load.' } }));
+
+  it('figure-reveals-answer flags a circuit label equal to the answer with the same unit, or as a bare number', () => {
+    expect(rules(circuit((v) => `${v} m/s`))).toContain('figure-reveals-answer');
+    expect(rules(circuit((v) => `v = ${v} m/s`))).toContain('figure-reveals-answer');
+    expect(rules(circuit((v) => `${v}`))).toContain('figure-reveals-answer');
+  });
+
+  it('figure-reveals-answer passes a label with the same number in another unit, or a different number', () => {
+    expect(rules(circuit((v) => `${v} Ω`))).not.toContain('figure-reveals-answer');
+    expect(rules(circuit((v) => `${v * 3} m/s`))).not.toContain('figure-reveals-answer');
+  });
 });
 
 describe('runHarness and maths', () => {

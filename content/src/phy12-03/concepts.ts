@@ -28,6 +28,7 @@ export const concepts: Concept[] = [
     misconceptions: [
       { id: 'current-used-up', text: 'Current is used up as it passes through a resistor or bulb.' },
       { id: 'electron-count-inverted', text: 'The number of electrons is found by multiplying the charge by e instead of dividing by it.' },
+      { id: 'current-is-charge', text: 'Current and charge are treated as the same thing, so time is multiplied in or left out.' },
     ],
   },
   {
@@ -42,6 +43,10 @@ export const concepts: Concept[] = [
       { id: 'rho-depends-on-size', text: 'Resistivity changes when the wire is made longer or thinner.' },
       { id: 'area-not-squared', text: 'Stretching a wire to k times its length makes its resistance k times, forgetting that the area shrinks too.' },
       { id: 'resistance-inverted', text: 'Resistance grows with area and falls with length.' },
+      { id: 'ohm-rearranged-wrong', text: 'Rearranges V = IR as V = I/R or V = R/I.' },
+      { id: 'mm2-not-converted', text: 'Uses an area in mm² as if it were in m².' },
+      { id: 'stretch-no-change', text: 'Thinks stretching a wire cannot change its resistance because the material and volume stay the same.' },
+      { id: 'conductivity-is-resistivity', text: 'Gives the resistivity when asked for the conductivity.' },
     ],
   },
   {
@@ -56,6 +61,13 @@ export const concepts: Concept[] = [
       { id: 'drift-is-fast', text: 'Electrons rush through the wire at the speed the signal travels, so the bulb lights at once.' },
       { id: 'drift-ignores-area', text: 'The drift speed does not depend on the cross-section for a given current.' },
       { id: 'mobility-ratio-inverted', text: 'Mobility is the field divided by the drift speed.' },
+      { id: 'drift-forgets-e', text: 'Leaves the electron charge e out of I = neAv_d.' },
+      { id: 'drift-area-units', text: 'Uses an area in mm² as if it were in m² when finding the drift speed.' },
+      { id: 'mobility-product', text: 'Multiplies the drift speed by the field to get the mobility.' },
+      { id: 'field-is-voltage', text: 'Uses the voltage as the field, forgetting E = V/L.' },
+      { id: 'rho-e-not-squared', text: 'Writes e instead of e² in ρ = m/(ne²τ).' },
+      { id: 'tau-formula-inverted', text: 'Turns τ = m/(ne²ρ) upside down.' },
+      { id: 'drift-depends-on-current-only', text: 'Thinks the drift speed depends only on the current, not on the field or the length.' },
     ],
   },
   {
@@ -83,6 +95,10 @@ export const concepts: Concept[] = [
       { id: 'all-rise-with-t', text: 'Every material’s resistance rises with temperature.' },
       { id: 'alpha-temperature-only', text: 'The change in resistance is αT rather than α(T − T₀).' },
       { id: 'semiconductor-tau', text: 'A semiconductor’s resistance falls when hot because its electrons collide less.' },
+      { id: 'alpha-change-only', text: 'Gives the increase R₀αΔT as the new resistance.' },
+      { id: 'alpha-reference', text: 'Divides by the final resistance instead of the reference one when finding α.' },
+      { id: 'alpha-units', text: 'Leaves R₀ out when finding α, getting ohms per degree.' },
+      { id: 'forgot-reference-temperature', text: 'Gives the rise in temperature as the temperature.' },
     ],
   },
   {
@@ -97,6 +113,8 @@ export const concepts: Concept[] = [
       { id: 'power-linear-in-v', text: 'At a fixed resistance the power is proportional to V rather than to V².' },
       { id: 'kwh-is-power', text: 'A kilowatt-hour is a unit of power.' },
       { id: 'high-v-more-loss', text: 'Sending power at a higher voltage wastes more of it in the line.' },
+      { id: 'power-formula-mixed', text: 'Mixes up P = V²/R with V/R or V²R, or keeps the old power.' },
+      { id: 'series-brighter-higher-rating', text: 'Expects the bulb with the higher rating to glow brighter in series too.' },
     ],
   },
   {
@@ -111,6 +129,9 @@ export const concepts: Concept[] = [
       { id: 'terminal-equals-emf', text: 'The terminal voltage of a cell always equals its emf.' },
       { id: 'cell-constant-current', text: 'A cell supplies the same current whatever it is connected to.' },
       { id: 'charging-sign', text: 'While a cell is being charged its terminal voltage is ε − Ir.' },
+      { id: 'terminal-is-drop', text: 'Gives the drop Ir inside the cell as the terminal voltage.' },
+      { id: 'r-formula-inverted', text: 'Finds r as R(ε/V) or V/(ε − V) instead of R(ε − V)/V.' },
+      { id: 'max-power-no-quarter', text: 'Takes the most power as ε²/r or ε²/2r, forgetting that the current is ε/2r.' },
     ],
   },
   {
@@ -125,6 +146,11 @@ export const concepts: Concept[] = [
       { id: 'parallel-emfs-add', text: 'Cells in parallel add their emfs.' },
       { id: 'reversed-cell-adds', text: 'A cell joined the wrong way round in a series row still adds its emf.' },
       { id: 'series-r-ignored', text: 'Joining cells in series adds their emfs but leaves the internal resistance of one cell.' },
+      { id: 'parallel-emf-average', text: 'Averages the emfs of cells in parallel without weighting by their internal resistances.' },
+      { id: 'parallel-weights-swapped', text: 'Weights each emf by its own internal resistance instead of the other cell’s.' },
+      { id: 'reversed-removes-once', text: 'Treats a reversed cell as simply missing, instead of opposing.' },
+      { id: 'rows-emf-add', text: 'Adds the emfs of rows joined in parallel too.' },
+      { id: 'rows-r-wrong', text: 'Swaps the number of rows and the cells per row in nr/m.' },
     ],
   },
   {
@@ -139,6 +165,11 @@ export const concepts: Concept[] = [
       { id: 'loop-sign-resistor', text: 'Going across a resistor in the direction of the current is a rise in potential.' },
       { id: 'negative-current-wrong', text: 'A negative answer for a current means the working is wrong.' },
       { id: 'junction-sign', text: 'At a junction the currents all add up to the largest current, whatever their directions.' },
+      { id: 'opposing-emfs-add', text: 'Adds the emfs of cells that oppose each other round a loop.' },
+      { id: 'loop-ignores-r', text: 'Leaves the internal resistances out of the loop equation.' },
+      { id: 'two-loop-single-loop', text: 'Treats a two-loop network as one loop with both cells in series.' },
+      { id: 'loop-ignores-cell', text: 'Solves one loop and ignores the cell in the other branch.' },
+      { id: 'cell-sign-in-loop', text: 'Takes the wrong sign for a cell’s emf when walking through it.' },
     ],
   },
   {
@@ -153,6 +184,7 @@ export const concepts: Concept[] = [
       { id: 'balance-needs-emf', text: 'The balance condition depends on the emf of the cell.' },
       { id: 'balance-ratio-wrong', text: 'At balance the opposite arms are equal (R₁ = R₄ and R₂ = R₃).' },
       { id: 'balance-inverted', text: 'The unknown arm is R₃R₁/R₂ instead of R₃R₂/R₁.' },
+      { id: 'bridge-open-circuit', text: 'Finds the galvanometer current from the open-circuit potentials, ignoring that the galvanometer loads the bridge.' },
     ],
   },
   {
@@ -166,6 +198,7 @@ export const concepts: Concept[] = [
     misconceptions: [
       { id: 'parallel-adds', text: 'Resistances in parallel add like resistances in series.' },
       { id: 'parallel-reciprocal-left', text: 'Stops at 1/R and gives the reciprocal sum as the resistance.' },
+      { id: 'series-uses-parallel', text: 'Uses the parallel formula for resistors in series.' },
     ],
   },
   {
@@ -179,6 +212,7 @@ export const concepts: Concept[] = [
     misconceptions: [
       { id: 'metre-bridge-inverted', text: 'Uses (100 − l)/l for the gap on the side of l.' },
       { id: 'metre-bridge-end', text: 'Expects the balance to stay put when the two resistors swap gaps.' },
+      { id: 'metre-bridge-total', text: 'Divides by the full 100 cm instead of the other part of the wire.' },
     ],
   },
 ];

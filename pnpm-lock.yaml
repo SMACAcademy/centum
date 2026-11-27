@@ -129,6 +129,9 @@ importers:
       '@centum/generators':
         specifier: workspace:*
         version: link:../packages/generators
+      '@centum/units':
+        specifier: workspace:*
+        version: link:../packages/units
     devDependencies:
       '@centum/lab':
         specifier: workspace:*

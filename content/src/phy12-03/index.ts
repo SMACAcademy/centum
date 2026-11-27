@@ -1,11 +1,13 @@
 import type { ChapterPack, LevelSpec } from '@centum/content-schema';
-import type { Template } from '@centum/generators';
 import { cards } from './cards';
 import { CH, chapter, concepts } from './concepts';
 import { labs } from './lab';
 import { lessons } from './lessons';
 import { quickSheet } from './quick-sheet';
 import { syllabus } from './syllabus';
+import { templates } from './templates';
+
+export { templates };
 
 /** XII-3 Current Electricity (plan 1C Tasks 9–11). Staged until its examiner signs it off. */
 const ladder: LevelSpec[] = [
@@ -35,4 +37,3 @@ export const pack: ChapterPack = {
   syllabus,
 };
 
-export const templates: Template[] = [];
