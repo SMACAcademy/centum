@@ -62,7 +62,7 @@ export const mobility: Template<NumericQuestion> = {
   generate(rng) {
     const vMant = rng.pick([1.2, 1.5, 2.0, 2.4, 3.0, 3.6]);
     const V = rng.pick([0.6, 1.2, 1.8, 2.4]);
-    const L = rng.pick([20, 30, 40, 60]);
+    const L = rng.pick([10, 20, 30, 40]);
     const v = vMant * 1e-4;
     const E = V / L;
     const mu = v / E;

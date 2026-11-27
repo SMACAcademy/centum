@@ -57,7 +57,8 @@ reason. Rulings that become general are copied into the house rules.
 - **Point.** House rule 16 (believable values), and wording a learner sees.
 - **Decision.**
   - `mobility` (v2) rejects seeds whose mobility exceeds 1 × 10⁻² m² V⁻¹ s⁻¹; some seeds gave 3.6 × 10⁻², eight
-    times copper's, for "free electrons in a wire".
+    times copper's, for "free electrons in a wire". Its wires are now 10–40 m long, so that the harness's 25%
+    reject limit holds.
   - `temp-find-t` (v2) was an oven heating element with α of 2–5 × 10⁻³ per °C, but heating elements are nichrome,
     whose α the lesson itself says is tiny. It is now a motor coil of a stated metal α, run hot (rise at most
     150 °C).
