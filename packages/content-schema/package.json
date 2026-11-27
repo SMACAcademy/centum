@@ -1,0 +1,12 @@
+{
+  "name": "@centum/content-schema",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc -p . --noEmit" },
+  "dependencies": {
+    "@centum/progress-store": "workspace:*",
+    "zod": "^4.6.7"
+  }
+}
