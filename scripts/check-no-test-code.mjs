@@ -5,7 +5,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-export const MARKERS = ['__centum', 'seedLearner', 'centum-fixture'];
+// 'phy12-99' is the demo chapter's id: it appears in its runtime code and survives minification (review I4).
+export const MARKERS = ['__centum', 'seedLearner', 'centum-fixture', 'phy12-99'];
 const TEXT = /\.(html|js|mjs|css|json|txt|map|webmanifest)$/i;
 
 /** Every file under `dir` that contains a marker, with the marker found. */

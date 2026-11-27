@@ -46,9 +46,20 @@ export function chapterPrefixFor(learner: { subject: SubjectId; classLevel: Clas
   return `${SUBJECT_CODE[learner.subject]}${learner.classLevel === 'XII' ? '12' : '11'}-`;
 }
 
-/** 'YYYY-MM-DD' of a moment in a time zone (the device's by default). */
+const formatters = new Map<string, Intl.DateTimeFormat>();
+
+/**
+ * 'YYYY-MM-DD' of a moment in a time zone (the device's by default). One formatter per zone is kept: building one
+ * per event made progress derivation take seconds on a year of history (review I5).
+ */
 export function dayKey(ts: number, tz?: string): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(ts);
+  const key = tz ?? '';
+  let f = formatters.get(key);
+  if (!f) {
+    f = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' });
+    formatters.set(key, f);
+  }
+  return f.format(ts);
 }
 
 const chapterOf = (e: StoredEvent) => String((e.payload as { chapterId?: unknown }).chapterId ?? (e.payload as { cardId?: unknown }).cardId ?? '');

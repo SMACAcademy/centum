@@ -19,6 +19,10 @@ describe('check-no-test-code', () => {
     expect(findTestCode(out).map((f) => f.marker).sort()).toEqual(['__centum', 'centum-fixture', 'seedLearner']);
   });
 
+  it('finds the demo chapter id, which survives minification', () => {
+    expect(findTestCode(folder({ 'x.js': 'load("phy12-99.speed-numeric")' })).map((f) => f.marker)).toEqual(['phy12-99']);
+  });
+
   it('passes a clean export', () => {
     expect(findTestCode(folder({ 'index.html': '<h1>Centum</h1>', '_next/x.js': 'console.log(1)' }))).toEqual([]);
   });

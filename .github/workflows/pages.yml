@@ -31,6 +31,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Production build for Pages
         run: pnpm build:pages
+      - name: No test code or fixtures in the export
+        run: node scripts/check-no-test-code.mjs apps/web/out
       - uses: actions/upload-pages-artifact@v3
         with:
           path: apps/web/out/

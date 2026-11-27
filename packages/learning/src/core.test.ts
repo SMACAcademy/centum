@@ -1,5 +1,5 @@
 import type { StoredEvent } from '@centum/progress-store';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { applyAttempt, decay, masteryLabel } from './mastery';
 import { deriveMistakes } from './mistakes';
 import { chapterPrefixFor, deriveProgress } from './progress';
@@ -184,5 +184,16 @@ describe('streak', () => {
     const s = deriveStreak([day('2026-11-20'), day('2026-11-21'), day('2026-11-22'), day('2026-11-28')], '2026-11-28');
     expect(s.repair).toMatchObject({ length: 3, needed: 15 });
     expect(addDays('2026-11-28', 2)).toBe('2026-11-30');
+  });
+});
+
+describe('review fixes: performance', () => {
+  it('derives progress for 5,000 events without building a date formatter per event', () => {
+    const spy = vi.spyOn(Intl, 'DateTimeFormat');
+    const now = Date.UTC(2026, 10, 28);
+    const events = Array.from({ length: 5000 }, (_, i) => ev('xp', now - i * 60_000, { amount: 1, reason: 'answer' }));
+    deriveProgress(events, now, { tz: 'UTC' });
+    expect(spy.mock.calls.length).toBeLessThan(5);
+    spy.mockRestore();
   });
 });
