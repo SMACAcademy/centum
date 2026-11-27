@@ -42,3 +42,6 @@ desktop.ini
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Plan-execution scratch (superpowers)
+.superpowers/
