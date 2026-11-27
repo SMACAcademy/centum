@@ -1,0 +1,44 @@
+# Source books and anything extracted from them: NEVER commit (master prompt §2.2, §2.8)
+*.pdf
+*.zip
+NCERT/
+sources/
+**/_notes/
+.audit/
+
+# Dependencies and builds
+node_modules/
+.pnpm-store/
+.next/
+out/
+out-*/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Tests
+test-results/
+playwright-report/
+blob-report/
+
+# Agents and scratch
+.claude/worktrees/
+.worktrees/
+scratch/
+tmp/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# OS / editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
