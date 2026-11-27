@@ -96,7 +96,7 @@ export const lessons: ChapterPack['lessons'] = [
       {
         type: 'example',
         title: 'How slow is the drift?',
-        md: 'A copper wire of area $2.0\\times10^{-6}\\,\\text{m}^2$ carries $1.7\\,\\text{A}$, with $n = 8.5\\times10^{28}\\,\\text{m}^{-3}$: $v_d = \\dfrac{I}{neA} = \\dfrac{1.7}{8.5\\times10^{28}\\times1.6\\times10^{-19}\\times2.0\\times10^{-6}} = 6.25\\times10^{-5}\\,\\text{m s}^{-1}$, less than a tenth of a millimetre a second.',
+        md: 'A copper wire of area $1.0\\times10^{-6}\\,\\text{m}^2$ carries $0.85\\,\\text{A}$, with $n = 8.5\\times10^{28}\\,\\text{m}^{-3}$: $v_d = \\dfrac{I}{neA} = \\dfrac{0.85}{8.5\\times10^{28}\\times1.6\\times10^{-19}\\times1.0\\times10^{-6}} = 6.25\\times10^{-5}\\,\\text{m s}^{-1}$, less than a tenth of a millimetre a second.',
       },
       {
         type: 'why',

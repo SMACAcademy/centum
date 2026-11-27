@@ -32,6 +32,9 @@ export function show(x: number, sig: number): { value: number; display: string; 
 /** A tidy number for a prompt: up to `digits` decimals, trailing zeros dropped. */
 export const n = (x: number, digits = 2) => String(Number(x.toFixed(digits)));
 
+/** The article for a number read aloud: “an 8 Ω”, “an 11 V”, “an 18 Ω”, otherwise “a”. */
+export const an = (x: number) => (/^(8|1[18](\.\d+)?$)/.test(n(x)) ? 'an' : 'a');
+
 /** Every number in printed text, in order: plain, decimal, negative (− or -), and TeX `a\times10^{b}`. Subscripts and powers are skipped. */
 export function readNumbers(text: string): number[] {
   const marked = text
@@ -61,7 +64,9 @@ export function numeric(o: {
   errors: CommonError<number>[];
   figure?: NumericQuestion['figure'];
 }): NumericBody | null {
-  if (!Number.isFinite(o.exact) || isRoundingBoundary(o.exact, o.sig)) return null;
+  // Test the boundary on the value cleared of float noise: 1.5e-4/0.12 is 0.0012500000000000002, which is 1.25e-3 on
+  // the page and must be rejected (house rules §4; rulings-1 R1-09).
+  if (!Number.isFinite(o.exact) || isRoundingBoundary(Number(o.exact.toPrecision(12)), o.sig)) return null;
   const shown = show(o.exact, o.sig);
   const seen: number[] = [];
   const errors = o.errors.filter((e) => {

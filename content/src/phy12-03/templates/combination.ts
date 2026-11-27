@@ -108,7 +108,7 @@ export const cellReversed: Template<McqQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const k = rng.pick([4, 5, 6, 8]);
@@ -128,7 +128,7 @@ export const cellReversed: Template<McqQuestion> = {
         explanation: 'Turning a cell round changes its contribution from +ε to −ε: a swing of 2ε for each reversed cell.',
         correct: v((k - 2 * wrong) * emf),
         errors: [
-          { value: v((k - wrong) * emf), mistake: 'Treated the reversed cell as missing', why: 'A reversed cell opposes the others: it takes away ε, so the row loses 2ε compared with all correct.', misconceptionId: 'reversed-removes-once', key: true },
+          { value: v((k - wrong) * emf), mistake: 'Treated a reversed cell as missing', why: 'A reversed cell opposes the others: it takes away ε instead of adding ε, so the row loses 2ε for each reversed cell.', misconceptionId: 'reversed-removes-once', key: true },
           { value: v(k * emf), mistake: 'Added every emf', why: 'A cell the wrong way round pushes against the others.', misconceptionId: 'reversed-cell-adds' },
           { value: v(wrong * emf), mistake: 'Kept only the reversed cells', why: 'The row is the sum of all cells, with reversed ones counted negative.', misconceptionId: 'reversed-removes-once' },
           { value: v((k - 2 * wrong) * emf * 2), mistake: 'Doubled the result', why: 'Each cell contributes its emf once.', misconceptionId: 'reversed-cell-adds' },

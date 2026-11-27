@@ -1,7 +1,7 @@
 import { dcOperatingPoint, type Element } from '@centum/circuit-sim';
 import type { NumericQuestion } from '@centum/content-schema';
 import type { Template } from '@centum/generators';
-import { CBSE, CBSE_ADV, CHAPTER, agrees, n, numeric, readNumbers, show } from './kit';
+import { CBSE, CBSE_ADV, CHAPTER, agrees, an, n, numeric, readNumbers, show } from './kit';
 
 /** Kirchhoff’s rules (concept `kirchhoff`). Figures print only the given values; verify re-solves with MNA. */
 
@@ -74,7 +74,7 @@ export const loopTwoCells: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const e1 = rng.pick([6, 9, 12]);
@@ -84,13 +84,13 @@ export const loopTwoCells: Template<NumericQuestion> = {
     const R = rng.pick([2, 3, 4, 5, 6, 8]);
     const I = (e1 - e2) / (R + r1 + r2);
     return numeric({
-      prompt: `A cell of emf ${e1} V and internal resistance ${r1} Ω and a cell of emf ${e2} V and internal resistance ${r2} Ω are joined in a single loop with a ${R} Ω resistor, so that the cells oppose each other. Find the current in the loop.`,
+      prompt: `A cell of emf ${e1} V and internal resistance ${r1} Ω and a cell of emf ${e2} V and internal resistance ${r2} Ω are joined in a single loop with ${an(R)} ${R} Ω resistor, so that the cells oppose each other. Find the current in the loop.`,
       figure: {
         type: 'circuit',
         scene: 'two-cells-loop',
         params: { aiding: 0 },
         labels: { E1: `${e1} V, ${r1} Ω`, E2: `${e2} V, ${r2} Ω`, R: `${R} Ω` },
-        ariaSummary: `One loop: a ${e1} V cell and a ${e2} V cell facing opposite ways, with a ${R} Ω resistor.`,
+        ariaSummary: `One loop: a ${e1} V cell and a ${e2} V cell facing opposite ways, with ${an(R)} ${R} Ω resistor.`,
       },
       hints: ['Walk round the loop: the cells push in opposite directions.', 'The net emf drives the current through all three resistances.'],
       working: [

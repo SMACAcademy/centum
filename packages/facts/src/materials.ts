@@ -24,7 +24,8 @@ const m = (id: MaterialId, name: string, rho0: number, alpha: number): Material 
 
 export const MATERIALS: Record<MaterialId, Material> = {
   // The earlier table printed 6.8 × 10⁻³ per °C for copper; measured copper is about 3.9 × 10⁻³ per °C, which is used
-  // here (plan 1C ruling). Questions state their own α in any case.
+  // here (plan 1C ruling, confirmed in docs/plans/rulings-1.md). That α, like ρ₀ = 1.7 × 10⁻⁸ Ω m, is the value near
+  // room temperature (about 20 °C); referred to 0 °C copper's α is about 4.3 × 10⁻³. Questions state their own α.
   copper: { ...m('copper', 'Copper', 1.7e-8, 3.9e-3), source: 'Measured value for copper (the earlier NCERT table printed 6.8e-3; not in the 2026-27 reprint)' },
   aluminium: m('aluminium', 'Aluminium', 2.7e-8, 4.3e-3),
   iron: m('iron', 'Iron', 10e-8, 6.5e-3),

@@ -158,7 +158,7 @@ export const handwritten: Question[] = [
     working: [{ title: 'Condition', text: '$\\dfrac{R_2}{R_1} = \\dfrac{R_4}{R_3}$ contains no emf, so changing the cell keeps the balance; changing one arm alone upsets it.' }],
     explanation: 'At balance B and D are at the same potential whatever the cell.',
     errors: [
-      { value: 'b', mistake: 'Changed one arm', why: 'Doubling R₁ alone halves R₂/R₁, so the ratios no longer match.', misconceptionId: 'balance-needs-emf', key: true },
+      { value: 'b', mistake: 'Changed one arm', why: 'Doubling R₁ alone halves R₂/R₁, so the ratios no longer match.', misconceptionId: 'balance-ratio-wrong', key: true },
       { value: 'c', mistake: 'Changed one arm', why: 'Halving R₄ alone halves R₄/R₃.', misconceptionId: 'balance-ratio-wrong' },
       { value: 'd', mistake: 'Changed one arm', why: 'Doubling R₂ alone doubles R₂/R₁.', misconceptionId: 'balance-ratio-wrong' },
     ],
@@ -181,7 +181,7 @@ export const handwritten: Question[] = [
       { id: 'd', text: 'Drift speed is the same as the speed of light' },
     ],
     answer: 'a',
-    hints: ['Do the electrons at the lamp have to wait for electrons from the switch?'],
+    hints: ['Must an electron travel all the way from the switch before the filament glows?'],
     working: [{ title: 'Reason', text: 'The field travels round the circuit very fast; every free electron, including those in the filament, starts drifting at once.' }],
     explanation: 'The signal is fast; the drift is slow.',
     errors: [
@@ -372,17 +372,19 @@ export const handwritten: Question[] = [
     ],
   }),
   long(24, 'drift', 'complex', {
-    prompt: '(a) Show that the resistivity of a metal is ρ = m/(ne²τ). (b) Use this to explain why the resistivity of a metal rises with temperature while that of a semiconductor falls. (c) A copper wire of cross-section 2.0 × 10⁻⁶ m² carries 3.4 A. Taking n = 8.5 × 10²⁸ m⁻³ and e = 1.6 × 10⁻¹⁹ C, find the drift speed of its electrons. (5 marks)',
+    prompt: '(a) Show that the resistivity of a metal is ρ = m/(ne²τ). (2) (b) Use this to explain why the resistivity of a metal rises with temperature while that of a semiconductor falls. (2) (c) A copper wire of cross-section 4.0 × 10⁻⁶ m² carries 6.8 A. Taking n = 8.5 × 10²⁸ m⁻³ and e = 1.6 × 10⁻¹⁹ C, find the drift speed of its electrons. (1) (5 marks)',
     hints: ['(a) Start from v_d = eEτ/m and I = neAv_d.', '(b) Ask which of n and τ changes in each material.', '(c) v_d = I/(neA).'],
-    working: [{ title: 'Numerical', text: '$v_d = \\dfrac{3.4}{8.5\\times10^{28}\\times1.6\\times10^{-19}\\times2.0\\times10^{-6}} = 1.25\\times10^{-4}\\,\\text{m s}^{-1}$' }],
+    working: [{ title: 'Numerical', text: '$v_d = \\dfrac{6.8}{8.5\\times10^{28}\\times1.6\\times10^{-19}\\times4.0\\times10^{-6}} = 1.25\\times10^{-4}\\,\\text{m s}^{-1}$' }],
     explanation: 'Part (b) earns its marks only when it names the quantity that changes.',
     model: [
-      { text: '(a) $v_d = \\dfrac{eE\\tau}{m}$ and $I = neAv_d$.', marks: 0.5 },
-      { text: '(a) $j = \\dfrac{ne^2\\tau}{m}E$; comparing with $j = E/\\rho$ gives $\\rho = \\dfrac{m}{ne^2\\tau}$.', marks: 1 },
+      { text: '(a) Drift velocity $v_d = \\dfrac{eE\\tau}{m}$.', marks: 0.5 },
+      { text: '(a) Charge crossing a section gives $I = neAv_d$.', marks: 0.5 },
+      { text: '(a) So $j = \\dfrac{I}{A} = \\dfrac{ne^2\\tau}{m}E$.', marks: 0.5 },
+      { text: '(a) Comparing with $j = E/\\rho$: $\\rho = \\dfrac{m}{ne^2\\tau}$.', marks: 0.5 },
       { text: '(b) Metal: n is nearly constant; heating makes the ions vibrate more, τ falls, so ρ rises.', marks: 1 },
       { text: '(b) Semiconductor: heating frees many more carriers, n rises faster than τ falls, so ρ falls.', marks: 1 },
       { text: '(c) $v_d = \\dfrac{I}{neA}$ with values substituted.', marks: 0.5 },
-      { text: '(c) $v_d = 1.25\\times10^{-4}\\,\\text{m s}^{-1}$ (with unit).', marks: 1 },
+      { text: '(c) $v_d = 1.25\\times10^{-4}\\,\\text{m s}^{-1}$ (with unit).', marks: 0.5 },
     ],
   }),
   long(25, 'ohm-limits', 'medium', {
