@@ -46,3 +46,18 @@ the repository would change the site's path.
 
 So a rename (to `centum`, for example) is a deliberate owner decision. If it happens, do it before Phase 1D's
 offline release, when there are fewest installs.
+
+## Applied (2026-11-28)
+
+The table is `packages/progress-store/src/subjects.ts` (`SUBJECTS`). It supplies:
+- `SubjectId` and `SUBJECT_IDS`, used by the backup and pack schemas;
+- `chapterIdPattern()`, used by `isChapterId`;
+- `subjectById(...).code`, used by `chapterPrefixFor`;
+- the shell and Home subject lists;
+- the subject hues checked by `tokens.test.ts`.
+
+To add a subject:
+1. Add its row.
+2. Add a `--<hue>` token in every theme. `tokens.test.ts` fails until it passes 3:1.
+3. Add `.dot-<hue>` and `.subject-<hue>` styles.
+4. Add its content.

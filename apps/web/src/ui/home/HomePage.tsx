@@ -1,6 +1,7 @@
 'use client';
 
 import { recommendNext, rankFor } from '@centum/learning';
+import { SUBJECTS } from '@centum/progress-store';
 import Link from 'next/link';
 import { useChapters, useLoadedChapters } from '@/content/chapters';
 import { useStore } from '@/state/StoreProvider';
@@ -15,12 +16,7 @@ const TARGET_CHIPS = {
   'board-all': ['Board', 'JEE', 'NEET', 'Other entrance'],
 } as const;
 
-const SUBJECTS = [
-  { id: 'phy', name: 'Physics', note: 'Building now' },
-  { id: 'math', name: 'Maths', note: 'Coming after Physics' },
-  { id: 'chem', name: 'Chemistry', note: 'Coming after Physics' },
-  { id: 'bio', name: 'Biology', note: 'Coming later' },
-] as const;
+const STATUS_NOTE = { open: 'Building now', next: 'Coming after Physics', later: 'Coming later' } as const;
 
 /** Home: what to do next and why, today's goal, and the subjects (mockup frame 1). Nothing links to unbuilt pages. */
 export function HomePage() {
@@ -99,11 +95,11 @@ export function HomePage() {
         <p className="label">Subjects</p>
         <ul className="subject-grid">
           {SUBJECTS.map((s) => (
-            <li key={s.id} className={`subject-card subject-${s.id}`}>
-              <Ring value={0} size={48} stroke={6} hue={s.id} label={`${s.name} progress`} />
+            <li key={s.id} className={`subject-card subject-${s.hue}`}>
+              <Ring value={0} size={48} stroke={6} hue={s.hue} label={`${s.name} progress`} />
               <div>
                 <h2>{s.name}</h2>
-                <p className="soft small">{s.note}</p>
+                <p className="soft small">{STATUS_NOTE[s.status]}</p>
               </div>
             </li>
           ))}

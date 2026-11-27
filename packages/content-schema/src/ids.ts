@@ -1,6 +1,8 @@
 /** Permanent ids (plan 1B Global Constraints). Never reuse one; retire with active:false and bump versions. */
 
-const CHAPTER_ID = /^(phy|che|mat|bio)(11|12)-\d{2}$/;
+import { chapterIdPattern } from '@centum/progress-store';
+
+const CHAPTER_ID = chapterIdPattern();
 const GEN_ID = /^gen:(.+):(\d+):(\d+)$/;
 
 export function isChapterId(id: string): boolean {

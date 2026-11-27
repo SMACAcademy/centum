@@ -1,4 +1,4 @@
-import type { ClassLevel, Difficulty, StoredEvent, SubjectId } from '@centum/progress-store';
+import { subjectById, type ClassLevel, type Difficulty, type StoredEvent, type SubjectId } from '@centum/progress-store';
 import { applyAttempt, decay, fading } from './mastery';
 import { deriveMistakes, type Mistake } from './mistakes';
 import type { CardState } from './srs';
@@ -49,11 +49,10 @@ export interface Progress {
 }
 
 const DAY_MS = 86_400_000;
-const SUBJECT_CODE: Record<SubjectId, string> = { physics: 'phy', chemistry: 'che', maths: 'mat', biology: 'bio' };
 
 /** `phy12-` for a Class 12 Physics learner. */
 export function chapterPrefixFor(learner: { subject: SubjectId; classLevel: ClassLevel }): string {
-  return `${SUBJECT_CODE[learner.subject]}${learner.classLevel === 'XII' ? '12' : '11'}-`;
+  return `${subjectById(learner.subject).code}${learner.classLevel === 'XII' ? '12' : '11'}-`;
 }
 
 const formatters = new Map<string, Intl.DateTimeFormat>();

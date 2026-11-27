@@ -1,7 +1,9 @@
 /** Shared types of the progress store. Ported from CA_Foundation src/storage/types.ts, made subject-neutral. */
 
+import type { SubjectId } from './subjects';
+
+export type { SubjectId };
 export type ClassLevel = 'XI' | 'XII';
-export type SubjectId = 'physics' | 'chemistry' | 'maths' | 'biology';
 export type TargetProfile = 'board' | 'board-jee' | 'board-neet' | 'board-all';
 
 export interface Learner {

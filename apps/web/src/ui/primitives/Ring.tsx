@@ -1,6 +1,7 @@
+import type { SubjectHue } from '@centum/progress-store';
 import type { ReactNode } from 'react';
 
-export type RingHue = 'primary' | 'phy' | 'chem' | 'math' | 'bio' | 'good' | 'warn';
+export type RingHue = 'primary' | SubjectHue | 'good' | 'warn';
 
 interface RingProps {
   /** 0 to 100; values outside are clamped. */

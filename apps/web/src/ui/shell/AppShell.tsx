@@ -1,5 +1,6 @@
 'use client';
 
+import { SUBJECTS } from '@centum/progress-store';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, type ReactNode } from 'react';
@@ -8,12 +9,6 @@ import { Icon } from '@/ui/primitives/Icon';
 import { Ring } from '@/ui/primitives/Ring';
 import { NAV, isCurrent } from './nav';
 
-const SUBJECTS = [
-  { id: 'phy', name: 'Physics', note: '', ready: true },
-  { id: 'math', name: 'Maths', note: 'coming', ready: false },
-  { id: 'chem', name: 'Chemistry', note: 'coming', ready: false },
-  { id: 'bio', name: 'Biology', note: 'coming', ready: false },
-] as const;
 
 function NotSavingBanner() {
   return (
@@ -68,10 +63,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           <p className="label">Subjects</p>
           <ul>
             {SUBJECTS.map((s) => (
-              <li key={s.id} className={s.ready ? 'subj on' : 'subj'}>
-                <i className={`dot dot-${s.id}`} aria-hidden="true" />
+              <li key={s.id} className={s.status === 'open' ? 'subj on' : 'subj'}>
+                <i className={`dot dot-${s.hue}`} aria-hidden="true" />
                 {s.name}
-                <small>{s.id === 'phy' ? `Class ${active.classLevel === 'XII' ? '12' : '11'}` : s.note}</small>
+                <small>{s.status === 'open' ? `Class ${active.classLevel === 'XII' ? '12' : '11'}` : 'coming'}</small>
               </li>
             ))}
           </ul>

@@ -6,6 +6,8 @@ import type { Store } from './types';
 
 export { DEFAULT_SETTINGS } from './config';
 export { EVENT_TYPES, UnknownLearnerError } from './types';
+export { SUBJECTS, SUBJECT_IDS, chapterIdPattern, subjectByCode, subjectById } from './subjects';
+export type { Subject, SubjectHue, SubjectInfo, SubjectStatus } from './subjects';
 export type {
   CardGrade,
   ClassLevel,

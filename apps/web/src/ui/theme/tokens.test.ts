@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SUBJECTS } from '@centum/progress-store';
 import { describe, expect, it } from 'vitest';
 
 /**
@@ -53,7 +54,8 @@ const TEXT_PAIRS: [string, string][] = [
   ['--bad', '--surface'],
   ['--warn', '--surface'],
 ];
-const HUES = ['--phy', '--chem', '--math', '--bio'];
+// Every subject in the table needs a hue token that passes (ADR 0006).
+const HUES = SUBJECTS.map((s) => `--${s.hue}`);
 
 describe.each(['[data-theme=dark]', '[data-theme=light]', '[data-theme=contrast]'])('%s tokens', (selector) => {
   const t = block(selector);

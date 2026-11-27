@@ -1,3 +1,4 @@
+import { SUBJECT_IDS } from '@centum/progress-store';
 import { z } from 'zod';
 import { checkRules } from './rules';
 import type { ChapterPack } from './types';
@@ -115,7 +116,7 @@ const level = z.strictObject({
 export const chapterPackSchema = z.strictObject({
   chapter: z.strictObject({
     id: text,
-    subject: z.enum(['physics', 'chemistry', 'maths', 'biology']),
+    subject: z.enum(SUBJECT_IDS),
     classLevel: z.enum(['XI', 'XII']),
     number: z.number().int().positive(),
     title: text,

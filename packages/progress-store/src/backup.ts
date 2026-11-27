@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { SUBJECT_IDS } from './subjects';
 import { EVENT_TYPES, type ClassLevel, type Store, type StoreDump } from './types';
 
 /**
@@ -35,7 +36,7 @@ const learnerSchema = z.object({
   id: z.string().min(1),
   nickname: z.string().min(1).max(60),
   classLevel: z.enum(['XI', 'XII']),
-  subject: z.enum(['physics', 'chemistry', 'maths', 'biology']),
+  subject: z.enum(SUBJECT_IDS),
   target: z.enum(['board', 'board-jee', 'board-neet', 'board-all']),
   dailyGoalXp: z.union([z.literal(20), z.literal(50), z.literal(100), z.literal(200)]),
   avatar: z.number().int().min(0),
