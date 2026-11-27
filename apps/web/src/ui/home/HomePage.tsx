@@ -44,8 +44,8 @@ export function HomePage() {
           </p>
         </div>
         <Ring value={0} size={120} stroke={12} hue="phy" label="Physics Full-Marks progress">
-          <span className="ring-big">0</span>
-          <span className="ring-small">of 100</span>
+          <span className="c-ring-big">0</span>
+          <span className="c-ring-small">of 100</span>
         </Ring>
       </Card>
 
@@ -53,7 +53,7 @@ export function HomePage() {
         <p className="label">Daily goal</p>
         <div className="row">
           <Ring value={0} size={88} stroke={10} label="Today's XP towards your goal">
-            <span className="ring-mid">0/{learner.dailyGoalXp}</span>
+            <span className="c-ring-mid">0/{learner.dailyGoalXp}</span>
           </Ring>
           <p className="soft">Your daily goal is {learner.dailyGoalXp} XP. XP starts counting when the first chapter arrives.</p>
         </div>

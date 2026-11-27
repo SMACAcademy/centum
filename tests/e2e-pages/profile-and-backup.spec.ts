@@ -81,6 +81,16 @@ test('with IndexedDB blocked the app still opens and shows the not-saving banner
   await expect(page.getByRole('status').filter({ hasText: /not being saved/i })).toBeVisible();
 });
 
+test('progress rings draw no box outline', async ({ page }) => {
+  // A wrapper class named "ring" collided with Tailwind's ring utility and boxed every ring in a 1px shadow.
+  await createProfile(page);
+  const shadows = await page.locator('svg[role="img"]').evaluateAll((svgs) =>
+    svgs.map((svg) => [svg, svg.parentElement].map((el) => (el ? getComputedStyle(el).boxShadow : 'none')).join(' | ')),
+  );
+  expect(shadows.length).toBeGreaterThan(0);
+  for (const s of shadows) expect(s).toBe('none | none');
+});
+
 test('every page loads with zero failed requests', async ({ page }) => {
   const failures = collectFailures(page);
   await createProfile(page);

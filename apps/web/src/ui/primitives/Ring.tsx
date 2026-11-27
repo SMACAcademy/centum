@@ -20,25 +20,27 @@ export function Ring({ value, size, stroke, hue = 'primary', label, children }: 
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const filled = (v / 100) * c;
+  const mid = size / 2;
+  // Two half-circle arcs from 12 o'clock, clockwise, so the fill starts at the top with no transform.
+  const arc = `M ${mid} ${mid - r} A ${r} ${r} 0 1 1 ${mid} ${mid + r} A ${r} ${r} 0 1 1 ${mid} ${mid - r}`;
   return (
-    <span className="ring" style={{ width: size, height: size }}>
+    <span className="c-ring" style={{ width: size, height: size }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`${label}: ${Math.round(v)} of 100`}>
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--surface-2)" strokeWidth={stroke} />
-        <circle
-          data-part="progress"
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          fill="none"
-          stroke={`var(--${hue})`}
-          strokeWidth={stroke}
-          strokeLinecap={v > 0 ? 'round' : 'butt'}
-          strokeDasharray={`${filled} ${c}`}
-          transform={`rotate(-90 ${size / 2} ${size / 2})`}
-        />
+        <circle data-part="track" cx={mid} cy={mid} r={r} fill="none" stroke="var(--line)" strokeWidth={stroke} />
+        {v > 0 && (
+          <path
+            data-part="progress"
+            d={arc}
+            fill="none"
+            stroke={`var(--${hue})`}
+            strokeWidth={stroke}
+            strokeLinecap="round"
+            strokeDasharray={`${filled} ${c}`}
+          />
+        )}
       </svg>
       {children !== undefined && (
-        <span className="ring-centre" aria-hidden="true">
+        <span className="c-ring-centre" aria-hidden="true">
           {children}
         </span>
       )}

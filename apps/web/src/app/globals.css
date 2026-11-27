@@ -147,17 +147,17 @@
   .chip-neutral {
     color: var(--ink-soft);
   }
-  .ring {
+  .c-ring {
     position: relative;
     display: inline-grid;
     place-items: center;
     flex: none;
   }
-  .ring > svg {
+  .c-ring > svg {
     position: absolute;
     inset: 0;
   }
-  .ring-centre {
+  .c-ring-centre {
     position: relative;
     font-family: var(--font-display);
     font-weight: 700;

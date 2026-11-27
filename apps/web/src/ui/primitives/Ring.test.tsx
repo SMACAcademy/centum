@@ -3,9 +3,30 @@ import { describe, expect, it } from 'vitest';
 import { Ring } from './Ring';
 
 function progressDash(container: HTMLElement): number {
-  const arc = container.querySelector('circle[data-part="progress"]');
+  const arc = container.querySelector('[data-part="progress"]');
   return Number((arc?.getAttribute('stroke-dasharray') ?? '').split(' ')[0]);
 }
+
+describe('Ring drawing', () => {
+  // The arc starts at 12 o'clock from its own path, so no rotation (and no transform maths) is needed.
+  // (The black square once seen around rings came from a class-name clash with Tailwind's `ring` utility; the
+  // end-to-end test "progress rings draw no box outline" pins that.)
+  it('uses no transform anywhere', () => {
+    const { container } = render(<Ring value={40} size={120} stroke={12} label="Progress" />);
+    expect(container.querySelectorAll('[transform]')).toHaveLength(0);
+  });
+
+  it('starts the progress arc at 12 o clock', () => {
+    const { container } = render(<Ring value={40} size={120} stroke={12} label="Progress" />);
+    const d = container.querySelector('path[data-part="progress"]')?.getAttribute('d') ?? '';
+    expect(d.replace(/\s+/g, ' ').trim().startsWith('M 60 6 ')).toBe(true);
+  });
+
+  it('draws the track in the line colour so it shows on grey cards too', () => {
+    const { container } = render(<Ring value={40} size={120} stroke={12} label="Progress" />);
+    expect(container.querySelector('[data-part="track"]')?.getAttribute('stroke')).toBe('var(--line)');
+  });
+});
 
 describe('Ring', () => {
   it('labels the ring with its value for screen readers', () => {

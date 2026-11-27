@@ -363,18 +363,18 @@
   .continue h1 {
     font-size: 26px;
   }
-  .ring-big {
+  .c-ring-big {
     display: block;
     font-size: 28px;
   }
-  .ring-small {
+  .c-ring-small {
     display: block;
     font-size: 11px;
     color: var(--ink-soft);
     font-family: var(--font-text);
     font-weight: 500;
   }
-  .ring-mid {
+  .c-ring-mid {
     font-size: 15px;
   }
   .subject-grid {
