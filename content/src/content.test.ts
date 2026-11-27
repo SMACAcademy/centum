@@ -5,6 +5,7 @@ import { PACK_RULES, validatePack } from '@centum/content-schema';
 import { runHarness } from '@centum/generators';
 import { describe, expect, it } from 'vitest';
 import { FIXTURE_CHAPTERS, FIXTURE_RULES } from './fixtures';
+import { coverageGaps } from './coverage';
 import { templateHashes } from './hash';
 import { CHAPTERS } from './registry';
 
@@ -40,6 +41,10 @@ describe('content', () => {
 
   it('fixture packs carry the centum-fixture marker that the production leak guard looks for', async () => {
     for (const entry of FIXTURE_CHAPTERS) expect(JSON.stringify((await entry.load()).pack)).toContain('centum-fixture');
+  });
+
+  it('every registered chapter lists every CBSE content line of its chapter (master prompt §5.3)', async () => {
+    for (const entry of CHAPTERS) expect(coverageGaps((await entry.load()).pack), entry.id).toEqual([]);
   });
 
   it('released templates still match their pinned hash', async () => {
