@@ -85,13 +85,36 @@ test('the challenge countdown pauses while the tab is hidden', async ({ page }) 
   expect(parseInt(await value.innerText(), 10)).toBeLessThan(parseInt(paused, 10));
 });
 
-test('play pages fit a 320px phone with maths on them', async ({ page }) => {
+/** Every content box (maths, tables, options, questions) ends inside a 320 px screen, and maths and tables scroll. */
+async function fitsPhone(page: Page, where: string) {
+  const report = await page.evaluate(() => {
+    const out: string[] = [];
+    for (const el of document.querySelectorAll('.math-display, .math-inline, .table-wrap, .option, .question, .lesson-run, .question-run')) {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.right > 320.5) out.push(`${el.className} ends at ${Math.round(r.right)}`);
+    }
+    if (document.documentElement.scrollWidth > 320) out.push(`page is ${document.documentElement.scrollWidth} wide`);
+    return out;
+  });
+  expect(report, where).toEqual([]);
+}
+
+test('play pages fit a 320px phone: long formulas, wide tables and long options stay inside', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  await seed(page, [`${CH}.L01`, `${CH}.L02`, `${CH}.L03`]);
-  for (const level of ['L01', 'L04']) {
-    await page.goto(`./play/?level=${CH}.${level}`);
-    await expect(page.locator('.katex').first()).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth), level).toBeLessThanOrEqual(320);
+  await seed(page, [`${CH}.L01`, `${CH}.L02`]);
+  await page.goto(`./play/?level=${CH}.L01`);
+  await expect(page.getByRole('region', { name: 'Lesson' })).toBeVisible();
+  const next = page.getByRole('button', { name: /^next$/i });
+  for (let step = 1; ; step++) {
+    await fitsPhone(page, `lesson step ${step}`);
+    if (!(await next.isVisible())) break;
+    await next.click();
+  }
+  await page.goto(`./play/?level=${CH}.L03`);
+  for (let i = 0; i < 4; i++) {
+    await page.locator('.question-prompt').first().waitFor();
+    await fitsPhone(page, `question ${i + 1}`);
+    await answerAndContinue(page);
   }
 });
 

@@ -846,3 +846,42 @@
     gap: 10px;
   }
 }
+
+@layer components {
+  /* Review I8: grid and flex children default to their content width, which let a long formula widen the page.
+     Every player container lets its children shrink, and maths and tables scroll inside their own boxes. */
+  .lesson-run > *,
+  .question-run > *,
+  .cards-run > *,
+  .question > *,
+  .feedback > *,
+  .similar > *,
+  .check-block > *,
+  .flashcard > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .math-inline {
+    display: inline-block;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    vertical-align: middle;
+  }
+  .option > :not(.option-key) {
+    min-width: 0;
+    flex: 1;
+  }
+  .table-wrap {
+    display: block;
+  }
+}
+
+@layer components {
+  .options > *,
+  .option {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+  }
+}
