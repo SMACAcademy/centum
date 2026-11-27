@@ -3,7 +3,7 @@
   "phy12-03.bridge-current@1": "45756bd2e8526865fbc5cc4cfc8f15cae3301594bea985fc02c4a622ea3e43b4",
   "phy12-03.bridge-unknown@1": "2caa6ac64e6ffeb93ed634864f9724c2857df29707a8dee6fd7f7b6fa49339f7",
   "phy12-03.bulbs-series@1": "08b4c0df1519426ac549f7e5724fe7f398d788c0a5b1e424896f9153a77e0c0b",
-  "phy12-03.cell-reversed@1": "e520d58d35e3bd89aa7daa1f74c0bb2fa7a9edd85cd530c80e7681a9cea93315",
+  "phy12-03.cell-reversed@2": "9cb780e09ea156802bfabff0f61131552086f043873b0e6acd2b7166dff9a0c6",
   "phy12-03.cells-parallel@1": "273fb2254a543b7a535eec6f05f6aad39cbaeed190413e95951a50c74379c338",
   "phy12-03.cells-series@1": "970f4f70db28fe1e20ea277ddeccf66e41c46e2713fc8b44ea623be86da41236",
   "phy12-03.charge-time@1": "90465f9f6fa5fd781ac067b541b7a083fdb063964d3777de834e1038df3b61c0",
