@@ -1,0 +1,15 @@
+{
+  "name": "@centum/progress-store",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc -p . --noEmit" },
+  "dependencies": {
+    "dexie": "^4.4.6",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "^6.2.6"
+  }
+}
