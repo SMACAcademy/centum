@@ -748,3 +748,37 @@ All Phase 1A and 1B Global Constraints still hold:
 - XII-3 is live: lab, lessons, storyboards, cards, 36 generators, hand-written questions, the 13-level ladder,
   the quick sheet and the checklist.
 - Offline use, budgets and CSP remain Phase 1D.
+
+## Outcome (2026-11-28)
+
+All 13 tasks are done, and XII-3 Current Electricity is live (commit d74c01c).
+
+**What shipped:**
+- Five new packages: the lab engine, the circuit solver, the circuit model, the renderer and the question figures.
+- The lab screens (Watch, Play, Activities) and the derivation step player.
+- The originality audit and the syllabus coverage check.
+- The chapter itself:
+  - 12 concepts and three labs;
+  - 29 cards and 37 generators, every circuit answer re-solved by the circuit solver;
+  - 28 hand-written questions and a 13-level ladder;
+  - the quick sheet and the Full-Marks checklist.
+
+**Checks:**
+- 717 unit tests, including the examiner's 47 probes.
+- 72 browser tests, on phone and laptop.
+- The originality audit and the coverage check are clean.
+- The examiner's verdict: "sound after corrections" (docs/plans/rulings-1.md).
+
+**Final review:** a fresh reviewer found 0 Critical and 2 Important issues, both fixed test-first (only the learner
+completes lab tasks; a test for a "stays the same" prediction). Six minors are deferred to the backlog:
+- the lab schema reaches the Home chunk (about 6 KB);
+- gaps in figure-reveals-answer;
+- template figure scenes are not checked;
+- a reduced-motion browser test that cannot fail;
+- the lab number field commits on Escape and Tab;
+- a Discover level finished again after a reload writes a second result.
+
+**Deferred by ruling:**
+- the drift and wire lab (Phase 2);
+- RC circuits, which need Chapter 2 first;
+- offline use, CSP and budgets (Phase 1D).
