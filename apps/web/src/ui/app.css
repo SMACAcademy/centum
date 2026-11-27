@@ -1538,3 +1538,62 @@
     }
   }
 }
+
+@layer components {
+  /* Quick sheet (plan 1C Task 12). */
+  .sheet-formulas {
+    display: grid;
+    gap: var(--space-3, 12px);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  }
+  .sheet-formula {
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--line, var(--surface-2));
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  .sheet-formula h3 {
+    margin: 0 0 4px;
+    font-size: 1rem;
+  }
+  .quick-sheet section {
+    margin-block: 16px;
+  }
+  .full-marks ul {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .full-marks li {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 44px;
+  }
+  .full-marks li.done {
+    color: var(--good);
+  }
+  .print-only {
+    display: none;
+  }
+  @media print {
+    .no-print,
+    .sidebar,
+    .topbar,
+    .bottom-nav,
+    nav {
+      display: none !important;
+    }
+    .print-only {
+      display: block;
+    }
+    .sheet-formula {
+      break-inside: avoid;
+    }
+    .quick-sheet {
+      font-size: 11pt;
+    }
+  }
+}

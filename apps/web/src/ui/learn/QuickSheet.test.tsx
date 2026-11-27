@@ -1,0 +1,71 @@
+import type { ChapterPack } from '@centum/content-schema';
+import { FIXTURE_CHAPTERS } from '@centum/content/fixtures';
+import type { Progress } from '@centum/learning';
+import type { StoredEvent } from '@centum/progress-store';
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { fullMarksItems } from './fullMarks';
+import { QuickSheet } from './QuickSheet';
+
+/** Plan 1C Task 12: the printable quick sheet and the Full-Marks checklist (ticked from progress, never authored). */
+let pack: ChapterPack;
+beforeAll(async () => {
+  pack = (await FIXTURE_CHAPTERS[0]!.load()).pack;
+});
+afterEach(cleanup);
+
+const progress = (over: Partial<Progress> = {}): Progress => ({ levels: {}, cards: {}, mistakes: [], ...over }) as unknown as Progress;
+const passed = { bestScore: 1, max: 1, stars: 3, passed: true, attempts: 1, lastAt: 0 };
+const item = (id: string, p: Progress, events: StoredEvent[] = []) => fullMarksItems(pack, p, events).find((i) => i.id === id)!;
+
+describe('QuickSheet', () => {
+  it('lists every formula with its validity, and every trap', () => {
+    const sheet = { ...pack.quickSheet, formulas: [...pack.quickSheet.formulas, { id: 'avg', name: 'Average speed', tex: 'v = d/t', symbols: 'totals', validity: 'Over the whole trip.', why: 'Totals, not a mean.' }] };
+    render(<QuickSheet pack={{ ...pack, quickSheet: sheet }} />);
+    for (const f of sheet.formulas) {
+      expect(screen.getByRole('heading', { name: f.name })).toBeTruthy();
+      expect(screen.getByText(f.validity)).toBeTruthy();
+    }
+    expect(screen.getAllByRole('listitem').length).toBeGreaterThanOrEqual(sheet.traps.length);
+  });
+});
+
+describe('fullMarksItems', () => {
+  it('lists six items, all open for a new learner except "no open mistakes"', () => {
+    const items = fullMarksItems(pack, progress(), []);
+    expect(items.map((i) => i.id)).toEqual(['lesson', 'cards', 'board', 'checkpoint', 'mistakes', 'sheet']);
+    expect(items.filter((i) => i.done).map((i) => i.id)).toEqual(['mistakes']);
+  });
+
+  it('ticks the board item only after a passed board-level result', () => {
+    const board = pack.ladder.find((l) => l.kind === 'board');
+    if (!board) {
+      // The demo chapter has no board level: the item can never tick, and says so.
+      expect(item('board', progress()).done).toBe(false);
+      expect(item('board', progress()).label).toMatch(/board/i);
+      return;
+    }
+    expect(item('board', progress({ levels: { [board.id]: { ...passed, passed: false } } as Progress['levels'] })).done).toBe(false);
+    expect(item('board', progress({ levels: { [board.id]: passed } as Progress['levels'] })).done).toBe(true);
+  });
+
+  it('counts only this chapter’s open mistakes', () => {
+    const m = (chapterId: string, open: boolean) => ({ key: chapterId, chapterId, open }) as unknown as Progress['mistakes'][number];
+    expect(item('mistakes', progress({ mistakes: [m('phy12-01', true)] })).done).toBe(true);
+    expect(item('mistakes', progress({ mistakes: [m(pack.chapter.id, false)] })).done).toBe(true);
+    expect(item('mistakes', progress({ mistakes: [m(pack.chapter.id, true)] })).done).toBe(false);
+  });
+
+  it('ticks the sheet item from a sheetSeen preference for this chapter only', () => {
+    const seen = (chapterId: string) => ({ type: 'preference_set', payload: { sheetSeen: chapterId } }) as unknown as StoredEvent;
+    expect(item('sheet', progress(), [seen('phy12-01')]).done).toBe(false);
+    expect(item('sheet', progress(), [seen(pack.chapter.id)]).done).toBe(true);
+  });
+
+  it('ticks cards only when every card has been reviewed', () => {
+    const some = Object.fromEntries(pack.cards.slice(1).map((c) => [c.id, {}]));
+    const all = Object.fromEntries(pack.cards.map((c) => [c.id, {}]));
+    expect(item('cards', progress({ cards: some as Progress['cards'] })).done).toBe(false);
+    expect(item('cards', progress({ cards: all as Progress['cards'] })).done).toBe(true);
+  });
+});

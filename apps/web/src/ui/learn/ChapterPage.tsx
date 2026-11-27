@@ -57,13 +57,20 @@ export function ChapterPage() {
         </div>
       </header>
 
+      <div className="row-wrap">
+        <Link className="btn btn-secondary" href={`/learn/sheet/?id=${pack.chapter.id}`}>
+          Quick sheet and Full-Marks checklist
+        </Link>
+      </div>
+
       <Card>
         <h2>Ladder</h2>
         <ol className="ladder">
           {pack.ladder.map((level, i) => {
             const result = progress.levels[level.id];
             const open = isUnlocked(pack.ladder, level.id, progress.levels, settings.unlockAll);
-            const previous = pack.ladder[i - 1];
+            // An optional level (entrance form) never blocks: the lock names the nearest required level.
+            const previous = pack.ladder.slice(0, i).reverse().find((l) => !l.optional);
             const state = result?.passed ? 'done' : open ? 'open' : 'locked';
             return (
               <li key={level.id} className={`lvl ${state}`}>
