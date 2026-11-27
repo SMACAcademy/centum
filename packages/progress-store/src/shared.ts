@@ -3,8 +3,20 @@ import type { DeviceSettings, Learner, NewEvent, StoredEvent } from './types';
 
 /** Rules both stores share, so the memory fallback behaves exactly like IndexedDB. */
 
+let uidCounter = 0;
+
+/**
+ * A uid that sorts in creation order on this device (time, then a counter) and is still unique across devices
+ * (random tail). Events are ordered by (at, uid), so two events written in the same millisecond keep the order
+ * they were written in: a learner is created before it is updated, an attempt is logged before its level result.
+ */
+export function nextUid(now = Date.now()): string {
+  uidCounter = (uidCounter + 1) % 36 ** 6;
+  return `${now.toString(36).padStart(9, '0')}${uidCounter.toString(36).padStart(6, '0')}-${crypto.randomUUID().slice(0, 13)}`;
+}
+
 export function stamp(events: NewEvent[]): StoredEvent[] {
-  return events.map((e) => ({ ...structuredClone(e), uid: crypto.randomUUID() }));
+  return events.map((e) => ({ ...structuredClone(e), uid: nextUid() }));
 }
 
 export function newLearner(input: Omit<Learner, 'id' | 'createdAt'>): Learner {

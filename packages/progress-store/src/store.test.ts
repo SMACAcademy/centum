@@ -227,3 +227,14 @@ describe('dexie store across tabs', () => {
     newer.close();
   });
 });
+
+describe.each(makers)('%s store, equal times', (_name, make) => {
+  it('events written in one call with the same time keep the order they were written in', async () => {
+    const store = await make();
+    const { id } = await store.createLearner(input);
+    const stored = await store.appendEvents([1, 2, 3, 4, 5].map((n) => ({ type: 'xp' as const, learnerId: id, at: 42, payload: { n } })));
+    expect(stored.map((e) => e.payload.n)).toEqual([1, 2, 3, 4, 5]);
+    const read = (await store.eventsFor(id)).filter((e) => e.type === 'xp');
+    expect(read.map((e) => e.payload.n)).toEqual([1, 2, 3, 4, 5]);
+  });
+});
