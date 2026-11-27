@@ -124,6 +124,8 @@ importers:
         specifier: workspace:*
         version: link:../packages/generators
 
+  packages/circuit-sim: {}
+
   packages/content-schema:
     dependencies:
       '@centum/lab':
@@ -171,6 +173,22 @@ importers:
       '@centum/content':
         specifier: workspace:*
         version: link:../../content
+
+  packages/physics-models:
+    dependencies:
+      '@centum/facts':
+        specifier: workspace:*
+        version: link:../facts
+      '@centum/lab':
+        specifier: workspace:*
+        version: link:../lab
+    devDependencies:
+      '@centum/circuit-sim':
+        specifier: workspace:*
+        version: link:../circuit-sim
+      '@centum/generators':
+        specifier: workspace:*
+        version: link:../generators
 
   packages/play:
     dependencies:

@@ -1,0 +1,31 @@
+/**
+ * Resistivity ρ₀ at 0 °C and temperature coefficient α of common conductors (plan 1C Task 4). The 2026-27
+ * reprint no longer prints a resistivity table, so these are the values of the earlier NCERT edition's table,
+ * which exam papers still use. Because a student cannot look them up in the current book, every question that
+ * needs one states it in its own text (house rules §8): `statedInQuestion` is always true.
+ */
+export type MaterialId = 'copper' | 'aluminium' | 'iron' | 'nichrome' | 'manganin';
+
+export interface Material {
+  id: MaterialId;
+  name: string;
+  /** Ω m at 0 °C */
+  rho0: number;
+  /** per °C */
+  alpha: number;
+  source: string;
+  checked: string;
+  statedInQuestion: true;
+}
+
+const SOURCE = 'NCERT Physics Part I, earlier edition, resistivity table (not in the 2026-27 reprint)';
+const CHECKED = '2026-11-28';
+const m = (id: MaterialId, name: string, rho0: number, alpha: number): Material => ({ id, name, rho0, alpha, source: SOURCE, checked: CHECKED, statedInQuestion: true });
+
+export const MATERIALS: Record<MaterialId, Material> = {
+  copper: m('copper', 'Copper', 1.7e-8, 6.8e-3),
+  aluminium: m('aluminium', 'Aluminium', 2.7e-8, 4.3e-3),
+  iron: m('iron', 'Iron', 10e-8, 6.5e-3),
+  nichrome: m('nichrome', 'Nichrome', 100e-8, 0.4e-3),
+  manganin: m('manganin', 'Manganin', 48e-8, 0.002e-3),
+};

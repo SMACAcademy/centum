@@ -1,5 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { FACTS, fact, type FactId } from './index';
+import { FACTS, MATERIALS, fact, type FactId } from './index';
+
+describe('chapter XII-3 data (plan 1C Task 4)', () => {
+  it('n_cu is the textbook free-electron density of copper, 8.5 × 10²⁸ m⁻³', () => {
+    expect(fact('n_cu').value).toBe(8.5e28);
+  });
+
+  it('materials carry ρ₀ and α with a source, and are flagged to be stated in the question', () => {
+    expect(MATERIALS.copper).toMatchObject({ rho0: 1.7e-8, alpha: 6.8e-3 });
+    expect(MATERIALS.nichrome).toMatchObject({ rho0: 100e-8, alpha: 0.4e-3 });
+    for (const m of Object.values(MATERIALS)) {
+      expect(m.statedInQuestion).toBe(true);
+      expect(m.source).toMatch(/not in the 2026-27 reprint/);
+      expect(m.checked).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+  });
+});
 
 // Values pinned by docs/house-rules-physics.md §7 and the CBSE 2026-27 sample-paper constants list.
 const PINNED: [FactId, number][] = [

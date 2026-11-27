@@ -1,0 +1,16 @@
+{
+  "name": "@centum/physics-models",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc -p . --noEmit" },
+  "dependencies": {
+    "@centum/facts": "workspace:*",
+    "@centum/lab": "workspace:*"
+  },
+  "devDependencies": {
+    "@centum/circuit-sim": "workspace:*",
+    "@centum/generators": "workspace:*"
+  }
+}

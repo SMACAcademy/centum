@@ -5,7 +5,7 @@
  * appendix (2026-27 reprint). Re-check every session (docs/content-plan.md §1).
  */
 
-export type FactId = 'e' | 'c' | 'h' | 'eps0' | 'k' | 'mu0' | 'me' | 'mp' | 'NA' | 'u_MeV' | 'g';
+export type FactId = 'e' | 'c' | 'h' | 'eps0' | 'k' | 'mu0' | 'me' | 'mp' | 'NA' | 'u_MeV' | 'g' | 'n_cu';
 
 export interface Fact {
   id: FactId;
@@ -74,6 +74,15 @@ export const FACTS: Record<FactId, Fact> = {
     tex: 'g = 9.8\\,\\mathrm{m\\,s^{-2}}',
     source: `${APPENDIX} (house rule: questions using 10 m s^-2 must say so)`,
     checked: CHECKED,
+  },
+  n_cu: {
+    id: 'n_cu',
+    symbol: 'n',
+    value: 8.5e28,
+    unit: 'm^-3',
+    tex: 'n = 8.5\\times10^{28}\\,\\mathrm{m^{-3}}',
+    source: 'NCERT Physics Part I 2026-27 reprint, chapter 3 (free electrons in copper, one per atom)',
+    checked: '2026-11-28',
   },
 };
 
