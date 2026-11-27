@@ -1,0 +1,77 @@
+/*
+ * Centum design tokens (docs/design/design-spec.md §2-4). Components read only these variables, never hex values.
+ * tokens.test.ts checks WCAG contrast for every text pair in every theme.
+ */
+
+:root {
+  --r-panel: 16px;
+  --r-card: 12px;
+  --r-ctl: 10px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-1: 150ms;
+  --dur-2: 250ms;
+  --dur-3: 400ms;
+  --font-display: 'Outfit', 'Segoe UI', system-ui, sans-serif;
+  --font-text: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, monospace;
+}
+
+[data-theme=dark] {
+  --bg: #0b1020;
+  --surface: #121a2e;
+  --surface-2: #18223a;
+  --line: #26314d;
+  --ink: #e8ecf6;
+  --ink-soft: #9aa6c2;
+  --primary: #7c86ff;
+  --primary-ink: #0b1020;
+  --good: #34d399;
+  --bad: #fb7185;
+  --warn: #fbbf24;
+  --phy: #38bdf8;
+  --chem: #f472b6;
+  --math: #f5a524;
+  --bio: #34d399;
+  --glass: rgba(18, 26, 46, 0.72);
+  color-scheme: dark;
+}
+
+[data-theme=light] {
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --surface-2: #eef1f8;
+  --line: #dfe4ef;
+  --ink: #141a2b;
+  --ink-soft: #55607a;
+  --primary: #4f58e6;
+  --primary-ink: #ffffff;
+  --good: #0a7d55;
+  --bad: #d83a56;
+  --warn: #9a6700;
+  --phy: #0b84c6;
+  --chem: #c42f86;
+  --math: #b26a00;
+  --bio: #118a5c;
+  --glass: rgba(255, 255, 255, 0.75);
+  color-scheme: light;
+}
+
+[data-theme=contrast] {
+  --bg: #000000;
+  --surface: #000000;
+  --surface-2: #111111;
+  --line: #ffffff;
+  --ink: #ffffff;
+  --ink-soft: #e6e6e6;
+  --primary: #a5b4ff;
+  --primary-ink: #000000;
+  --good: #5eead4;
+  --bad: #ff9eb0;
+  --warn: #ffd166;
+  --phy: #7dd3fc;
+  --chem: #f9a8d4;
+  --math: #fcd34d;
+  --bio: #86efac;
+  --glass: rgba(0, 0, 0, 0.9);
+  color-scheme: dark;
+}

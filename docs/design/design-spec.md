@@ -28,9 +28,9 @@ is saved for meaning: subject identity, state and the one primary action on a sc
 | `--ink` | `#e8ecf6` | `#141a2b` | body text |
 | `--ink-soft` | `#9aa6c2` | `#55607a` | secondary text (AA on surface) |
 | `--primary` | `#7c86ff` | `#4f58e6` | the one main action, focus ring |
-| `--good` | `#34d399` | `#0f9f6e` | correct, mastered (always with ✓) |
+| `--good` | `#34d399` | `#0a7d55` | correct, mastered (always with ✓) |
 | `--bad` | `#fb7185` | `#d83a56` | wrong (always with ✕ and a reason) |
-| `--warn` | `#fbbf24` | `#b77a00` | fading, time warnings |
+| `--warn` | `#fbbf24` | `#9a6700` | fading, time warnings |
 
 **Subject hues, used only for subject identity** (tile edge, chapter header, ring track):
 

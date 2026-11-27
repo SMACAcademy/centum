@@ -1,0 +1,187 @@
+@import 'tailwindcss';
+@import '../ui/theme/tokens.css';
+@import '@fontsource/outfit/latin-600.css';
+@import '@fontsource/outfit/latin-700.css';
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/jetbrains-mono/latin-400.css';
+
+/* Tailwind utilities read the design tokens (no hex values in components). */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+  --color-warn: var(--warn);
+  --color-phy: var(--phy);
+  --color-chem: var(--chem);
+  --color-math: var(--math);
+  --color-bio: var(--bio);
+  --font-display: var(--font-display);
+  --font-sans: var(--font-text);
+  --font-mono: var(--font-mono);
+  --radius-panel: var(--r-panel);
+  --radius-card: var(--r-card);
+  --radius-ctl: var(--r-ctl);
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.55 var(--font-text);
+    -webkit-font-smoothing: antialiased;
+    text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+  :focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  [data-motion='reduce'] *,
+  [data-motion='reduce'] *::before,
+  [data-motion='reduce'] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer components {
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-card);
+    padding: 18px;
+  }
+  .label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+  .soft {
+    color: var(--ink-soft);
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 10px 16px;
+    border-radius: var(--r-ctl);
+    border: 1px solid transparent;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    color: var(--ink);
+    background: var(--surface-2);
+    transition: transform var(--dur-1) var(--ease), background var(--dur-1) var(--ease);
+  }
+  .btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: var(--primary-ink);
+  }
+  .btn-ghost {
+    background: transparent;
+    border-color: var(--line);
+  }
+  .btn-danger {
+    background: transparent;
+    border-color: var(--bad);
+    color: var(--bad);
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--line);
+    color: var(--ink);
+  }
+  .chip-board {
+    border-color: var(--primary);
+  }
+  .chip-jee-main,
+  .chip-jee-adv,
+  .chip-entrance {
+    border-color: var(--math);
+  }
+  .chip-neet {
+    border-color: var(--bio);
+  }
+  .chip-neutral {
+    color: var(--ink-soft);
+  }
+  .ring {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+  }
+  .ring > svg {
+    position: absolute;
+    inset: 0;
+  }
+  .ring-centre {
+    position: relative;
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.1;
+  }
+  .icon {
+    flex: none;
+  }
+  .field {
+    display: grid;
+    gap: 6px;
+  }
+  .field input,
+  .field select {
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: var(--r-ctl);
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--ink);
+    font: inherit;
+  }
+  .field-error {
+    color: var(--bad);
+    font-size: 14px;
+  }
+}
