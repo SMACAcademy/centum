@@ -15,8 +15,14 @@ export function learnerEvent(learner: Learner, type: 'learner_created' | 'learne
   return { type, learnerId: learner.id, at: Date.now(), payload: { ...payload } };
 }
 
+/** Known settings only: a key an older or newer build wrote is dropped, so a backup always matches the schema. */
 export function mergeSettings(stored: Partial<DeviceSettings> | undefined): DeviceSettings {
-  return { ...DEFAULT_SETTINGS, ...stored };
+  const merged: Record<string, unknown> = { ...DEFAULT_SETTINGS };
+  for (const key of Object.keys(DEFAULT_SETTINGS)) {
+    const value = (stored as Record<string, unknown> | undefined)?.[key];
+    if (value !== undefined) merged[key] = value;
+  }
+  return merged as unknown as DeviceSettings;
 }
 
 export function byCreated(a: Learner, b: Learner): number {

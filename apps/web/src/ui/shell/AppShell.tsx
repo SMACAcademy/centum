@@ -9,7 +9,7 @@ import { Ring } from '@/ui/primitives/Ring';
 import { NAV, isCurrent } from './nav';
 
 const SUBJECTS = [
-  { id: 'phy', name: 'Physics', note: 'Class 12', ready: true },
+  { id: 'phy', name: 'Physics', note: '', ready: true },
   { id: 'math', name: 'Maths', note: 'coming', ready: false },
   { id: 'chem', name: 'Chemistry', note: 'coming', ready: false },
   { id: 'bio', name: 'Biology', note: 'coming', ready: false },
@@ -71,7 +71,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <li key={s.id} className={s.ready ? 'subj on' : 'subj'}>
                 <i className={`dot dot-${s.id}`} aria-hidden="true" />
                 {s.name}
-                <small>{s.note}</small>
+                <small>{s.id === 'phy' ? `Class ${active.classLevel === 'XII' ? '12' : '11'}` : s.note}</small>
               </li>
             ))}
           </ul>

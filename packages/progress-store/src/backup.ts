@@ -29,6 +29,7 @@ export type BackupValidation =
 const NOT_CENTUM = 'This file is not a Centum backup. Choose a file named centum-backup-….json.';
 const NEWER = 'This backup was made by a newer version of Centum. Reload the page to update, then try again.';
 const DAMAGED = 'This backup is damaged or was edited, so it cannot be restored safely. Try another backup file.';
+const EMPTY = 'This backup holds no profiles, so there is nothing to restore.';
 
 const learnerSchema = z.object({
   id: z.string().min(1),
@@ -105,7 +106,17 @@ export async function exportBackup(store: Store, learnerId?: string): Promise<Ba
   const dump = await store.dump();
   const learners = learnerId === undefined ? dump.learners : dump.learners.filter((l) => l.id === learnerId);
   const events = learnerId === undefined ? dump.events : dump.events.filter((e) => e.learnerId === learnerId);
-  return sealBackup({ app: APP, schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), learners, events, settings: dump.settings });
+  // Seal exactly what validateBackup rebuilds: the schema drops unknown keys, and stored data that no longer fits
+  // the schema fails here, at export time, instead of on the day the student needs to restore.
+  const body = fileSchema.omit({ checksum: true }).parse({
+    app: APP,
+    schemaVersion: SCHEMA_VERSION,
+    exportedAt: new Date().toISOString(),
+    learners,
+    events,
+    settings: dump.settings,
+  });
+  return sealBackup(body as Omit<BackupFile, 'checksum'>);
 }
 
 /** centum-backup-<nickname or "all">-<YYYY-MM-DD>.json */
@@ -139,6 +150,7 @@ export async function validateBackup(json: unknown): Promise<BackupValidation> {
   const file = parsed.data as BackupFile;
   if ((await sealBackup(file)).checksum !== file.checksum) return { ok: false, reason: DAMAGED };
 
+  if (file.learners.length === 0) return { ok: false, reason: EMPTY };
   const learnerIds = new Set(file.learners.map((l) => l.id));
   const uids = new Set(file.events.map((e) => e.uid));
   if (learnerIds.size !== file.learners.length || uids.size !== file.events.length) return { ok: false, reason: DAMAGED };

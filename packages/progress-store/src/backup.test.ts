@@ -126,3 +126,28 @@ describe('importBackup', () => {
     expect(await store.dump()).toEqual(before);
   });
 });
+
+describe('review fixes', () => {
+  it('a backup made on this device restores even when stored data has extra keys', async () => {
+    const { store } = await storeWith('Asha', 1);
+    // An older or future build may have written a setting this version does not know.
+    await store.setSettings({ fontSize: 'large' } as unknown as Partial<import('./types').DeviceSettings>);
+    const file = await exportBackup(store);
+    const result = await validateBackup(JSON.parse(JSON.stringify(file)));
+    expect(result.ok).toBe(true);
+    const target = await openStore({ forceMemory: true });
+    await importBackup(target, file, 'replace');
+    expect((await target.listLearners()).map((l) => l.nickname)).toEqual(['Asha']);
+  });
+
+  it('settings keep only known keys', async () => {
+    const store = await openStore({ forceMemory: true });
+    const next = await store.setSettings({ fontSize: 'large' } as unknown as Partial<import('./types').DeviceSettings>);
+    expect(Object.keys(next)).not.toContain('fontSize');
+  });
+
+  it('a backup that holds no profiles is refused, so Replace cannot empty the device', async () => {
+    const empty = await openStore({ forceMemory: true });
+    await expectRejected(await exportBackup(empty), /holds no profiles/);
+  });
+});

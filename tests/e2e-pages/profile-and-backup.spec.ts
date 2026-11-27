@@ -12,7 +12,7 @@ test('create a profile, reload, still signed in', async ({ page }) => {
 test('back up downloads centum-backup-*.json; delete profile; restore it; profile is back', async ({ page }, testInfo) => {
   await createProfile(page, 'Asha');
   await page.goto('./settings/');
-  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /back up now/i }).click()]);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /back up asha.s progress/i }).click()]);
   expect(download.suggestedFilename()).toMatch(/^centum-backup-asha-\d{4}-\d{2}-\d{2}\.json$/);
   const file = testInfo.outputPath(download.suggestedFilename());
   await download.saveAs(file);
@@ -99,4 +99,30 @@ test('every page loads with zero failed requests', async ({ page }) => {
     await page.waitForLoadState('networkidle');
   }
   expect(failures).toEqual([]);
+});
+
+test('the site icon is declared under the base path and loads', async ({ page, request }) => {
+  // Headless browsers never ask for a favicon, so without a declared icon real browsers 404 on /favicon.ico.
+  await page.goto('./');
+  const href = await page.locator('link[rel~="icon"]').first().getAttribute('href');
+  expect(href ?? '').toMatch(/^\/centum-pcmb\//);
+  expect((await request.get(new URL(href ?? '', page.url()).toString())).status()).toBe(200);
+});
+
+test('Back up all profiles saves every profile on this device', async ({ page }, testInfo) => {
+  await createProfile(page, 'Asha');
+  await page.goto('./settings/');
+  await page.getByRole('button', { name: /add or change profile/i }).click();
+  await page.getByRole('button', { name: /add another profile/i }).click();
+  await page.getByLabel(/nickname/i).fill('Ravi');
+  await page.getByRole('button', { name: /start learning/i }).click();
+  await expect(page.getByRole('heading', { name: /hello, ravi/i })).toBeVisible();
+  await page.goto('./settings/');
+  await expect(page.getByRole('button', { name: /back up ravi.s progress/i })).toBeVisible();
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /back up all profiles/i }).click()]);
+  expect(download.suggestedFilename()).toMatch(/^centum-backup-all-/);
+  const file = testInfo.outputPath('all.json');
+  await download.saveAs(file);
+  const saved = JSON.parse((await import('node:fs')).readFileSync(file, 'utf8')) as { learners: { nickname: string }[] };
+  expect(saved.learners.map((l) => l.nickname).sort()).toEqual(['Asha', 'Ravi']);
 });

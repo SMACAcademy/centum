@@ -38,10 +38,17 @@ export function HomePage() {
               </Chip>
             ))}
           </div>
-          <p className="soft">
-            {classLabel} Physics is being built now. The first chapter, <strong>Current Electricity</strong>, arrives in the next update with
-            its lab, lessons, cards and endless practice.
-          </p>
+          {learner.classLevel === 'XII' ? (
+            <p className="soft">
+              {classLabel} Physics is being built now. The first chapter, <strong>Current Electricity</strong>, arrives in the next update with
+              its lab, lessons, cards and endless practice.
+            </p>
+          ) : (
+            <p className="soft">
+              {classLabel} Physics comes right after Class 12 Physics, which is being built first because its board exam is in February.
+              You can switch your class in Me at any time.
+            </p>
+          )}
         </div>
         <Ring value={0} size={120} stroke={12} hue="phy" label="Physics Full-Marks progress">
           <span className="c-ring-big">0</span>
