@@ -7,7 +7,7 @@ describe('chapter XII-3 data (plan 1C Task 4)', () => {
   });
 
   it('materials carry ρ₀ and α with a source, and are flagged to be stated in the question', () => {
-    expect(MATERIALS.copper).toMatchObject({ rho0: 1.7e-8, alpha: 6.8e-3 });
+    expect(MATERIALS.copper).toMatchObject({ rho0: 1.7e-8, alpha: 3.9e-3 });
     expect(MATERIALS.nichrome).toMatchObject({ rho0: 100e-8, alpha: 0.4e-3 });
     for (const m of Object.values(MATERIALS)) {
       expect(m.statedInQuestion).toBe(true);

@@ -7,9 +7,17 @@
     ".": "./src/registry.ts",
     "./fixtures": "./src/fixtures/index.ts"
   },
-  "scripts": { "typecheck": "tsc -p . --noEmit" },
+  "scripts": {
+    "typecheck": "tsc -p . --noEmit"
+  },
   "dependencies": {
     "@centum/content-schema": "workspace:*",
-    "@centum/generators": "workspace:*"
+    "@centum/generators": "workspace:*",
+    "@centum/circuit-sim": "workspace:*",
+    "@centum/facts": "workspace:*"
+  },
+  "devDependencies": {
+    "@centum/lab": "workspace:*",
+    "@centum/physics-models": "workspace:*"
   }
 }

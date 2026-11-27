@@ -2,15 +2,46 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PACK_RULES, validatePack } from '@centum/content-schema';
+import { checkLab } from '@centum/lab';
+import { dcCircuitModel } from '@centum/physics-models';
 import { runHarness } from '@centum/generators';
 import { describe, expect, it } from 'vitest';
 import { FIXTURE_CHAPTERS, FIXTURE_RULES } from './fixtures';
 import { coverageGaps } from './coverage';
 import { templateHashes } from './hash';
 import { CHAPTERS } from './registry';
+import { STAGED } from './staged';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pins = JSON.parse(readFileSync(join(here, '..', 'content-hash.json'), 'utf8')) as Record<string, string>;
+
+const REAL = [...CHAPTERS, ...STAGED.filter((s) => !CHAPTERS.some((c) => c.id === s.id))];
+const LAB_MODELS = { dccircuit: dcCircuitModel } as const;
+
+describe('real chapters (registered and staged)', () => {
+  it.each(REAL.map((c) => [c.id, c] as const))('%s validates with the full pack rules', async (_id, entry) => {
+    const result = validatePack((await entry.load()).pack);
+    expect(result.ok ? [] : result.errors).toEqual([]);
+  });
+
+  it.each(REAL.map((c) => [c.id, c] as const))('%s labs pass every integrity check (predictions measured, challenges reachable)', async (_id, entry) => {
+    const { pack } = await entry.load();
+    for (const lab of pack.labs) {
+      const model = LAB_MODELS[lab.simulation.model as keyof typeof LAB_MODELS];
+      expect(model, `${lab.id}: no model ${lab.simulation.model}`).toBeDefined();
+      expect(checkLab(lab, model), lab.id).toEqual([]);
+    }
+  });
+
+  it.each(REAL.map((c) => [c.id, c] as const))('%s templates pass the harness at 300 seeds', async (_id, entry) => {
+    const { templates } = await entry.load();
+    expect(runHarness(templates, { seeds: 300 }).issues).toEqual([]);
+  });
+
+  it.each(REAL.map((c) => [c.id, c] as const))('%s lists every CBSE content line', async (_id, entry) => {
+    expect(coverageGaps((await entry.load()).pack)).toEqual([]);
+  });
+});
 
 describe('content', () => {
   it('the production registry is empty in Phase 1B', () => {
@@ -48,7 +79,7 @@ describe('content', () => {
   });
 
   it('released templates still match their pinned hash', async () => {
-    const all = [...CHAPTERS, ...FIXTURE_CHAPTERS];
+    const all = [...REAL, ...FIXTURE_CHAPTERS];
     const current = await templateHashes(all);
     expect(Object.keys(pins).length, 'run pnpm content:hash to create the pins').toBeGreaterThan(0);
     for (const [key, hash] of Object.entries(pins)) {

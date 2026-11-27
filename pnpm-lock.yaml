@@ -117,12 +117,25 @@ importers:
 
   content:
     dependencies:
+      '@centum/circuit-sim':
+        specifier: workspace:*
+        version: link:../packages/circuit-sim
       '@centum/content-schema':
         specifier: workspace:*
         version: link:../packages/content-schema
+      '@centum/facts':
+        specifier: workspace:*
+        version: link:../packages/facts
       '@centum/generators':
         specifier: workspace:*
         version: link:../packages/generators
+    devDependencies:
+      '@centum/lab':
+        specifier: workspace:*
+        version: link:../packages/lab
+      '@centum/physics-models':
+        specifier: workspace:*
+        version: link:../packages/physics-models
 
   packages/circuit-sim: {}
 

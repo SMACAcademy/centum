@@ -4,6 +4,7 @@ import { validatePack } from '@centum/content-schema';
 import { checkQuestion, runHarness } from '@centum/generators';
 import { FIXTURE_CHAPTERS, FIXTURE_RULES } from '../content/src/fixtures';
 import { CHAPTERS, type ChapterEntry } from '../content/src/registry';
+import { STAGED } from '../content/src/staged';
 
 let problems = 0;
 async function check(entries: ChapterEntry[], relaxed: boolean) {
@@ -23,7 +24,7 @@ async function check(entries: ChapterEntry[], relaxed: boolean) {
     }
   }
 }
-await check(CHAPTERS, false);
+await check([...CHAPTERS, ...STAGED.filter((s) => !CHAPTERS.some((c) => c.id === s.id))], false);
 await check(FIXTURE_CHAPTERS, true);
-console.log(`content:check ${CHAPTERS.length} chapters, ${FIXTURE_CHAPTERS.length} fixtures, ${problems} issues`);
+console.log(`content:check ${CHAPTERS.length} chapters, ${STAGED.length} staged, ${FIXTURE_CHAPTERS.length} fixtures, ${problems} issues`);
 process.exit(problems > 0 ? 1 : 0);

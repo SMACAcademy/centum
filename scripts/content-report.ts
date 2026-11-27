@@ -7,6 +7,7 @@ import type { Question } from '@centum/content-schema';
 import { buildQuestion } from '@centum/generators';
 import { FIXTURE_CHAPTERS } from '../content/src/fixtures';
 import { CHAPTERS } from '../content/src/registry';
+import { STAGED } from '../content/src/staged';
 
 function render(q: Question): string {
   const lines = [`**${q.id}** · ${q.kind} · ${q.difficulty} · ${q.learningStage} · ${q.marks} mark(s) · ${q.exams.join(', ')}`, '', q.prompt, ''];
@@ -22,7 +23,7 @@ function render(q: Question): string {
 }
 
 const wanted = process.argv.slice(2);
-const entries = [...CHAPTERS, ...FIXTURE_CHAPTERS].filter((c) => wanted.length === 0 || wanted.includes(c.id));
+const entries = [...CHAPTERS, ...STAGED.filter((s) => !CHAPTERS.some((c) => c.id === s.id)), ...FIXTURE_CHAPTERS].filter((c) => wanted.length === 0 || wanted.includes(c.id));
 const dir = join(import.meta.dirname, '..', 'docs', 'reports');
 mkdirSync(dir, { recursive: true });
 for (const entry of entries) {

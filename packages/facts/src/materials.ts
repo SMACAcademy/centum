@@ -23,7 +23,9 @@ const CHECKED = '2026-11-28';
 const m = (id: MaterialId, name: string, rho0: number, alpha: number): Material => ({ id, name, rho0, alpha, source: SOURCE, checked: CHECKED, statedInQuestion: true });
 
 export const MATERIALS: Record<MaterialId, Material> = {
-  copper: m('copper', 'Copper', 1.7e-8, 6.8e-3),
+  // The earlier table printed 6.8 × 10⁻³ per °C for copper; measured copper is about 3.9 × 10⁻³ per °C, which is used
+  // here (plan 1C ruling). Questions state their own α in any case.
+  copper: { ...m('copper', 'Copper', 1.7e-8, 3.9e-3), source: 'Measured value for copper (the earlier NCERT table printed 6.8e-3; not in the 2026-27 reprint)' },
   aluminium: m('aluminium', 'Aluminium', 2.7e-8, 4.3e-3),
   iron: m('iron', 'Iron', 10e-8, 6.5e-3),
   nichrome: m('nichrome', 'Nichrome', 100e-8, 0.4e-3),

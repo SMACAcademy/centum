@@ -71,9 +71,10 @@ describe("resistance and resistivity", () => {
 
   it("raises ρ by ρ₀α(T − T₀)", () => {
     expect(derive({ temp: 100 }).wireR).toBeCloseTo(10.4, 10);
+    // Centum: copper α is the measured 3.9 × 10⁻³ per °C (facts), not the old table's 6.8 × 10⁻³.
     const cu = derive({ temp: 100 }, { material: "copper" });
-    expect(cu.rho).toBeCloseTo(1.7e-8 * 1.68, 20);
-    expect(cu.wireRatio).toBeCloseTo(1.68, 12);
+    expect(cu.rho).toBeCloseTo(1.7e-8 * 1.39, 20);
+    expect(cu.wireRatio).toBeCloseTo(1.39, 12);
     // Manganin barely changes: why it is used for standard resistors.
     expect(derive({ temp: 100 }, { material: "manganin" }).wireRatio).toBeCloseTo(1.0002, 12);
   });
