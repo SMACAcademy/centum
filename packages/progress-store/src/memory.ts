@@ -1,6 +1,6 @@
 import { DEFAULT_SETTINGS } from './config';
 import { createNotifier } from './notifier';
-import { byCreated, learnerEvent, mergeSettings, newLearner, stamp, withoutId } from './shared';
+import { byCreated, byEventOrder, learnerEvent, mergeSettings, newerLearners, newLearner, stamp, withoutId } from './shared';
 import { UnknownLearnerError, type DeviceSettings, type Learner, type NewEvent, type Store, type StoredEvent } from './types';
 
 /**
@@ -36,7 +36,7 @@ export function createMemoryStore(): Store {
   return {
     persistent: false,
     appendEvents: (newEvents) => (newEvents.length === 0 ? Promise.resolve([]) : write(() => append(newEvents))),
-    eventsFor: async (learnerId) => structuredClone(events.filter((e) => e.learnerId === learnerId)),
+    eventsFor: async (learnerId) => structuredClone(events.filter((e) => e.learnerId === learnerId).sort(byEventOrder)),
     listLearners: async () => structuredClone([...learners].sort(byCreated)),
     createLearner: (input) =>
       write(() => {
@@ -69,7 +69,7 @@ export function createMemoryStore(): Store {
         settings = mergeSettings({ ...settings, ...patch });
         return settings;
       }),
-    dump: async () => structuredClone({ learners: [...learners].sort(byCreated), events: events.map(withoutId), settings }),
+    dump: async () => structuredClone({ learners: [...learners].sort(byCreated), events: [...events].sort(byEventOrder).map(withoutId), settings }),
     replaceAll: (dump) =>
       write(() => {
         const copy = structuredClone(dump);
@@ -81,6 +81,8 @@ export function createMemoryStore(): Store {
       write(() => {
         const copy = structuredClone(dump);
         const known = new Set(learners.map((l) => l.id));
+        const replaced = newerLearners(copy.learners, copy.events, events, known);
+        learners = learners.map((l) => replaced.find((r) => r.id === l.id) ?? l);
         const newLearners = copy.learners.filter((l) => !known.has(l.id));
         newLearners.forEach((l) => known.add(l.id));
         const orphan = copy.events.find((e) => !known.has(e.learnerId));
@@ -96,5 +98,7 @@ export function createMemoryStore(): Store {
         return { learnersAdded: newLearners.length, eventsAdded: fresh.length };
       }),
     subscribe: notifier.subscribe,
+    // One tab, no schema: nothing ever asks the memory store to reload.
+    onReloadNeeded: () => () => undefined,
   };
 }

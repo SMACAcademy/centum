@@ -151,3 +151,23 @@ describe('review fixes', () => {
     await expectRejected(await exportBackup(empty), /holds no profiles/);
   });
 });
+
+describe('learning events in backups', () => {
+  it('a backup holding attempt, level_result, card_review, xp and mistake_tagged events exports, validates and restores', async () => {
+    const { store, learner } = await storeWith('Asha');
+    const at = Date.now();
+    await store.appendEvents([
+      { type: 'session_started', learnerId: learner.id, at, payload: { sessionId: 's1', levelId: 'phy12-99.L03', chapterId: 'phy12-99', seed: 's1', questionIds: ['q1'] } },
+      { type: 'attempt', learnerId: learner.id, at, payload: { sessionId: 's1', questionId: 'q1' } },
+      { type: 'level_result', learnerId: learner.id, at, payload: { sessionId: 's1', passed: true } },
+      { type: 'card_review', learnerId: learner.id, at, payload: { cardId: 'c1', grade: 'good' } },
+      { type: 'xp', learnerId: learner.id, at, payload: { amount: 10, reason: 'answer' } },
+      { type: 'mistake_tagged', learnerId: learner.id, at, payload: { sessionId: 's1', questionId: 'q1', tag: 'units' } },
+    ]);
+    const file = await exportBackup(store);
+    expect((await validateBackup(JSON.parse(JSON.stringify(file)))).ok).toBe(true);
+    const target = await openStore({ forceMemory: true });
+    await importBackup(target, file, 'replace');
+    expect(await target.eventsFor(learner.id)).toHaveLength(7);
+  });
+});

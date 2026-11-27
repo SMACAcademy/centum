@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { ClassLevel, Store, StoreDump } from './types';
+import { EVENT_TYPES, type ClassLevel, type Store, type StoreDump } from './types';
 
 /**
  * The backup file: the only way progress moves between browsers or computers (ADR 0003). Ported from
@@ -46,7 +46,7 @@ const learnerSchema = z.object({
 const eventSchema = z.object({
   id: z.number().int().optional(),
   uid: z.string().min(1),
-  type: z.enum(['learner_created', 'learner_updated', 'session_started', 'preference_set']),
+  type: z.enum(EVENT_TYPES),
   learnerId: z.string().min(1),
   at: z.number().finite(),
   payload: z.record(z.string(), z.unknown()),

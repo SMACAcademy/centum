@@ -1,18 +1,30 @@
+import { createBroadcast } from './broadcast';
 import { DEVICE_KEY } from './config';
 import type { CentumDb } from './db';
 import { createNotifier } from './notifier';
-import { byCreated, learnerEvent, mergeSettings, newLearner, stamp, withoutId } from './shared';
+import { byCreated, byEventOrder, learnerEvent, mergeSettings, newerLearners, newLearner, stamp, withoutId } from './shared';
 import { UnknownLearnerError, type Learner, type NewEvent, type Store, type StoredEvent } from './types';
 
 /**
  * The IndexedDB store. Ported from CA_Foundation src/storage/{index,events,learners,settings}.ts: writes that
- * belong together run in one transaction, and listeners hear about a write only after it has committed.
+ * belong together run in one transaction, and listeners hear about a write only after it has committed, here and
+ * (through a BroadcastChannel) in every other tab on the same database.
  */
-export function createDexieStore(db: CentumDb): Store {
+export function createDexieStore(db: CentumDb, channelName: string): Store {
   const notifier = createNotifier();
+  const reloadNeeded = createNotifier();
+  const broadcast = createBroadcast(channelName);
+  broadcast.listen(() => notifier.notify());
+  db.on('versionchange', () => {
+    db.close();
+    broadcast.close();
+    reloadNeeded.notify();
+  });
+
   async function write<T>(run: () => Promise<T>): Promise<T> {
     const result = await run();
     notifier.notify();
+    broadcast.post();
     return result;
   }
 
@@ -31,7 +43,7 @@ export function createDexieStore(db: CentumDb): Store {
     persistent: true,
     appendEvents: (events) =>
       events.length === 0 ? Promise.resolve([]) : write(() => db.transaction('rw', db.learners, db.events, () => appendInTx(events))),
-    eventsFor: async (learnerId) => (await db.events.where('learnerId').equals(learnerId).toArray()).sort((a, b) => (a.id ?? 0) - (b.id ?? 0)),
+    eventsFor: async (learnerId) => (await db.events.where('learnerId').equals(learnerId).toArray()).sort(byEventOrder),
     listLearners: async () => (await db.learners.toArray()).sort(byCreated),
     createLearner: (input) =>
       write(async () => {
@@ -76,7 +88,7 @@ export function createDexieStore(db: CentumDb): Store {
     dump: () =>
       db.transaction('r', db.learners, db.events, db.settings, async () => ({
         learners: (await db.learners.toArray()).sort(byCreated),
-        events: (await db.events.orderBy('id').toArray()).map(withoutId),
+        events: (await db.events.toArray()).sort(byEventOrder).map(withoutId),
         settings: mergeSettings((await db.settings.get(DEVICE_KEY))?.value),
       })),
     replaceAll: (dump) =>
@@ -92,8 +104,11 @@ export function createDexieStore(db: CentumDb): Store {
       write(() =>
         db.transaction('rw', db.learners, db.events, async () => {
           const known = new Set((await db.learners.toArray()).map((l) => l.id));
+          const localEvents = await db.events.where('learnerId').anyOf([...known]).toArray();
+          const replaced = newerLearners(dump.learners, dump.events, localEvents, known);
           const newLearners = dump.learners.filter((l) => !known.has(l.id));
           await db.learners.bulkAdd(structuredClone(newLearners));
+          await db.learners.bulkPut(structuredClone(replaced));
           newLearners.forEach((l) => known.add(l.id));
           const orphan = dump.events.find((e) => !known.has(e.learnerId));
           if (orphan) throw new UnknownLearnerError(orphan.learnerId);
@@ -104,5 +119,6 @@ export function createDexieStore(db: CentumDb): Store {
         }),
       ),
     subscribe: notifier.subscribe,
+    onReloadNeeded: reloadNeeded.subscribe,
   };
 }

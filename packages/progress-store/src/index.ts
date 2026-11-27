@@ -5,9 +5,15 @@ import { createMemoryStore } from './memory';
 import type { Store } from './types';
 
 export { DEFAULT_SETTINGS } from './config';
-export { UnknownLearnerError } from './types';
+export { EVENT_TYPES, UnknownLearnerError } from './types';
 export type {
+  CardGrade,
   ClassLevel,
+  Difficulty,
+  EventPayloads,
+  MissTag,
+  TypedEvent,
+  XpReason,
   DeviceSettings,
   EventType,
   Learner,
@@ -46,7 +52,7 @@ export async function openStore(opts: OpenStoreOptions = {}): Promise<Store> {
     console.warn('Progress cannot be saved on this device; using memory only.', error);
     return createMemoryStore();
   }
-  return createDexieStore(db);
+  return createDexieStore(db, `centum:${opts.dbName ?? DEFAULT_DB_NAME}`);
 }
 
 /** Asks the browser not to evict our data, and reports what it said. Never throws. */

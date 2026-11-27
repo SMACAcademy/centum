@@ -157,3 +157,73 @@ describe('openStore without IndexedDB', () => {
     expect(store.persistent).toBe(true);
   });
 });
+
+describe.each(makers)('%s store, Phase 1B rules', (_name, make) => {
+  it('eventsFor orders by at then uid, whatever the insertion order', async () => {
+    const store = await make();
+    const { id } = await store.createLearner(input);
+    await store.appendEvents([{ type: 'session_started', learnerId: id, at: 5, payload: {} }]);
+    await store.appendEvents([{ type: 'session_started', learnerId: id, at: 1, payload: {} }]);
+    await store.appendEvents([{ type: 'session_started', learnerId: id, at: 5, payload: {} }]);
+    const events = (await store.eventsFor(id)).filter((e) => e.type === 'session_started');
+    expect(events.map((e) => e.at)).toEqual([1, 5, 5]);
+    const fives = events.filter((e) => e.at === 5).map((e) => e.uid);
+    expect(fives).toEqual([...fives].sort());
+  });
+
+  it('a merged device and the source list the same events in the same order', async () => {
+    const a = await make();
+    const { id } = await a.createLearner(input);
+    for (const at of [30, 10, 20]) await a.appendEvents([{ type: 'session_started', learnerId: id, at, payload: {} }]);
+    const b = await make();
+    await b.mergeIn(await a.dump());
+    expect((await b.eventsFor(id)).map((e) => e.uid)).toEqual((await a.eventsFor(id)).map((e) => e.uid));
+  });
+
+  it('mergeIn takes the incoming learner record when its latest update is newer', async () => {
+    const b = await make();
+    const mine = await b.createLearner({ ...input, classLevel: 'XI' });
+    const local = await b.eventsFor(mine.id);
+    const latestLocal = Math.max(...local.map((e) => e.at));
+    const file = await b.dump();
+    file.learners = [{ ...mine, classLevel: 'XII' }];
+    file.events.push({ type: 'learner_updated', learnerId: mine.id, at: latestLocal + 1000, payload: { classLevel: 'XII' }, uid: 'u-newer' });
+    await b.mergeIn(file);
+    expect((await b.listLearners())[0]?.classLevel).toBe('XII');
+  });
+
+  it("mergeIn keeps this device's learner record when this device's update is newer", async () => {
+    const b = await make();
+    const mine = await b.createLearner({ ...input, classLevel: 'XI' });
+    const file = await b.dump();
+    file.learners = [{ ...mine, classLevel: 'XII' }];
+    file.events.push({ type: 'learner_updated', learnerId: mine.id, at: 1, payload: { classLevel: 'XII' }, uid: 'u-older' });
+    await b.mergeIn(file);
+    expect((await b.listLearners())[0]?.classLevel).toBe('XI');
+  });
+});
+
+describe('dexie store across tabs', () => {
+  it('a write in one store notifies another store on the same database', async () => {
+    const name = `centum-tabs-${++dbCount}`;
+    const a = await openStore({ dbName: name });
+    const b = await openStore({ dbName: name });
+    const heard = vi.fn();
+    b.subscribe(heard);
+    await a.createLearner(input);
+    await vi.waitFor(() => expect(heard).toHaveBeenCalled());
+  });
+
+  it('a schema upgrade elsewhere asks for a reload', async () => {
+    const name = `centum-upgrade-${++dbCount}`;
+    const store = await openStore({ dbName: name });
+    const reload = vi.fn();
+    store.onReloadNeeded(reload);
+    const { default: Dexie } = await import('dexie');
+    const newer = new Dexie(name);
+    newer.version(2).stores({ learners: 'id', events: '++id, &uid, learnerId, at', settings: 'key', extra: 'id' });
+    await newer.open();
+    await vi.waitFor(() => expect(reload).toHaveBeenCalled());
+    newer.close();
+  });
+});
