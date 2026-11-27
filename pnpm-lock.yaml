@@ -158,6 +158,21 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
 
+  packages/lab-render:
+    dependencies:
+      '@centum/content-schema':
+        specifier: workspace:*
+        version: link:../content-schema
+      '@centum/lab':
+        specifier: workspace:*
+        version: link:../lab
+      '@centum/physics-models':
+        specifier: workspace:*
+        version: link:../physics-models
+      '@centum/units':
+        specifier: workspace:*
+        version: link:../units
+
   packages/learning:
     dependencies:
       '@centum/content-schema':

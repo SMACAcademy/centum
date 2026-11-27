@@ -41,6 +41,32 @@ export interface CircuitFigure {
 }
 export type Figure = GraphFigure | CircuitFigure;
 
+/**
+ * The circuit diagrams a question can show, and the element ids each one can label (plan 1C Task 5). Node letters
+ * (A, B, …) are always drawn; elements are labelled only when the figure gives a label.
+ * - `cell-load`: a cell E with internal resistance r driving a load R.
+ * - `two-cells-loop`: one loop with cells E1 and E2 and a resistor R; param `aiding` 1 (default) or 0 (opposing).
+ * - `junction`: four wires meeting at O; param `d1`…`d4` is +1 for a current into O, −1 for out (default +1, +1, −1, −1).
+ * - `branch`: A —R1— E —R2— B with current I from A to B; param `plusRight` 1 (default) or 0.
+ * - `two-loop`: E1 with R1 on the left, R3 in the middle, E2 with R2 on the right (Kirchhoff).
+ * - `wheatstone`: the textbook bridge, R2 = AB, R4 = BC, R1 = AD, R3 = DC, galvanometer G from B to D, cell E.
+ * - `metre-bridge`: gaps `left` and `right`, 100 cm wire with the balance point `l`, galvanometer G, cell E.
+ * - `series`, `parallel`, `mixed` (R1 in series with R2 ∥ R3), each across a cell E.
+ */
+export const CIRCUIT_SCENES = {
+  'cell-load': ['E', 'r', 'R'],
+  'two-cells-loop': ['E1', 'E2', 'R'],
+  junction: ['I1', 'I2', 'I3', 'I4'],
+  branch: ['R1', 'E', 'R2', 'I'],
+  'two-loop': ['E1', 'R1', 'E2', 'R2', 'R3'],
+  wheatstone: ['R1', 'R2', 'R3', 'R4', 'G', 'E'],
+  'metre-bridge': ['left', 'right', 'l', 'G', 'E'],
+  series: ['R1', 'R2', 'R3', 'E'],
+  parallel: ['R1', 'R2', 'R3', 'E'],
+  mixed: ['R1', 'R2', 'R3', 'E'],
+} as const satisfies Record<string, readonly string[]>;
+export type CircuitScene = keyof typeof CIRCUIT_SCENES;
+
 export interface CommonError<V> {
   value: V;
   mistake: string;

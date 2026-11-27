@@ -220,8 +220,14 @@ describe('labs, discover levels, lab blocks, storyboards, syllabus and circuit f
   });
 
   it('accepts a circuit figure on a question', () => {
-    const q = { ...mcq(1), figure: { type: 'circuit' as const, scene: 'wheatstone', params: { r1: 10 }, labels: { r1: '10 Ω' }, ariaSummary: 'A bridge.' } };
+    const q = { ...mcq(1), figure: { type: 'circuit' as const, scene: 'wheatstone', params: {}, labels: { R1: '10 Ω' }, ariaSummary: 'A bridge.' } };
     expect(errorsOf(makePack({ handwritten: [q] }))).toBe('');
+  });
+
+  it('rejects a circuit figure with an unknown scene or a label for an element the scene does not have', () => {
+    const q = (scene: string, labels: Record<string, string>) => ({ ...mcq(1), figure: { type: 'circuit' as const, scene, params: {}, labels, ariaSummary: 'A circuit.' } });
+    expect(errorsOf(makePack({ handwritten: [q('ghost', {})] }))).toMatch(/unknown circuit scene/);
+    expect(errorsOf(makePack({ handwritten: [q('wheatstone', { R9: '1 Ω' })] }))).toMatch(/no element R9/);
   });
 
   it('rejects a quick sheet with duplicate formula ids', () => {
