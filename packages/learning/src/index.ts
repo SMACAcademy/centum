@@ -5,3 +5,5 @@ export { chapterPrefixFor, dayKey, deriveProgress, type ConceptProgress, type Le
 export { dueCards, nextReview, type CardState } from './srs';
 export { addDays, deriveStreak, type DayActivity, type StreakState } from './streak';
 export { xpForAttempt } from './xp';
+export { isUnlocked, planSession, rebuildQuestions, type SessionPlan } from './ladder';
+export { recommendNext, type NextStep } from './recommend';

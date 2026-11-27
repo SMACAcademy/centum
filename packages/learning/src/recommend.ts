@@ -1,0 +1,44 @@
+import type { LevelSpec } from '@centum/content-schema';
+import { LEARNING_CONFIG } from './config';
+import { isUnlocked } from './ladder';
+import type { Progress } from './progress';
+
+/** What to do next, always with a reason the learner can read (master prompt §7.1). After CA_Foundation recommend.ts. */
+export interface NextStep {
+  kind: 'resume' | 'mistakes' | 'cards' | 'level' | 'done' | 'none';
+  label: string;
+  why: string;
+  /** An app route without the base path (Next's Link adds it). */
+  href: string;
+}
+
+export function recommendNext(input: { progress: Progress; chapters: { id: string; title?: string; ladder: LevelSpec[] }[]; unlockAll: boolean; now: number }): NextStep {
+  const { progress, chapters, unlockAll, now } = input;
+  const c = LEARNING_CONFIG.recommend;
+  const levelTitle = (id: string) => chapters.flatMap((ch) => ch.ladder).find((l) => l.id === id)?.title ?? 'your level';
+
+  if (progress.openSession) {
+    const s = progress.openSession;
+    return { kind: 'resume', label: `Resume ${levelTitle(s.levelId)}`, why: `You answered ${s.answered} of ${s.questionIds.length} questions last time; carry on from where you stopped.`, href: `/play/?level=${s.levelId}` };
+  }
+  const open = progress.mistakes.filter((m) => m.open).length;
+  if (open >= c.mistakes) {
+    return { kind: 'mistakes', label: `Clear ${open} mistakes`, why: `${open} mistakes are waiting. Each one clears when you get it right in a new session.`, href: '/practice/mistakes/' };
+  }
+  const due = Object.values(progress.cards).filter((s) => s.due <= now).length;
+  if (due >= c.dueCards && chapters[0]) {
+    const cardsLevel = chapters[0].ladder.find((l) => l.kind === 'cards');
+    if (cardsLevel) return { kind: 'cards', label: `Review ${due} cards`, why: `${due} cards are due today. A quick review now keeps them in memory.`, href: `/play/?level=${cardsLevel.id}` };
+  }
+  if (chapters.length === 0) {
+    return { kind: 'none', label: 'Chapters are on the way', why: 'No chapter is ready yet; the first one arrives in the next update.', href: '/learn/' };
+  }
+  for (const ch of chapters) {
+    for (const level of ch.ladder) {
+      if (progress.levels[level.id]?.passed) continue;
+      if (!isUnlocked(ch.ladder, level.id, progress.levels, unlockAll)) continue;
+      return { kind: 'level', label: level.title, why: `It is the next level you have not passed in ${ch.title ?? 'this chapter'}.`, href: `/play/?level=${level.id}` };
+    }
+  }
+  return { kind: 'done', label: 'Every level passed', why: 'You have passed every level that is ready. Review cards and mistakes to keep them fresh.', href: '/learn/' };
+}

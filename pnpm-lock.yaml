@@ -134,15 +134,29 @@ importers:
       '@centum/progress-store':
         specifier: workspace:*
         version: link:../progress-store
+    devDependencies:
+      '@centum/content':
+        specifier: workspace:*
+        version: link:../../content
 
   packages/play:
     dependencies:
       '@centum/content-schema':
         specifier: workspace:*
         version: link:../content-schema
+      '@centum/learning':
+        specifier: workspace:*
+        version: link:../learning
+      '@centum/progress-store':
+        specifier: workspace:*
+        version: link:../progress-store
       '@centum/units':
         specifier: workspace:*
         version: link:../units
+    devDependencies:
+      '@centum/content':
+        specifier: workspace:*
+        version: link:../../content
 
   packages/progress-store:
     dependencies:

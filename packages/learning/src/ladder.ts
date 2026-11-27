@@ -1,0 +1,106 @@
+import { parseGenId, type ChapterPack, type LevelKind, type LevelSpec, type Question } from '@centum/content-schema';
+import { SeedRejectedError, buildQuestion, makeRng, type Template } from '@centum/generators';
+import type { LevelProgress } from './progress';
+
+/** Planning a level's questions and deciding what is open (ported in structure from CA_Foundation src/learning/ladder.ts). */
+export interface SessionPlan {
+  sessionId: string;
+  levelId: string;
+  chapterId: string;
+  levelKind: LevelKind;
+  seed: string;
+  questions: Question[];
+  hintsOpen: boolean;
+  timerSeconds?: number;
+  passMark: number;
+}
+
+const MAX_SEED = 2_147_483_646;
+
+/** Templates a level draws from: the listed ids, or every template matching its filters. */
+function matchingTemplates(level: LevelSpec, templates: Template[]): Template[] {
+  const s = level.source;
+  if (s.templateIds) return s.templateIds.map((id) => templates.find((t) => t.id === id)).filter((t): t is Template => t !== undefined);
+  return templates.filter(
+    (t) =>
+      (!s.conceptIds || s.conceptIds.includes(t.conceptId)) &&
+      (!s.difficulty || s.difficulty.includes(t.difficulty)) &&
+      (!s.kinds || s.kinds.includes(t.kind)) &&
+      (!s.stages || s.stages.includes(t.learningStage)),
+  );
+}
+
+/**
+ * The questions for one try at a level. The same learner, level and attempt number always give the same
+ * questions (sessionId = seed = `${learnerId}:${levelId}:${attemptNo}`), so a reload resumes exactly. Hand-written
+ * questions come first, then generated ones, going round the matching templates in a seeded order.
+ */
+export function planSession(pack: ChapterPack, templates: Template[], level: LevelSpec, learnerId: string, attemptNo: number): SessionPlan {
+  const seed = `${learnerId}:${level.id}:${attemptNo}`;
+  const rng = makeRng(seed);
+  const reading = level.kind === 'lesson' || level.kind === 'cards';
+  const questions: Question[] = [];
+  if (!reading) {
+    const handwritten = (level.source.handwrittenIds ?? []).map((id) => pack.handwritten.find((q) => q.id === id)).filter((q): q is Question => q !== undefined);
+    questions.push(...rng.shuffle(handwritten).slice(0, level.count));
+    const order = rng.shuffle(matchingTemplates(level, templates));
+    const used = new Set(questions.map((q) => q.id));
+    for (let i = 0, tries = 0; questions.length < level.count && order.length > 0 && tries < level.count * 20; tries++, i++) {
+      const t = order[i % order.length]!;
+      try {
+        const q = buildQuestion(t, rng.int(1, MAX_SEED)).question;
+        if (!used.has(q.id)) {
+          used.add(q.id);
+          questions.push(q);
+        }
+      } catch (error) {
+        if (!(error instanceof SeedRejectedError)) throw error;
+      }
+    }
+  }
+  const plan: SessionPlan = {
+    sessionId: seed,
+    levelId: level.id,
+    chapterId: pack.chapter.id,
+    levelKind: level.kind,
+    seed,
+    questions,
+    hintsOpen: level.hintsOpen ?? level.kind === 'guided',
+    passMark: level.passMark,
+  };
+  if (level.timerSeconds !== undefined) plan.timerSeconds = level.timerSeconds;
+  return plan;
+}
+
+/**
+ * Questions back from their ids (to resume a session or show a mistake). A generated id whose template version
+ * changed is listed under `changed` and not rebuilt: its answer may differ now (plan 1B Review Focus 3).
+ */
+export function rebuildQuestions(pack: ChapterPack, templates: Template[], ids: string[]): { questions: Question[]; missing: string[]; changed: string[] } {
+  const questions: Question[] = [];
+  const missing: string[] = [];
+  const changed: string[] = [];
+  for (const id of ids) {
+    const gen = parseGenId(id);
+    if (gen) {
+      const t = templates.find((x) => x.id === gen.templateId);
+      if (!t) missing.push(id);
+      else if (t.version !== gen.version) changed.push(id);
+      else questions.push(buildQuestion(t, gen.seed).question);
+    } else {
+      const q = pack.handwritten.find((x) => x.id === id);
+      if (q) questions.push(q);
+      else missing.push(id);
+    }
+  }
+  return { questions, missing, changed };
+}
+
+/** The first two levels (lesson, cards) are always open; each later level needs the one before it passed. */
+export function isUnlocked(ladder: LevelSpec[], levelId: string, levels: Record<string, LevelProgress>, unlockAll: boolean): boolean {
+  const i = ladder.findIndex((l) => l.id === levelId);
+  if (i < 0) return false;
+  if (unlockAll || i < 2) return true;
+  const previous = ladder[i - 1];
+  return previous ? Boolean(levels[previous.id]?.passed) : true;
+}

@@ -1,0 +1,100 @@
+import { FIXTURE_CHAPTERS } from '@centum/content/fixtures';
+import type { Template } from '@centum/generators';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { isUnlocked, planSession, rebuildQuestions } from './ladder';
+import type { Progress } from './progress';
+import { recommendNext } from './recommend';
+
+let pack: Awaited<ReturnType<(typeof FIXTURE_CHAPTERS)[number]['load']>>['pack'];
+let templates: Template[];
+beforeAll(async () => {
+  ({ pack, templates } = await FIXTURE_CHAPTERS[0]!.load());
+});
+
+const level = (n: number) => pack.ladder[n - 1]!;
+
+describe('planSession', () => {
+  it('is deterministic for the same learner, level and attempt, and differs for attempt 2', () => {
+    const a = planSession(pack, templates, level(4), 'L', 1);
+    expect(planSession(pack, templates, level(4), 'L', 1)).toEqual(a);
+    expect(a.sessionId).toBe('L:phy12-99.L04:1');
+    expect(a.questions).toHaveLength(4);
+    expect(planSession(pack, templates, level(4), 'L', 2).questions.map((q) => q.id)).not.toEqual(a.questions.map((q) => q.id));
+  });
+
+  it('puts hand-written questions first, then generated ones', () => {
+    const plan = planSession(pack, templates, level(3), 'L', 1);
+    const kinds = plan.questions.map((q) => (q.id.startsWith('hw:') ? 'hw' : 'gen'));
+    expect(kinds).toEqual(['hw', 'hw', 'gen', 'gen']);
+  });
+
+  it('gives no questions for lesson and cards levels, and opens hints on guided levels', () => {
+    expect(planSession(pack, templates, level(1), 'L', 1).questions).toEqual([]);
+    expect(planSession(pack, templates, { ...level(4), kind: 'guided' }, 'L', 1).hintsOpen).toBe(true);
+  });
+});
+
+describe('rebuildQuestions', () => {
+  it('rebuilds generated and hand-written ids, and reports a bumped template version under changed', () => {
+    const plan = planSession(pack, templates, level(4), 'L', 1);
+    const ids = plan.questions.map((q) => q.id);
+    expect(rebuildQuestions(pack, templates, ids).questions.map((q) => q.id)).toEqual(ids);
+    const bumped = templates.map((t) => ({ ...t, version: t.version + 1 }));
+    const result = rebuildQuestions(pack, bumped, ids);
+    expect(result.changed.length).toBeGreaterThan(0);
+    expect(result.changed.every((id) => id.startsWith('gen:'))).toBe(true);
+    expect(rebuildQuestions(pack, templates, ['gen:nope:1:1', 'hw:phy12-99:42']).missing).toEqual(['gen:nope:1:1', 'hw:phy12-99:42']);
+  });
+});
+
+describe('isUnlocked', () => {
+  const passed = (ids: string[]): Progress['levels'] => Object.fromEntries(ids.map((id) => [id, { bestScore: 1, max: 1, stars: 3, passed: true, attempts: 1, lastAt: 0 }]));
+  it('the first two levels are always open; later ones need the previous one passed; unlockAll opens all', () => {
+    expect(isUnlocked(pack.ladder, 'phy12-99.L01', {}, false)).toBe(true);
+    expect(isUnlocked(pack.ladder, 'phy12-99.L02', {}, false)).toBe(true);
+    expect(isUnlocked(pack.ladder, 'phy12-99.L03', {}, false)).toBe(false);
+    expect(isUnlocked(pack.ladder, 'phy12-99.L03', passed(['phy12-99.L02']), false)).toBe(true);
+    expect(isUnlocked(pack.ladder, 'phy12-99.L05', {}, true)).toBe(true);
+  });
+});
+
+describe('recommendNext', () => {
+  const now = Date.UTC(2026, 10, 28);
+  const empty = (): Progress => ({
+    xpTotal: 0,
+    xpToday: 0,
+    xpByDay: [],
+    streak: { current: 0, best: 0, freezes: 1, usedFreezeDays: [], repair: null },
+    levels: {},
+    concepts: {},
+    cards: {},
+    openSession: null,
+    mistakes: [],
+    mistakesCorrected: 0,
+  });
+  const chapters = () => [{ id: 'phy12-99', ladder: pack.ladder }];
+  const mistake = (q: string) => ({ questionId: q, chapterId: 'phy12-99', conceptId: 'speed', firstAt: 0, lastAt: 0, sessionId: 's', response: null, result: { correct: false, score: 0, maxScore: 1 }, open: true });
+
+  it('an open session beats everything', () => {
+    const p = { ...empty(), openSession: { sessionId: 's', levelId: 'phy12-99.L03', questionIds: [], answered: 1 }, mistakes: [mistake('a'), mistake('b'), mistake('c')] };
+    expect(recommendNext({ progress: p, chapters: chapters(), unlockAll: false, now })).toMatchObject({ kind: 'resume', href: '/play/?level=phy12-99.L03' });
+  });
+
+  it('three open mistakes beat due cards', () => {
+    const cards = Object.fromEntries(['1', '2', '3', '4', '5'].map((c) => [c, { step: 0, ease: 2.3, interval: 1, due: now - 1, lapses: 0 }]));
+    const p = { ...empty(), cards, mistakes: [mistake('a'), mistake('b'), mistake('c')] };
+    expect(recommendNext({ progress: p, chapters: chapters(), unlockAll: false, now }).kind).toBe('mistakes');
+    expect(recommendNext({ progress: { ...p, mistakes: [] }, chapters: chapters(), unlockAll: false, now }).kind).toBe('cards');
+  });
+
+  it('otherwise the first unlocked, unpassed level, then done, then none', () => {
+    expect(recommendNext({ progress: empty(), chapters: chapters(), unlockAll: false, now })).toMatchObject({ kind: 'level', href: '/play/?level=phy12-99.L01' });
+    const all = Object.fromEntries(pack.ladder.map((l) => [l.id, { bestScore: 1, max: 1, stars: 3 as const, passed: true, attempts: 1, lastAt: 0 }]));
+    expect(recommendNext({ progress: { ...empty(), levels: all }, chapters: chapters(), unlockAll: false, now }).kind).toBe('done');
+    expect(recommendNext({ progress: empty(), chapters: [], unlockAll: false, now }).kind).toBe('none');
+  });
+
+  it('always says why', () => {
+    for (const chs of [chapters(), []]) expect(recommendNext({ progress: empty(), chapters: chs, unlockAll: false, now }).why.trim()).not.toBe('');
+  });
+});

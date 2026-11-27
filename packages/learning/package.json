@@ -3,11 +3,18 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "exports": { ".": "./src/index.ts" },
-  "scripts": { "typecheck": "tsc -p . --noEmit" },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p . --noEmit"
+  },
   "dependencies": {
     "@centum/content-schema": "workspace:*",
     "@centum/generators": "workspace:*",
     "@centum/progress-store": "workspace:*"
+  },
+  "devDependencies": {
+    "@centum/content": "workspace:*"
   }
 }

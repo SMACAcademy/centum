@@ -1,0 +1,169 @@
+import { FIXTURE_CHAPTERS } from '@centum/content/fixtures';
+import type { Question, Response } from '@centum/content-schema';
+import type { Template } from '@centum/generators';
+import { planSession } from '@centum/learning';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { advanceCards, startCardsRun } from './cards';
+import { eventsForAttempt, eventsForCardReview, eventsForCompletion, eventsForReading, eventsForStart } from './events';
+import { createSession, reduce, starsFor, summary } from './session';
+
+let pack: Awaited<ReturnType<(typeof FIXTURE_CHAPTERS)[number]['load']>>['pack'];
+let templates: Template[];
+beforeAll(async () => {
+  ({ pack, templates } = await FIXTURE_CHAPTERS[0]!.load());
+});
+
+/** The right response for any question kind. */
+function right(q: Question): Response {
+  switch (q.kind) {
+    case 'mcq':
+      return { kind: 'mcq', option: q.answer };
+    case 'ar':
+      return { kind: 'ar', option: q.answer };
+    case 'numeric':
+      return { kind: 'numeric', text: q.display };
+    case 'order':
+      return { kind: 'order', ids: q.answer };
+    case 'long':
+      return { kind: 'long', ticked: q.model.map((_, i) => i) };
+  }
+}
+
+const plan = (n: number, attempt = 1) => planSession(pack, templates, pack.ladder[n - 1]!, 'L', attempt);
+
+describe('starsFor', () => {
+  it('3 at 100%, 2 at 85% or more, 1 at the pass mark, 0 below', () => {
+    expect(starsFor(10, 10, 0.7)).toBe(3);
+    expect(starsFor(9, 10, 0.7)).toBe(2);
+    expect(starsFor(7, 10, 0.7)).toBe(1);
+    expect(starsFor(6, 10, 0.7)).toBe(0);
+  });
+});
+
+describe('session', () => {
+  it('answering every question right gives full marks and 3 stars', () => {
+    let s = createSession(plan(4), true, 0);
+    for (const q of s.plan.questions) {
+      s = reduce(s, { type: 'answer', response: right(q), now: 1 });
+      s = reduce(s, { type: 'next', now: 2 });
+    }
+    expect(s.phase).toBe('done');
+    expect(summary(s)).toMatchObject({ score: 4, max: 4, passed: true, stars: 3 });
+  });
+
+  it('hints count unless the level has hints open', () => {
+    let s = createSession(plan(4), true, 0);
+    s = reduce(s, { type: 'hint', now: 1 });
+    s = reduce(s, { type: 'answer', response: right(s.plan.questions[0]!), now: 2 });
+    expect(s.attempts[0]?.hintsUsed).toBe(1);
+    let open = createSession({ ...plan(4), hintsOpen: true }, true, 0);
+    open = reduce(open, { type: 'hint', now: 1 });
+    open = reduce(open, { type: 'answer', response: right(open.plan.questions[0]!), now: 2 });
+    expect(open.attempts[0]?.hintsUsed).toBe(0);
+  });
+
+  it('a challenge countdown times out, pauses and resumes', () => {
+    let s = createSession(plan(5), true, 0);
+    expect(s.timer?.remainingMs).toBe(20_000);
+    s = reduce(s, { type: 'pause', now: 5_000 });
+    s = reduce(s, { type: 'tick', now: 60_000 });
+    expect(s.attempts).toHaveLength(0);
+    s = reduce(s, { type: 'resume', now: 60_000 });
+    s = reduce(s, { type: 'tick', now: 80_000 });
+    expect(s.attempts[0]?.response).toEqual({ kind: 'timeout' });
+    expect(s.attempts[0]?.result.correct).toBe(false);
+  });
+
+  it('no countdown when the timer setting is off', () => {
+    expect(createSession(plan(5), false, 0).timer).toBeNull();
+  });
+
+  it('an unreadable numeric answer leaves the question unanswered', () => {
+    let s = createSession(plan(5), false, 0);
+    s = reduce(s, { type: 'answer', response: { kind: 'numeric', text: '3,6' }, now: 1 });
+    expect(s.attempts).toHaveLength(0);
+    expect(s.phase).toBe('answering');
+    expect(s.unreadable).toBe(true);
+  });
+
+  it('a resumed session starts at the next unanswered question', () => {
+    const p = plan(4);
+    let first = createSession(p, false, 0);
+    for (const q of p.questions.slice(0, 2)) {
+      first = reduce(first, { type: 'answer', response: right(q), now: 1 });
+      first = reduce(first, { type: 'next', now: 1 });
+    }
+    const resumed = createSession(p, false, 10, first.attempts);
+    expect(resumed.index).toBe(2);
+    expect(resumed.attempts).toHaveLength(2);
+  });
+
+  it('try a similar question is never scored', () => {
+    let s = createSession(plan(4), false, 0);
+    s = reduce(s, { type: 'answer', response: right(s.plan.questions[0]!), now: 1 });
+    const other = plan(4, 9).questions.find((q) => q.kind === 'mcq')!;
+    s = reduce(s, { type: 'try_similar', question: other, now: 2 });
+    s = reduce(s, { type: 'practice_answer', response: right(other), now: 3 });
+    expect(s.practice?.result?.correct).toBe(true);
+    expect(s.attempts).toHaveLength(1);
+  });
+});
+
+describe('events', () => {
+  it('start, attempt and completion produce exactly the right events and XP', () => {
+    const p = plan(4);
+    expect(eventsForStart(p, 'L', 5).map((e) => e.type)).toEqual(['session_started']);
+    let s = createSession(p, false, 0);
+    s = reduce(s, { type: 'answer', response: right(p.questions[0]!), now: 1 });
+    const attempt = eventsForAttempt(s, 'L', 0, { fixesMistake: true, firstTry: true });
+    expect(attempt.map((e) => [e.type, e.payload.amount ?? null])).toEqual([
+      ['attempt', null],
+      ['xp', 15],
+      ['xp', 14],
+    ]);
+    for (const q of p.questions.slice(1)) {
+      s = reduce(s, { type: 'next', now: 2 });
+      s = reduce(s, { type: 'answer', response: right(q), now: 3 });
+    }
+    s = reduce(s, { type: 'next', now: 4 });
+    expect(eventsForCompletion(s, 'L', false, 5).map((e) => [e.type, e.payload.amount ?? e.payload.passed])).toEqual([
+      ['level_result', true],
+      ['xp', 50],
+    ]);
+    expect(eventsForCompletion(s, 'L', true, 5).map((e) => e.type)).toEqual(['level_result']);
+  });
+
+  it('a passed challenge pays 80 and a wrong answer pays nothing', () => {
+    let s = createSession(plan(5), false, 0);
+    for (const q of s.plan.questions) {
+      s = reduce(s, { type: 'answer', response: right(q), now: 1 });
+      s = reduce(s, { type: 'next', now: 1 });
+    }
+    expect(eventsForCompletion(s, 'L', false, 2).find((e) => e.type === 'xp')?.payload.amount).toBe(80);
+    let w = createSession(plan(5), false, 0);
+    w = reduce(w, { type: 'answer', response: { kind: 'numeric', text: '1' }, now: 1 });
+    expect(eventsForAttempt(w, 'L', 0, { fixesMistake: false, firstTry: true }).map((e) => e.type)).toEqual(['attempt']);
+  });
+
+  it('reading a lesson and reviewing a card produce their events', () => {
+    expect(eventsForReading('phy12-99.L01', 'phy12-99', 'L', 5, false).map((e) => e.type)).toEqual(['level_result', 'xp']);
+    expect(eventsForReading('phy12-99.L01', 'phy12-99', 'L', 5, true).map((e) => e.type)).toEqual(['level_result']);
+    const review = eventsForCardReview('c1', 'phy12-99', 'good', { step: 0, ease: 2.3, interval: 1, due: 9, lapses: 0 }, 'L', 5);
+    expect(review.map((e) => [e.type, e.payload.amount ?? e.payload.grade])).toEqual([
+      ['card_review', 'good'],
+      ['xp', 2],
+    ]);
+  });
+});
+
+describe('cards run', () => {
+  it('again puts the card back at the end; the run ends when every card is known once', () => {
+    let run = startCardsRun(['a', 'b']);
+    expect(run.queue).toEqual(['a', 'b']);
+    run = advanceCards(run, 'again');
+    expect(run.queue).toEqual(['b', 'a']);
+    run = advanceCards(run, 'good');
+    run = advanceCards(run, 'easy');
+    expect(run.done).toBe(true);
+  });
+});
