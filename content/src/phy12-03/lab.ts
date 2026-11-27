@@ -507,7 +507,7 @@ const bridgeLab: LabSpec = {
     { narration: 'Lower R₃ to 15 Ω. Now $R_2/R_1 = 2 = R_4/R_3$ and the galvanometer reads zero.', set: { rDC: 15 } },
     { narration: 'Change the cell: the bridge stays balanced, because only the ratios matter.', set: { emf: 12 } },
     { narration: 'In practice R₄ is unknown and R₃ is adjusted to balance: $R_4 = R_3R_2/R_1$.', set: {} },
-    { narration: 'Raise R₃ past the balance and the galvanometer current reverses.', set: { rDC: 30 } },
+    { narration: 'Lower R₃ below the balance, to 10 Ω: D falls below B and the galvanometer current reverses, now flowing from B to D.', set: { rDC: 10 } },
   ],
   examForm: [
     { title: 'Condition', md: '$\\dfrac{R_2}{R_1} = \\dfrac{R_4}{R_3}$, with $I_g = 0$' },
