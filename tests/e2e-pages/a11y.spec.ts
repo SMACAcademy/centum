@@ -1,0 +1,30 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { createProfile } from './helpers';
+
+for (const scheme of ['dark', 'light'] as const) {
+  test(`axe finds no serious or critical violations (${scheme})`, async ({ browser }) => {
+    const context = await browser.newContext({ colorScheme: scheme });
+    const page = await context.newPage();
+    for (const path of ['./', './home/', './settings/']) {
+      if (path === './home/') await createProfile(page);
+      else await page.goto(path);
+      await page.waitForLoadState('networkidle');
+      const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+      const serious = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id}: ${v.help}`);
+      expect(serious, path).toEqual([]);
+    }
+    await context.close();
+  });
+}
+
+test('the whole create-profile flow works with the keyboard only', async ({ page }) => {
+  await page.goto('./');
+  const nickname = page.getByLabel(/nickname/i);
+  await expect(nickname).toBeVisible();
+  for (let i = 0; i < 15 && !(await nickname.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Tab');
+  await expect(nickname).toBeFocused();
+  await page.keyboard.type('Kavin');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: /hello, kavin/i })).toBeVisible();
+});

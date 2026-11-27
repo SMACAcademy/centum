@@ -1,8 +1,5 @@
-export default function HomePage() {
-  return (
-    <main>
-      <h1>Centum</h1>
-      <p>Learn it, practise it, score a centum.</p>
-    </main>
-  );
+import { ProfileGate } from '@/ui/learners/ProfileGate';
+
+export default function StartPage() {
+  return <ProfileGate />;
 }

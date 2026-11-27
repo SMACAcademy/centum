@@ -6,7 +6,13 @@ import type { Page } from '@playwright/test';
  */
 export function collectFailures(page: Page): string[] {
   const failures: string[] = [];
-  page.on('requestfailed', (req) => failures.push(`failed ${req.url()} (${req.failure()?.errorText ?? 'unknown'})`));
+  page.on('requestfailed', (req) => {
+    const reason = req.failure()?.errorText ?? 'unknown';
+    // A request the browser cancelled (a link prefetch cut short by the next navigation) is not a missing file;
+    // a missing file arrives as a 404 response, which the listener below records.
+    if (reason === 'net::ERR_ABORTED') return;
+    failures.push(`failed ${req.url()} (${reason})`);
+  });
   page.on('response', (res) => {
     if (res.status() >= 400) failures.push(`${res.status()} ${res.url()}`);
   });
