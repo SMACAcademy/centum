@@ -1,7 +1,7 @@
 import type { CommonError, McqQuestion } from '@centum/content-schema';
 import { emfFromFlux } from '@centum/em-sim';
 import type { Template } from '@centum/generators';
-import { ALL, CHAPTER, NAMES, chosen, dipoleFluxThroughDisc, loopCentreField, mcq } from './kit';
+import { CBSE, CHAPTER, NAMES, chosen, dipoleFluxThroughDisc, loopCentreField, mcq } from './kit';
 
 /**
  * Lenz's law (concept `lenz-law`): the sense of the induced current, with the viewpoint stated and the answer one of
@@ -34,8 +34,8 @@ export const lenzMagnet: Template<McqQuestion> = {
   kind: 'mcq',
   difficulty: 'easy',
   learningStage: 'foundation',
-  exams: ALL,
-  version: 1,
+  exams: CBSE,
+  version: 2,
   marks: 1,
   generate(rng) {
     const pole = rng.pick(['north', 'south'] as const);
@@ -103,8 +103,8 @@ export const lenzLoop: Template<McqQuestion> = {
   kind: 'mcq',
   difficulty: 'medium',
   learningStage: 'practice',
-  exams: ALL,
-  version: 1,
+  exams: CBSE,
+  version: 2,
   marks: 1,
   generate(rng) {
     const field = rng.pick(['into', 'out of'] as const);

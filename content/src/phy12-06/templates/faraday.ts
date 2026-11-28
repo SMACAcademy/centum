@@ -1,7 +1,7 @@
 import type { GraphFigure, NumericQuestion } from '@centum/content-schema';
 import { emfFromFlux } from '@centum/em-sim';
 import type { Template } from '@centum/generators';
-import { ALL, CALC, CHAPTER, ENTRANCE, MU0, MU0_LINE, NAMES, agrees, giveIn, n, numeric, readNumbers, show, simpson, solenoidFieldPerNI } from './kit';
+import { ALL, CALC, CBSE, CHAPTER, ENTRANCE, MU0, MU0_LINE, NAMES, agrees, giveIn, n, numeric, readNumbers, show, simpson, solenoidFieldPerNI } from './kit';
 
 /**
  * Faraday's law (concept `faraday-law`): emf from a changing field, a turning coil, a flux–time graph and a solenoid,
@@ -28,8 +28,8 @@ export const emfFieldChange: Template<NumericQuestion> = {
   kind: 'numeric',
   difficulty: 'easy',
   learningStage: 'foundation',
-  exams: ALL,
-  version: 1,
+  exams: CBSE,
+  version: 2,
   marks: 1,
   generate(rng) {
     const N = rng.pick([50, 100, 200, 250, 500]);
@@ -83,8 +83,8 @@ export const emfCurrent: Template<NumericQuestion> = {
   kind: 'numeric',
   difficulty: 'medium',
   learningStage: 'practice',
-  exams: ALL,
-  version: 1,
+  exams: CBSE,
+  version: 2,
   marks: 2,
   generate(rng) {
     const N = rng.pick([20, 50, 100, 200]);
@@ -130,8 +130,8 @@ export const emfRotate: Template<NumericQuestion> = {
   kind: 'numeric',
   difficulty: 'medium',
   learningStage: 'practice',
-  exams: ALL,
-  version: 1,
+  exams: CBSE,
+  version: 2,
   marks: 2,
   generate(rng) {
     const N = rng.pick([50, 100, 200, 250]);
@@ -195,8 +195,8 @@ export const emfGraph: Template<NumericQuestion> = {
   kind: 'numeric',
   difficulty: 'medium',
   learningStage: 'practice',
-  exams: ALL,
-  version: 1,
+  exams: CBSE,
+  version: 2,
   marks: 2,
   generate(rng) {
     const [t1, t2, t3] = rng.pick(GRAPH_TIMES);

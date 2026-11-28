@@ -1,7 +1,7 @@
 import type { NumericQuestion } from '@centum/content-schema';
 import { emfFromFlux } from '@centum/em-sim';
 import type { Template } from '@centum/generators';
-import { ALL, CHAPTER, MU0, MU0_LINE, NAMES, agrees, answerLine, giveIn, n, numeric, readNumbers, show, simpson, solenoidFieldPerNI } from './kit';
+import { ALL, CBSE, CHAPTER, MU0, MU0_LINE, NAMES, agrees, answerLine, giveIn, n, numeric, readNumbers, show, simpson, solenoidFieldPerNI } from './kit';
 
 /**
  * Energy stored in an inductor (concept `inductor-energy`). Verify never uses ½LI²: it builds the current up from 0
@@ -41,7 +41,7 @@ export const inductorEnergy: Template<NumericQuestion> = {
   kind: 'numeric',
   difficulty: 'easy',
   learningStage: 'foundation',
-  exams: ALL,
+  exams: CBSE,
   version: 2,
   marks: 1,
   generate(rng) {
@@ -83,7 +83,7 @@ export const energyCurrent: Template<NumericQuestion> = {
   kind: 'numeric',
   difficulty: 'medium',
   learningStage: 'practice',
-  exams: ALL,
+  exams: CBSE,
   version: 2,
   marks: 2,
   generate(rng) {

@@ -1,7 +1,7 @@
 import type { CommonError, McqQuestion, NumericQuestion } from '@centum/content-schema';
 import { emfFromFlux } from '@centum/em-sim';
 import type { Template } from '@centum/generators';
-import { ALL, CHAPTER, MU0, MU0_LINE, NAMES, agrees, answerLine, chosen, giveIn, loopCentreField, mcq, n, numeric, readNumbers, show, simpson, solenoidFieldPerNI } from './kit';
+import { ALL, CBSE, CHAPTER, MU0, MU0_LINE, NAMES, agrees, answerLine, chosen, giveIn, loopCentreField, mcq, n, numeric, readNumbers, show, simpson, solenoidFieldPerNI } from './kit';
 import { VOLT_FACTOR, voltUnit } from './faraday';
 
 /**
@@ -51,8 +51,8 @@ export const mutualEmf: Template<NumericQuestion> = {
   kind: 'numeric',
   difficulty: 'easy',
   learningStage: 'foundation',
-  exams: ALL,
-  version: 1,
+  exams: CBSE,
+  version: 2,
   marks: 1,
   generate(rng) {
     const [Mv, Mu] = rng.pick(INDUCTANCES);
@@ -97,8 +97,8 @@ export const mutualFlux: Template<NumericQuestion> = {
   kind: 'numeric',
   difficulty: 'easy',
   learningStage: 'foundation',
-  exams: ALL,
-  version: 1,
+  exams: CBSE,
+  version: 2,
   marks: 1,
   generate(rng) {
     if (rng.bool()) {
@@ -238,8 +238,8 @@ export const coaxialCoils: Template<NumericQuestion> = {
   kind: 'numeric',
   difficulty: 'medium',
   learningStage: 'practice',
-  exams: ALL,
-  version: 1,
+  exams: CBSE,
+  version: 2,
   marks: 2,
   generate(rng) {
     const N1 = rng.pick([10, 20, 50]);
@@ -284,8 +284,8 @@ export const selfEmf: Template<NumericQuestion> = {
   kind: 'numeric',
   difficulty: 'easy',
   learningStage: 'foundation',
-  exams: ALL,
-  version: 1,
+  exams: CBSE,
+  version: 2,
   marks: 1,
   generate(rng) {
     const [Lv, Lu] = rng.pick(INDUCTANCES);
@@ -329,7 +329,7 @@ export const selfFindL: Template<NumericQuestion> = {
   kind: 'numeric',
   difficulty: 'medium',
   learningStage: 'practice',
-  exams: ALL,
+  exams: CBSE,
   version: 2,
   marks: 2,
   generate(rng) {
@@ -378,7 +378,7 @@ export const solenoidL: Template<NumericQuestion> = {
   kind: 'numeric',
   difficulty: 'medium',
   learningStage: 'practice',
-  exams: ALL,
+  exams: CBSE,
   version: 2,
   marks: 2,
   generate(rng) {
@@ -438,8 +438,8 @@ export const lScaling: Template<NumericQuestion> = {
   kind: 'numeric',
   difficulty: 'medium',
   learningStage: 'practice',
-  exams: ALL,
-  version: 1,
+  exams: CBSE,
+  version: 2,
   marks: 1,
   generate(rng) {
     const L0 = rng.pick([2, 5, 8, 12, 20, 40]);
@@ -504,8 +504,8 @@ export const backEmfSense: Template<McqQuestion> = {
   kind: 'mcq',
   difficulty: 'medium',
   learningStage: 'practice',
-  exams: ALL,
-  version: 1,
+  exams: CBSE,
+  version: 2,
   marks: 1,
   generate(rng) {
     const c = rng.pick(CHANGES);

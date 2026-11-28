@@ -1,7 +1,7 @@
 import type { CommonError, McqQuestion, NumericQuestion } from '@centum/content-schema';
 import { emfFromFlux, motionalEmf } from '@centum/em-sim';
 import type { Template } from '@centum/generators';
-import { ALL, CHAPTER, NAMES, agrees, chosen, giveIn, mcq, n, numeric, readNumbers, show } from './kit';
+import { CBSE, CHAPTER, NAMES, agrees, chosen, giveIn, mcq, n, numeric, readNumbers, show } from './kit';
 import { VOLT_FACTOR, voltUnit } from './faraday';
 
 /**
@@ -23,7 +23,7 @@ export const motionalEmfT: Template<NumericQuestion> = {
   kind: 'numeric',
   difficulty: 'easy',
   learningStage: 'foundation',
-  exams: ALL,
+  exams: CBSE,
   version: 2,
   marks: 1,
   generate(rng) {
@@ -88,7 +88,7 @@ export const rodForce: Template<NumericQuestion> = {
   kind: 'numeric',
   difficulty: 'medium',
   learningStage: 'practice',
-  exams: ALL,
+  exams: CBSE,
   version: 2,
   marks: 2,
   generate(rng) {
@@ -155,7 +155,7 @@ export const rodPolarity: Template<McqQuestion> = {
   kind: 'mcq',
   difficulty: 'medium',
   learningStage: 'practice',
-  exams: ALL,
+  exams: CBSE,
   version: 2,
   marks: 1,
   generate(rng) {
@@ -203,7 +203,7 @@ export const rotatingRod: Template<NumericQuestion> = {
   kind: 'numeric',
   difficulty: 'medium',
   learningStage: 'practice',
-  exams: ALL,
+  exams: CBSE,
   version: 2,
   marks: 2,
   generate(rng) {
@@ -265,7 +265,7 @@ export const loopExit: Template<NumericQuestion> = {
   kind: 'numeric',
   difficulty: 'medium',
   learningStage: 'practice',
-  exams: ALL,
+  exams: CBSE,
   version: 2,
   marks: 2,
   generate(rng) {

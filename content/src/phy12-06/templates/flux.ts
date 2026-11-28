@@ -1,6 +1,6 @@
 import type { NumericQuestion } from '@centum/content-schema';
 import type { Template } from '@centum/generators';
-import { ALL, CHAPTER, NAMES, agrees, cosDeg, giveIn, n, numeric, readNumbers, show } from './kit';
+import { CBSE, CHAPTER, NAMES, agrees, cosDeg, giveIn, n, numeric, readNumbers, show } from './kit';
 
 /**
  * Magnetic flux and flux linkage (concept `magnetic-flux`). Verify forms the flux as the dot product of the field
@@ -26,8 +26,8 @@ export const fluxTilt: Template<NumericQuestion> = {
   kind: 'numeric',
   difficulty: 'easy',
   learningStage: 'foundation',
-  exams: ALL,
-  version: 1,
+  exams: CBSE,
+  version: 2,
   marks: 1,
   generate(rng) {
     const B = rng.pick(FIELDS);
@@ -93,8 +93,8 @@ export const fluxLinkage: Template<NumericQuestion> = {
   kind: 'numeric',
   difficulty: 'easy',
   learningStage: 'foundation',
-  exams: ALL,
-  version: 1,
+  exams: CBSE,
+  version: 2,
   marks: 1,
   generate(rng) {
     const [a, b] = rng.pick(SIDES);

@@ -137,7 +137,11 @@ export const near = (a: number, b: number, rel = 0.011) => Math.abs(a - b) <= re
  */
 export const agrees = (q: NumericQuestion, x: number, rel = 1e-8) => q.exact !== undefined && near(q.exact, x, rel) && q.answer === roundSig(q.exact, q.sigFigs ?? 3);
 
-/** Exam tags. CBSE-stage templates carry cbse12; entrance extras never do (content-plan §3.3). */
+/**
+ * Exam tags. CBSE-stage templates carry cbse12; entrance extras never do (content-plan §3.3). As in XII-3, easy and
+ * medium CBSE items are not tagged JEE Advanced, so its mocks draw only complex items (rulings-2-phy12-06 R2-09).
+ */
+export const CBSE: ExamTag[] = ['cbse12', 'jee-main', 'neet'];
 export const ALL: ExamTag[] = ['cbse12', 'jee-main', 'jee-adv', 'neet'];
 export const ENTRANCE: ExamTag[] = ['jee-main', 'jee-adv', 'neet'];
 export const ADV: ExamTag[] = ['jee-adv'];

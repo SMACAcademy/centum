@@ -83,7 +83,7 @@ describe('phy12-06 generators', () => {
     for (const t of templates.filter((x) => x.conceptId === 'lr-circuits')) expect(t.exams, t.id).toEqual(['jee-adv']);
     const motional = templates.filter((x) => x.conceptId === 'motional-emf');
     expect(motional.length).toBe(5);
-    for (const t of motional) expect(t.exams, t.id).toEqual(['cbse12', 'jee-main', 'jee-adv', 'neet']);
+    for (const t of motional) expect(t.exams, t.id).toEqual(['cbse12', 'jee-main', 'neet']);
   });
 
   it('every Lenz question states its viewpoint and answers with fixed choices', () => {
