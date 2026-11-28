@@ -330,7 +330,7 @@ const LABEL: Record<Kind, string> = { dia: 'diamagnetic', para: 'paramagnetic', 
 
 const BEHAVIOUR = {
   move: {
-    stem: (s: string, k: Kind) => `A small rod of ${s} (a ${LABEL[k]} substance) is placed near one pole of a strong magnet, where the field is far from uniform. What does it do?`,
+    stem: (s: string, k: Kind) => `A small sample of ${s} (a ${LABEL[k]} substance) is placed near one pole of a strong magnet, where the field is far from uniform. What does it do?`,
     text: { dia: 'It is pushed weakly towards the weaker field', para: 'It is pulled weakly towards the stronger field', ferro: 'It is pulled strongly towards the stronger field' } as Record<Kind, string>,
     none: 'It does not move at all',
   },
@@ -356,7 +356,7 @@ export const materialBehaviour: Template<McqQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const hints = ['A diamagnet opposes the field a little; a paramagnet follows it a little; a ferromagnet follows it strongly.'];
@@ -418,7 +418,7 @@ export const materialsIdentify: Template<McqQuestion> = {
   difficulty: 'complex',
   learningStage: 'board',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const order = rng.shuffle(['dia', 'para', 'ferro'] as const);
@@ -426,7 +426,7 @@ export const materialsIdentify: Template<McqQuestion> = {
     const option = (kinds: readonly Kind[]) => `P ${ex[kinds[0]!]}, Q ${ex[kinds[1]!]}, R ${ex[kinds[2]!]}`;
     const swap = (a: Kind, b: Kind) => order.map((k) => (k === a ? b : k === b ? a : k));
     return mcq(rng, {
-      prompt: `${rng.pick(NAMES)} brings three rods, P, Q and R, one at a time near one pole of a strong magnet. P ${DOES[order[0]!]}; Q ${DOES[order[1]!]}; R ${DOES[order[2]!]}. Which of these could P, Q and R be made of, in that order?`,
+      prompt: `${rng.pick(NAMES)} brings three small samples, P, Q and R, one at a time near one pole of a strong magnet. P ${DOES[order[0]!]}; Q ${DOES[order[1]!]}; R ${DOES[order[2]!]}. Which of these could P, Q and R be made of, in that order?`,
       hints: ['Pushed away: diamagnetic. Pulled weakly: paramagnetic. Pulled strongly: ferromagnetic.', `${ex.dia} is diamagnetic, ${ex.para} paramagnetic and ${ex.ferro} ferromagnetic.`],
       working: [
         { title: 'Classes', text: `P is ${LABEL[order[0]!]}, Q is ${LABEL[order[1]!]} and R is ${LABEL[order[2]!]}.` },
@@ -467,14 +467,16 @@ export const temperatureEffect: Template<McqQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const scenario = rng.pick(['cool', 'heat', 'cool', 'heat', 'ferro', 'why'] as const);
     const hints = ['Thermal motion jostles the atomic moments out of line; a field lines them up.'];
     if (scenario === 'cool' || scenario === 'heat') {
-      const [T1, T2] = scenario === 'cool' ? [rng.pick([300, 320, 280]), rng.pick([150, 120, 77])] : [rng.pick([200, 250, 300]), rng.pick([350, 400, 500])];
       const salt = rng.pick(['a paramagnetic salt', 'a sample of a paramagnetic metal', 'a jar of a paramagnetic gas']);
+      // A gas stays a gas: oxygen boils at 90 K, so a cooled gas stops at 150 K; a salt or a metal may go to 77 K.
+      const colder = salt.endsWith('gas') ? [200, 150] : [150, 120, 77];
+      const [T1, T2] = scenario === 'cool' ? [rng.pick([300, 320, 280]), rng.pick(colder)] : [rng.pick([200, 250, 300]), rng.pick([350, 400, 500])];
       const up = scenario === 'cool';
       return mcq(rng, {
         prompt: `${rng.pick(NAMES)} keeps ${salt} in a steady magnetic field and ${up ? 'cools' : 'warms'} it from ${T1} K to ${T2} K. What happens to its magnetisation?`,
