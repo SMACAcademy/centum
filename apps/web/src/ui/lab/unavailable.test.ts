@@ -86,3 +86,16 @@ describe('fillQuantities: explanation text never doubles a unit (plan 2B, found 
     expect(fillQuantities('{{nope}} cm', quantities, {} as Results, 'deg')).toBe('{{nope}} cm');
   });
 });
+
+describe('fillQuantities: units with spaces and placeholders in a row (plan 2B review I2, M4)', () => {
+  const torque = q({ id: 't', result: 't', unit: 'N m' as Quantity['unit'] });
+  const a = q({ id: 'a', result: 'a' });
+  const b = q({ id: 'b', result: 'b' });
+  const quantities = new Map([['t', torque], ['a', a], ['b', b]]);
+  it('a unit with a space after its placeholder is shown once', () => {
+    expect(fillQuantities('The torque is {{t}} N m: turning.', quantities, { t: 0.04 } as Results, 'deg')).toBe('The torque is 0.0 N m: turning.');
+  });
+  it('fills two placeholders in a row, and around a slash', () => {
+    expect(fillQuantities('{{a}} {{b}} and {{a}}/{{b}}', quantities, { a: 1, b: 2 } as Results, 'deg')).toBe('1.0 2.0 and 1.0/2.0');
+  });
+});

@@ -220,7 +220,13 @@ export async function classifyChunks(outDir, relPaths, { allowPartialLoaders = f
     if (named.length === 0 || named.length === chapterOf.size) continue;
     // The test build loads chapters awaiting their examiner through content/src/staged.ts, a second loader by design. It
     // names only chapters outside the registry; any other partial loader still fails (plan 2B Task 1).
-    if (allowPartialLoaders && named.every((p) => !registeredIds.includes(chapterOf.get(p)))) continue;
+    if (allowPartialLoaders) {
+      const namedIds = new Set(named.map((p) => chapterOf.get(p)));
+      const onlyStaged = [...namedIds].every((id) => !registeredIds.includes(id));
+      // The registry itself names exactly the registered chapters once staged ones are in the build (2B review I1).
+      const exactlyRegistered = namedIds.size === registeredIds.length && registeredIds.every((id) => namedIds.has(id));
+      if (onlyStaged || exactlyRegistered) continue;
+    }
     const idsOf = (paths) => [...new Set(paths.map((p) => chapterOf.get(p)))].sort().join(', ');
     const missing = [...chapterOf.keys()].filter((p) => !named.includes(p));
     throw new Error(

@@ -305,9 +305,17 @@ describe('buildServiceWorker: chapter chunks', () => {
     expect(chapters['phy12-04']).toContain('/_next/static/chunks/p04.js');
   });
 
+  it('in the test build, accepts the real shape: the registry names only registered chapters, the staged list only staged ones (2B review I1)', async () => {
+    await put('_next/static/chunks/play.js', 'load(["static/chunks/p03.js","static/chunks/p03-more.js","static/chunks/shared.js"])');
+    await put('_next/static/chunks/staged.js', 'load(["static/chunks/p04.js","static/chunks/shared.js"])');
+    const { chapters } = await buildServiceWorker(outDir, { testBuild: true, chapterIds: ['phy12-03'] });
+    expect(Object.keys(chapters).sort()).toEqual(['phy12-03', 'phy12-04']);
+  });
+
   it('in the test build, still fails a partial loader that names a registered chapter (plan 2B: only the staged list is exempt)', async () => {
+    // Both chapters are registered (the registry names both); a loader naming only one of them is not the staged list.
     await put('_next/static/chunks/other.js', 'load(["static/chunks/p03.js"])');
-    await expect(buildServiceWorker(outDir, { testBuild: true, chapterIds: ['phy12-03'] })).rejects.toThrow(/other\.js.*registry/s);
+    await expect(buildServiceWorker(outDir, { testBuild: true, chapterIds: ['phy12-03', 'phy12-04'] })).rejects.toThrow(/other\.js.*registry/s);
   });
 
   it('fails when a registered chapter has no chunk of its own (its marker was lost)', async () => {

@@ -410,7 +410,7 @@ const lab: LabSpec = {
       {
         id: 'parallel',
         title: 'Parallel currents',
-        body: 'Wire 1 makes {{fieldAtWire2}} µT at wire 2, so each metre of either wire feels {{forcePerLength}} N ({{forceE7}} × 10⁻⁷ N/m): they {{attract}}.',
+        body: 'Wire 1 makes {{fieldAtWire2}} µT at wire 2, so each metre of either wire feels a force of {{forcePerLength}} ({{forceE7}} × 10⁻⁷ N/m): they {{attract}}.',
         when: { type: 'all', conditions: [{ type: 'mode', is: 'parallel' }, { type: 'compare', quantity: 'attract', op: 'neq', value: 0 }] },
       },
       {

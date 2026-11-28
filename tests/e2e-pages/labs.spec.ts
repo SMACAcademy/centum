@@ -68,5 +68,24 @@ test('after Save Physics, a practice level of each magnetism, EMI and AC chapter
     await page.goto(`./play/?level=${level}`);
     await expect(page.locator('.question-prompt').first(), level).toBeVisible();
   }
+  // A Discover lab opens offline too: lab code is in the shell, saved when the app is installed (2B review I3).
+  await page.goto('./play/?level=phy12-07.L01');
+  await expect(page.getByRole('tablist', { name: /lab views/i })).toBeVisible();
+  await page.getByRole('tab', { name: 'Play' }).click();
+  await expect(page.locator('canvas').first()).toBeVisible();
   await context.setOffline(false);
 });
+
+for (const chapter of ['phy12-04', 'phy12-05', 'phy12-06', 'phy12-07']) {
+  test(`${chapter}: the lesson opens and steps through to its end (2B review I3)`, async ({ page }) => {
+    const errors = errorsOf(page);
+    await seed(page, [`${chapter}.L01`]);
+    await page.goto(`./play/?level=${chapter}.L02`);
+    await expect(page.getByRole('region', { name: 'Lesson' })).toBeVisible();
+    // Storyboards inside the lesson have their own Next; the lesson's own Next is the last one on the page.
+    const next = page.getByRole('button', { name: /^next$/i }).last();
+    for (let i = 0; i < 100 && (await next.isVisible()); i++) await next.click();
+    await expect(page.getByRole('button', { name: /finish lesson/i })).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+}

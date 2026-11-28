@@ -105,12 +105,28 @@ export function symbolOf(spec: LabSpec, id: string): string {
  * its place, so a unit is never shown twice; an unavailable value ("at infinity") takes it too.
  */
 export function fillQuantities(body: string, quantities: ReadonlyMap<string, Quantity>, results: Results, angleUnit: AngleUnit): string {
-  return body.replace(/\{\{(\w+)\}\}( ?)([^\s,.;:!?)]*)/g, (whole, id: string, space: string, next: string) => {
-    const q = quantities.get(id);
-    if (!q) return whole;
-    const value = formatQuantity(q, results, angleUnit);
+  const placeholder = /\{\{(\w+)\}\}/g;
+  let out = '';
+  let from = 0;
+  for (let m = placeholder.exec(body); m; m = placeholder.exec(body)) {
+    const q = quantities.get(m[1]!);
+    out += body.slice(from, m.index);
+    from = placeholder.lastIndex;
+    if (!q) {
+      out += m[0];
+      continue;
+    }
+    out += formatQuantity(q, results, angleUnit);
+    // The author's own unit right after the placeholder (units may hold spaces, as "N m" does): the value already has it.
     const unit = q.unit && q.format.kind !== 'angle' && q.format.kind !== 'label' ? UNITS[q.unit].symbol : '';
-    if (unit && next === unit) return value;
-    return `${value}${space}${next}`;
-  });
+    for (const written of unit ? [` ${unit}`, unit] : []) {
+      const after = body.charAt(from + written.length);
+      if (body.startsWith(written, from) && !/[\p{L}\p{N}]/u.test(after)) {
+        from += written.length;
+        placeholder.lastIndex = from;
+        break;
+      }
+    }
+  }
+  return out + body.slice(from);
 }
