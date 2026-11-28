@@ -296,6 +296,13 @@ describe('buildServiceWorker: chapter chunks', () => {
     await expect(readFile(join(outDir, 'sw.js'))).rejects.toThrow();
   });
 
+  it('in the test build, allows the staged list as a second loader, and packs its chapters (plan 2A)', async () => {
+    // Test mode loads chapters awaiting their examiner through content/src/staged.ts, a loader of its own.
+    await put('_next/static/chunks/staged.js', 'load(["static/chunks/p04.js"])');
+    const { chapters } = await buildServiceWorker(outDir, { testBuild: true });
+    expect(chapters['phy12-04']).toContain('/_next/static/chunks/p04.js');
+  });
+
   it('fails when a registered chapter has no chunk of its own (its marker was lost)', async () => {
     await expect(buildServiceWorker(outDir, { chapterIds: ['phy12-03', 'phy12-04'] })).resolves.toBeDefined();
     await rm(join(outDir, 'sw.js'));

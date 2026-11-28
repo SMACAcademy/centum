@@ -184,7 +184,7 @@ export function assertLoaderChunksPlaced(texts, otherText, chapterOf, chapters) 
  * Chapter code must be loaded only through the registry (content/src/registry.ts), whose loader names every
  * chapter. Throws when another chunk names only some of them: the split could no longer be trusted.
  */
-export async function classifyChunks(outDir, relPaths) {
+export async function classifyChunks(outDir, relPaths, { allowPartialLoaders = false } = {}) {
   const candidates = relPaths.filter((p) => p.startsWith(CHUNK_DIR) && p.endsWith('.js'));
   const others = relPaths.filter((p) => !candidates.includes(p));
   const otherText = (await Promise.all(others.filter((p) => !p.startsWith(MEDIA_DIR)).map((p) => readFile(fileOf(outDir, p), 'utf8')))).join('\n');
@@ -209,7 +209,8 @@ export async function classifyChunks(outDir, relPaths) {
     if (chapterOf.has(relPath)) continue;
     const text = texts.get(relPath);
     const named = [...chapterOf.keys()].filter((p) => text.includes(loaderName(p)));
-    if (named.length === 0 || named.length === chapterOf.size) continue;
+    // The test build loads chapters awaiting their examiner through content/src/staged.ts, a second loader by design.
+    if (named.length === 0 || named.length === chapterOf.size || allowPartialLoaders) continue;
     const idsOf = (paths) => [...new Set(paths.map((p) => chapterOf.get(p)))].sort().join(', ');
     const missing = [...chapterOf.keys()].filter((p) => !named.includes(p));
     throw new Error(
@@ -260,6 +261,8 @@ export async function buildServiceWorker(outDir, opts = {}) {
     lazyShellBudgetBytes = LAZY_SHELL_BUDGET_BYTES,
     shellForbids = {},
     chapterIds,
+    // The test-mode export (pnpm build:pages:test), where staged chapters have their own loader.
+    testBuild = false,
     // The sub-path the site is served under ('' or '/name'); the worker puts it in front of every path.
     basePath = '',
   } = opts;
@@ -274,7 +277,7 @@ export async function buildServiceWorker(outDir, opts = {}) {
   const twins = await payloadTwins(outDir, allPaths);
   const relPaths = allPaths.filter((p) => !twins.has(p));
 
-  const { chapters, subjects, lazyChunks } = await classifyChunks(outDir, relPaths);
+  const { chapters, subjects, lazyChunks } = await classifyChunks(outDir, relPaths, { allowPartialLoaders: testBuild });
   // A chapter whose marker was lost (tree-shaken, or a module without `marker`) would end up in the shell.
   const unmarked = (chapterIds ?? []).filter((id) => !Object.hasOwn(chapters, id));
   if (unmarked.length > 0) {
@@ -362,7 +365,8 @@ export async function buildServiceWorker(outDir, opts = {}) {
 export async function buildServiceWorkerCli(outDir, env = process.env) {
   const chapterIds = await registryChapterIds(join(ROOT, 'content', 'src', 'registry.ts'));
   const basePath = env.NEXT_PUBLIC_BASE_PATH ?? '';
-  const result = await buildServiceWorker(outDir, { chapterIds, basePath, shellForbids: SHELL_FORBIDS });
+  const testBuild = env.NEXT_PUBLIC_TEST_MODE === '1';
+  const result = await buildServiceWorker(outDir, { chapterIds, basePath, shellForbids: SHELL_FORBIDS, testBuild });
   const { version, files, totalBytes, lazyShellBytes, chapterBytes, twins, fontTwins } = result;
   console.log(
     `Service worker ${version}${basePath ? ` under ${basePath}/` : ''}: ${files.length} files, ${totalBytes} bytes precached ` +
