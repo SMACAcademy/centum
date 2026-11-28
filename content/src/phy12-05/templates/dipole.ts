@@ -195,7 +195,7 @@ function fieldTemplate(axis: boolean): Template<NumericQuestion> {
     difficulty: 'medium',
     learningStage: 'entrance',
     exams: ENTRANCE,
-    version: 1,
+    version: 2,
     marks: 2,
     generate(rng) {
       const m = rng.pick(MOMENTS);
@@ -203,7 +203,7 @@ function fieldTemplate(axis: boolean): Template<NumericQuestion> {
       const r = rCm / 100;
       const B = ((K * (axis ? 2 : 1) * m) / r ** 3) * 1e6;
       return numeric({
-        prompt: `A short bar magnet has a magnetic moment of ${n(m)} A m². Find the size of the magnetic field it produces at a point on its ${axis ? 'axis' : 'equator (its perpendicular bisector)'}, ${rCm} cm from its centre.`,
+        prompt: `The magnetic moment of a short bar magnet is ${n(m)} A m². Find the size of its magnetic field at a point ${rCm} cm from its centre, on its ${axis ? 'axis' : 'equator (its perpendicular bisector)'}.`,
         conventions: [K_NOTE, 'Give the answer in µT, to 3 significant figures.'],
         hints: ['The point is far away compared with the magnet’s length, so use the short-magnet (dipole) formula.', axis ? 'On the axis: (μ₀/4π)·2m/r³.' : 'On the equator: (μ₀/4π)·m/r³, half the axial value.'],
         working: fieldWorking(axis, m, rCm, B),
@@ -416,7 +416,7 @@ export const magnetWork: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'entrance',
   exams: ENTRANCE,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const m = rng.pick([0.4, 0.5, 0.8, 1.2, 2.0, 2.5]);
@@ -440,7 +440,7 @@ export const magnetWork: Template<NumericQuestion> = {
       unit: 'J',
       errors: [
         { value: -m * B * cos(b), mistake: 'Gave the final energy as the work', why: 'Work is the change in energy, U₂ − U₁, not U₂ alone.', misconceptionId: 'work-is-energy' },
-        { value: m * B * (Math.sin(rad(b)) - Math.sin(rad(a))), mistake: 'Used sines instead of cosines', why: 'The energy is −mB cos θ; sin θ belongs to the torque.', misconceptionId: 'torque-cos' },
+        { value: m * B * (Math.sin(rad(b)) - Math.sin(rad(a))), mistake: 'Took the energy as mB sin θ, so W = mB(sin θ₂ − sin θ₁)', why: 'The energy is −mB cos θ; mB sin θ is the torque.', misconceptionId: 'torque-cos' },
         { value: m * B * (cos(b) - cos(a)), mistake: 'Took U₁ − U₂', why: 'Turning away from the field raises the energy, so the work is positive.', misconceptionId: 'energy-sign' },
       ],
     });
@@ -462,7 +462,7 @@ export const solenoidTorque: Template<NumericQuestion> = {
   difficulty: 'complex',
   learningStage: 'entrance',
   exams: ENTRANCE,
-  version: 1,
+  version: 2,
   marks: 3,
   generate(rng) {
     const N = rng.pick([300, 400, 500, 600, 1200, 1500]);
@@ -475,7 +475,7 @@ export const solenoidTorque: Template<NumericQuestion> = {
     const m = N * I * Acm * 1e-4;
     const tau = m * B * s;
     return numeric({
-      prompt: `${rng.pick(NAMES)} hangs a closely wound solenoid of ${N} turns, each of area ${n(Acm)} cm², so that it can turn about a vertical axis through its centre. It carries ${n(I)} A in a uniform horizontal magnetic field of ${n(B)} T, and its axis makes ${theta}° with the field. Take sin ${theta}° = ${TRIG[theta]!.sin} and cos ${theta}° = ${TRIG[theta]!.cos}. Find the size of the torque on it.`,
+      prompt: `${rng.pick(NAMES)} hangs a solenoid of ${N} tightly packed turns, each enclosing ${n(Acm)} cm², from a thread tied at its middle, so that it can swing round a vertical line. A current of ${n(I)} A flows in it. A uniform magnetic field of ${n(B)} T, parallel to the floor, makes an angle of ${theta}° with its axis. Take sin ${theta}° = ${TRIG[theta]!.sin} and cos ${theta}° = ${TRIG[theta]!.cos}. Find the size of the torque on the solenoid.`,
       conventions: ['Give the answer in N m, to 3 significant figures.'],
       hints: ['The solenoid acts as a bar magnet of moment m = NIA, along its axis.', 'Then τ = mB sin θ.'],
       working: [

@@ -129,7 +129,7 @@ const lab: LabSpec = {
     num('torqueShare', 'torqueRatio', 'τ ÷ mB', 'Torque as a share of its largest value', 'sin θ: largest at right angles to the field.', 3, 'tangent'),
     sig('energy', 'energy', 'U', 'Potential energy', '−mB cos θ: least when lined up with the field, greatest when against it.', 3, 'curve', { unit: 'J' }),
     sig('work', 'work', 'W', 'Work to turn it here from θ = 0', 'mB(1 − cos θ): the rise in its energy.', 3, 'curve', { unit: 'J' }),
-    label('balance', 'equilibrium', 'balance', 'Kind of equilibrium', 'No torque acts at θ = 0 or 180°; only one of them is stable.', { '0': 'not in equilibrium', '1': 'stable equilibrium', '2': 'unstable equilibrium' }, 'neutral'),
+    label('balance', 'equilibrium', 'balance', 'Kind of equilibrium', 'No torque acts at θ = 0 or 180°; only one of them is stable.', { '0': 'not in equilibrium', '1': 'stable (at or within 2° of θ = 0)', '2': 'unstable (at or within 2° of θ = 180°)' }, 'neutral'),
     num('intensity', 'hField', 'H', 'Magnetic intensity H (A m⁻¹)', 'nI: set by the current in the solenoid alone, whatever is inside.', 0, 'sine', { highlight: 'material' }),
     sig('chi', 'chi', 'χ', 'Susceptibility', 'M ÷ H: negative for a diamagnet, small and positive for a paramagnet, huge for a ferromagnet.', 3, 'angle', { headline: true, unavailable: [{ when: NO_FIELD_FERRO, text: 'undefined: no current, so H = 0' }] }),
     sig('relativePermeability', 'muR', 'μ_r', 'Relative permeability', '1 + χ.', 7, 'angle', { unavailable: [{ when: NO_FIELD_FERRO, text: 'undefined: no current, so H = 0' }] }),
@@ -239,7 +239,7 @@ const lab: LabSpec = {
       title: 'Relative permeability',
       words: 'relative permeability = 1 + susceptibility',
       tokens: [{ kind: 'ref', id: 'relativePermeability' }, { kind: 'op', value: '=' }, { kind: 'text', value: '1' }, { kind: 'op', value: '+' }, { kind: 'ref', id: 'chi' }],
-      reading: 'μ_r is a little below 1 for a diamagnet, a little above 1 for a paramagnet, and in the thousands for a ferromagnet.',
+      reading: 'μ_r is a little below 1 for a diamagnet, a little above 1 for a paramagnet, and far above 1 for a ferromagnet: hundreds to thousands here, less as it saturates.',
       assumptions: [],
     },
     {
@@ -353,14 +353,14 @@ const lab: LabSpec = {
       {
         id: 'turning',
         title: 'Turning the magnet',
-        body: 'At θ = {{angle}} the torque mB sin θ is {{torque}}, {{torqueShare}} of its largest value, and it turns m towards B. The energy −mB cos θ is {{energy}}; turning the magnet here from θ = 0 took {{work}}. A uniform field gives no net force.',
-        when: { type: 'all', conditions: [{ type: 'mode', is: 'torque' }, { type: 'compare', quantity: 'equilibrium', op: 'eq', value: 0 }] },
+        body: 'At θ = {{angle}} the torque mB sin θ is {{torque}}, {{torqueShare}} of its largest value, and it turns m towards B. The energy −mB cos θ is {{energy}}; turning the magnet slowly here from θ = 0 takes {{work}}. A uniform field gives no net force.',
+        when: { type: 'all', conditions: [{ type: 'mode', is: 'torque' }, { type: 'compare', quantity: 'torqueRatio', op: 'gt', value: 0.001 }] },
       },
       {
         id: 'balanced',
         title: 'No torque',
-        body: 'Here m is parallel or antiparallel to B, so no torque acts: this is {{balance}}, with energy {{energy}}. The energy is least at θ = 0 and greatest at θ = 180°, so only θ = 0 is stable.',
-        when: { type: 'all', conditions: [{ type: 'mode', is: 'torque' }, { type: 'compare', quantity: 'equilibrium', op: 'neq', value: 0 }] },
+        body: 'Here m lies along or against B, so no torque acts. Kind of equilibrium: {{balance}}; energy {{energy}}. The energy is least at θ = 0 and greatest at θ = 180°, so only θ = 0 is stable.',
+        when: { type: 'all', conditions: [{ type: 'mode', is: 'torque' }, { type: 'compare', quantity: 'torqueRatio', op: 'lt', value: 0.001 }] },
       },
       {
         id: 'ferro',
@@ -372,7 +372,13 @@ const lab: LabSpec = {
         id: 'weak',
         title: 'Inside a weak magnetic material',
         body: 'Here H = nI = {{intensity}} A m⁻¹. The sample is {{kind}}, with χ = {{chi}}: its magnetisation M = {{magnetisation}} A m⁻¹ is tiny beside H, so the field inside, {{fieldInside}}, is almost what the windings alone give. In a non-uniform field it would be {{pull}}.',
-        when: { type: 'all', conditions: [{ type: 'mode', is: 'materials' }, { type: 'compare', quantity: 'kind', op: 'lt', value: 2 }, { type: 'compare', quantity: 'current', op: 'gt', value: 0 }] },
+        when: { type: 'all', conditions: [{ type: 'mode', is: 'materials' }, { type: 'compare', quantity: 'kind', op: 'lt', value: 2 }, { type: 'compare', quantity: 'hasCurie', op: 'eq', value: 0 }, { type: 'compare', quantity: 'current', op: 'gt', value: 0 }] },
+      },
+      {
+        id: 'hot-ferro',
+        title: 'A ferromagnet above its Curie temperature',
+        body: 'Here H = nI = {{intensity}} A m⁻¹. Above its Curie temperature, {{curie}}, the sample’s domains have broken up: it is now {{kind}}, with χ = {{chi}}, far less than below that temperature, and M = {{magnetisation}} A m⁻¹. In a non-uniform field it would be {{pull}}. Cool it below {{curie}} and it is ferromagnetic again.',
+        when: { type: 'all', conditions: [{ type: 'mode', is: 'materials' }, { type: 'compare', quantity: 'kind', op: 'eq', value: 1 }, { type: 'compare', quantity: 'hasCurie', op: 'eq', value: 1 }, { type: 'compare', quantity: 'current', op: 'gt', value: 0 }] },
       },
       {
         id: 'off',
