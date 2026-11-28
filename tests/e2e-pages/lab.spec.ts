@@ -87,15 +87,27 @@ test('each activity completes and Finish lab passes the Discover level once', as
   expect(results).toBe(1);
 });
 
-test('with reduced motion the lab picture stands still', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+/** How long a prediction's experiment takes from the choice to its result. */
+async function experimentMs(page: Page): Promise<number> {
   await openLab(page);
-  await page.getByRole('tab', { name: 'Play' }).click();
-  const canvas = page.locator('canvas').first();
-  const a = await canvas.screenshot();
-  await page.waitForTimeout(600);
-  const b = await canvas.screenshot();
-  expect(Buffer.compare(a, b)).toBe(0);
+  await page.getByRole('tab', { name: 'Activities' }).click();
+  await page.getByRole('tab', { name: 'Predict' }).click();
+  const started = Date.now();
+  await page.getByRole('group', { name: /your prediction/i }).first().getByRole('button', { name: /decrease/i }).click();
+  await expect(page.getByText(/predict: 1 of 4 made/i)).toBeVisible({ timeout: 15_000 });
+  return Date.now() - started;
+}
+
+// The 1C review found the old still-picture test could not fail (nothing in the cell lab animates at rest). An
+// experiment run animates for 1.8 s; with reduced motion it jumps straight to the result (ui/lab/experiment.ts).
+test('an experiment animates with full motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  expect(await experimentMs(page)).toBeGreaterThanOrEqual(1500);
+});
+
+test('with reduced motion an experiment jumps straight to its result', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await experimentMs(page)).toBeLessThan(1200);
 });
 
 test('the lab fits a 320 px phone with no sideways scroll', async ({ page }) => {

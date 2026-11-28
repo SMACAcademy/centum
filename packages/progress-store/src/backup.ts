@@ -2,6 +2,10 @@ import { z } from 'zod';
 import { SUBJECT_IDS } from './subjects';
 import { EVENT_TYPES, type ClassLevel, type Store, type StoreDump } from './types';
 
+// Zod 4 compiles fast parsers with `new Function` and first probes whether it may. The site's CSP forbids eval
+// (plan 1D Task 1), so the probe would log a policy violation on every page; jitless parsing never probes.
+z.config({ jitless: true });
+
 /**
  * The backup file: the only way progress moves between browsers or computers (ADR 0003). Ported from
  * CA_Foundation src/storage/backup.ts with the subject-specific schemas removed, plus a checksum (a damaged or
