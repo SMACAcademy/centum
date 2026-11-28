@@ -180,7 +180,7 @@ export const dielectricFill: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const C0 = rng.pick([5, 10, 12, 15, 20, 25, 40, 50]);
@@ -190,7 +190,7 @@ export const dielectricFill: Template<NumericQuestion> = {
     const C = K * C0 * factor;
     const words = change === 'none' ? '' : change === 'gap2' ? 'The plates are moved to twice their distance apart, and the' : change === 'gap3' ? 'The plates are moved to three times their distance apart, and the' : 'One plate is replaced by one of half the area, and the';
     return numeric({
-      prompt: `A parallel-plate capacitor with air between its plates has a capacitance of ${C0} pF. ${change === 'none' ? 'The' : words} gap between the plates is then filled completely with a dielectric of dielectric constant ${K}. What is the new capacitance?`,
+      prompt: `An air-filled parallel-plate capacitor has a capacitance of ${C0} pF. ${change === 'none' ? 'The' : words} gap between the plates is then filled completely with a dielectric of dielectric constant ${K}. What is the new capacitance?`,
       conventions: [precision(3, 'pF')],
       hints: ['C = Kε₀A/d: K multiplies it, A in proportion, d in inverse proportion.', change === 'area2' ? 'Only the area facing both plates counts: it is halved.' : 'Start from C₀ and apply each change in turn.'],
       working: [
@@ -654,7 +654,7 @@ export const shareCharge: Template<NumericQuestion> = {
   difficulty: 'complex',
   learningStage: 'board',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 3,
   generate(rng) {
     const C1 = rng.pick([2, 3, 4, 5, 6, 8, 10, 12]);
@@ -691,7 +691,7 @@ export const shareCharge: Template<NumericQuestion> = {
     }
     const { unit, scale } = energyUnit(lost);
     return numeric({
-      prompt: `${lead} How much electrostatic energy is lost in the process?`,
+      prompt: `${lead} How much of the stored energy is lost while the charge is shared?`,
       conventions: [precision(3, unit)],
       hints: ['Find the common voltage from charge conservation.', 'Energy lost = ½C₁V₁² − ½(C₁ + C₂)V².'],
       working: [

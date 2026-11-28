@@ -321,7 +321,7 @@ export const handwritten: Question[] = [
       { id: 'd', text: 'NH₃' },
     ],
     answer: 'a',
-    hints: ['In a non-polar molecule the centres of positive and negative charge coincide.'],
+    hints: ['A non-polar molecule has its positive and negative charge centred on the same point.'],
     working: [{ title: 'Symmetry', text: 'O₂ is symmetric, so its charge centres coincide. H₂O, HCl and NH₃ have permanent dipole moments.' }],
     explanation: 'A non-polar molecule gains a dipole only when a field stretches it.',
     errors: [
@@ -419,7 +419,7 @@ export const handwritten: Question[] = [
     errors: [{ value: 'charges', mistake: 'Wrote the charges before saying V is common', why: 'Q = CV for each needs the common V first.', misconceptionId: 'parallel-same-charge' }],
   }),
   long(24, 'equipotentials', 'medium', {
-    prompt: 'What is an equipotential surface? Explain why the electric field at every point is normal to the equipotential surface through that point. (2 marks)',
+    prompt: 'What is an equipotential surface? Explain why the electric field crosses every equipotential surface at right angles. (2 marks)',
     hints: ['What work is done moving a charge along such a surface?'],
     working: [{ title: 'Points', text: 'Definition; work along the surface is zero; so no component of E along it.' }],
     explanation: 'The same reasoning makes the field at a conductor’s surface normal to it.',

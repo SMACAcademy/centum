@@ -34,7 +34,7 @@ export const lessons: ChapterPack['lessons'] = [
     blocks: [
       {
         type: 'text',
-        md: 'The force between charges at rest is **conservative**, like gravity: the work done against it in taking a charge from one point to another depends only on the two points, not on the path. So a charge q in a field has a **potential energy**, and the work an outside agent does in carrying it slowly (with no gain in kinetic energy) from R to P is $$W_{RP} = U_P - U_R$$ Dividing by the charge gives a property of the field alone, the **potential difference** $$V_P - V_R = \\dfrac{W_{RP}}{q}$$ Taking V = 0 at infinity, the **potential** at P is the work done in bringing a unit positive charge, without acceleration, from infinity to P. Its unit is the volt: 1 V = 1 J C⁻¹.',
+        md: 'The force between charges at rest is **conservative**, like gravity: the work done against it in taking a charge between two points is fixed by those points alone, whatever the path. So a charge q in a field has a **potential energy**, and the work an outside agent does in carrying it slowly (with no gain in kinetic energy) from R to P is $$W_{RP} = U_P - U_R$$ Dividing by the charge gives a property of the field alone, the **potential difference** $$V_P - V_R = \\dfrac{W_{RP}}{q}$$ Taking V = 0 at infinity, the **potential** at P is the work done in bringing a unit positive charge, without acceleration, from infinity to P. Its unit is the volt: 1 V = 1 J C⁻¹.',
       },
       {
         type: 'why',
@@ -378,7 +378,7 @@ export const lessons: ChapterPack['lessons'] = [
     blocks: [
       {
         type: 'text',
-        md: 'A **dielectric** is an insulator: its charges cannot flow through it. In a **non-polar** molecule (O₂, H₂) the centres of positive and negative charge coincide; a field pulls them apart, inducing a dipole along the field. A **polar** molecule (H₂O, HCl) has a permanent dipole; with no field the dipoles point every way (thermal agitation), and a field partly lines them up. Either way the dielectric is **polarised**: it gains a dipole moment per unit volume, the **polarisation** $$\\vec P = \\varepsilon_0\\chi_e\\vec E$$ for a linear isotropic dielectric, χₑ being its electric susceptibility.',
+        md: 'A **dielectric** is an insulator: its charges cannot flow through it. A **non-polar** molecule (O₂, H₂) has its positive and negative charge centred on one point; a field pulls the two apart, inducing a dipole along the field. A **polar** molecule (H₂O, HCl) has a permanent dipole; with no field the dipoles point every way (thermal agitation), and a field partly lines them up. Either way the dielectric is **polarised**: it gains a dipole moment per unit volume, the **polarisation** $$\\vec P = \\varepsilon_0\\chi_e\\vec E$$ for a linear isotropic dielectric, χₑ being its electric susceptibility.',
       },
       {
         type: 'why',
