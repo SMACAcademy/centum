@@ -60,7 +60,7 @@ export function RestorePanel() {
     <div className="stack">
       <div className="field">
         <label htmlFor={inputId}>Choose a backup file</label>
-        <input id={inputId} type="file" accept=".json,application/json" onChange={(e) => void choose(e)} />
+        <input id={inputId} type="file" accept="application/json,.json" onChange={(e) => void choose(e)} />
       </div>
       {error && (
         <p className="field-error" role="alert">
@@ -79,7 +79,7 @@ export function RestorePanel() {
           </p>
           <ul className="plain-list">
             {checked.preview.learners.map((l) => (
-              <li key={`${l.nickname}-${l.events}`}>
+              <li key={l.id}>
                 {l.nickname} · Class {l.classLevel} · {l.events} {l.events === 1 ? 'record' : 'records'}
               </li>
             ))}

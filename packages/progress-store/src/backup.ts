@@ -27,7 +27,8 @@ export type BackupValidation =
   | {
       ok: true;
       file: BackupFile;
-      preview: { exportedAt: string; learners: { nickname: string; classLevel: ClassLevel; events: number }[] };
+      /** Learner ids are unique in a valid file, so screens can key the list by them (nicknames may repeat). */
+      preview: { exportedAt: string; learners: { id: string; nickname: string; classLevel: ClassLevel; events: number }[] };
     }
   | { ok: false; reason: string };
 
@@ -177,6 +178,7 @@ export async function validateBackup(json: unknown): Promise<BackupValidation> {
     preview: {
       exportedAt: file.exportedAt,
       learners: file.learners.map((l) => ({
+        id: l.id,
         nickname: l.nickname,
         classLevel: l.classLevel,
         events: file.events.filter((e) => e.learnerId === l.id).length,

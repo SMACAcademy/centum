@@ -32,7 +32,7 @@ describe('exportBackup and validateBackup', () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.file).toEqual(file);
-    expect(result.preview.learners).toEqual([{ nickname: 'Asha', classLevel: 'XII', events: 3 }]);
+    expect(result.preview.learners).toEqual([{ id: file.learners[0]!.id, nickname: 'Asha', classLevel: 'XII', events: 3 }]);
     expect(result.preview.exportedAt).toBe(file.exportedAt);
   });
 
