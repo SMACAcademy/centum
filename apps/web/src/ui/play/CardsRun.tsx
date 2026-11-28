@@ -1,7 +1,7 @@
 'use client';
 
 import type { ChapterPack } from '@centum/content-schema';
-import { dueCards, nextReview } from '@centum/learning';
+import { cardXpDue, dueCards, nextReview } from '@centum/learning';
 import { advanceCards, eventsForCardReview, eventsForReading, startCardsRun } from '@centum/play';
 import type { CardGrade } from '@centum/progress-store';
 import Link from 'next/link';
@@ -22,7 +22,7 @@ const GRADES: [CardGrade, string][] = [
  * grade is saved at once; finishing passes the level.
  */
 export function CardsRun({ pack, levelId }: { pack: ChapterPack; levelId: string }) {
-  const { active, progress, write } = useStore();
+  const { active, events, progress, write } = useStore();
   // The run belongs to the profile it started with (review I3).
   const [owner, setOwner] = useState(() => active?.id ?? null);
   useEffect(() => {
@@ -37,6 +37,8 @@ export function CardsRun({ pack, levelId }: { pack: ChapterPack; levelId: string
   const [finished, setFinished] = useState(false);
   // One grade at a time: a double click must not grade twice or award the level twice (review).
   const saving = useRef(false);
+  // Cards paid for in this run, in case the next grade comes before the store's events have reloaded.
+  const paid = useRef(new Set<string>());
   const card = pack.cards.find((c) => c.id === run.queue[0]);
 
   const grade = async (g: CardGrade) => {
@@ -50,8 +52,11 @@ export function CardsRun({ pack, levelId }: { pack: ChapterPack; levelId: string
   };
 
   const gradeOnce = async (g: CardGrade, learnerId: string, cardId: string) => {
-    const state = nextReview(progress?.cards[cardId], g, Date.now());
-    if (!(await write(eventsForCardReview(cardId, pack.chapter.id, g, state, learnerId, Date.now())))) return;
+    const now = Date.now();
+    const state = nextReview(progress?.cards[cardId], g, now);
+    const xp = !paid.current.has(cardId) && cardXpDue(events, cardId, now);
+    if (!(await write(eventsForCardReview(cardId, pack.chapter.id, g, state, learnerId, now, { xp })))) return;
+    paid.current.add(cardId);
     const next = advanceCards(run, g);
     setRun(next);
     setFlipped(false);

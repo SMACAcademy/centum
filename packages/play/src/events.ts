@@ -80,9 +80,8 @@ export function eventsForReading(levelId: string, chapterId: string, learnerId: 
   return out;
 }
 
-export function eventsForCardReview(cardId: string, chapterId: string, grade: CardGrade, state: CardState, learnerId: string, now: number): NewEvent[] {
-  return [
-    { type: 'card_review', learnerId, at: now, payload: { cardId, chapterId, grade, ...state } },
-    xp(learnerId, now, LEARNING_CONFIG.xp.card, 'card'),
-  ];
+/** A card graded. `opts.xp` false (see @centum/learning cardXpDue) writes the review without card XP. */
+export function eventsForCardReview(cardId: string, chapterId: string, grade: CardGrade, state: CardState, learnerId: string, now: number, opts: { xp: boolean } = { xp: true }): NewEvent[] {
+  const review: NewEvent = { type: 'card_review', learnerId, at: now, payload: { cardId, chapterId, grade, ...state } };
+  return opts.xp ? [review, xp(learnerId, now, LEARNING_CONFIG.xp.card, 'card')] : [review];
 }

@@ -25,7 +25,8 @@ export const LEARNING_CONFIG = {
     lapseStepBack: 2,
     newPerSession: 10,
   },
-  xp: { answer: 10, firstTry: 5, hint: -2, levelPass: 50, challengePass: 80, card: 2, mistakeFixed: 14 },
+  /** `cardPerDay`: how many reviews of one card earn card XP in a day (backlog 1B: Again must not farm XP). */
+  xp: { answer: 10, firstTry: 5, hint: -2, levelPass: 50, challengePass: 80, card: 2, cardPerDay: 1, mistakeFixed: 14 },
   streak: { qualifyingXp: 10, startingFreezes: 1, maxFreezes: 2, freezeEveryDays: 7, repairMinLength: 3, repairWindowDays: 3, repairQuestions: 15 },
   ranks: [
     ['Aspirant', 0],

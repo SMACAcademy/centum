@@ -4,6 +4,6 @@ export { deriveMistakes, fixesMistake, mistakeKey, type Mistake } from './mistak
 export { chapterPrefixFor, dayKey, deriveProgress, type ConceptProgress, type LevelProgress, type OpenSession, type Progress } from './progress';
 export { dueCards, nextReview, type CardState } from './srs';
 export { addDays, deriveStreak, type DayActivity, type StreakState } from './streak';
-export { xpForAttempt } from './xp';
+export { cardXpDue, xpForAttempt } from './xp';
 export { isUnlocked, planSession, rebuildQuestions, resumePlan, type SessionPlan } from './ladder';
 export { recommendNext, type NextStep } from './recommend';

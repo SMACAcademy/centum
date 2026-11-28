@@ -5,7 +5,7 @@ import { deriveMistakes } from './mistakes';
 import { chapterPrefixFor, deriveProgress } from './progress';
 import { nextReview } from './srs';
 import { addDays, deriveStreak } from './streak';
-import { xpForAttempt } from './xp';
+import { cardXpDue, xpForAttempt } from './xp';
 
 const DAY = 86_400_000;
 let uid = 0;
@@ -124,6 +124,16 @@ describe('xp', () => {
     expect(xpForAttempt(true, 0, true)).toBe(15);
     expect(xpForAttempt(true, 1, false)).toBe(8);
     expect(xpForAttempt(false, 3, true)).toBe(0);
+  });
+
+  it('pays card XP once per card per day, so grading Again over and over earns nothing more (backlog 1B)', () => {
+    const at = Date.UTC(2026, 10, 28, 6);
+    const review = (cardId: string, when: number) => ev('card_review', when, { cardId, chapterId: 'phy12-99', grade: 'again' });
+    expect(cardXpDue([], 'c1', at, 'UTC')).toBe(true);
+    const log = [review('c1', at)];
+    expect(cardXpDue(log, 'c1', at + 60_000, 'UTC')).toBe(false);
+    expect(cardXpDue(log, 'c2', at + 60_000, 'UTC')).toBe(true);
+    expect(cardXpDue(log, 'c1', at + DAY, 'UTC')).toBe(true);
   });
 });
 

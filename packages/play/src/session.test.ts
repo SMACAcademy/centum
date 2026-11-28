@@ -154,6 +154,8 @@ describe('events', () => {
       ['card_review', 'good'],
       ['xp', 2],
     ]);
+    const repeat = eventsForCardReview('c1', 'phy12-99', 'again', { step: 0, ease: 2.1, interval: 0, due: 9, lapses: 1 }, 'L', 6, { xp: false });
+    expect(repeat.map((e) => e.type)).toEqual(['card_review']);
   });
 });
 
