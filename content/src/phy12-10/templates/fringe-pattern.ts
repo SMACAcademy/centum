@@ -77,10 +77,10 @@ export const fringeChange: Template<NumericQuestion> = {
   },
 };
 
-/** [β in the liquid in mm, n] pairs whose width in air prints exactly. */
+/** [β in the liquid in mm, n] pairs whose width in air prints exactly; no liquid has n = 1.2 (house rules §16). */
 const LIQUIDS: [number, number][] = [
-  [1.5, 1.2],
-  [2, 1.2],
+  [1.6, 1.25],
+  [3, 1.5],
   [1.2, 1.25],
   [2, 1.25],
   [2.4, 1.25],
@@ -99,7 +99,7 @@ export const fringeInMedium: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const [inLiquid, nn] = rng.pick(LIQUIDS);
