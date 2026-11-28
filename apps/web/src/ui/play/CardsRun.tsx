@@ -40,6 +40,19 @@ export function CardsRun({ pack, levelId }: { pack: ChapterPack; levelId: string
   // Cards paid for in this run, in case the next grade comes before the store's events have reloaded.
   const paid = useRef(new Set<string>());
   const card = pack.cards.find((c) => c.id === run.queue[0]);
+  // Keyboard and screen-reader users keep their place (WCAG 2.4.3, backlog 1B): Show answer moves focus to the answer,
+  // a grade to the next card, and the last grade to the result.
+  const front = useRef<HTMLDivElement>(null);
+  const back = useRef<HTMLDivElement>(null);
+  const doneHead = useRef<HTMLHeadingElement>(null);
+  const graded = useRef(false);
+  useEffect(() => {
+    if (flipped) back.current?.focus();
+    else if (graded.current) front.current?.focus();
+  }, [flipped, run]);
+  useEffect(() => {
+    if (finished) doneHead.current?.focus();
+  }, [finished]);
 
   const grade = async (g: CardGrade) => {
     if (saving.current || !mine || !active || !card) return;
@@ -58,6 +71,7 @@ export function CardsRun({ pack, levelId }: { pack: ChapterPack; levelId: string
     if (!(await write(eventsForCardReview(cardId, pack.chapter.id, g, state, learnerId, now, { xp })))) return;
     paid.current.add(cardId);
     const next = advanceCards(run, g);
+    graded.current = true;
     setRun(next);
     setFlipped(false);
     if (next.done && (await write(eventsForReading(levelId, pack.chapter.id, learnerId, Date.now(), Boolean(progress?.levels[levelId]?.passed))))) setFinished(true);
@@ -68,7 +82,9 @@ export function CardsRun({ pack, levelId }: { pack: ChapterPack; levelId: string
     const next = pack.ladder[i + 1];
     return (
       <section className="level-result">
-        <h2>Cards done</h2>
+        <h2 ref={doneHead} tabIndex={-1} data-focus="result">
+          Cards done
+        </h2>
         <div className="row-wrap">
           {next && (
             <Link className="btn btn-primary" href={`/play/?level=${next.id}`}>
@@ -86,10 +102,10 @@ export function CardsRun({ pack, levelId }: { pack: ChapterPack; levelId: string
   return (
     <section className="cards-run" aria-label="Cards">
       <p className="soft small">{run.queue.length} to go</p>
-      <div className="card flashcard">
+      <div ref={front} className="card flashcard" tabIndex={-1} data-focus="card">
         <RichText as="div" className="flashcard-front" text={card.front} />
         {flipped && (
-          <div className="flashcard-back">
+          <div ref={back} className="flashcard-back" tabIndex={-1} data-focus="card-back">
             <RichText as="div" text={card.back} />
             <p className="soft">
               <strong>Example:</strong> <RichText text={card.example} />

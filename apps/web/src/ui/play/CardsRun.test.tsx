@@ -54,4 +54,17 @@ describe('CardsRun', () => {
     expect(await cardXp()).toHaveLength(3);
     expect(await screen.findByRole('heading', { name: /cards done/i })).toBeTruthy();
   });
+
+  it('moves focus to the answer on Show answer, to the next card after a grade, and to the result at the end (backlog 1B)', async () => {
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: /show answer/i }));
+    await waitFor(() => expect(document.activeElement?.getAttribute('data-focus')).toBe('card-back'));
+    fireEvent.click(screen.getByRole('button', { name: /^good$/i }));
+    await waitFor(() => expect(document.activeElement?.getAttribute('data-focus')).toBe('card'));
+    expect(document.activeElement?.textContent).toMatch(/slope of a distance/i);
+    await grade(/^good$/i, 2);
+    await grade(/^good$/i, 3);
+    const done = await screen.findByRole('heading', { name: /cards done/i });
+    await waitFor(() => expect(document.activeElement).toBe(done));
+  });
 });

@@ -922,11 +922,13 @@
     border: 0;
   }
   .question-prompt:focus,
-  .feedback-verdict:focus {
+  .feedback-verdict:focus,
+  [data-focus]:focus {
     outline: none;
   }
   .question-prompt:focus-visible,
-  .feedback-verdict:focus-visible {
+  .feedback-verdict:focus-visible,
+  [data-focus]:focus-visible {
     outline: 3px solid var(--primary);
     outline-offset: 2px;
   }

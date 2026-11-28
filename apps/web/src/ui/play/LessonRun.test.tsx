@@ -42,4 +42,40 @@ describe('LessonRun', () => {
     await waitFor(async () => expect((await store.eventsFor(learnerId)).filter((e) => e.type === 'level_result')).toHaveLength(1));
     expect((await store.eventsFor(learnerId)).filter((e) => e.type === 'xp')).toHaveLength(1);
   });
+
+  describe('focus (backlog 1B)', () => {
+    function showLesson(p: ChapterPack = pack) {
+      render(
+        <StoreProvider open={() => Promise.resolve(store)}>
+          <LessonRun pack={p} levelId="phy12-99.L02" />
+        </StoreProvider>,
+      );
+    }
+
+    it('Next and Back move focus to the new step heading, and Finish to the result', async () => {
+      showLesson();
+      await screen.findByRole('region', { name: 'Lesson' });
+      fireEvent.click(screen.getByRole('button', { name: /^next$/i }));
+      await waitFor(() => expect(document.activeElement?.getAttribute('data-focus')).toBe('step'));
+      expect(document.activeElement?.textContent).toMatch(/step 2 of/i);
+      fireEvent.click(screen.getByRole('button', { name: /^back$/i }));
+      await waitFor(() => expect(document.activeElement?.textContent).toMatch(/step 1 of/i));
+      let next = screen.queryByRole('button', { name: /^next$/i });
+      while (next) {
+        fireEvent.click(next);
+        next = screen.queryByRole('button', { name: /^next$/i });
+      }
+      fireEvent.click(await screen.findByRole('button', { name: /finish lesson/i }));
+      const done = await screen.findByRole('heading', { name: /lesson complete/i });
+      await waitFor(() => expect(document.activeElement).toBe(done));
+    });
+
+    it('a quick check moves focus to its verdict', async () => {
+      const mcq = pack.handwritten.find((q) => q.id === 'hw:phy12-99:04')!;
+      showLesson({ ...pack, lessons: [{ ...pack.lessons[0]!, blocks: [{ type: 'check', question: mcq }] }] });
+      fireEvent.click(await screen.findByRole('radio', { name: /the speed/i }));
+      fireEvent.click(screen.getByRole('button', { name: /^check$/i }));
+      await waitFor(() => expect(document.activeElement?.getAttribute('data-focus')).toBe('verdict'));
+    });
+  });
 });
