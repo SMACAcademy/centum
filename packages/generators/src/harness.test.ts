@@ -190,6 +190,26 @@ describe('runHarness', () => {
     expect(rules(circuit((v) => `${v} Ω`))).not.toContain('figure-reveals-answer');
     expect(rules(circuit((v) => `${v * 3} m/s`))).not.toContain('figure-reveals-answer');
   });
+
+  // Backlog 1C: generated figures get the scene and label-key checks the schema gives hand-written questions.
+  const figure = (scene: string, labels: Record<string, string>) =>
+    speed((b) => ({ ...b, figure: { type: 'circuit', scene, params: {}, labels, ariaSummary: 'A circuit.' } as never }));
+
+  it('reports figure-scene for a circuit scene that does not exist', () => {
+    expect(rules(figure('no-such-scene', {}))).toContain('figure-scene');
+  });
+
+  it('reports figure-label for a label key the scene does not have', () => {
+    const found = rules(figure('cell-load', { E: '6 V', R1: '2 Ω' }));
+    expect(found).toContain('figure-label');
+    expect(found).not.toContain('figure-scene');
+  });
+
+  it('a known scene with its own label keys passes both checks', () => {
+    const found = rules(figure('cell-load', { E: '6 V', r: '1 Ω', R: '2 Ω' }));
+    expect(found).not.toContain('figure-scene');
+    expect(found).not.toContain('figure-label');
+  });
 });
 
 describe('runHarness and maths', () => {

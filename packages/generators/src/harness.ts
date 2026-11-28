@@ -1,4 +1,4 @@
-import { parseRich, type Question } from '@centum/content-schema/lite';
+import { CIRCUIT_SCENES, parseRich, type Question } from '@centum/content-schema/lite';
 import { isRoundingBoundary, parseNumber } from '@centum/units';
 import { SeedRejectedError, buildQuestion, type Template } from './api';
 import { HARNESS_DEFAULTS, type HarnessOptions } from './config';
@@ -83,8 +83,20 @@ export function checkQuestion(q: Question, options: Partial<HarnessOptions> = {}
   checkShape(q, add);
   checkOptions(q, opts.minOptionGap, add);
   if (q.kind === 'numeric') checkDisplay(q, add);
+  checkCircuitScene(q, add);
   if (q.kind === 'numeric' && q.figure?.type === 'circuit') checkFigureReveals(q, add);
   return issues;
+}
+
+/**
+ * A circuit figure must name a scene the renderer draws, with labels only on that scene's elements (backlog 1C). The
+ * schema checks this for hand-written questions; generated ones are only built at run time, so the harness checks it.
+ */
+function checkCircuitScene(q: Question, add: (rule: string, detail: string) => void) {
+  if (q.figure?.type !== 'circuit') return;
+  const ids: readonly string[] | undefined = (CIRCUIT_SCENES as Record<string, readonly string[]>)[q.figure.scene];
+  if (!ids) return add('figure-scene', `unknown circuit scene ${q.figure.scene}`);
+  for (const key of Object.keys(q.figure.labels)) if (!ids.includes(key)) add('figure-label', `circuit scene ${q.figure.scene} has no element ${key}`);
 }
 
 const unitKey = (u: string) => u.replace(/\s+/g, '').replace(/ohm/gi, 'Ω').replace(/Ω/g, 'Ω').toLowerCase();
