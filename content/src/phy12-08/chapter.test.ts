@@ -1,7 +1,7 @@
 import { checkQuestion, runHarness } from '@centum/generators';
 import { isUnlocked, planSession } from '@centum/learning';
 import { describe, expect, it } from 'vitest';
-import { STAGED } from '../staged';
+import { CHAPTERS } from '../registry';
 
 /**
  * XII-8 Electromagnetic Waves (plan 2A Task 4): the Phase 2 floor for this chapter (≥ 18 cards, ≥ 10 generators over
@@ -10,9 +10,9 @@ import { STAGED } from '../staged';
  */
 const load = () => import('./index');
 
-describe('phy12-08 is staged, not registered', () => {
-  it('is in STAGED with its book number and title', () => {
-    const entry = STAGED.find((s) => s.id === 'phy12-08');
+describe('phy12-08 is registered (examined in plan 2A)', () => {
+  it('is in CHAPTERS with its book number and title', () => {
+    const entry = CHAPTERS.find((s) => s.id === 'phy12-08');
     expect(entry).toMatchObject({ subject: 'physics', classLevel: 'XII', number: 8, title: 'Electromagnetic Waves' });
   });
 

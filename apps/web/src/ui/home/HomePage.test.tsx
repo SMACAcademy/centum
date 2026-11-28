@@ -50,7 +50,8 @@ describe('HomePage subject rings (backlog 1B)', () => {
         payload: { sessionId: `s${i}`, levelId: l.id, chapterId: pack.chapter.id, score: 1, max: 1, passed: true, stars: 3, questionIds: [] },
       })),
     );
-    const total = CHAPTERS.filter((c) => c.classLevel === 'XII').length === 1 ? pack.ladder.length : NaN;
+    const ladders = await Promise.all(CHAPTERS.filter((c) => c.classLevel === 'XII').map(async (c) => (await c.load()).pack.ladder.length));
+    const total = ladders.reduce((a, b) => a + b, 0);
     const want = Math.round((100 * passed.length) / total);
     expect(await screen.findByRole('img', { name: `Physics progress: ${want} of 100` })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Chemistry progress: 0 of 100' })).toBeTruthy();

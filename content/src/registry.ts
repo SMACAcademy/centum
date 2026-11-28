@@ -14,7 +14,11 @@ export interface ChapterEntry {
 /**
  * Chapters that ship to students. A chapter is added here only after its independent examiner has signed it off
  * (master prompt §2.3, §10). XII-3 was examined in Phase 1C: "sound after corrections" (docs/plans/rulings-1.md).
+ * XII-8, XII-9 and XII-10 were examined in Phase 2A: each "sound after corrections" (docs/plans/rulings-2-<id>.md).
  */
 export const CHAPTERS: ChapterEntry[] = [
   { id: 'phy12-03', subject: 'physics', classLevel: 'XII', number: 3, title: 'Current Electricity', load: () => import('./phy12-03') },
+  { id: 'phy12-08', subject: 'physics', classLevel: 'XII', number: 8, title: 'Electromagnetic Waves', load: () => import('./phy12-08') },
+  { id: 'phy12-09', subject: 'physics', classLevel: 'XII', number: 9, title: 'Ray Optics and Optical Instruments', load: () => import('./phy12-09') },
+  { id: 'phy12-10', subject: 'physics', classLevel: 'XII', number: 10, title: 'Wave Optics', load: () => import('./phy12-10') },
 ];
