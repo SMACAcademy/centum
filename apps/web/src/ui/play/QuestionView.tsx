@@ -2,8 +2,7 @@
 
 import type { ExamTag, Question } from '@centum/content-schema';
 import { Chip, type ChipKind } from '@/ui/primitives/Chip';
-import { CircuitFigure } from '@/ui/rich/CircuitFigure';
-import { GraphFigure } from '@/ui/rich/GraphFigure';
+import { FigureView } from '@/ui/rich/FigureView';
 import { RichText } from '@/ui/rich/RichText';
 
 const EXAM_CHIP: Record<ExamTag, [ChipKind, string]> = {
@@ -45,8 +44,7 @@ export function QuestionView({ question: q }: { question: Question }) {
           </p>
         </div>
       )}
-      {q.figure?.type === 'graph' && <GraphFigure figure={q.figure} />}
-      {q.figure?.type === 'circuit' && <CircuitFigure figure={q.figure} />}
+      {q.figure && <FigureView figure={q.figure} />}
       {q.conventions.length > 0 && <p className="soft small">{q.conventions.join(' ')}</p>}
     </div>
   );

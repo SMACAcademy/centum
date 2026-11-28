@@ -1,4 +1,7 @@
 import { CIRCUIT_SCENES, type CircuitFigure } from '@centum/content-schema/lite';
+import type { OpticsPart } from './figures-optics';
+
+export { opticsFigure, type OpticsPart } from './figures-optics';
 
 /**
  * Question diagrams (plan 1C Task 5). Unlike the lab renderer, which prints live values, a question figure prints
@@ -13,7 +16,8 @@ export interface FigureLabel {
   anchor: 'start' | 'middle' | 'end';
 }
 
-export type FigurePart =
+/** A part of a circuit diagram. */
+export type CircuitPart =
   | { kind: 'wire'; points: readonly Pt[] }
   | { kind: 'resistor'; a: Pt; b: Pt; label?: FigureLabel }
   /** The long plate (+) is at `a` when plusAtA. */
@@ -23,13 +27,16 @@ export type FigurePart =
   | { kind: 'arrow'; a: Pt; b: Pt; label?: FigureLabel }
   | { kind: 'node'; at: Pt; name: string };
 
+/** A part of a question diagram: a circuit part or an optics part (figures-optics.ts). */
+export type FigurePart = CircuitPart | OpticsPart;
+
 export interface FigureDrawing {
   width: number;
   height: number;
   parts: FigurePart[];
 }
 
-/** Every text the drawing prints: element labels and node letters. */
+/** Every text the drawing prints: element labels, node letters and free text. */
 export function figureTexts(d: FigureDrawing): string[] {
   return d.parts.flatMap((p) => [...('label' in p && p.label ? [p.label.text] : []), ...(p.kind === 'node' ? [p.name] : [])]);
 }

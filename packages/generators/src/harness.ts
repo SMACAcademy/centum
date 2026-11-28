@@ -1,4 +1,5 @@
-import { CIRCUIT_SCENES, parseRich, type Question } from '@centum/content-schema/lite';
+import { THIN_ELEMENT_SCENES, drawsImage, isSceneFigure, parseRich, sceneProblems, type OpticsFigure, type Question, type SceneFigure } from '@centum/content-schema/lite';
+import { traceThinElement, type ThinImage, type ThinKind } from '@centum/optics-sim';
 import { UNITS, isRoundingBoundary, parseNumber } from '@centum/units';
 import { SeedRejectedError, buildQuestion, type Template } from './api';
 import { HARNESS_DEFAULTS, type HarnessOptions } from './config';
@@ -83,20 +84,47 @@ export function checkQuestion(q: Question, options: Partial<HarnessOptions> = {}
   checkShape(q, add);
   checkOptions(q, opts.minOptionGap, add);
   if (q.kind === 'numeric') checkDisplay(q, add);
-  checkCircuitScene(q, add);
-  if (q.kind === 'numeric' && q.figure?.type === 'circuit') checkFigureReveals(q, add);
+  if (isSceneFigure(q.figure)) {
+    // A circuit or optics figure must name a scene the drawer has, with labels only on that scene's keys (backlog
+    // 1C). The schema checks this for hand-written questions; generated ones are only built at run time.
+    const problems = sceneProblems(q.figure);
+    for (const p of problems) add(p.rule, p.detail);
+    if (q.kind === 'numeric') checkFigureReveals(q, q.figure, add);
+    if (q.figure.type === 'optics' && !problems.some((p) => p.rule === 'figure-scene')) checkThinElementFigure(q, q.figure, add);
+  }
   return issues;
 }
 
 /**
- * A circuit figure must name a scene the renderer draws, with labels only on that scene's elements (backlog 1C). The
- * schema checks this for hand-written questions; generated ones are only built at run time, so the harness checks it.
+ * A mirror or lens figure (plan 2A Review Focus 2). Its geometry must trace (u and f given, f with the element's
+ * sign, the object off the element: figure-params), and when it draws the image, the image must not be the answer:
+ * the harness re-traces the drawn image with @centum/optics-sim and refuses a numeric answer, or the correct MCQ
+ * option, equal in size to its distance v, its magnification m or its height. The figure's lengths are in the
+ * question's unit, so they are compared as they stand.
  */
-function checkCircuitScene(q: Question, add: (rule: string, detail: string) => void) {
-  if (q.figure?.type !== 'circuit') return;
-  const ids: readonly string[] | undefined = (CIRCUIT_SCENES as Record<string, readonly string[]>)[q.figure.scene];
-  if (!ids) return add('figure-scene', `unknown circuit scene ${q.figure.scene}`);
-  for (const key of Object.keys(q.figure.labels)) if (!ids.includes(key)) add('figure-label', `circuit scene ${q.figure.scene} has no element ${key}`);
+function checkThinElementFigure(q: Question, figure: OpticsFigure, add: (rule: string, detail: string) => void) {
+  const kind = figure.scene as ThinKind;
+  if (!(THIN_ELEMENT_SCENES as readonly string[]).includes(kind)) return;
+  const { u, f, h } = figure.params;
+  if (u === undefined || f === undefined) return add('figure-params', `a ${kind} figure needs params u and f`);
+  let image: ThinImage;
+  try {
+    image = traceThinElement({ kind, f, u, h: h ?? 1 });
+  } catch (error) {
+    return add('figure-params', `the ${kind} figure cannot be traced: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  if (!drawsImage(figure)) return;
+  const answer = q.kind === 'numeric' ? q.answer : q.kind === 'mcq' ? optionValue(q.options.find((o) => o.id === q.answer)?.text ?? '') : null;
+  if (answer === null) return;
+  const tol = Math.max((q.kind === 'numeric' ? (q.tolerance?.rel ?? 0.01) : 0.01) * Math.abs(answer), q.kind === 'numeric' ? (q.tolerance?.abs ?? 0) : 0, 1e-12);
+  const drawn: [string, number][] = [
+    ['image distance v', image.v],
+    ['magnification m', image.m],
+    ['image height', image.hi],
+  ];
+  for (const [what, value] of drawn) {
+    if (Number.isFinite(value) && Math.abs(Math.abs(value) - Math.abs(answer)) <= tol) return add('figure-reveals-answer', `the figure draws the image, and its ${what} (${value}) is the answer`);
+  }
 }
 
 /** One spelling per unit symbol: no spaces, ohm and the ohm sign as Ω, micro (µ, μ or a leading u) as µ. */
@@ -155,17 +183,17 @@ function numbersIn(text: string): { value: number; unit: string }[] {
 }
 
 /**
- * A circuit figure prints its labels and is announced by its summary (plan 1C Review Focus 3). Neither may show the
+ * A circuit or optics figure prints its labels and is announced by its summary (plan 1C Review Focus 3, plan 2A
+ * Review Focus 2). Neither may show the
  * answer: every number in every label and in the summary is checked, read in the answer's unit when its unit is the
  * answer's with any SI prefix (500 mA against 0.5 A), and as it stands when no unit follows it (nothing, or a word
  * that is not a unit). A number in an unrelated unit is a given value, not the answer. Sizes are compared, so a
  * signed answer does not hide behind its sign.
  */
-function checkFigureReveals(q: Extract<Question, { kind: 'numeric' }>, add: (rule: string, detail: string) => void) {
-  if (q.figure?.type !== 'circuit') return;
+function checkFigureReveals(q: Extract<Question, { kind: 'numeric' }>, figure: SceneFigure, add: (rule: string, detail: string) => void) {
   const tol = Math.max((q.tolerance?.rel ?? 0.01) * Math.abs(q.answer), q.tolerance?.abs ?? 0, 1e-12);
   const answerUnit = q.unit === '1' ? '' : unitKey(q.unit);
-  const texts: [string, string][] = [...Object.entries(q.figure.labels).map(([element, label]): [string, string] => [`label ${element}`, label]), ['the summary', q.figure.ariaSummary]];
+  const texts: [string, string][] = [...Object.entries(figure.labels).map(([element, label]): [string, string] => [`label ${element}`, label]), ['the summary', figure.ariaSummary]];
   for (const [where, text] of texts) {
     for (const { value, unit } of numbersIn(text)) {
       const key = unitKey(unit);
@@ -195,7 +223,7 @@ export function visibleStrings(q: Question): string[] {
   if (q.kind === 'order') out.push(...q.items.map((i) => i.text), ...q.errors.flatMap((e) => [e.mistake, e.why]));
   if (q.kind === 'long') out.push(...q.model.map((m) => m.text));
   if (q.figure?.type === 'graph') out.push(q.figure.xLabel, q.figure.yLabel, q.figure.ariaSummary, ...q.figure.series.map((s) => s.label));
-  if (q.figure?.type === 'circuit') out.push(q.figure.ariaSummary, ...Object.values(q.figure.labels));
+  if (isSceneFigure(q.figure)) out.push(q.figure.ariaSummary, ...Object.values(q.figure.labels));
   return out;
 }
 

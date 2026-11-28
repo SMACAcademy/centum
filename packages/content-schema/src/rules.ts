@@ -1,6 +1,7 @@
 import { handwrittenIdPattern, isChapterId, levelId } from './ids';
 import type { PackRules } from './schema';
-import { CIRCUIT_SCENES, type ChapterPack, type Question } from './types';
+import { isSceneFigure, sceneProblems } from './scenes';
+import type { ChapterPack, Question } from './types';
 
 /** Cross-field rules a shape check cannot express (ported in spirit from CA_Foundation checkRules). */
 export function checkRules(pack: ChapterPack, rules: PackRules): string[] {
@@ -87,11 +88,7 @@ export function checkRules(pack: ChapterPack, rules: PackRules): string[] {
 function checkQuestion(q: Question, conceptIds: Set<string>, chapterId: string, say: (m: string) => void) {
   if (!conceptIds.has(q.conceptId)) say(`question ${q.id}: unknown concept ${q.conceptId}`);
   if (q.chapterId !== chapterId) say(`question ${q.id}: chapterId ${q.chapterId} is not ${chapterId}`);
-  if (q.figure?.type === 'circuit') {
-    const ids: readonly string[] | undefined = (CIRCUIT_SCENES as Record<string, readonly string[]>)[q.figure.scene];
-    if (!ids) say(`question ${q.id}: unknown circuit scene ${q.figure.scene}`);
-    else for (const key of Object.keys(q.figure.labels)) if (!ids.includes(key)) say(`question ${q.id}: circuit scene ${q.figure.scene} has no element ${key}`);
-  }
+  if (isSceneFigure(q.figure)) for (const problem of sceneProblems(q.figure)) say(`question ${q.id}: ${problem.detail}`);
   if (q.kind === 'order') {
     const items = q.items.map((i) => i.id).sort();
     const answer = [...q.answer].sort();

@@ -240,6 +240,86 @@ describe('runHarness', () => {
   });
 });
 
+describe('runHarness and optics figures (plan 2A Task 2, Review Focus 2)', () => {
+  const optics = (scene: string, labels: Record<string, string>, params: Record<string, number> = {}) =>
+    speed((b) => ({ ...b, figure: { type: 'optics', scene, params, labels, ariaSummary: 'An optics diagram.' } as never }));
+
+  it('reports figure-scene for an optics scene that does not exist', () => {
+    expect(rules(optics('no-such-scene', {}))).toContain('figure-scene');
+  });
+
+  it('reports figure-label for a label key the optics scene does not have', () => {
+    const found = rules(optics('convex-lens', { object: 'O', C: 'C' }));
+    expect(found).toContain('figure-label');
+    expect(found).not.toContain('figure-scene');
+  });
+
+  it('a known optics scene with its own label keys passes both checks', () => {
+    const found = rules(optics('concave-mirror', { object: 'O', F: 'F', C: 'C', u: '30 cm' }, { u: -30, f: -10 }));
+    expect(found).not.toContain('figure-scene');
+    expect(found).not.toContain('figure-label');
+  });
+
+  it('figure-reveals-answer flags an optics label or summary that shows the answer', () => {
+    const label = (text: (v: number) => string) =>
+      speed((b) => ({ ...b, figure: { type: 'optics', scene: 'ydse', params: {}, labels: { d: text(b.answer) }, ariaSummary: 'Two slits and a screen.' } }));
+    expect(rules(label((v) => `${v} m/s`))).toContain('figure-reveals-answer');
+    expect(rules(label((v) => `${v * 3} m/s`))).not.toContain('figure-reveals-answer');
+    const summary = speed((b) => ({ ...b, figure: { type: 'optics', scene: 'ydse', params: {}, labels: {}, ariaSummary: `The speed is ${b.answer} m/s.` } }));
+    expect(rules(summary)).toContain('figure-reveals-answer');
+  });
+
+  /** "Find v" for a concave mirror (f = −10 cm, object beyond F); `labels` is the figure the question shows. */
+  function mirror(labels: Record<string, string>, ask: 'v' | 'm' = 'v', kind: 'numeric' | 'mcq' = 'numeric'): Template {
+    return {
+      ...speed(),
+      id: `phy12-99.mirror-${ask}-${kind}`,
+      kind,
+      generate(rng) {
+        const u = -rng.pick([15, 20, 25, 30, 40, 60]);
+        const f = -10;
+        const v = 1 / (1 / f - 1 / u);
+        const answer = ask === 'v' ? v : -v / u;
+        const shown = String(Number(answer.toFixed(4)));
+        const common = {
+          prompt: `An object stands ${-u} cm in front of a concave mirror of focal length 10 cm. Find ${ask === 'v' ? 'v' : 'the magnification'}.`,
+          conventions: ['Cartesian sign convention: distances measured from the pole, positive in the direction of the incident light.'],
+          hints: ['Use the mirror formula.'],
+          working: [{ title: 'Mirror formula', text: '$1/v + 1/u = 1/f$' }],
+          explanation: 'The image is real and in front.',
+          figure: { type: 'optics' as const, scene: 'concave-mirror', params: { u, f }, labels, ariaSummary: 'A concave mirror with an object in front of it.' },
+        };
+        if (kind === 'numeric') return { ...common, answer, display: shown, unit: ask === 'v' ? 'cm' : '1', errors: [{ value: -answer, mistake: 'Dropped the sign', why: 'The sign gives the side.', misconceptionId: 'sign' }] };
+        return {
+          ...common,
+          ...mcqFromErrors(rng, `${shown} cm`, [
+            { value: `${String(Number((-answer).toFixed(4)))} cm`, mistake: 'Dropped the sign', why: 'The sign gives the side.', misconceptionId: 'sign', key: true },
+            { value: `${String(Number((2 * answer).toFixed(4)))} cm`, mistake: 'Doubled', why: 'No.', misconceptionId: 'double' },
+            { value: `${String(Number((answer / 3).toFixed(4)))} cm`, mistake: 'Thirded', why: 'No.', misconceptionId: 'third' },
+          ]),
+        };
+      },
+      verify: () => true,
+    } as Template;
+  }
+
+  it('figure-reveals-answer flags a figure that draws the image when the question asks for v or m', () => {
+    expect(rules(mirror({ object: 'O', F: 'F', image: 'I' }))).toContain('figure-reveals-answer');
+    expect(rules(mirror({ object: 'O', F: 'F', image: 'I' }, 'm'))).toContain('figure-reveals-answer');
+    expect(rules(mirror({ object: 'O', F: 'F', image: 'I' }, 'v', 'mcq'))).toContain('figure-reveals-answer');
+  });
+
+  it('a "find v" figure without the image passes', () => {
+    expect(rules(mirror({ object: 'O', F: 'F', u: 'u' }))).not.toContain('figure-reveals-answer');
+    expect(rules(mirror({ object: 'O', F: 'F' }, 'v', 'mcq'))).not.toContain('figure-reveals-answer');
+  });
+
+  it('reports figure-params when the lens or mirror geometry cannot be traced', () => {
+    expect(rules(optics('concave-mirror', { object: 'O', image: 'I' }, { u: -30, f: 10 }))).toContain('figure-params');
+    expect(rules(optics('convex-lens', { object: 'O', image: 'I' }, { u: 0, f: 10 }))).toContain('figure-params');
+  });
+});
+
 describe('runHarness and maths', () => {
   it('nested TeX braces inside $…$ are not placeholders, but {{name}} in prose is', () => {
     const tex = speed((b) => ({ ...b, working: [{ title: 'Substitute', text: String.raw`$v = \dfrac{100\,\text{m}}{5\,\text{s}}$` }] }));

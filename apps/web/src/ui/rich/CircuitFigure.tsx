@@ -104,6 +104,9 @@ function Part({ part }: { part: FigurePart }) {
           </text>
         </g>
       );
+    default:
+      // An optics part: circuit scenes never make one (OpticsFigure draws those).
+      return null;
   }
 }
 

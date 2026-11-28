@@ -38,7 +38,14 @@ const circuit = z.strictObject({
   labels: z.record(z.string(), text),
   ariaSummary: text,
 });
-const figure = z.discriminatedUnion('type', [graph, circuit]);
+const optics = z.strictObject({
+  type: z.literal('optics'),
+  scene: text,
+  params: z.record(z.string(), z.number().finite()),
+  labels: z.record(z.string(), text),
+  ariaSummary: text,
+});
+const figure = z.discriminatedUnion('type', [graph, circuit, optics]);
 
 const error = <T extends z.ZodType>(value: T) =>
   z.strictObject({ value, mistake: text, why: text, misconceptionId: text, key: z.literal(true).optional() });

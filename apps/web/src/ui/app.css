@@ -1519,6 +1519,76 @@
   .circuit-symbol {
     font-weight: 700;
   }
+
+  /* Optics figures (plan 2A): ray diagrams and interference set-ups, on the same tokens. Light is the primary colour. */
+  .optics-figure {
+    margin: 0;
+  }
+  .optics-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 520px;
+  }
+  .optics-line,
+  .optics-ray,
+  .optics-element {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .optics-axis {
+    stroke: var(--ink-soft);
+    stroke-width: 1;
+    stroke-dasharray: 10 3 2 3;
+  }
+  .optics-guide {
+    stroke: var(--ink-soft);
+    stroke-width: 1;
+    stroke-dasharray: 4 3;
+  }
+  .optics-screen {
+    stroke-width: 3;
+  }
+  .optics-curve {
+    stroke: var(--primary);
+    stroke-width: 1.5;
+  }
+  .optics-ray {
+    stroke: var(--primary);
+    stroke-width: 1.75;
+  }
+  .optics-ray.optics-virtual,
+  .optics-virtual {
+    stroke-dasharray: 5 4;
+  }
+  .optics-head {
+    fill: var(--primary);
+  }
+  .optics-arrowhead {
+    fill: var(--ink);
+  }
+  .optics-region {
+    fill: var(--surface-2);
+    stroke: var(--line);
+    stroke-width: 1;
+  }
+  .optics-point {
+    fill: var(--ink);
+  }
+  .optics-dimension {
+    stroke: var(--ink-soft);
+    stroke-width: 1;
+  }
+  .optics-dimension-head {
+    fill: var(--ink-soft);
+  }
+  .optics-text {
+    fill: var(--ink);
+    font: 13px var(--font-text);
+  }
 }
 
 /* Phase 1C: the storyboard step player (derivations). The slide-in class is left off under reduced motion. */

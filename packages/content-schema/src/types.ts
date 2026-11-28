@@ -39,7 +39,23 @@ export interface CircuitFigure {
   labels: Record<string, string>;
   ariaSummary: string;
 }
-export type Figure = GraphFigure | CircuitFigure;
+/**
+ * A ray diagram or an interference or diffraction set-up, drawn from one of OPTICS_SCENES (plan 2A Task 2). As with
+ * circuits, only `labels` are printed, and a focus, centre, point or dimension is drawn only when it is labelled.
+ * For a mirror or lens the image (and the outgoing rays that meet at it) is drawn only when the figure labels
+ * `image`, `v` or `hi`, so a "find v" figure shows the object and the element alone (Review Focus 2).
+ */
+export interface OpticsFigure {
+  type: 'optics';
+  /** An OPTICS_SCENES id, such as `concave-mirror`. */
+  scene: string;
+  /** The scene's geometry (see OPTICS_SCENES); lengths in the unit the question uses, angles in degrees. */
+  params: Record<string, number>;
+  /** Label key → printed label, such as `{ object: 'O', F: 'F', u: '30 cm' }`. */
+  labels: Record<string, string>;
+  ariaSummary: string;
+}
+export type Figure = GraphFigure | CircuitFigure | OpticsFigure;
 
 /**
  * The circuit diagrams a question can show, and the element ids each one can label (plan 1C Task 5). Node letters
@@ -66,6 +82,69 @@ export const CIRCUIT_SCENES = {
   mixed: ['R1', 'R2', 'R3', 'E'],
 } as const satisfies Record<string, readonly string[]>;
 export type CircuitScene = keyof typeof CIRCUIT_SCENES;
+
+/**
+ * The optics diagrams a question can show, and the label keys each one takes (plan 2A Task 2). Every key is drawn
+ * only when the figure labels it, and prints exactly the text given. The light goes left to right.
+ *
+ * Mirrors and lenses (`convex-lens`, `concave-lens`, `concave-mirror`, `convex-mirror`). The element sits on the
+ * principal axis with the object arrow in front of it.
+ * - Params, Cartesian and in the question's length unit:
+ *   - `u` is the signed object position (default −30), and u > 0 is a virtual object;
+ *   - `f` is the focal length (default ±10), and only its size is used, the element giving the sign;
+ *   - `h` is the object height (default 1, used only in proportion);
+ *   - `rays: 1` draws the two principal rays from the top of the object up to the element when the image is not
+ *     drawn. With the image they are always drawn on to it, and virtual images get dashed extensions.
+ * - Labels:
+ *   - `object` names the object arrow;
+ *   - `image` draws and names the image (dashed when virtual; an image at infinity prints its label at the end of
+ *     the parallel rays);
+ *   - `u`, `v` and `f` are the distance arrows to the object, the image and F, and `h` and `hi` the height arrows
+ *     of the object and the image;
+ *   - `v` and `hi` also draw the image, since they describe it.
+ * - The points: a lens has `O` (optical centre), `F1` and `2F1` (on the object side, at −|f| and −2|f|), `F2` and
+ *   `2F2` (at +|f| and +2|f|). A mirror has `P` (pole), `F` (at f) and `C` (at 2f), with `R` the arrow from P to C.
+ *
+ * Refraction:
+ * - `refraction-slab`: params `i` (degrees, default 40) and `n` (default 1.5). The ray enters the top face, crosses
+ *   the slab and leaves the bottom face parallel to its first direction. Labels: the angles `i` (incidence at the
+ *   top face), `r` (refraction inside) and `e` (emergence at the bottom face); `n` (printed inside the slab) and
+ *   `medium` (printed outside it); `t` (the thickness arrow); `d` (the lateral shift arrow, with the incident ray
+ *   extended).
+ * - `tir`: params `i` (default 30), `n1` (the denser medium below, default 1.5) and `n2` (above, default 1). The
+ *   incident ray meets the boundary from below. Labels: `i`; `C` (a dashed ray at the critical angle, with its arc;
+ *   drawn only when n1 > n2); `n1` and `n2` (printed in each medium); `reflected` (draws and names the reflected
+ *   ray); `refracted` (draws and names the refracted ray, and only below the critical angle); `r` (the angle of
+ *   refraction, with the refracted ray).
+ * - `prism`: params `A` (degrees, default 60), `n` (default 1.5) and `i` (default 45). The ray enters the left face
+ *   and bends toward the base at each face; past the critical angle at the second face it stops there. Labels: `A`
+ *   (the apex angle), `i`, `r1` and `r2` (inside, at the first and second faces), `e`, `delta` (the deviation, with
+ *   both rays extended to meet) and `n`.
+ *
+ * Waves (schematic, not to scale; no params):
+ * - `ydse`: source S, two slits S1 and S2, the screen with its fringes, and O on the centre line. Labels: `S`, `S1`,
+ *   `S2`, `O`, `P` (a point above O, with the rays from both slits to it), `d` (slit separation), `D` (slits to
+ *   screen), `lambda` (printed by the source), `y` (O to P), `theta` (the angle to P at the slits' midpoint),
+ *   `beta` (one fringe width) and `screen`.
+ * - `single-slit`: a plane wave on a slit, the screen and the intensity pattern. Labels: `a` (slit width), `D`,
+ *   `lambda`, `O`, `P` (a point above O), `y`, `theta`, `width` (the central maximum) and `screen`.
+ */
+export const OPTICS_SCENES = {
+  'convex-lens': ['object', 'image', 'O', 'F1', 'F2', '2F1', '2F2', 'u', 'v', 'f', 'h', 'hi'],
+  'concave-lens': ['object', 'image', 'O', 'F1', 'F2', '2F1', '2F2', 'u', 'v', 'f', 'h', 'hi'],
+  'concave-mirror': ['object', 'image', 'P', 'F', 'C', 'u', 'v', 'f', 'R', 'h', 'hi'],
+  'convex-mirror': ['object', 'image', 'P', 'F', 'C', 'u', 'v', 'f', 'R', 'h', 'hi'],
+  'refraction-slab': ['i', 'r', 'e', 'n', 'medium', 't', 'd'],
+  tir: ['i', 'C', 'n1', 'n2', 'reflected', 'refracted', 'r'],
+  prism: ['A', 'i', 'r1', 'r2', 'e', 'delta', 'n'],
+  ydse: ['S', 'S1', 'S2', 'O', 'P', 'd', 'D', 'lambda', 'y', 'theta', 'beta', 'screen'],
+  'single-slit': ['a', 'D', 'lambda', 'O', 'P', 'y', 'theta', 'width', 'screen'],
+} as const satisfies Record<string, readonly string[]>;
+export type OpticsScene = keyof typeof OPTICS_SCENES;
+/** The mirror and lens scenes, whose image the harness re-traces (figure-reveals-answer). */
+export const THIN_ELEMENT_SCENES = ['convex-lens', 'concave-lens', 'concave-mirror', 'convex-mirror'] as const satisfies readonly OpticsScene[];
+/** The label keys that make a mirror or lens figure draw the image. */
+export const IMAGE_LABELS = ['image', 'v', 'hi'] as const;
 
 export interface CommonError<V> {
   value: V;
