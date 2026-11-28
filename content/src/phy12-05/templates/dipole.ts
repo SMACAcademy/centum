@@ -416,7 +416,7 @@ export const magnetWork: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'entrance',
   exams: ENTRANCE,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const m = rng.pick([0.4, 0.5, 0.8, 1.2, 2.0, 2.5]);
@@ -440,7 +440,7 @@ export const magnetWork: Template<NumericQuestion> = {
       unit: 'J',
       errors: [
         { value: -m * B * cos(b), mistake: 'Gave the final energy as the work', why: 'Work is the change in energy, U₂ − U₁, not U₂ alone.', misconceptionId: 'work-is-energy' },
-        { value: m * B * (Math.sin(rad(b)) - Math.sin(rad(a))), mistake: 'Used sines instead of cosines', why: 'The energy is −mB cos θ; sin θ belongs to the torque.', misconceptionId: 'torque-cos' },
+        { value: m * B * (Math.sin(rad(b)) - Math.sin(rad(a))), mistake: 'Took the energy as mB sin θ, so W = mB(sin θ₂ − sin θ₁)', why: 'The energy is −mB cos θ; mB sin θ is the torque.', misconceptionId: 'torque-cos' },
         { value: m * B * (cos(b) - cos(a)), mistake: 'Took U₁ − U₂', why: 'Turning away from the field raises the energy, so the work is positive.', misconceptionId: 'energy-sign' },
       ],
     });
