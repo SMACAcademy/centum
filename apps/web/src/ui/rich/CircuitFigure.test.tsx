@@ -61,6 +61,14 @@ describe('CircuitFigure', () => {
     expect(meter?.textContent).toBe('G');
     expect(container.querySelectorAll('[data-part="node"] circle').length).toBeGreaterThan(0);
   });
+
+  it('an unknown scene renders a plain fallback (the summary and labels) instead of throwing', () => {
+    const ghost = { type: 'circuit', scene: 'ghost', params: {}, labels: { E: '6 V' }, ariaSummary: 'A cell drives a load.' } as unknown as Figure;
+    const { container } = render(<CircuitFigure figure={ghost} />);
+    expect(container.querySelector('svg')).toBeNull();
+    expect(screen.getByText('A cell drives a load.')).toBeTruthy();
+    expect(screen.getByText('6 V')).toBeTruthy();
+  });
 });
 
 describe('QuestionView', () => {
