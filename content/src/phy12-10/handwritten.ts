@@ -71,7 +71,7 @@ const long = (k: number, conceptId: string, difficulty: Question['difficulty'], 
 
 export const handwritten: Question[] = [
   mcq(1, 'wavefront', 'foundation', {
-    prompt: 'A small lamp is placed at the focus of a concave mirror. What is the shape of the wavefront reflected by the mirror?',
+    prompt: 'A small lamp sits at the focus of a concave mirror. Which describes the wavefront that leaves the mirror after reflection?',
     options: [
       { id: 'a', text: 'Plane' },
       { id: 'b', text: 'Spherical, diverging from the lamp' },
@@ -342,16 +342,16 @@ export const handwritten: Question[] = [
     ],
   }),
   long(21, 'huygens-reflection', 'complex', {
-    prompt: '(a) Sketch the wavefront of light from a point source close to it, and far from it. (1) (b) Using Huygens’ construction, show that the angle of incidence equals the angle of reflection for a plane wave falling on a plane mirror. (3) (c) What happens to a plane wavefront that passes through a thin convex lens? (1) (5 marks)',
-    hints: ['(b) The wave stays in one medium, so AE = BC.', '(c) Which part of the wavefront goes through the most glass?'],
-    working: [{ title: 'Points', text: 'Wavefront shapes; the reflection construction and congruence; the lens.' }],
-    explanation: 'Part (b) earns its marks for the figure, the equal distances and the congruence.',
+    prompt: '(a) Using Huygens’ construction, show that the angle of incidence equals the angle of reflection for a plane wave falling on a plane mirror. Draw a labelled diagram. (3) (b) (i) Sketch the wavefront of light from a point source close to it, and far from it. (ii) What happens to a plane wavefront that passes through a thin convex lens? (2) (5 marks)',
+    hints: ['(a) The wave stays in one medium, so AE = BC.', '(b)(ii) Which part of the wavefront goes through the most glass?'],
+    working: [{ title: 'Points', text: 'The reflection construction and congruence; wavefront shapes; the lens.' }],
+    explanation: 'Part (a) earns its marks for the figure, the equal distances and the congruence.',
     model: [
-      { text: '(a) Close to the source: spherical wavefronts; far away: nearly plane, with rays at right angles.', marks: 1 },
-      { text: '(b) Labelled figure: incident wavefront AB, mirror MN, BC = vt, wavelet AE = vt, reflected wavefront CE, angles i and r.', marks: 1 },
-      { text: '(b) Triangles EAC and BAC are right-angled, share the hypotenuse AC and have AE = BC.', marks: 1 },
-      { text: '(b) So the triangles are congruent and i = r.', marks: 1 },
-      { text: '(c) The thick centre delays the middle of the wavefront most, so it emerges spherical and converges to the focus.', marks: 1 },
+      { text: '(a) Labelled figure: incident wavefront AB, mirror MN, BC = vt, wavelet AE = vt, reflected wavefront CE, angles i and r.', marks: 1 },
+      { text: '(a) Triangles EAC and BAC are right-angled, share the hypotenuse AC and have AE = BC.', marks: 1 },
+      { text: '(a) So the triangles are congruent and i = r.', marks: 1 },
+      { text: '(b)(i) Close to the source: spherical wavefronts; far away: nearly plane, with rays at right angles.', marks: 1 },
+      { text: '(b)(ii) The thick centre holds back the middle of the wavefront most, so it comes out curved, a spherical wavefront closing in on the focus.', marks: 1 },
     ],
   }),
   long(22, 'coherence', 'medium', {
@@ -367,7 +367,7 @@ export const handwritten: Question[] = [
     ],
   }),
   long(23, 'ydse', 'complex', {
-    prompt: '(a) State the conditions, in terms of path difference, for a bright and for a dark fringe in Young’s double-slit experiment. (1) (b) Write the expression for the fringe width and use it to give two changes that make the fringes wider. (2) (c) The slits are 0.40 mm apart, the screen is 1.2 m away and the light has wavelength 500 nm. Find the distance of the third bright fringe from the central bright fringe. (2) (5 marks)',
+    prompt: '(a) State the conditions, in terms of path difference, for a bright and for a dark fringe in Young’s double-slit experiment. (1) (b) Write the expression for the fringe width and use it to give two changes that make the fringes wider. (2) (c) The slits are 0.40 mm apart, the screen is 1.2 m away and the light has wavelength 500 nm. How far from the central bright fringe is the third bright fringe? (2) (5 marks)',
     hints: ['(b) No derivation is needed: β = λD/d.', '(c) The third bright fringe is 3β from the centre.'],
     working: [{ title: 'Numerical', text: '$\\beta = \\dfrac{500\\times10^{-9}\\times1.2}{0.40\\times10^{-3}} = 1.5\\times10^{-3}\\,\\text{m}$; $y_3 = 3\\beta = 4.5\\,\\text{mm}$' }],
     explanation: 'CBSE asks for the final expression only, so part (b) needs no derivation.',

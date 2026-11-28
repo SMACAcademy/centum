@@ -127,14 +127,14 @@ export const brewsterAngle: Template<NumericQuestion> = {
   },
 };
 
-/** [Brewster angle in degrees, its tangent to 3 figures]. */
-const TANGENTS: [number, number][] = [
-  [56.3, 1.5],
-  [50.2, 1.2],
-  [51.3, 1.25],
-  [58, 1.6],
-  [53.1, 1.33],
-  [60, 1.73],
+/** [Brewster angle in degrees, its tangent to 3 figures, the surface]: indices a real glass or water has (house rules §16). */
+const TANGENTS: [number, number, string][] = [
+  [56.3, 1.5, 'glass'],
+  [54.5, 1.4, 'glass'],
+  [59, 1.66, 'glass'],
+  [58, 1.6, 'glass'],
+  [53.1, 1.33, 'water'],
+  [60, 1.73, 'glass'],
 ];
 
 export const brewsterSpeed: Template<NumericQuestion> = {
@@ -145,13 +145,13 @@ export const brewsterSpeed: Template<NumericQuestion> = {
   difficulty: 'complex',
   learningStage: 'entrance',
   exams: MAIN_NEET,
-  version: 1,
+  version: 2,
   marks: 4,
   generate(rng) {
-    const [iB, tan] = rng.pick(TANGENTS);
+    const [iB, tan, surface] = rng.pick(TANGENTS);
     const v = C.value / tan;
     return numeric({
-      prompt: `Light in air reflected from a glass surface is completely plane-polarised when the angle of incidence is ${iB}°. Taking tan ${iB}° = ${tan.toFixed(2)} and $${C.tex}$, find the speed of light in the glass.`,
+      prompt: `Light in air reflected from a ${surface} surface is completely plane-polarised when the angle of incidence is ${iB.toFixed(1)}°. Taking tan ${iB.toFixed(1)}° = ${tan.toFixed(2)} and $${C.tex}$, find the speed of light in the ${surface}.`,
       hints: ['Brewster’s law: n = tan i_B.', 'Then v = c/n.'],
       working: [
         { title: 'Brewster’s law', text: `$n = \\tan i_B = ${tan.toFixed(2)}$` },

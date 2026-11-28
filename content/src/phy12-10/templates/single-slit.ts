@@ -34,7 +34,7 @@ export const slitMinimumAngle: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const lambda = rng.pick(LAMBDAS);
@@ -55,7 +55,7 @@ export const slitMinimumAngle: Template<NumericQuestion> = {
       unit: 'rad',
       errors: [
         { value: ((k + 0.5) * lambda * 1e-9) / (a * 1e-3), mistake: 'Used (n + ½)λ/a', why: 'That is where the secondary maxima are; the minima are at nλ/a.', misconceptionId: 'minimum-is-maximum' },
-        { value: (2 * k * lambda * 1e-9) / (a * 1e-3), mistake: 'Doubled the angle', why: 'The nth minimum is nλ/a from the centre line; 2λ/a is the angular width of the central maximum.', misconceptionId: 'minimum-doubled' },
+        { value: (2 * k * lambda * 1e-9) / (a * 1e-3), mistake: 'Doubled the angle', why: 'The nth minimum is nλ/a from the centre line; 2nλ/a is the angle between the nth minima on the two sides.', misconceptionId: 'minimum-doubled' },
         { value: (a * 1e-3) / (k * lambda * 1e-9), mistake: 'Turned the ratio upside down', why: 'A narrower slit spreads the light more: θ = nλ/a.', misconceptionId: 'slit-ratio-inverted' },
       ],
     });
@@ -76,7 +76,7 @@ export const minimumOnScreen: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const lambda = rng.pick(LAMBDAS);
@@ -101,7 +101,7 @@ export const minimumOnScreen: Template<NumericQuestion> = {
       unitChoices: ['mm', 'm', 'nm'],
       errors: [
         { value: ((k + 0.5) * lambda * 1e-9 * D) / (a * 1e-3) * 1e3, mistake: 'Used (n + ½)λ/a', why: 'That places a secondary maximum, not a minimum.', misconceptionId: 'minimum-is-maximum' },
-        { value: (2 * k * lambda * 1e-9 * D) / (a * 1e-3) * 1e3, mistake: 'Doubled the distance', why: 'The nth minimum is nλD/a from the centre; 2λD/a spans the whole central maximum.', misconceptionId: 'minimum-doubled' },
+        { value: (2 * k * lambda * 1e-9 * D) / (a * 1e-3) * 1e3, mistake: 'Doubled the distance', why: 'The nth minimum is nλD/a from the centre; 2nλD/a is the distance between the nth minima on the two sides.', misconceptionId: 'minimum-doubled' },
         { value: (k * lambda * 1e-9 * a * 1e-3) / D * 1e3, mistake: 'Swapped a and D', why: 'A narrower slit and a farther screen both spread the pattern: y = nλD/a.', misconceptionId: 'slit-ratio-inverted' },
       ],
     });

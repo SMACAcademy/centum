@@ -38,15 +38,19 @@ export const fringeChange: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const beta = rng.pick([1.2, 1.5, 1.8, 2.4, 3]);
     const groups = rng.shuffle([D_CHANGES, SCREEN_CHANGES, LIGHT_CHANGES]).slice(0, rng.pick([2, 3]));
     const changes = groups.map((g) => rng.pick(g));
     const factor = changes.reduce((f, c) => f * c.factor, 1);
+    // Changes that cancel leave β as given: a learner who ignored every change would score, so such seeds are rejected.
+    if (Math.abs(factor - 1) < 1e-9) return null;
     const after = beta * factor;
     if (Math.abs(Number(after.toPrecision(3)) - after) > 1e-9 * after) return null;
+    const texts = changes.map((c) => c.text);
+    const listed = texts.length === 3 ? `${texts[0]}, ${texts[1]} and ${texts[2]}` : texts.join(' and ');
     const dChange = changes.find((c) => c.part === 'd');
     const screen = changes.find((c) => c.part === 'D');
     const light = changes.find((c) => c.part === 'lambda');
@@ -55,7 +59,7 @@ export const fringeChange: Template<NumericQuestion> = {
     if (screen) errors.push({ value: after / screen.factor, mistake: 'Left out the change of screen distance', why: 'β = λD/d grows in proportion to D.', misconceptionId: 'fringe-ignores-D' });
     if (light) errors.push({ value: (after / light.factor) * (1 / light.factor), mistake: 'Took β as inversely proportional to λ', why: 'Longer waves give wider fringes: β is proportional to λ.', misconceptionId: 'fringe-lambda-inverted' });
     return numeric({
-      prompt: `In a double-slit experiment the fringes are ${n(beta)} mm wide. ${capital(changes.map((c) => c.text).join(', and '))}. Find the new fringe width.`,
+      prompt: `In a double-slit experiment the fringes are ${n(beta)} mm wide. ${capital(listed)}. Find the new fringe width.`,
       hints: ['Write β = λD/d and see how each change scales it.', 'Multiply the old width by every factor in turn.'],
       working: [
         { title: 'Formula', text: '$\\beta = \\dfrac{\\lambda D}{d}$, so $\\beta\\prime = \\beta\\cdot\\dfrac{\\lambda\\prime}{\\lambda}\\cdot\\dfrac{D\\prime}{D}\\cdot\\dfrac{d}{d\\prime}$' },
@@ -77,10 +81,10 @@ export const fringeChange: Template<NumericQuestion> = {
   },
 };
 
-/** [β in the liquid in mm, n] pairs whose width in air prints exactly. */
+/** [β in the liquid in mm, n] pairs whose width in air prints exactly; no liquid has n = 1.2 (house rules §16). */
 const LIQUIDS: [number, number][] = [
-  [1.5, 1.2],
-  [2, 1.2],
+  [1.6, 1.25],
+  [3, 1.5],
   [1.2, 1.25],
   [2, 1.25],
   [2.4, 1.25],
@@ -99,7 +103,7 @@ export const fringeInMedium: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const [inLiquid, nn] = rng.pick(LIQUIDS);
@@ -153,7 +157,7 @@ export const coincidingFringes: Template<NumericQuestion> = {
   difficulty: 'complex',
   learningStage: 'board',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 3,
   generate(rng) {
     const [l1, l2, lcm] = rng.pick(PAIRS);
@@ -163,7 +167,7 @@ export const coincidingFringes: Template<NumericQuestion> = {
     const n1 = lcm / l1;
     const n2 = lcm / l2;
     return numeric({
-      prompt: `A double-slit experiment uses light with two wavelengths, ${l1} nm and ${l2} nm, together. The slits are ${d.toFixed(1)} mm apart and the screen is ${D.toFixed(1)} m away. Find the least distance from the central maximum at which a bright fringe of one wavelength falls exactly on a bright fringe of the other.`,
+      prompt: `A double-slit experiment uses light with two wavelengths, ${l1} nm and ${l2} nm, together. The slits are ${d.toFixed(1)} mm apart and the screen is ${D.toFixed(1)} m away. Find the distance from the centre of the pattern to the nearest point, other than the centre itself, where a bright fringe of one colour lands exactly on a bright fringe of the other.`,
       hints: ['Bright fringes coincide where n₁λ₁ = n₂λ₂, with whole numbers n₁ and n₂.', 'Find the smallest such n₁λ₁, then y = n₁λ₁D/d.'],
       working: [
         { title: 'Condition', text: `$n_1\\times${l1} = n_2\\times${l2}$; the smallest whole numbers are $n_1 = ${n1}$, $n_2 = ${n2}$` },

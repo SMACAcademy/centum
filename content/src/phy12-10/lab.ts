@@ -252,9 +252,9 @@ const ydseLab: LabSpec = {
       },
       {
         id: 'denser-frequency',
-        question: 'Light of 600 nm passes from air into media of refractive index 1.2 and then 1.6. What happens to its frequency in the medium?',
+        question: 'Light of 600 nm passes from air into water (n = 1.33) and then into glass of index 1.6. What happens to its frequency in the medium?',
         variable: 'index',
-        from: 1.2,
+        from: 1.33,
         to: 1.6,
         quantity: 'frequency',
         options: ['increase', 'decrease', 'same'],
@@ -285,7 +285,8 @@ const ydseLab: LabSpec = {
         id: 'fringes',
         title: 'Bright and dark fringes',
         body: 'At the probe the two waves differ in path by {{pathDiff}}, which is {{pathWaves}} wavelengths. The probe reads {{intensity}} I₀: {{fringe}}. The bright fringes are {{fringeWidth}} apart.',
-        when: { type: 'mode', is: 'double' },
+        // Only with steady one-colour fringes: separate lamps, one slit or white light have no single fringe width.
+        when: { type: 'all', conditions: [{ type: 'mode', is: 'double' }, { type: 'compare', quantity: 'fringe', op: 'lte', value: 2 }] },
       },
       {
         id: 'coherence',
@@ -303,7 +304,8 @@ const ydseLab: LabSpec = {
         id: 'wavelets',
         title: 'Huygens’ wavelets',
         body: 'In the medium the wavelets spread at only {{speedIn}}, so the wavefront turns to r = {{refraction}}: sin i / sin r = {{sinRatio}}. The wavelength shrinks to {{wavelengthIn}}, but the frequency, {{frequency}}, stays the same.',
-        when: { type: 'mode', is: 'huygens' },
+        // At n = 1 nothing slows or turns, so the card waits for a denser medium.
+        when: { type: 'all', conditions: [{ type: 'mode', is: 'huygens' }, { type: 'compare', quantity: 'index', op: 'gt', value: 1.005 }] },
       },
       { id: 'exam', title: 'In the exam', body: 'CBSE asks for the final expression only: write $\\beta = \\lambda D/d$, substitute with units, and give β with its unit. Here β = {{fringeWidth}}.' },
       { id: 'simplified', title: 'What this lab simplifies', body: 'Angles are small, so the path difference is yd/D. The two slits are very narrow, so one slit alone lights the screen evenly. The light always arrives from air.' },

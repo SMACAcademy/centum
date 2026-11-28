@@ -77,7 +77,7 @@ export const brightOrDark: Template<McqQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const lambda = rng.pick([500, 600, 640]);
@@ -98,9 +98,9 @@ export const brightOrDark: Template<McqQuestion> = {
               { value: ONE_WAVE, mistake: 'Gave the intensity of one wave', why: 'In opposite phase the two equal waves leave nothing: zero.', misconceptionId: 'intensity-one-wave' },
             ]
           : [
-              { value: DARK, mistake: 'Thought any path difference that is not whole wavelengths gives darkness', why: 'Darkness needs Δ = (n + ½)λ exactly; a quarter wavelength gives φ = π/2 and 4I₀cos²(π/4) = 2I₀.', misconceptionId: 'quarter-wave-dark', key: true as const },
+              { value: DARK, mistake: 'Thought any path difference that is not whole wavelengths gives darkness', why: 'Darkness needs Δ = (n + ½)λ exactly; an odd number of quarter wavelengths makes φ an odd multiple of π/2, so cos²(φ/2) = ½ and I = 2I₀.', misconceptionId: 'quarter-wave-dark', key: true as const },
               { value: BRIGHT, mistake: 'Thought any path difference other than half a wavelength gives full brightness', why: 'Full brightness needs Δ = nλ; here φ is an odd multiple of π/2.', misconceptionId: 'quarter-wave-bright' },
-              { value: ONE_WAVE, mistake: 'Gave the intensity of one wave', why: 'I = 4I₀cos²(φ/2) with cos²(π/4) = ½ gives 2I₀.', misconceptionId: 'intensity-one-wave' },
+              { value: ONE_WAVE, mistake: 'Gave the intensity of one wave', why: 'With φ an odd multiple of π/2, cos²(φ/2) = ½, so I = 4I₀ × ½ = 2I₀.', misconceptionId: 'intensity-one-wave' },
             ];
     return mcq(rng, {
       prompt: `Two coherent sources send out light of wavelength ${lambda} nm in phase, each giving an intensity I₀ alone. At a point P the path difference between the two waves is ${delta} nm. What is seen at P?`,
@@ -296,7 +296,7 @@ export const unequalSlits: Template<NumericQuestion> = {
 type Case = { setting: string; correct: string; errors: { value: string; mistake: string; why: string; misconceptionId: string; key?: true }[] };
 const FRINGES = 'Steady fringes: 4I₀ at the bright fringes and zero at the dark ones';
 const EVEN_2 = 'No steady fringes: an even intensity of about 2I₀';
-const EVEN_1 = 'No two-slit fringes: about I₀ from the open slit';
+const EVEN_1 = 'No fringes: an even intensity of about I₀';
 const FRINGES_2 = 'Steady fringes: 2I₀ at the bright fringes and zero at the dark ones';
 const FRINGES_1 = 'Steady fringes: 4I₀ at the bright fringes and I₀ at the dark ones';
 
@@ -314,9 +314,9 @@ const CASES: Case[] = [
     setting: 'the two slits are lit by two separate lamps of the same colour',
     correct: EVEN_2,
     errors: [
-      { value: FRINGES, mistake: 'Expected separate lamps to interfere steadily', why: 'Each lamp changes its phase at random about every 10⁻¹⁰ s, so the pattern shifts too fast to see and the intensities add.', misconceptionId: 'incoherent-interfere', key: true },
-      { value: FRINGES_2, mistake: 'Expected fringes from separate lamps', why: 'Without a fixed phase difference the interference term averages to zero.', misconceptionId: 'incoherent-interfere' },
-      { value: EVEN_1, mistake: 'Took same colour to mean coherent', why: 'Coherence needs a constant phase difference, not just the same colour; both lamps still light the screen.', misconceptionId: 'coherent-means-equal' },
+      { value: FRINGES, mistake: 'Expected separate lamps of the same colour to interfere steadily', why: 'The same colour is not enough: each lamp changes its phase at random about every 10⁻¹⁰ s, so the pattern shifts too fast to see and the intensities add.', misconceptionId: 'incoherent-interfere', key: true },
+      { value: FRINGES_2, mistake: 'Expected steady fringes and added the intensities at the bright ones', why: 'Separate lamps give no steady fringes at all: without a fixed phase difference the interference term averages to zero everywhere.', misconceptionId: 'incoherent-interfere' },
+      { value: EVEN_1, mistake: 'Averaged the two lamps’ intensities instead of adding them', why: 'Incoherent light adds by intensity: both lamps light the screen, so I₀ + I₀ = 2I₀.', misconceptionId: 'incoherent-average' },
     ],
   },
   {
@@ -324,7 +324,7 @@ const CASES: Case[] = [
     correct: EVEN_1,
     errors: [
       { value: FRINGES, mistake: 'Expected the two-slit fringes to stay', why: 'With one slit there is no second wave to interfere with.', misconceptionId: 'one-slit-fringes', key: true },
-      { value: FRINGES_1, mistake: 'Expected fainter two-slit fringes', why: 'Two-slit fringes need light from both slits.', misconceptionId: 'one-slit-fringes' },
+      { value: FRINGES_2, mistake: 'Expected the same fringes at half the brightness', why: 'Two-slit fringes need a wave from each slit; the open slit alone lights the screen evenly.', misconceptionId: 'one-slit-fringes' },
       { value: EVEN_2, mistake: 'Counted both slits’ light', why: 'Only the open slit lights the screen now: about I₀.', misconceptionId: 'intensities-add-coherent' },
     ],
   },
@@ -338,7 +338,7 @@ export const intensityCases: Template<McqQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const c = rng.pick(CASES);

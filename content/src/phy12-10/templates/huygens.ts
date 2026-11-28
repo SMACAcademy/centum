@@ -1,6 +1,6 @@
 import type { NumericQuestion } from '@centum/content-schema';
 import { fact } from '@centum/facts';
-import type { Template } from '@centum/generators';
+import type { Rng, Template } from '@centum/generators';
 import { CBSE_ADV, CHAPTER, agrees, numeric, readNumbers, show } from './kit';
 
 /**
@@ -12,7 +12,12 @@ import { CBSE_ADV, CHAPTER, agrees, numeric, readNumbers, show } from './kit';
 const C = fact('c');
 const c = C.value;
 const CTEX = C.tex;
-const MEDIA = ['a glass block', 'a transparent plastic sheet', 'a clear liquid', 'a crystal slab'] as const;
+/**
+ * A medium that can have index n (house rules §16): water at 1.33, a liquid near 1.25, glass, plastic or a liquid
+ * from 1.5 to 1.6, and a crystal at 2. No glass or plastic below 1.45 exists, and no common liquid near 2.
+ */
+const mediumFor = (rng: Rng, n: number) =>
+  n === 1.33 ? 'water' : n < 1.3 ? 'a clear liquid' : n >= 1.9 ? 'a crystal slab' : rng.pick(['a glass block', 'a transparent plastic sheet', 'a clear liquid'] as const);
 
 export const speedInMedium: Template<NumericQuestion> = {
   id: `${CHAPTER}.speed-in-medium`,
@@ -22,11 +27,11 @@ export const speedInMedium: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
-    const n = rng.pick([1.2, 1.25, 1.5, 1.6, 2]);
-    const what = rng.pick(MEDIA);
+    const n = rng.pick([1.25, 1.33, 1.5, 1.6, 2]);
+    const what = mediumFor(rng, n);
     const v = c / n;
     return numeric({
       prompt: `Light passes from vacuum into ${what} of refractive index ${n}. Take $${CTEX}$. Find the speed of light in it.`,
@@ -61,12 +66,12 @@ export const wavelengthInMedium: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const lambda = rng.pick([480, 540, 600, 660, 720]);
-    const n = rng.pick([1.2, 1.5, 1.6]);
-    const what = rng.pick(MEDIA);
+    const n = rng.pick([1.25, 1.5, 1.6]);
+    const what = mediumFor(rng, n);
     const inside = lambda / n;
     return numeric({
       prompt: `Light of wavelength ${lambda} nm in air enters ${what} of refractive index ${n}. Find its wavelength inside.`,
@@ -101,12 +106,12 @@ export const frequencyInMedium: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const lambda = rng.pick([400, 480, 500, 600, 750]);
-    const n = rng.pick([1.25, 1.5, 1.6, 2]);
-    const what = rng.pick(MEDIA);
+    const n = rng.pick([1.25, 1.33, 1.5, 1.6, 2]);
+    const what = mediumFor(rng, n);
     const nu = c / (lambda * 1e-9);
     return numeric({
       prompt: `Light of wavelength ${lambda} nm in air enters ${what} of refractive index ${n}. Take $${CTEX}$. Find the frequency of the light inside the medium.`,
@@ -134,10 +139,13 @@ export const frequencyInMedium: Template<NumericQuestion> = {
   },
 };
 
-/** [BC, AE] in cm: the distance the incident wavefront's far edge covers, and the wavelet radius in medium 2. */
+/**
+ * [BC, AE] in cm: the distance the incident wavefront's far edge covers, and the wavelet radius in medium 2. The
+ * ratios are 1.25, 1.5 and 1.6, indices a real transparent medium has (no 1.2: house rules §16).
+ */
 const CONSTRUCTIONS: [number, number][] = [
   [6, 4],
-  [6, 5],
+  [9, 6],
   [7.5, 5],
   [7.5, 6],
   [4.5, 3],
@@ -155,7 +163,7 @@ export const huygensConstruction: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const [BC, AE] = rng.pick(CONSTRUCTIONS);
