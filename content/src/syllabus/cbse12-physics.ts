@@ -4,6 +4,36 @@
  * by its pack's `syllabus` (master prompt §5.3).
  */
 export const CBSE12_PHYSICS: Record<string, string[]> = {
+  'phy12-01': [
+    'Electric charges',
+    'conservation of charge',
+    "Coulomb's law",
+    'forces between multiple charges',
+    'superposition principle',
+    'continuous charge distribution',
+    'electric field',
+    'field of a point charge',
+    'field lines',
+    'electric dipole',
+    'field due to a dipole',
+    'torque on a dipole in a uniform field',
+    'electric flux',
+    "statement of Gauss's theorem and its applications to an infinitely long straight wire, a uniformly charged infinite plane sheet and a uniformly charged thin spherical shell (field inside and outside)",
+  ],
+  'phy12-02': [
+    'Potential',
+    'potential difference',
+    'potential due to a point charge, a dipole and a system of charges',
+    'equipotential surfaces',
+    'PE of a system of two point charges and of a dipole in an electrostatic field',
+    'conductors and insulators',
+    'free and bound charges inside a conductor',
+    'dielectrics and electric polarisation',
+    'capacitors and capacitance',
+    'series and parallel combination',
+    'capacitance of a parallel plate capacitor with and without a dielectric',
+    'energy stored in a capacitor (no derivation, formulae only)',
+  ],
   'phy12-03': [
     'Electric current',
     'flow of charges in a metallic conductor',
