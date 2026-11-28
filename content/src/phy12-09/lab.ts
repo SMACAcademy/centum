@@ -444,17 +444,70 @@ const lab: LabSpec = {
         insight: 'Each pair of u and v gives the same f = uv/(u + v) = −15 cm. That is how f is measured in the laboratory.',
       },
     },
+    // The model reports v = 0 for an image at infinity, f = 0 for a plane mirror or a pair of no power, r = 0 under
+    // total internal reflection and δ = 0 for a ray that does not emerge; each card shows only where its numbers are
+    // true (rulings-2-phy12-09 R2-10).
     explain: [
-      { id: 'signs', title: 'Signs first', body: 'Every distance is measured from the pole or optical centre: positive along the incoming light, negative against it. The object is at u = {{objectDistance}} cm and the image at v = {{imageDistance}} cm, with f = {{focal}} cm.' },
-      { id: 'mirror-image', title: 'This mirror’s image', body: '1/v + 1/u = 1/f gives v = {{imageDistance}} cm, and m = −v/u = {{magnification}}: {{nature}}, {{orientation}}, {{imageSize}}.', when: { type: 'compare', quantity: 'element', op: 'lte', value: 2 } },
+      {
+        id: 'signs',
+        title: 'Signs first',
+        body: 'Every distance is measured from the pole or optical centre: positive along the incoming light, negative against it. The object is at u = {{objectDistance}} cm and the image at v = {{imageDistance}} cm, with f = {{focal}} cm.',
+        when: { type: 'all', conditions: [{ type: 'compare', quantity: 'element', op: 'gte', value: 1 }, { type: 'compare', quantity: 'afocal', op: 'eq', value: 0 }, { type: 'compare', quantity: 'atInfinity', op: 'eq', value: 0 }] },
+      },
+      {
+        id: 'plane-image',
+        title: 'This mirror’s image',
+        body: 'A plane mirror has no focus (1/f = 0), so 1/v + 1/u = 0 gives v = −u = {{imageDistance}} cm, and m = +1: {{nature}}, {{orientation}}, {{imageSize}}.',
+        when: { type: 'compare', quantity: 'element', op: 'eq', value: 0 },
+      },
+      {
+        id: 'mirror-image',
+        title: 'This mirror’s image',
+        body: '1/v + 1/u = 1/f gives v = {{imageDistance}} cm, and m = −v/u = {{magnification}}: {{nature}}, {{orientation}}, {{imageSize}}.',
+        when: { type: 'all', conditions: [{ type: 'compare', quantity: 'element', op: 'gte', value: 1 }, { type: 'compare', quantity: 'element', op: 'lte', value: 2 }, { type: 'compare', quantity: 'atInfinity', op: 'eq', value: 0 }] },
+      },
       {
         id: 'lens-image',
         title: 'This lens’s image',
         body: 'The lens maker’s formula gives f₁ = {{singleFocal}} cm ({{powerOne}} D); with the second lens the power is {{lensPower}} D. Then 1/v − 1/u = 1/f gives v = {{imageDistance}} cm and m = v/u = {{magnification}}: {{nature}}, {{orientation}}, {{imageSize}}.',
-        when: { type: 'all', conditions: [{ type: 'compare', quantity: 'element', op: 'gte', value: 3 }, { type: 'compare', quantity: 'element', op: 'lte', value: 4 }] },
+        when: { type: 'all', conditions: [{ type: 'compare', quantity: 'element', op: 'gte', value: 3 }, { type: 'compare', quantity: 'element', op: 'lte', value: 4 }, { type: 'compare', quantity: 'atInfinity', op: 'eq', value: 0 }] },
       },
-      { id: 'boundary', title: 'At the boundary', body: 'n₁ sin i = n₂ sin r: at i = {{incident}}° the refracted ray makes {{refracted}}° with the normal. Leaving this medium for air, the critical angle is {{criticalAngle}}°; beyond it nothing escapes.' },
-      { id: 'through-prism', title: 'Through the prism', body: 'This ray is deviated by {{deviated}}°. The least deviation is {{minimumDeviation}}°, at i = {{bestIncidence}}°, when the ray passes symmetrically.' },
+      {
+        id: 'at-focus',
+        title: 'Object at the focus',
+        body: 'With u = {{objectDistance}} cm and f = {{focal}} cm the object is at the focus: the light leaves parallel, so the image is at infinity, real, inverted and very large.',
+        when: { type: 'all', conditions: [{ type: 'compare', quantity: 'atInfinity', op: 'eq', value: 1 }, { type: 'compare', quantity: 'element', op: 'lte', value: 4 }] },
+      },
+      {
+        id: 'boundary',
+        title: 'At the boundary',
+        body: 'n₁ sin i = n₂ sin r: at i = {{incident}}° the refracted ray makes {{refracted}}° with the normal. Leaving this medium for air, the critical angle is {{criticalAngle}}°; beyond it nothing escapes.',
+        when: { type: 'compare', quantity: 'tir', op: 'eq', value: 0 },
+      },
+      {
+        id: 'boundary-tir',
+        title: 'At the boundary',
+        body: 'At i = {{incident}}°, beyond the critical angle of {{criticalAngle}}°, n₁ sin i is more than 1, so no angle r obeys Snell’s law: there is no refracted ray, and all the light is reflected back into the medium.',
+        when: { type: 'compare', quantity: 'tir', op: 'eq', value: 1 },
+      },
+      {
+        id: 'through-prism',
+        title: 'Through the prism',
+        body: 'This ray is deviated by {{deviated}}°. The least deviation is {{minimumDeviation}}°, at i = {{bestIncidence}}°, when the ray passes symmetrically.',
+        when: { type: 'compare', quantity: 'emerges', op: 'eq', value: 1 },
+      },
+      {
+        id: 'prism-trapped',
+        title: 'Through the prism',
+        body: 'Inside, this ray meets the second face at {{secondFace}}° to the normal, beyond the critical angle, so it is totally reflected there and does not come out: there is no deviation to measure. A larger angle of incidence lets it out.',
+        when: { type: 'all', conditions: [{ type: 'compare', quantity: 'emerges', op: 'eq', value: 0 }, { type: 'compare', quantity: 'prismBlocked', op: 'eq', value: 0 }] },
+      },
+      {
+        id: 'prism-blocked',
+        title: 'Through the prism',
+        body: 'This prism’s angle is more than twice the critical angle of its glass, so every ray meets the second face beyond the critical angle: no ray gets through at any angle of incidence.',
+        when: { type: 'compare', quantity: 'prismBlocked', op: 'eq', value: 1 },
+      },
       { id: 'instruments', title: 'Instruments', body: 'The chosen instrument magnifies {{magnifying}} times in normal adjustment.' },
     ],
     challenges: [
