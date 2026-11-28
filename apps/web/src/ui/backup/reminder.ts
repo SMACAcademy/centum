@@ -2,7 +2,8 @@ import { REMIND_AFTER_DAYS } from './config';
 
 const DAY = 24 * 3600 * 1000;
 
-export type AutoBackupState = 'off' | 'on' | 'needs-permission';
+/** 'failing': a folder is chosen and allowed, but the last write failed (the folder was moved or deleted, say). */
+export type AutoBackupState = 'off' | 'on' | 'needs-permission' | 'failing';
 
 export interface ReminderInput {
   now: number;
@@ -23,6 +24,9 @@ export interface ReminderInput {
  */
 export function shouldRemind({ now, lastBackupAt, snoozedUntil, latestEventAt, firstEventAt, autoBackup }: ReminderInput): boolean {
   if (autoBackup === 'on' || now < snoozedUntil || latestEventAt === null) return false;
+  // Paused or failing auto-backup is shown as soon as there is progress it has not saved, not a week later (final
+  // review, Important 3): the learner believes it is working.
+  if (autoBackup === 'needs-permission' || autoBackup === 'failing') return lastBackupAt === null || latestEventAt > lastBackupAt;
   if (lastBackupAt !== null && latestEventAt <= lastBackupAt) return false;
   const since = lastBackupAt ?? firstEventAt;
   return since !== null && now - since >= REMIND_AFTER_DAYS * DAY;

@@ -88,6 +88,19 @@ describe('BackupReminder', () => {
     expect((await deviceGet<number>('lastBackupAt'))!).toBeGreaterThan(now - DAY);
   });
 
+  it('Back up now saves every profile on the device, because the reminder time covers the whole device', async () => {
+    // Final review, Important 4: on a shared laptop, one sibling's backups must not hide the other's missing one.
+    await store.createLearner({ nickname: 'Ravi', classLevel: 'XI', subject: 'physics', target: 'board', dailyGoalXp: 50, avatar: 1 });
+    const blobs: Blob[] = [];
+    (URL.createObjectURL as ReturnType<typeof vi.fn>).mockImplementation((b: Blob) => (blobs.push(b), 'blob:backup'));
+    await deviceSet('lastBackupAt', Date.now() - 8 * DAY);
+    await store.appendEvents([levelResult(Date.now() - DAY)]);
+    show(<BackupReminder />);
+    fireEvent.click(await screen.findByRole('button', { name: /back up now/i }));
+    await waitFor(() => expect(blobs).toHaveLength(1));
+    expect(JSON.parse(await blobs[0]!.text()).learners).toHaveLength(2);
+  });
+
   it('Not now hides it for a week', async () => {
     const now = Date.now();
     await store.appendEvents([levelResult(now - 8 * DAY)]);
@@ -136,5 +149,26 @@ describe('BackupKeeper', () => {
     document.dispatchEvent(new Event('visibilitychange'));
     await waitFor(() => expect(handle.written).toHaveLength(1));
     Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+  });
+});
+
+describe('failing auto-backup (final review, Important 2)', () => {
+  it('Settings says auto-backup could not save, not that it is on, and offers to choose a folder again', async () => {
+    Object.assign(window, { showDirectoryPicker: vi.fn(), matchMedia: () => ({ matches: true }) });
+    await deviceSet('backupFolder', folder('granted'));
+    await deviceSet('autoBackupFailedAt', Date.now());
+    show(<AutoBackupPanel />);
+    expect(await screen.findByText(/could not save/i)).toBeTruthy();
+    expect(screen.queryByText(/auto-backup is on/i)).toBeNull();
+    expect(screen.getByRole('button', { name: /choose a folder again/i })).toBeTruthy();
+  });
+
+  it('Home shows it at once when there is unsaved progress', async () => {
+    await deviceSet('backupFolder', folder('granted'));
+    await deviceSet('lastBackupAt', Date.now() - 3600_000);
+    await deviceSet('autoBackupFailedAt', Date.now() - 1000);
+    await store.appendEvents([levelResult(Date.now() - 60_000)]);
+    show(<BackupReminder />);
+    expect(await screen.findByRole('heading', { name: /auto-backup could not save/i })).toBeTruthy();
   });
 });

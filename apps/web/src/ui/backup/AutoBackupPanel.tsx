@@ -73,6 +73,19 @@ export function AutoBackupPanel() {
           </div>
         </>
       )}
+      {view.state === 'failing' && (
+        <>
+          <p role="alert">Auto-backup could not save into “{view.folder}”. It may have been moved or deleted. Choose a folder again.</p>
+          <div className="row-wrap">
+            <Button variant="primary" onClick={() => void chooseFolder(window).then(refresh)}>
+              Choose a folder again
+            </Button>
+            <Button variant="ghost" onClick={() => void turnOffAutoBackup().then(refresh)}>
+              Stop auto-backup
+            </Button>
+          </div>
+        </>
+      )}
     </div>
   );
 }

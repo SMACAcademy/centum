@@ -29,6 +29,7 @@ export async function chooseFolder(win: Window): Promise<'ok' | 'cancelled'> {
   try {
     const folder = await (win as PickerWindow).showDirectoryPicker!({ id: 'centum-backup', mode: 'readwrite' });
     await deviceSet('backupFolder', folder);
+    await deviceSet('autoBackupFailedAt', undefined);
     return 'ok';
   } catch {
     return 'cancelled';
@@ -40,12 +41,16 @@ export function backupFolder(): Promise<FolderHandle | undefined> {
   return deviceGet<FolderHandle>('backupFolder');
 }
 
-/** 'off' with no folder, 'needs-permission' when the browser must ask again, else 'on'. */
+/**
+ * 'off' with no folder, 'needs-permission' when the browser must ask again, 'failing' when the last write failed
+ * (the folder was moved or deleted while its permission stayed), else 'on'.
+ */
 export async function autoBackupState(): Promise<AutoBackupState> {
   const folder = await backupFolder();
   if (!folder) return 'off';
   try {
-    return (await folder.queryPermission({ mode: 'readwrite' })) === 'granted' ? 'on' : 'needs-permission';
+    if ((await folder.queryPermission({ mode: 'readwrite' })) !== 'granted') return 'needs-permission';
+    return (await deviceGet<number>('autoBackupFailedAt')) === undefined ? 'on' : 'failing';
   } catch {
     return 'needs-permission';
   }
@@ -78,9 +83,10 @@ export type AutoBackupResult = 'written' | 'skipped' | 'failed' | 'needs-permiss
  * One file a day (`centum-backup-all-<date>.json`, or the one profile's name), overwritten through the day.
  */
 export async function writeAutoBackup(store: Store, now: number): Promise<AutoBackupResult> {
+  const state = await autoBackupState();
+  // A failing folder is tried again each time: it may be back (a drive plugged in again).
+  if (state === 'off' || state === 'needs-permission') return state;
   try {
-    const state = await autoBackupState();
-    if (state !== 'on') return state;
     const folder = (await backupFolder())!;
     const { events } = await store.dump();
     const latest = events.reduce((max, e) => Math.max(max, e.at), -Infinity);
@@ -91,8 +97,11 @@ export async function writeAutoBackup(store: Store, now: number): Promise<AutoBa
     await writable.write(JSON.stringify(file, null, 1));
     await writable.close();
     await recordBackup(now);
+    await deviceSet('autoBackupFailedAt', undefined);
     return 'written';
   } catch {
+    // Remembered, so Settings and Home say auto-backup is failing instead of "on" (final review, Important 2).
+    await deviceSet('autoBackupFailedAt', now);
     return 'failed';
   }
 }

@@ -18,5 +18,7 @@ export async function downloadBackup(store: Store, learnerId: string | undefined
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), REVOKE_AFTER_MS);
-  await recordBackup(Date.now());
+  // The reminder's time covers the whole device, so only a file holding every profile counts (final review,
+  // Important 4): one sibling's backup must not hide another's missing one.
+  if (file.learners.length >= (await store.listLearners()).length) await recordBackup(Date.now());
 }

@@ -23,6 +23,11 @@ describe('shouldRemind', () => {
     ['snoozed with Not now', { snoozedUntil: now + DAY }, false],
     ['auto-backup is on', { autoBackup: 'on' }, false],
     ['auto-backup is paused (needs permission)', { autoBackup: 'needs-permission' }, true],
+    // Final review, Important 3: a paused or failing auto-backup is shown at once, not after a week.
+    ['paused, with progress newer than a backup made an hour ago', { autoBackup: 'needs-permission', lastBackupAt: now - 3600_000, latestEventAt: now - 60_000 }, true],
+    ['failing (the folder is gone), with new progress', { autoBackup: 'failing', lastBackupAt: now - 3600_000, latestEventAt: now - 60_000 }, true],
+    ['paused, but nothing new since the last backup', { autoBackup: 'needs-permission', lastBackupAt: now - 60_000, latestEventAt: now - 3600_000 }, false],
+    ['paused and snoozed', { autoBackup: 'needs-permission', snoozedUntil: now + DAY }, false],
   ])('%s → %s', (_why, patch, expected) => {
     expect(shouldRemind({ ...base, ...patch })).toBe(expected);
   });
@@ -116,6 +121,27 @@ describe('auto-backup', () => {
     await deviceSet('backupFolder', folder as unknown as FolderHandle);
     await expect(writeAutoBackup(store, 10_000)).resolves.toBe('failed');
     expect(await deviceGet('lastBackupAt')).toBeUndefined();
+  });
+
+  it('a failed write is remembered, so auto-backup reads as failing (never silently on) until a write works', async () => {
+    // Final review, Important 2: a deleted or moved folder keeps its permission but every write throws.
+    const folder = fakeFolder();
+    folder.failWrites = true;
+    await deviceSet('backupFolder', folder as unknown as FolderHandle);
+    await writeAutoBackup(store, 10_000);
+    expect(await autoBackupState()).toBe('failing');
+    folder.failWrites = false;
+    expect(await writeAutoBackup(store, 20_000)).toBe('written');
+    expect(await autoBackupState()).toBe('on');
+  });
+
+  it('choosing a folder again clears a failure', async () => {
+    const folder = fakeFolder();
+    folder.failWrites = true;
+    await deviceSet('backupFolder', folder as unknown as FolderHandle);
+    await writeAutoBackup(store, 10_000);
+    await chooseFolder({ showDirectoryPicker: vi.fn(async () => fakeFolder()) } as unknown as Window);
+    expect(await autoBackupState()).toBe('on');
   });
 
   it('pauses when the browser asks for permission again (after a reload), and resumes from a click', async () => {

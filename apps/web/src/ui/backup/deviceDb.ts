@@ -9,7 +9,7 @@ import { DEVICE_DB_NAME } from './config';
  * Values are also kept in memory for this page load, so a value IndexedDB cannot hold (or a browser without
  * IndexedDB) still works until the page closes.
  */
-export type DeviceKey = 'backupFolder' | 'lastBackupAt' | 'reminderSnoozedUntil' | 'persistAsked';
+export type DeviceKey = 'backupFolder' | 'lastBackupAt' | 'reminderSnoozedUntil' | 'persistAsked' | 'autoBackupFailedAt';
 
 const STORE = 'kv';
 const memory = new Map<DeviceKey, unknown>();
