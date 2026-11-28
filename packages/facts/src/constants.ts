@@ -5,7 +5,7 @@
  * appendix (2026-27 reprint). Re-check every session (docs/content-plan.md §1).
  */
 
-export type FactId = 'e' | 'c' | 'h' | 'eps0' | 'k' | 'mu0' | 'me' | 'mp' | 'NA' | 'u_MeV' | 'g' | 'n_cu';
+export type FactId = 'e' | 'c' | 'h' | 'eps0' | 'k' | 'mu0' | 'me' | 'mp' | 'NA' | 'u_MeV' | 'g' | 'n_cu' | 'D_near';
 
 export interface Fact {
   id: FactId;
@@ -82,6 +82,15 @@ export const FACTS: Record<FactId, Fact> = {
     unit: 'm^-3',
     tex: 'n = 8.5\\times10^{28}\\,\\mathrm{m^{-3}}',
     source: 'NCERT Physics Part I 2026-27 reprint, chapter 3 (free electrons in copper, one per atom)',
+    checked: '2026-11-28',
+  },
+  D_near: {
+    id: 'D_near',
+    symbol: 'D',
+    value: 25,
+    unit: 'cm',
+    tex: 'D = 25\\,\\mathrm{cm}',
+    source: 'NCERT Physics Part II 2026-27 reprint, chapter 9 (least distance of distinct vision, the near point of a normal eye)',
     checked: '2026-11-28',
   },
 };
