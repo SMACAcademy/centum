@@ -139,8 +139,9 @@ export const lessons: ChapterPack['lessons'] = [
         head: ['Medium', 'n', 'C'],
         rows: [
           ['Water', '1.33', 'about 49°'],
+          ['Glass (typical)', '1.5', 'about 42°'],
           ['Crown glass', '1.52', 'about 41°'],
-          ['Dense flint glass', '1.62', 'about 37°'],
+          ['Dense flint glass', '1.62', 'about 38°'],
           ['Diamond', '2.42', 'about 24°'],
         ],
       },
@@ -347,7 +348,7 @@ export const lessons: ChapterPack['lessons'] = [
         type: 'why',
         md: 'A magnifier gives the image the same angle as the object has at the lens; it helps because it lets you hold the object far closer than 25 cm and still see it sharply. Very short focal lengths are hard to make without aberrations, so a single lens stops at about 9×: the compound microscope multiplies two magnifications.',
       },
-      { type: 'exam', md: 'The ray diagram of a compound microscope (2 marks) shows the object just beyond $F_o$, the real inverted first image inside $F_e$ and the final image. Write $m = m_o m_e$ and state where the final image is (near point or infinity).' },
+      { type: 'exam', md: 'The ray diagram of a compound microscope (2 marks) shows the object just beyond $F_o$, the real inverted first image at $F_e$ (normal adjustment) or just inside it (final image at the near point), and the final image. Write $m = m_o m_e$ and state where the final image is (near point or infinity).' },
     ],
   },
   {
