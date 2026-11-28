@@ -63,7 +63,9 @@ const ladder: LevelSpec[] = [
     source: { templateIds: t('crossed-fields', 'levitate-wire', 'two-wires-field', 'loop-axis', 'torque-plane-angle', 'dipole-far-field', 'sensitivity', 'charge-force-direction', 'wire-field-direction') },
   },
   { id: `${CH}.L08`, kind: 'complex', title: 'Complex problems', count: 6, passMark: 0.6, source: { templateIds: t('three-wires', 'loop-axis-distance', 'ammeter-resistance', 'voltmeter-range', 'levitate-wire', 'two-wires-field') } },
-  { id: `${CH}.L09`, kind: 'board', title: 'Board form: derivations and long answers', count: 6, passMark: 0.6, source: { handwrittenIds: hw(4, 10, 16, 18, 20, 22, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34) } },
+  // `stages` as well as the list: a source with no template filter reads as every template, Entrance ones included,
+  // should the hand-written list ever fall below the count (rulings-2-phy12-04 R2-05).
+  { id: `${CH}.L09`, kind: 'board', title: 'Board form: derivations and long answers', count: 6, passMark: 0.6, source: { handwrittenIds: hw(4, 10, 16, 18, 20, 22, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34), stages: ['board'] } },
   {
     id: `${CH}.L10`,
     kind: 'entrance',
