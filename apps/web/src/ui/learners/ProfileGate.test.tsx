@@ -45,6 +45,27 @@ describe('ProfileGate', () => {
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/home/'));
   });
 
+  it('warns on the start page that progress is not saved when storage is blocked, mentioning private windows (1A review M3)', async () => {
+    // The memory store (IndexedDB blocked or missing) says persistent: false.
+    renderGate();
+    await screen.findByLabelText(/nickname/i);
+    const banner = screen.getByText(/not being saved/i);
+    expect(banner.getAttribute('role')).toBe('status');
+    expect(banner.textContent).toMatch(/private window/i);
+    expect(banner.textContent).toMatch(/lost/i);
+  });
+
+  it('shows no not-saving warning when the store is saving', async () => {
+    const saving: Store = { ...store, persistent: true };
+    render(
+      <StoreProvider open={() => Promise.resolve(saving)}>
+        <ProfileGate />
+      </StoreProvider>,
+    );
+    await screen.findByLabelText(/nickname/i);
+    expect(screen.queryByText(/not being saved/i)).toBeNull();
+  });
+
   it('empty nickname shows an error and creates nothing', async () => {
     renderGate();
     await screen.findByLabelText(/nickname/i);

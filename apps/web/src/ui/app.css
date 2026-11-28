@@ -97,7 +97,8 @@
     font-size: 34px;
   }
   .gate-card,
-  .gate-restore {
+  .gate-restore,
+  .gate > .not-saving {
     width: min(100%, 440px);
   }
   .gate-card {

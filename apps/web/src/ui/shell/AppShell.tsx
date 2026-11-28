@@ -8,15 +8,7 @@ import { useStore } from '@/state/StoreProvider';
 import { Icon } from '@/ui/primitives/Icon';
 import { Ring } from '@/ui/primitives/Ring';
 import { NAV, isCurrent } from './nav';
-
-
-function NotSavingBanner() {
-  return (
-    <p className="not-saving" role="status">
-      Progress is not being saved in this browser (private browsing or blocked storage). Back up from Me before you close the tab.
-    </p>
-  );
-}
+import { NotSavingBanner } from './NotSavingBanner';
 
 /** Layout of every page after the profile gate. Without an active profile it sends the learner to the start page. */
 export function AppShell({ children }: { children: ReactNode }) {
