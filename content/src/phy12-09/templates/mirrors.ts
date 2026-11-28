@@ -23,7 +23,8 @@ function nicePairs(kind: MirrorKind) {
   const out: { a: number; F: number; v: number }[] = [];
   for (const F of FOCALS) {
     for (const a of DISTANCES) {
-      if (a === F) continue;
+      // Never the reprint's exercise (a candle 27 cm from a concave mirror of R = 36 cm).
+      if (a === F || (kind === 'concave-mirror' && a === 27 && F === 18)) continue;
       const v = mirrorV(-a, signedF(kind, F));
       if (tidy(v) && Math.abs(v) >= 4 && Math.abs(v) <= 300) out.push({ a, F, v });
     }
@@ -164,7 +165,7 @@ export const mirrorImage: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const kind: MirrorKind = rng.bool(0.65) ? 'concave-mirror' : 'convex-mirror';
@@ -211,7 +212,7 @@ export const mirrorHeight: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const kind: MirrorKind = rng.bool(0.6) ? 'concave-mirror' : 'convex-mirror';

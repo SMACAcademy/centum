@@ -168,14 +168,15 @@ export const slabShift: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const [m, layer] = rng.pick([
       [OPTICAL_MEDIA.glass, 'a glass block'],
       [OPTICAL_MEDIA.water, 'a layer of water in a clear tray'],
     ] as const);
-    const t = rng.pick([3, 4.5, 6, 7.5, 9, 12, 15]);
+    // Not a 15 cm glass slab of n = 1.5: that is the reprint's exercise.
+    const t = rng.pick(m === OPTICAL_MEDIA.glass ? [3, 4.5, 6, 7.5, 9, 12] : [3, 4.5, 6, 7.5, 9, 12, 15]);
     const shift = t * (1 - 1 / m.n);
     const thing = rng.pick(['a stamp lying on a desk', 'a printed letter on a sheet', 'a small scratch on a tabletop']);
     return numeric({
