@@ -111,11 +111,29 @@ function Part({ part }: { part: FigurePart }) {
  * A question or lesson circuit diagram, drawn as SVG from the lab renderer's plain-data figure (plan 1C Task 5). It
  * prints only the labels the figure gives and the node letters, never a computed value (Review Focus 3). Resistors
  * are zigzags, cells a long (+) and a short plate, meters a circle with their letter. The summary is the accessible
- * name; the printed labels are also listed for screen readers.
+ * name; the printed labels are also listed for screen readers. A scene this build cannot draw (content newer than
+ * the app, say) shows the summary and labels as plain text rather than breaking the question (backlog 1C).
  */
 export function CircuitFigure({ figure }: { figure: Figure }) {
-  const drawing = circuitFigure(figure);
   const listId = useId();
+  let drawing: ReturnType<typeof circuitFigure>;
+  try {
+    drawing = circuitFigure(figure);
+  } catch {
+    const labels = Object.values(figure.labels);
+    return (
+      <figure className="circuit-figure circuit-figure-plain">
+        <figcaption>{figure.ariaSummary}</figcaption>
+        {labels.length > 0 && (
+          <ul aria-label="Labels in the diagram">
+            {labels.map((t, i) => (
+              <li key={i}>{t}</li>
+            ))}
+          </ul>
+        )}
+      </figure>
+    );
+  }
   const texts = figureTexts(drawing);
   return (
     <figure className="circuit-figure">

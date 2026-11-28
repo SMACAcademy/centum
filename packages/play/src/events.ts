@@ -71,13 +71,17 @@ export function eventsForCompletion(s: SessionState, learnerId: string, alreadyP
   return out;
 }
 
-/** A lesson or cards level read to the end: passed at 1/1 with 3 stars, and level XP the first time. */
+/**
+ * A lesson, cards or discover (lab) level read to the end: passed at 1/1 with 3 stars, with level XP. Only the first
+ * pass is recorded. Each finish has its own session id, so after a reload a second finish could not be told apart by
+ * session; a reading level always scores 1/1, so a later result would add nothing but a duplicate (backlog-1c).
+ */
 export function eventsForReading(levelId: string, chapterId: string, learnerId: string, now: number, alreadyPassed: boolean): NewEvent[] {
-  const out: NewEvent[] = [
+  if (alreadyPassed) return [];
+  return [
     { type: 'level_result', learnerId, at: now, payload: { sessionId: `${learnerId}:${levelId}:read:${now}`, levelId, chapterId, score: 1, max: 1, passed: true, stars: 3, questionIds: [] } },
+    xp(learnerId, now, LEARNING_CONFIG.xp.levelPass, 'level_pass'),
   ];
-  if (!alreadyPassed) out.push(xp(learnerId, now, LEARNING_CONFIG.xp.levelPass, 'level_pass'));
-  return out;
 }
 
 export function eventsForCardReview(cardId: string, chapterId: string, grade: CardGrade, state: CardState, learnerId: string, now: number): NewEvent[] {
