@@ -585,7 +585,7 @@ describe('phy12-02 probes: hand-written items', () => {
       [-1, -1, -1],
     ];
     const V = corners.reduce((s, [x, y, c]) => s + c / Math.hypot(x, y), 0);
-    const E = corners.reduce(([ex, ey], [x, y, c]) => [ex - (c * x) / Math.hypot(x, y) ** 3, ey - (c * y) / Math.hypot(x, y) ** 3], [0, 0]);
+    const E = corners.reduce<[number, number]>(([ex, ey], [x, y, c]) => [ex - (c * x) / Math.hypot(x, y) ** 3, ey - (c * y) / Math.hypot(x, y) ** 3], [0, 0]);
     expect(V).toBeCloseTo(0, 12);
     expect(Math.hypot(E[0]!, E[1]!)).toBeCloseTo(2 * Math.SQRT2 * (1 / 2), 12); // 2√2 kq/r² with r² = 2
     expect(E[1]!).toBeLessThan(0);
