@@ -414,7 +414,7 @@ export const lessons: ChapterPack['lessons'] = [
     blocks: [
       {
         type: 'text',
-        md: 'A **transformer** has two coils wound on one laminated soft-iron core: the **primary** ($N_p$ turns, on the supply) and the **secondary** ($N_s$ turns, on the load). It works by **mutual induction**: the alternating primary current sets up an alternating flux in the core, which links the secondary and induces an emf in it.\n\nFor an ideal transformer, $$\\dfrac{V_s}{V_p} = \\dfrac{N_s}{N_p}, \\qquad I_pV_p = I_sV_s \\;\\Rightarrow\\; \\dfrac{I_s}{I_p} = \\dfrac{N_p}{N_s}$$ $N_s > N_p$: **step-up** (the voltage rises and the current falls); $N_s < N_p$: **step-down**.',
+        md: 'A **transformer** has two coils wound on one laminated soft-iron core: the **primary** ($N_p$ turns, on the supply) and the **secondary** ($N_s$ turns, on the load). It works by **mutual induction**: the alternating primary current sets up an alternating flux in the core; that flux threads every turn of the secondary as well, and its change drives an emf there.\n\nFor an ideal transformer, $$\\dfrac{V_s}{V_p} = \\dfrac{N_s}{N_p}, \\qquad I_pV_p = I_sV_s \\;\\Rightarrow\\; \\dfrac{I_s}{I_p} = \\dfrac{N_p}{N_s}$$ $N_s > N_p$: **step-up** (the voltage rises and the current falls); $N_s < N_p$: **step-down**.',
       },
       {
         type: 'storyboard',
