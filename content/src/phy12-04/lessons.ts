@@ -259,7 +259,7 @@ export const lessons: ChapterPack['lessons'] = [
       },
       {
         type: 'why',
-        md: 'The field of a long wire falls as 1/r and never becomes infinite at any finite distance, although the wire is infinitely long. Ampère’s law is not new physics beside Biot–Savart; it is their relation that Gauss’s law has to Coulomb’s, and it is useful only where symmetry lets B come out of the integral. At the centre of a single loop it does not help.',
+        md: 'The field of a long wire falls as 1/r and never becomes infinite at any finite distance, although the wire is infinitely long. Ampère’s law is not new physics beside Biot–Savart: it stands to Biot–Savart as Gauss’s law stands to Coulomb’s law, and it is useful only where symmetry lets B come out of the integral. At the centre of a single loop it does not help.',
       },
       { type: 'lab', labId: LAB, mode: 'field' },
       check(5, 'ampere-law', {
@@ -277,7 +277,7 @@ export const lessons: ChapterPack['lessons'] = [
         explanation: 'Currents outside the loop add nothing to the line integral.',
         errors: [{ value: 'b', mistake: 'Counted the current outside the loop', why: 'I_e is the current through the surface the loop bounds.', misconceptionId: 'ampere-outside-current', key: true }],
       }),
-      { type: 'exam', md: 'State the law with the meaning of I_e and its sign rule, draw the Amperian circle, and write the three lines of the storyboard (2 marks). For the direction, draw the circles round the wire with arrows from the grip rule.' },
+      { type: 'exam', md: 'State the law with the meaning of I_e and its sign rule, draw the Amperian circle, and write the four steps of the storyboard (2 marks). For the direction, draw the circles round the wire with arrows from the grip rule.' },
     ],
   },
   {
@@ -415,7 +415,7 @@ export const lessons: ChapterPack['lessons'] = [
     blocks: [
       {
         type: 'text',
-        md: 'A **moving coil galvanometer** has a coil of N turns, area A, on a soft-iron core between curved magnet poles. The **radial field** keeps the plane of the coil along B at every deflection, so the torque is always NIAB (sin θ = 1). A spring of torsion constant k balances it: $$k\\phi = NIAB \\Rightarrow \\phi = \\left(\\dfrac{NAB}{k}\\right)I$$ The deflection is proportional to the current. **Current sensitivity** is φ/I = NAB/k; **voltage sensitivity** is φ/V = NAB/kR.',
+        md: 'A **moving coil galvanometer** has a coil of N turns, area A, on a soft-iron core between curved magnet poles. The **radial field** keeps the plane of the coil along B at every deflection, so the torque is always NIAB (sin θ = 1). A spring of torsion constant k balances it: $$k\\phi = NIAB \\Rightarrow \\phi = \\left(\\dfrac{NAB}{k}\\right)I$$ The deflection is proportional to the current. **Current sensitivity** is φ/I = NAB/k; **voltage sensitivity** is φ/V = NAB/kG, with G the resistance of the coil. (The reprint writes the coil’s resistance as $R_G$ and the shunt as $r_s$; these pages use G and S, as the marking schemes do.)',
       },
       {
         type: 'storyboard',

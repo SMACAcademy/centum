@@ -15,7 +15,7 @@ export const quickSheet: QuickSheet = {
     { id: 'parallel', name: 'Parallel currents', tex: 'f = \\dfrac{\\mu_0 I_1 I_2}{2\\pi d}', symbols: 'f per metre; d in m', validity: 'Long parallel wires.', why: 'One wire’s field acts on the other’s current.' },
     { id: 'torque', name: 'Torque on a coil', tex: '\\vec\\tau = \\vec m\\times\\vec B, \\quad \\tau = NIAB\\sin\\theta', symbols: 'θ between the normal and B', validity: 'Plane coil, uniform B.', why: 'The forces on two sides form a couple.' },
     { id: 'moment', name: 'Magnetic moment and dipole field', tex: 'm = NIA, \\quad B_{\\text{axis}} = \\dfrac{\\mu_0}{4\\pi}\\,\\dfrac{2m}{x^3}, \\quad B_{\\text{plane}} = \\dfrac{\\mu_0}{4\\pi}\\,\\dfrac{m}{x^3}', symbols: 'm in A m², along the normal', validity: 'Far from the loop.', why: 'The loop’s axial field for x ≫ R.' },
-    { id: 'galvanometer', name: 'Moving coil galvanometer', tex: 'k\\phi = NIAB, \\quad \\dfrac{\\phi}{I} = \\dfrac{NAB}{k}, \\quad \\dfrac{\\phi}{V} = \\dfrac{NAB}{kR}', symbols: 'k torsion constant (N m/rad)', validity: 'Radial field.', why: 'Magnetic torque balances the spring.' },
+    { id: 'galvanometer', name: 'Moving coil galvanometer', tex: 'k\\phi = NIAB, \\quad \\dfrac{\\phi}{I} = \\dfrac{NAB}{k}, \\quad \\dfrac{\\phi}{V} = \\dfrac{NAB}{kG}', symbols: 'k torsion constant (N m/rad); G the coil’s resistance', validity: 'Radial field.', why: 'Magnetic torque balances the spring.' },
     { id: 'meters', name: 'Ammeter and voltmeter', tex: 'S = \\dfrac{I_g G}{I - I_g} \\;\\text{(parallel)}, \\quad R = \\dfrac{V}{I_g} - G \\;\\text{(series)}', symbols: 'G coil resistance, Ig full-scale current', validity: 'Full-scale conditions.', why: 'Same p.d. across coil and shunt; same current through coil and series R.' },
   ],
   derivations: [
@@ -43,7 +43,7 @@ export const quickSheet: QuickSheet = {
     'Parallel currents attract and antiparallel repel: the opposite of charges.',
     'The ampere’s defining force is 2 × 10⁻⁷ N per metre at 1 m, not 1 N.',
     'Ammeter: small shunt in parallel. Voltmeter: large resistance in series. Subtract G in R = V/Ig − G.',
-    'Put lengths in metres and fields in tesla (1 mT = 10⁻³ T, 1 G = 10⁻⁴ T).',
+    'Put lengths in metres and fields in tesla (1 mT = 10⁻³ T, 1 gauss = 10⁻⁴ T).',
     'The solenoid is qualitative for CBSE; charge motion in B (radius, period, helix) is Entrance.',
   ],
 };

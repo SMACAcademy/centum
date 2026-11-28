@@ -12,6 +12,11 @@ import { CBSE, CHAPTER, NAMES, agrees, n, numeric, readNumbers, show } from './k
 
 const G_VALUES = [20, 25, 40, 50, 60, 80, 100, 120];
 const sig = (k: number, unit: string) => [`Give the answer in ${unit}, to ${k} significant figures.`];
+/**
+ * A named mistake must land more than 3% from the answer (house rules §6): within the 1% marking tolerance it would be
+ * marked right, and within 2% the kit drops it. When G is tiny beside the series resistor, forgetting G is invisible.
+ */
+const apart = (answer: number, mistake: number) => Math.abs(mistake - answer) > 0.03 * Math.abs(answer);
 
 export const shunt: Template<NumericQuestion> = {
   id: `${CHAPTER}.shunt`,
@@ -21,13 +26,15 @@ export const shunt: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const G = rng.pick(G_VALUES);
     const Ig = rng.pick([1, 2, 4, 5, 10]);
     const I = rng.pick([0.5, 1, 2, 5, 10]);
-    if (I / (Ig / 1000) < 50) return null;
+    // I at least 200 Ig: then S ≈ IgG/I (taking I − Ig as I) is within 0.5% and marked right, never a 1–2% miss
+    // with no feedback (rulings-2-phy12-04 R2-02). The named mistake below is kept for the record but never shown.
+    if (I / (Ig / 1000) < 200) return null;
     const S = ((Ig / 1000) * G) / (I - Ig / 1000);
     return numeric({
       prompt: `A galvanometer of resistance ${G} Ω gives a full-scale deflection for a current of ${Ig} mA. What shunt resistance converts it into an ammeter that reads up to ${n(I)} A?`,
@@ -63,13 +70,15 @@ export const seriesResistance: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const G = rng.pick(G_VALUES);
     const Ig = rng.pick([1, 2, 4, 5, 10]);
-    const V = rng.pick([1, 2, 3, 5, 10, 15, 20, 50]);
-    if (V / (Ig / 1000) < 5 * G) return null;
+    // V/Ig at least 5G (a real voltmeter), and forgetting G still visible: G more than 3% of R.
+    const ranges = [1, 2, 3, 5, 10, 15, 20, 50].filter((v) => v / (Ig / 1000) >= 5 * G && apart(v / (Ig / 1000) - G, v / (Ig / 1000)));
+    if (ranges.length === 0) return null;
+    const V = rng.pick(ranges);
     const R = V / (Ig / 1000) - G;
     return numeric({
       prompt: `A galvanometer of resistance ${G} Ω gives a full-scale deflection for a current of ${Ig} mA. What resistance must be joined in series with it to make a voltmeter that reads up to ${V} V?`,
@@ -105,7 +114,7 @@ export const ammeterResistance: Template<NumericQuestion> = {
   difficulty: 'complex',
   learningStage: 'board',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 3,
   generate(rng) {
     const G = rng.pick(G_VALUES);
@@ -128,10 +137,9 @@ export const ammeterResistance: Template<NumericQuestion> = {
       exact: RA,
       sig: 3,
       unit: 'Ω',
-      errors: [
-        { value: S + G, mistake: 'Added the shunt and the coil in series', why: 'The shunt is in parallel with the coil.', misconceptionId: 'ammeter-series-sum' },
-        { value: G, mistake: 'Gave the coil’s own resistance', why: 'The shunt in parallel lowers the meter’s resistance far below G.', misconceptionId: 'ammeter-ignores-shunt' },
-      ],
+      // S + G and G differ by S/G = Ig/(I − Ig) (5.3% at most, often under 0.1%), so one typed value cannot tell the two
+      // mistakes apart: a single error, matched by either, names both.
+      errors: [{ value: S + G, mistake: 'Added the shunt and the coil in series (or gave the coil’s own G)', why: 'The shunt is in parallel with the coil, so the meter’s resistance SG/(S + G) is far below G.', misconceptionId: 'ammeter-series-sum' }],
     });
   },
   verify: (q) => {
@@ -148,15 +156,16 @@ export const voltmeterRange: Template<NumericQuestion> = {
   difficulty: 'complex',
   learningStage: 'board',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 3,
   generate(rng) {
     const G = rng.pick(G_VALUES);
     const Ig = rng.pick([1, 2, 5]);
-    const V1 = rng.pick([1, 2, 3, 5]);
-    const V2 = rng.pick([10, 15, 20, 30, 50]);
+    // The two ranges: R₁ at least 4G, and scaling R₁ alone (the mistake this item is for) more than 3% from the answer.
+    const pairs = [1, 2, 3, 5].flatMap((a) => [10, 15, 20, 30, 50].map((b) => [a, b] as const)).filter(([a, b]) => a / (Ig / 1000) - G >= 4 * G && apart(b / (Ig / 1000) - G, ((a / (Ig / 1000) - G) * b) / a));
+    if (pairs.length === 0) return null;
+    const [V1, V2] = rng.pick(pairs);
     const R1 = V1 / (Ig / 1000) - G;
-    if (R1 < 4 * G) return null;
     const R2 = V2 / (Ig / 1000) - G;
     const who = rng.pick(NAMES);
     return numeric({

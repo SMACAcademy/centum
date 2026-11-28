@@ -195,7 +195,7 @@ export const sensitivity: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const N = rng.pick([50, 100, 150, 200, 250]);
@@ -214,7 +214,7 @@ export const sensitivity: Template<NumericQuestion> = {
       working: [
         { title: 'Balance', text: '$k\\phi = NIAB \\Rightarrow \\phi = \\dfrac{NAB}{k}\\,I$' },
         { title: 'Substitute', text: `$\\phi = \\dfrac{${N}\\times${n(A / 1e4, 6)}\\times${n(B)}}{${sciTex(k)}}\\times${I}\\times10^{-6}$` },
-        { title: 'Answer', text: `$\\phi = ${show(phi, 3).tex}\\,\\text{rad}$; the current sensitivity NAB/k is ${show(perAmp * 1e-6, 3).tex} rad per µA` },
+        { title: 'Answer', text: `$\\phi = ${show(phi, 3).tex}\\,\\text{rad}$; the current sensitivity NAB/k is $${show(perAmp * 1e-6, 3).tex}$ rad per µA` },
       ],
       explanation: 'The deflection is proportional to the current, so the scale is linear. More turns, a larger area, a stronger field or a weaker spring make the meter more sensitive.',
       exact: phi,
