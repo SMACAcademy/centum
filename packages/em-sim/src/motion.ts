@@ -1,3 +1,4 @@
+import { coulombForce, type CoulombConstant, type PointCharge } from './electrostatics';
 import { fieldOfWire } from './field';
 import { add, cross, dot, finite, norm, planeBasis, positive, scale, sub, type Vec3 } from './vec';
 
@@ -9,8 +10,19 @@ import { add, cross, dot, finite, norm, planeBasis, positive, scale, sub, type V
 /**
  * The Lorentz force q(E + v × B) on a charge q (signed: an electron is −e) moving with velocity v. E is optional.
  * For example q > 0 moving along +x in B along +z is pushed toward −y (x̂ × ẑ = −ŷ); a negative charge toward +y.
+ *
+ * Called with a list of point charges and an index instead (plan 2C), it is the net Coulomb force on that charge
+ * from the others: electrostatics.ts coulombForce.
  */
-export function forceOnCharge({ q, v, E = [0, 0, 0], B }: { q: number; v: Vec3; E?: Vec3; B: Vec3 }): Vec3 {
+export function forceOnCharge(args: { q: number; v: Vec3; E?: Vec3; B: Vec3 }): Vec3;
+export function forceOnCharge(charges: readonly PointCharge[], index: number, options?: { constant?: CoulombConstant }): Vec3;
+export function forceOnCharge(
+  first: { q: number; v: Vec3; E?: Vec3; B: Vec3 } | readonly PointCharge[],
+  index?: number,
+  options?: { constant?: CoulombConstant },
+): Vec3 {
+  if (Array.isArray(first)) return coulombForce(first, index ?? -1, options);
+  const { q, v, E = [0, 0, 0], B } = first as { q: number; v: Vec3; E?: Vec3; B: Vec3 };
   finite('q', q);
   return scale(add(E, cross(v, B)), q);
 }

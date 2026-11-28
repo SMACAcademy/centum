@@ -1522,6 +1522,75 @@
   .circuit-span {
     stroke-width: 1.25;
   }
+  .circuit-dielectric {
+    fill: var(--surface-2);
+    stroke: var(--ink-soft);
+    stroke-width: 1;
+  }
+
+  /* Charge figures (plan 2C): point charges, field and force arrows, on the same tokens. Arrows are the primary colour. */
+  .charge-figure {
+    margin: 0;
+  }
+  .charge-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 480px;
+  }
+  .charge-line {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .charge-guide {
+    fill: none;
+    stroke: var(--ink-soft);
+    stroke-width: 1;
+    stroke-dasharray: 4 3;
+  }
+  .charge-body {
+    fill: var(--surface);
+    stroke: var(--ink);
+    stroke-width: 2;
+  }
+  .charge-sign {
+    stroke: var(--ink);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .charge-vector {
+    fill: none;
+    stroke: var(--primary);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+  .charge-head {
+    fill: var(--primary);
+  }
+  .charge-field {
+    stroke: var(--ink-soft);
+    stroke-width: 1.25;
+  }
+  .charge-field-head {
+    fill: var(--ink-soft);
+  }
+  .charge-point {
+    fill: var(--ink);
+  }
+  .charge-dimension {
+    fill: none;
+    stroke: var(--ink-soft);
+    stroke-width: 1;
+  }
+  .charge-dimension-head {
+    fill: var(--ink-soft);
+  }
+  .charge-text {
+    fill: var(--ink);
+    font: 13px var(--font-text);
+  }
 
   /* Optics figures (plan 2A): ray diagrams and interference set-ups, on the same tokens. Light is the primary colour. */
   .optics-figure {

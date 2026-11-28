@@ -2,7 +2,7 @@ import { lineLab } from '@centum/lab/testing';
 import { describe, expect, it } from 'vitest';
 import { genId, isChapterId, levelId, parseGenId } from './ids';
 import { PACK_RULES, validatePack } from './schema';
-import { OPTICS_SCENES, type ChapterPack, type Question } from './types';
+import { CHARGE_SCENES, OPTICS_SCENES, type ChapterPack, type Question } from './types';
 
 const CH = 'phy12-03';
 
@@ -253,6 +253,26 @@ describe('labs, discover levels, lab blocks, storyboards, syllabus and circuit f
   it('every optics scene names its label keys once each', () => {
     for (const [scene, keys] of Object.entries(OPTICS_SCENES)) expect(new Set(keys).size, scene).toBe(keys.length);
     expect(Object.keys(OPTICS_SCENES).sort()).toEqual(['concave-lens', 'concave-mirror', 'convex-lens', 'convex-mirror', 'prism', 'refraction-slab', 'single-slit', 'tir', 'ydse']);
+  });
+
+  it('knows the capacitor scenes and their label keys (plan 2C Task 2)', () => {
+    const q = (scene: string, labels: Record<string, string>) => ({ ...mcq(1), figure: { type: 'circuit' as const, scene, params: {}, labels, ariaSummary: 'Capacitors.' } });
+    expect(errorsOf(makePack({ handwritten: [q('cap-series', { C1: '2 μF', C2: '3 μF', C3: '6 μF', E: '12 V' })] }))).toBe('');
+    expect(errorsOf(makePack({ handwritten: [q('cap-mixed', { C1: '4 μF', C2: '2 μF', C3: '6 μF', E: '12 V' })] }))).toBe('');
+    expect(errorsOf(makePack({ handwritten: [q('cap-battery', { C: 'C', E: '100 V', S: 'S', K: 'K = 3', V: 'V' })] }))).toBe('');
+    expect(errorsOf(makePack({ handwritten: [q('cap-parallel', { R1: '2 Ω' })] }))).toMatch(/no element R1/);
+  });
+
+  it('accepts a charge figure, and rejects an unknown charge scene or a label key its scene does not have', () => {
+    const q = (scene: string, labels: Record<string, string>) => ({ ...mcq(1), figure: { type: 'charges' as const, scene, params: {}, labels, ariaSummary: 'Point charges.' } });
+    expect(errorsOf(makePack({ handwritten: [q('triangle', { q1: '+2 μC', q2: '−2 μC', q3: '+2 μC', a: '10 cm' })] }))).toBe('');
+    expect(errorsOf(makePack({ handwritten: [q('ghost', {})] }))).toMatch(/unknown charges scene/);
+    expect(errorsOf(makePack({ handwritten: [q('line', { q4: 'q' })] }))).toMatch(/no label q4/);
+  });
+
+  it('every charge scene names its label keys once each', () => {
+    for (const [scene, keys] of Object.entries(CHARGE_SCENES)) expect(new Set(keys).size, scene).toBe(keys.length);
+    expect(Object.keys(CHARGE_SCENES).sort()).toEqual(['dipole', 'line', 'square', 'triangle']);
   });
 
   it('rejects a quick sheet with duplicate formula ids', () => {

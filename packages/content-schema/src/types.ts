@@ -55,7 +55,23 @@ export interface OpticsFigure {
   labels: Record<string, string>;
   ariaSummary: string;
 }
-export type Figure = GraphFigure | CircuitFigure | OpticsFigure;
+/**
+ * Point charges at the places one of CHARGE_SCENES defines (plan 2C Task 2): a line, a triangle, a square or a
+ * dipole. As with circuits and optics, only `labels` are printed: charge values, lengths and the point P. A point,
+ * a length, a field or force arrow or a dipole moment is drawn only when it is labelled, so a figure never draws
+ * the answer it asks for.
+ */
+export interface ChargeFigure {
+  type: 'charges';
+  /** A CHARGE_SCENES id, such as `triangle`. */
+  scene: string;
+  /** The scene's geometry and signs (see CHARGE_SCENES); lengths in the question's unit, angles in degrees. */
+  params: Record<string, number>;
+  /** Label key → printed label, such as `{ q1: '+2 μC', a: '10 cm' }`. */
+  labels: Record<string, string>;
+  ariaSummary: string;
+}
+export type Figure = GraphFigure | CircuitFigure | OpticsFigure | ChargeFigure;
 
 /**
  * The circuit diagrams a question can show, and the element ids each one can label (plan 1C Task 5). Node letters
@@ -85,6 +101,15 @@ export type Figure = GraphFigure | CircuitFigure | OpticsFigure;
  *   arrow `Ig`) and the shunt `S` (lower branch, current arrow `Is`), and leaves at node B.
  * - `galvanometer-series`: between nodes A and B, the galvanometer `G` in series with a resistor `R`; `Ig` is the
  *   current arrow above them, and `V` a span from A to B below them (the voltage across the pair).
+ *
+ * Capacitor scenes (plan 2C Task 2). A capacitor is two equal plates and the battery `E` a cell (long plate +).
+ * - `cap-series`: `C1`, `C2` (and `C3`) in series along the top, the battery along the bottom; param `n` 2 or 3
+ *   (default 3).
+ * - `cap-parallel`: the battery on the left, `C1`, `C2` (and `C3`) side by side across it; param `n` as above.
+ * - `cap-mixed`: `C1` in series with `C2` ∥ `C3`, across the battery, with nodes P and Q at the pair's ends.
+ * - `cap-battery`: the battery on the left, a switch `S` in the top wire and one capacitor `C` on the right, with
+ *   room between its plates. Param `closed` 1 (default) or 0 (open: the battery disconnected). `K` draws and names a
+ *   dielectric slab between the plates, and `V` a span across the capacitor; both only when labelled.
  */
 export const CIRCUIT_SCENES = {
   'cell-load': ['E', 'r', 'R'],
@@ -104,6 +129,10 @@ export const CIRCUIT_SCENES = {
   transformer: ['Vp', 'Np', 'Ns', 'Vs', 'Ip', 'Is', 'R'],
   'galvanometer-shunt': ['G', 'S', 'I', 'Ig', 'Is'],
   'galvanometer-series': ['G', 'R', 'V', 'Ig'],
+  'cap-series': ['C1', 'C2', 'C3', 'E'],
+  'cap-parallel': ['C1', 'C2', 'C3', 'E'],
+  'cap-mixed': ['C1', 'C2', 'C3', 'E'],
+  'cap-battery': ['C', 'E', 'S', 'K', 'V'],
 } as const satisfies Record<string, readonly string[]>;
 export type CircuitScene = keyof typeof CIRCUIT_SCENES;
 
@@ -167,6 +196,42 @@ export const OPTICS_SCENES = {
 export type OpticsScene = keyof typeof OPTICS_SCENES;
 /** The mirror and lens scenes, whose image the harness re-traces (figure-reveals-answer). */
 export const THIN_ELEMENT_SCENES = ['convex-lens', 'concave-lens', 'concave-mirror', 'convex-mirror'] as const satisfies readonly OpticsScene[];
+/**
+ * The point-charge diagrams a question can show, and the label keys each one takes (plan 2C Task 2). Every key is
+ * drawn only when the figure labels it and prints exactly the text given; the charges themselves are always drawn.
+ * Angles are in degrees, anticlockwise from the +x direction (to the right; up the page is 90°).
+ *
+ * Shared by `line`, `triangle` and `square`:
+ * - `q1`, `q2`, … print each charge's value beside it. Params `s1`, `s2`, … draw a sign in the charge: 1 for +, −1
+ *   for −, 0 (default) for none, so the sign can be left for the question to give or to ask.
+ * - `P` draws and names the point P; `E` draws an arrow at P along param `Eangle` (default 0), for the field there.
+ * - `F` draws an arrow on charge number param `on` (default 1) along param `Fangle` (default 0), for a force.
+ *
+ * The scenes:
+ * - `line`: charges along a horizontal line, q1 on the left. Params: `n`, 2 or 3 (default 2; 3 whenever `q3` or
+ *   `d23` is labelled); `d12` and `d23`, the gaps (default 1 each, in any one unit, used in proportion); `p`, P's
+ *   position along the line measured from q1 to the right (default half of d12; negative is left of q1); `py`, P's
+ *   height above the line in the same unit (default 0). `d12` and `d23` label the gap arrows, and `r` the arrow
+ *   from charge number param `rFrom` (default 1) to P.
+ * - `triangle`: an equilateral triangle, q1 at the top, q2 bottom left, q3 bottom right. `a` labels the base, and P
+ *   is the centroid.
+ * - `square`: q1 top left, q2 top right, q3 bottom right, q4 bottom left. `a` labels the right-hand side, and P is
+ *   the centre.
+ * - `dipole`: −q (q1) and +q (q2) a fixed distance apart about the centre O, the axis at param `tilt` (default 0,
+ *   so +q is on the right); the signs are always drawn. P is on the axis beyond +q, or with param `equatorial: 1`
+ *   on the perpendicular bisector (on the side 90° anticlockwise of the axis). Labels: `q1`, `q2`; `d`, the
+ *   separation; `O`; `P`; `r`, O to P; `p`, the dipole moment arrow from −q toward +q; `E`, an arrow at P along
+ *   `Eangle`; `E0`, a uniform field to the right (+x) across the figure; `theta`, the angle from E0's direction to
+ *   the axis; `F1` and `F2`, the forces of the uniform field on −q (to the left) and on +q (to the right).
+ */
+export const CHARGE_SCENES = {
+  line: ['q1', 'q2', 'q3', 'd12', 'd23', 'P', 'r', 'E', 'F'],
+  triangle: ['q1', 'q2', 'q3', 'a', 'P', 'E', 'F'],
+  square: ['q1', 'q2', 'q3', 'q4', 'a', 'P', 'E', 'F'],
+  dipole: ['q1', 'q2', 'd', 'O', 'P', 'r', 'p', 'E', 'E0', 'theta', 'F1', 'F2'],
+} as const satisfies Record<string, readonly string[]>;
+export type ChargeScene = keyof typeof CHARGE_SCENES;
+
 /** The label keys that make a mirror or lens figure draw the image. */
 export const IMAGE_LABELS = ['image', 'v', 'hi'] as const;
 

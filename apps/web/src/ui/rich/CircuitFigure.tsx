@@ -1,4 +1,4 @@
-import type { CircuitFigure as Figure } from '@centum/content-schema';
+import type { CircuitFigure as Figure } from '@centum/content-schema/lite';
 import { circuitFigure, figureTexts, type FigureLabel, type FigurePart, type Pt } from '@centum/lab-render/figures';
 import { useId } from 'react';
 
@@ -129,14 +129,39 @@ function Part({ part }: { part: FigurePart }) {
     case 'capacitor': {
       // Two equal plates across the middle of the segment (a cell's are unequal).
       const { len, ux, uy, px, py } = along(part.a, part.b);
-      const ends = [len / 2 - 4, len / 2 + 4].map((s) => at(part.a, ux, uy, s));
+      const half = (part.gap ?? 8) / 2;
+      const plate = part.plate ?? 12;
+      const ends = [len / 2 - half, len / 2 + half].map((s) => at(part.a, ux, uy, s));
       return (
         <g data-part="capacitor">
           <polyline points={points([part.a, ends[0]!])} className="circuit-line" />
           <polyline points={points([ends[1]!, part.b])} className="circuit-line" />
           {ends.map(([cx, cy], i) => (
-            <line key={i} x1={cx + px * 12} y1={cy + py * 12} x2={cx - px * 12} y2={cy - py * 12} className="circuit-plate" strokeWidth={2.5} />
+            <line key={i} x1={cx + px * plate} y1={cy + py * plate} x2={cx - px * plate} y2={cy - py * plate} className="circuit-plate" strokeWidth={2.5} />
           ))}
+          <Label label={part.label} />
+        </g>
+      );
+    }
+    case 'switch': {
+      // Two contacts; the blade pivots at a and, when open, is lifted 30° clear of b.
+      const { len, ux, uy, px, py } = along(part.a, part.b);
+      const lift = Math.PI / 6;
+      const tip: Pt = part.closed ? part.b : [part.a[0] + len * (ux * Math.cos(lift) + px * Math.sin(lift)), part.a[1] + len * (uy * Math.cos(lift) + py * Math.sin(lift))];
+      return (
+        <g data-part="switch" data-closed={String(part.closed)}>
+          <polyline points={points([part.a, tip])} className="circuit-line" />
+          <circle cx={part.a[0]} cy={part.a[1]} r={3} className="circuit-node" />
+          <circle cx={part.b[0]} cy={part.b[1]} r={3} className="circuit-node" />
+          <Label label={part.label} />
+        </g>
+      );
+    }
+    case 'dielectric': {
+      const [x, y] = [Math.min(part.a[0], part.b[0]), Math.min(part.a[1], part.b[1])];
+      return (
+        <g data-part="dielectric">
+          <rect x={x} y={y} width={Math.abs(part.b[0] - part.a[0])} height={Math.abs(part.b[1] - part.a[1])} className="circuit-dielectric" />
           <Label label={part.label} />
         </g>
       );
@@ -174,7 +199,7 @@ function Part({ part }: { part: FigurePart }) {
         </g>
       );
     default:
-      // An optics part: circuit scenes never make one (OpticsFigure draws those).
+      // An optics or charge part: circuit scenes never make one (OpticsFigure and ChargeFigure draw those).
       return null;
   }
 }
@@ -184,7 +209,8 @@ function Part({ part }: { part: FigurePart }) {
  * prints only the labels the figure gives and the node letters, never a computed value (Review Focus 3). Resistors
  * are zigzags, cells a long (+) and a short plate, meters a circle with their letter; AC sources a circle with a
  * sine, inductors and transformer windings a row of humps, capacitors two equal plates, a transformer core two
- * parallel lines, and a voltage span a line with end ticks (plan 2B Task 3). The summary is the accessible
+ * parallel lines, and a voltage span a line with end ticks (plan 2B Task 3); a switch is a blade between two contacts
+ * and a dielectric slab a shaded rectangle between a capacitor's plates (plan 2C Task 2). The summary is the accessible
  * name; the printed labels are also listed for screen readers. A scene this build cannot draw (content newer than
  * the app, say) shows the summary and labels as plain text rather than breaking the question (backlog 1C).
  */

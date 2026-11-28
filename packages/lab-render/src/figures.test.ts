@@ -67,6 +67,41 @@ describe('circuitFigure', () => {
     expect(coils[0]!.side).toBe(-coils[1]!.side);
   });
 
+  // The capacitor scenes (plan 2C Task 2): capacitors are two equal plates, the battery a cell.
+  const CAPS: [string, Record<string, number>, Record<string, number>][] = [
+    ['cap-series', {}, { capacitor: 3, cell: 1, resistor: 0, switch: 0 }],
+    ['cap-series', { n: 2 }, { capacitor: 2, cell: 1, resistor: 0 }],
+    ['cap-parallel', {}, { capacitor: 3, cell: 1, resistor: 0 }],
+    ['cap-parallel', { n: 2 }, { capacitor: 2, cell: 1 }],
+    ['cap-mixed', {}, { capacitor: 3, cell: 1, resistor: 0, node: 2 }],
+    ['cap-battery', {}, { capacitor: 1, cell: 1, switch: 1, dielectric: 0, resistor: 0 }],
+  ];
+
+  it.each(CAPS)('%s %o draws its capacitors and battery, and prints nothing unlabelled', (scene, params, counts) => {
+    const drawing = circuitFigure(fig(scene, {}, params));
+    for (const [kind, n] of Object.entries(counts)) expect(drawing.parts.filter((p) => p.kind === kind), kind).toHaveLength(n);
+    expect(figureTexts(drawing).filter((t) => !/^[PQ]$/.test(t))).toEqual([]);
+    expect(drawing.parts.filter((p) => p.kind === 'span')).toHaveLength(0);
+  });
+
+  it('cap-battery draws the dielectric only when K is labelled, the span only when V is, and opens the switch with closed: 0', () => {
+    const plain = circuitFigure(fig('cap-battery', { C: 'C', E: '100 V' })).parts;
+    expect(plain.filter((p) => p.kind === 'dielectric')).toHaveLength(0);
+    const slab = circuitFigure(fig('cap-battery', { K: 'K = 4', V: 'V' })).parts;
+    expect(slab.filter((p) => p.kind === 'dielectric')).toHaveLength(1);
+    expect(slab.filter((p) => p.kind === 'span')).toHaveLength(1);
+    const sw = (closed?: number) => circuitFigure(fig('cap-battery', {}, closed === undefined ? {} : { closed })).parts.find((p) => p.kind === 'switch') as { closed: boolean };
+    expect(sw().closed).toBe(true);
+    expect(sw(0).closed).toBe(false);
+  });
+
+  it('cap-battery leaves room between its plates for a slab', () => {
+    const parts = circuitFigure(fig('cap-battery', { K: 'K' })).parts;
+    const cap = parts.find((p) => p.kind === 'capacitor') as { a: readonly [number, number]; b: readonly [number, number]; gap?: number };
+    const slab = parts.find((p) => p.kind === 'dielectric') as { a: readonly [number, number]; b: readonly [number, number] };
+    expect(cap.gap).toBeGreaterThan(Math.abs(slab.b[1] - slab.a[1]));
+  });
+
   it('throws on an unknown scene', () => {
     expect(() => circuitFigure(fig('ghost', {}))).toThrow(/unknown circuit scene/);
   });
