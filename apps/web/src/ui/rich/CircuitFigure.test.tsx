@@ -62,6 +62,30 @@ describe('CircuitFigure', () => {
     expect(container.querySelectorAll('[data-part="node"] circle').length).toBeGreaterThan(0);
   });
 
+  it('draws the AC symbols: a source as a circle with a sine, a coil of humps, a capacitor as two equal plates', () => {
+    const lcr: Figure = { type: 'circuit', scene: 'lcr-series', params: {}, labels: { V: '220 V', I: 'i' }, ariaSummary: 'A series LCR circuit.' };
+    const { container } = render(<CircuitFigure figure={lcr} />);
+    const source = container.querySelector('[data-part="ac-source"]');
+    expect(source?.querySelector('circle')).toBeTruthy();
+    expect(source?.querySelector('.circuit-sine')).toBeTruthy();
+    expect((container.querySelector('[data-part="inductor"] path')?.getAttribute('d') ?? '').match(/A/g)).toHaveLength(4);
+    const plates = [...container.querySelectorAll('[data-part="capacitor"] .circuit-plate')];
+    expect(plates).toHaveLength(2);
+    const length = (l: Element) => Math.hypot(Number(l.getAttribute('x2')) - Number(l.getAttribute('x1')), Number(l.getAttribute('y2')) - Number(l.getAttribute('y1')));
+    expect(length(plates[0]!)).toBe(length(plates[1]!));
+    expect(container.querySelectorAll('[data-part="arrow"]')).toHaveLength(1);
+    const printed = [...container.querySelectorAll('svg text')].map((t) => t.textContent);
+    expect(printed.sort()).toEqual(['220 V', 'i']);
+  });
+
+  it('draws a transformer core and a labelled voltage span', () => {
+    const t: Figure = { type: 'circuit', scene: 'transformer', params: {}, labels: { Vs: 'Vs' }, ariaSummary: 'A transformer.' };
+    const { container } = render(<CircuitFigure figure={t} />);
+    expect(container.querySelectorAll('[data-part="core"] line')).toHaveLength(2);
+    expect(container.querySelectorAll('[data-part="inductor"]')).toHaveLength(2);
+    expect(container.querySelector('[data-part="span"]')?.textContent).toBe('Vs');
+  });
+
   it('an unknown scene renders a plain fallback (the summary and labels) instead of throwing', () => {
     const ghost = { type: 'circuit', scene: 'ghost', params: {}, labels: { E: '6 V' }, ariaSummary: 'A cell drives a load.' } as unknown as Figure;
     const { container } = render(<CircuitFigure figure={ghost} />);

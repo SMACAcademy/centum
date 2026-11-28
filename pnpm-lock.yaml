@@ -138,6 +138,9 @@ importers:
       '@centum/content-schema':
         specifier: workspace:*
         version: link:../packages/content-schema
+      '@centum/em-sim':
+        specifier: workspace:*
+        version: link:../packages/em-sim
       '@centum/facts':
         specifier: workspace:*
         version: link:../packages/facts
@@ -174,6 +177,15 @@ importers:
       zod:
         specifier: ^4.6.7
         version: 4.6.7
+
+  packages/em-sim:
+    dependencies:
+      '@centum/circuit-sim':
+        specifier: workspace:*
+        version: link:../circuit-sim
+      '@centum/facts':
+        specifier: workspace:*
+        version: link:../facts
 
   packages/facts: {}
 

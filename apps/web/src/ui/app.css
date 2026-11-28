@@ -1519,6 +1519,9 @@
   .circuit-symbol {
     font-weight: 700;
   }
+  .circuit-span {
+    stroke-width: 1.25;
+  }
 
   /* Optics figures (plan 2A): ray diagrams and interference set-ups, on the same tokens. Light is the primary colour. */
   .optics-figure {
