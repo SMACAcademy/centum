@@ -5,3 +5,13 @@ export * from './scale';
 export * from './graph';
 export * from './figures';
 export { dcCircuitRenderer, computeDcCircuitLayout, dcFixed, dcSci, type DcCircuitLayout } from './dccircuit/renderer';
+export { rayOpticsRenderer, computeRayOpticsLayout, rayWavelengthColour, RAY_BENCH_SPAN, type RayOpticsLayout, type RayOpticsView } from './rayoptics/renderer';
+export {
+  waveOpticsRenderer,
+  computeWaveOpticsLayout,
+  waveOpticsMix,
+  waveOpticsRgb,
+  WAVE_OPTICS_FILM_MAX,
+  WAVE_OPTICS_SCREEN_HALF,
+  type WaveOpticsLayout,
+} from './waveoptics/renderer';

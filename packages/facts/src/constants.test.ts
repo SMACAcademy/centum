@@ -1,5 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { FACTS, MATERIALS, fact, type FactId } from './index';
+import { FACTS, MATERIALS, OPTICAL_MEDIA, fact, type FactId } from './index';
+
+describe('chapter XII-9 and XII-10 data (plan 2A Task 1)', () => {
+  it('D is the least distance of distinct vision, 25 cm', () => {
+    expect(fact('D_near')).toMatchObject({ value: 25, unit: 'cm' });
+  });
+
+  it('optical media carry the refractive indices of the ray optics chapter, with a source and date', () => {
+    expect(Object.fromEntries(Object.values(OPTICAL_MEDIA).map((m) => [m.id, m.n]))).toEqual({
+      water: 1.33,
+      glass: 1.5,
+      crownGlass: 1.52,
+      denseFlint: 1.62,
+      diamond: 2.42,
+    });
+    for (const m of Object.values(OPTICAL_MEDIA)) {
+      expect(m.source).toMatch(/2026-27 reprint/);
+      expect(m.checked).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(m.statedInQuestion).toBe(true);
+    }
+  });
+});
 
 describe('chapter XII-3 data (plan 1C Task 4)', () => {
   it('n_cu is the textbook free-electron density of copper, 8.5 × 10²⁸ m⁻³', () => {

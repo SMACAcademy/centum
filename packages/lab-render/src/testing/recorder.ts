@@ -10,6 +10,8 @@
 export interface Call {
   method: string;
   args: unknown[];
+  /** Centum: for fillText, the fill colour in force, so tests can check text is drawn in a readable colour. */
+  fillStyle?: unknown;
 }
 
 export interface Recorder {
@@ -24,7 +26,7 @@ export function recordingContext(): Recorder {
   const record =
     (method: string) =>
     (...args: unknown[]) => {
-      calls.push({ method, args });
+      calls.push(method === "fillText" ? { method, args, fillStyle: store.fillStyle } : { method, args });
       return method === "measureText" ? { width: String(args[0] ?? "").length * 6 } : undefined;
     };
   const store: Record<string, unknown> = {};

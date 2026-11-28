@@ -13,4 +13,6 @@ export interface LabModule {
  */
 export const LAB_MODELS: Record<string, () => Promise<LabModule>> = {
   dccircuit: () => import('./models/dccircuit').then((m) => m.dccircuitLab),
+  rayoptics: () => import('./models/rayoptics').then((m) => m.rayopticsLab),
+  waveoptics: () => import('./models/waveoptics').then((m) => m.waveopticsLab),
 };

@@ -18,8 +18,15 @@ export const INDEX_BYTES_PER_CHAPTER = 800;
  * The build fails when the shell's script chunks that no page names are larger than this. Chapter code must
  * leave the shell through `classifyChunks`, so a jump here means it has stopped doing so. Set from the
  * measured build (plan 1D Task 2): see LAZY_SHELL_BUDGET_BYTES in the ledger ruling.
+ *
+ * Plan 2A Task 1 ruling: lab code is app code that must work offline, so it stays in the shell, each lab in a lazy
+ * chunk of its own (facts, physics-models and lab-render are marked side-effect free, so a lab screen fetches only
+ * its own lab). Measured with the two optics labs: 135 602 bytes in the Pages build (lab screen 45 KB, dccircuit
+ * 31 KB, rayoptics 32 KB, waveoptics 27 KB) and 168 543 in the test build (test-mode chunks add 33 KB); the budget
+ * is the larger plus about 25%, as in 1D. A whole chapter leaking into the shell (100 KB or more) still breaks it;
+ * each further lab (about 30 KB) is a deliberate raise.
  */
-export const LAZY_SHELL_BUDGET_BYTES = 130_000;
+export const LAZY_SHELL_BUDGET_BYTES = 210_000;
 /**
  * Every chapter module (content/src/<id>/index.ts) exports `marker`: this prefix, its subject id, ':' and its
  * chapter id, so the built chunk that holds the chapter's code can be found and its subject known.
