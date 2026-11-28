@@ -43,6 +43,8 @@ export function CreateProfileForm({ onCreated }: { onCreated: (learner: Learner)
       });
       await store.setSettings({ activeLearnerId: learner.id });
       onCreated(learner);
+    } catch {
+      setError('Your profile could not be created just now. Try again, or reload the page.');
     } finally {
       setBusy(false);
     }

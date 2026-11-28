@@ -66,6 +66,41 @@ describe('ProfileGate', () => {
     expect(screen.queryByText(/not being saved/i)).toBeNull();
   });
 
+  it('a profile that cannot be created shows an error and lets the learner try again (1A review M8)', async () => {
+    const broken: Store = { ...store, createLearner: () => Promise.reject(new Error('quota')) };
+    render(
+      <StoreProvider open={() => Promise.resolve(broken)}>
+        <ProfileGate />
+      </StoreProvider>,
+    );
+    fireEvent.change(await screen.findByLabelText(/nickname/i), { target: { value: 'Asha' } });
+    fireEvent.click(screen.getByRole('button', { name: /start learning/i }));
+    expect((await screen.findByRole('alert')).textContent).toMatch(/could not be created/i);
+    expect((screen.getByRole('button', { name: /start learning/i }) as HTMLButtonElement).disabled).toBe(false);
+    expect(replace).not.toHaveBeenCalled();
+  });
+
+  it('a store that cannot be read on first load says so instead of spinning (1A review M8)', async () => {
+    const broken: Store = { ...store, listLearners: () => Promise.reject(new Error('read failed')) };
+    render(
+      <StoreProvider open={() => Promise.resolve(broken)}>
+        <ProfileGate />
+      </StoreProvider>,
+    );
+    expect((await screen.findByRole('alert')).textContent).toMatch(/could not open your progress/i);
+    expect(screen.queryByText(/opening centum/i)).toBeNull();
+    expect(screen.getByRole('button', { name: /reload/i })).toBeTruthy();
+  });
+
+  it('a store that cannot be opened at all says so too', async () => {
+    render(
+      <StoreProvider open={() => Promise.reject(new Error('open failed'))}>
+        <ProfileGate />
+      </StoreProvider>,
+    );
+    expect((await screen.findByRole('alert')).textContent).toMatch(/could not open your progress/i);
+  });
+
   it('empty nickname shows an error and creates nothing', async () => {
     renderGate();
     await screen.findByLabelText(/nickname/i);

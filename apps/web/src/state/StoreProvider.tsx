@@ -19,6 +19,8 @@ interface StoreState {
   notice: string | null;
   /** Another tab upgraded the database; this page must reload. */
   reloadNeeded: boolean;
+  /** The store could not be opened or first read, so `ready` will not come; the screens say so (1A review M8). */
+  openFailed: boolean;
 }
 
 interface StoreContextValue extends StoreState {
@@ -38,6 +40,7 @@ function openShared(): Promise<Store> {
 }
 
 export const REMOVED_ELSEWHERE = 'This profile was removed in another tab. Choose or create a profile to carry on.';
+export const READ_FAILED = 'Centum could not read your latest progress just now. Reload the page if something looks out of date.';
 
 /** Opens the progress store once and keeps learners, settings, events and progress in React state; applies the theme. */
 export function StoreProvider({ children, open = openShared }: { children: ReactNode; open?: () => Promise<Store> }) {
@@ -51,23 +54,36 @@ export function StoreProvider({ children, open = openShared }: { children: React
     events: [],
     notice: null,
     reloadNeeded: false,
+    openFailed: false,
   });
 
   const load = useCallback(async (store: Store) => {
-    const [learners, settings] = await Promise.all([store.listLearners(), store.getSettings()]);
-    const active = learners.find((l) => l.id === settings.activeLearnerId) ?? null;
-    const events = active ? await store.eventsFor(active.id) : [];
-    setState((s) => ({ ...s, store, ready: true, persistent: store.persistent, learners, settings, active, events }));
+    try {
+      const [learners, settings] = await Promise.all([store.listLearners(), store.getSettings()]);
+      const active = learners.find((l) => l.id === settings.activeLearnerId) ?? null;
+      const events = active ? await store.eventsFor(active.id) : [];
+      setState((s) => ({ ...s, store, ready: true, persistent: store.persistent, learners, settings, active, events }));
+    } catch (error) {
+      console.warn('Progress could not be read.', error);
+      // Before the first read there is nothing to show; after it, the screens keep what they have and say so.
+      setState((s) => (s.ready ? { ...s, notice: READ_FAILED } : { ...s, openFailed: true }));
+    }
   }, []);
 
   useEffect(() => {
     let stops: (() => void)[] = [];
     let cancelled = false;
-    void open().then(async (store) => {
-      if (cancelled) return;
-      stops = [store.subscribe(() => void load(store)), store.onReloadNeeded(() => setState((s) => ({ ...s, reloadNeeded: true })))];
-      await load(store);
-    });
+    void open().then(
+      async (store) => {
+        if (cancelled) return;
+        stops = [store.subscribe(() => void load(store)), store.onReloadNeeded(() => setState((s) => ({ ...s, reloadNeeded: true })))];
+        await load(store);
+      },
+      (error: unknown) => {
+        console.warn('The progress store could not be opened.', error);
+        if (!cancelled) setState((s) => ({ ...s, openFailed: true }));
+      },
+    );
     return () => {
       cancelled = true;
       for (const stop of stops) stop();

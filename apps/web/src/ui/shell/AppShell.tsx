@@ -9,17 +9,19 @@ import { Icon } from '@/ui/primitives/Icon';
 import { Ring } from '@/ui/primitives/Ring';
 import { NAV, isCurrent } from './nav';
 import { NotSavingBanner } from './NotSavingBanner';
+import { OpenFailed } from './OpenFailed';
 
 /** Layout of every page after the profile gate. Without an active profile it sends the learner to the start page. */
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { ready, active, persistent, reloadNeeded, notice, progress } = useStore();
+  const { ready, openFailed, active, persistent, reloadNeeded, notice, progress } = useStore();
 
   useEffect(() => {
     if (ready && !active) router.replace('/');
   }, [ready, active, router]);
 
+  if (openFailed) return <OpenFailed />;
   if (!ready || !active) {
     return (
       <main className="gate">
