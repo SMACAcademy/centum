@@ -104,8 +104,14 @@ async function olderCacheNames() {
 async function saveRecordedSubjects(cache) {
   const olds = await Promise.all((await olderCacheNames()).map((name) => caches.open(name)));
   let subjects = [];
-  for (const old of olds) subjects = subjects.concat(await readSubjects(old));
-  const urls = subjectFiles(subjects, await chapterFiles(cache));
+  let opened = [];
+  for (const old of olds) {
+    subjects = subjects.concat(await readSubjects(old));
+    opened = opened.concat(await openedChapters(old));
+  }
+  const chapters = await chapterFiles(cache);
+  const openedUrls = opened.flatMap((id) => (Object.hasOwn(chapters, id) ? chapters[id].urls : []));
+  const urls = [...new Set(subjectFiles(subjects, chapters).concat(openedUrls))];
   for (let i = 0; i < urls.length; i += CHUNK_SIZE) {
     await Promise.all(urls.slice(i, i + CHUNK_SIZE).map((url) => copyOrFetch(cache, olds, url)));
   }
@@ -164,6 +170,25 @@ async function chapterFiles(cache) {
 /** A subject id as the page names a subject: lowercase words joined by dashes (physics, computer-science). */
 function isSubjectId(id) {
   return typeof id === 'string' && /^[a-z][a-z-]*$/.test(id);
+}
+
+/**
+ * The chapters an older version had saved any code of (opened once online, or downloaded), read from that
+ * version's own pack list. Their code may have new names in this version, so install saves it again: a chapter
+ * opened once keeps opening offline after an update (final review, Important 1).
+ */
+async function openedChapters(old) {
+  const listed = await chapterFiles(old);
+  const ids = [];
+  for (const [id, chapter] of Object.entries(listed)) {
+    for (const url of chapter.urls) {
+      if (await old.match(url, MATCH)) {
+        ids.push(id);
+        break;
+      }
+    }
+  }
+  return ids;
 }
 
 /** The subjects recorded as downloaded in `cache`. */

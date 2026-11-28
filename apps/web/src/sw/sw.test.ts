@@ -806,6 +806,15 @@ describe('service worker: downloaded subjects survive renamed chunks', () => {
     expect(fetched).not.toContain(C01_NEW);
   });
 
+  it('on install saves the renamed files of a chapter an older version had opened (not downloaded), and of no other chapter', async () => {
+    // Final review, Important 1: a chapter opened once online must still open offline after an update renames its code.
+    const oldPacks = { version: 'old', chunkDir: '/_next/static/chunks/', chapters: { 'phy12-03': { subject: 'physics', bytes: 1, files: ['p03-old.js'] }, 'che12-01': { subject: 'chemistry', bytes: 1, files: ['c01-old.js'] } } };
+    const sw = await newBuild((h) => olderVersion(h, [], { '/offline-packs.1.json': JSON.stringify(oldPacks), [`${CHUNKS}p03-old.js`]: 'old phy12-03 code' }));
+    const cache = await sw.caches.open(sw.cacheName);
+    expect(await text(await cache.match(P03_NEW))).toBe(chunkCode('p03-new.js', 'physics:phy12-03'));
+    expect(await cache.match(C01_NEW)).toBeUndefined();
+  });
+
   it('on install copies a recorded subject’s unchanged files from the older cache instead of fetching them', async () => {
     const sw = await newBuild((h) => olderVersion(h, ['chemistry'], { [C01_NEW]: 'saved che12-01 code' }));
     const cache = await sw.caches.open(sw.cacheName);

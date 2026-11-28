@@ -7,7 +7,7 @@ import type { SessionAttempt } from '@centum/play';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { chapterIdOf, useChapters } from '@/content/chapters';
+import { chapterIdOf, loadChapter, useChapters } from '@/content/chapters';
 import { useStore } from '@/state/StoreProvider';
 import { CardsRun } from './CardsRun';
 import { LabRun } from './LabRun';
@@ -32,7 +32,8 @@ export function PlayScreen() {
     const entry = chapters.find((c) => c.id === chapterIdOf(levelId));
     if (!entry) return setLoaded('missing');
     let live = true;
-    void entry.load().then((l) => live && setLoaded(l));
+    // A chapter whose code cannot load (offline, not saved) is named by the shell's ChapterLoadNotice.
+    void loadChapter(entry).then((l) => live && l && setLoaded(l));
     return () => {
       live = false;
     };

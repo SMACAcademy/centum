@@ -8,6 +8,7 @@ import { useStore } from '@/state/StoreProvider';
 import { Icon } from '@/ui/primitives/Icon';
 import { Ring } from '@/ui/primitives/Ring';
 import { NAV, isCurrent } from './nav';
+import { ChapterLoadNotice } from './ChapterLoadNotice';
 import { NotSavingBanner } from './NotSavingBanner';
 import { OpenFailed } from './OpenFailed';
 
@@ -88,6 +89,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
         </header>
         {!persistent && <NotSavingBanner />}
+        <ChapterLoadNotice />
         {reloadNeeded && (
           <p className="not-saving" role="status">
             Centum was updated in another tab.{" "}
