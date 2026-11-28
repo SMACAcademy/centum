@@ -1,5 +1,5 @@
 // Writes apps/web/public/version.json = { commit, builtAt } before every build, so the release script can
-// check that the live site serves the commit it just deployed. Runs as the web app's `prebuild`.
+// check that the live site serves the commit it just deployed. Runs first in the web app's build script.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

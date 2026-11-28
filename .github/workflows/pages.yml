@@ -1,7 +1,7 @@
 # Deploys the site to GitHub Pages: https://muthu4all.github.io/centum-pcmb/
 # Manual only (Actions › pages › Run workflow, `gh workflow run pages.yml --ref main`, or Deploy.bat), so a
 # release goes out when the owner asks. Every check runs on the owner's computer first (pnpm release:check);
-# this workflow only builds the Pages export and uploads it, to save Actions minutes.
+# this workflow runs the unit tests, builds the Pages export and uploads it, to save Actions minutes.
 # Ported from CA_Foundation .github/workflows/pages.yml (npm → pnpm).
 name: pages
 
@@ -19,6 +19,8 @@ concurrency:
 
 jobs:
   build:
+    # Only main goes live, even when the workflow is started by hand from another branch (1A review M13).
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -29,6 +31,8 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Unit tests (the full checks run on the owner's computer first)
+        run: pnpm test
       - name: Production build for Pages
         run: pnpm build:pages
       - name: No test code or fixtures in the export

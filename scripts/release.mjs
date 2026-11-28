@@ -7,6 +7,9 @@
 // A deploy happens only when the owner asks for it, once a day at most.
 // Ported from CA_Foundation scripts/release.mjs (npm → pnpm; the live check reads version.json).
 import { execFileSync, spawnSync } from 'node:child_process';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { liveChecks, someFont } from './live-checks.mjs';
 
 const SITE = 'https://muthu4all.github.io/centum-pcmb';
 const DAY = 24 * 3600 * 1000;
@@ -54,6 +57,8 @@ if (!dry && !flag('--again')) {
 }
 say(`Live: ${last?.sha.slice(0, 7) ?? 'nothing yet'} · this copy: ${sha.slice(0, 7)} · every test runs now`);
 
+// Test with exactly the dependencies the lockfile names, as the Pages build will install them.
+if (!run('pnpm', ['install', '--frozen-lockfile'])) stop('The lockfile does not match package.json. Run pnpm install, commit, and deploy again.');
 if (!run('pnpm', ['release:check'])) stop('A check failed. Nothing was pushed or deployed.');
 if (out('git', 'rev-parse', 'HEAD') !== sha) stop('A new commit arrived during the tests. Run the deploy again, so the tests cover it.');
 if (dry) {
@@ -77,15 +82,14 @@ if (!run('gh', ['run', 'watch', id, '--exit-status', '--interval', '20'])) {
   stop('The deploy failed: the message above says why.');
 }
 
-// The live version.json names the commit it was built from. Pages' cache holds a file for up to 10 minutes,
-// so the query string asks past it, and a few tries cover the moment the new files reach every server.
-let live = null;
-for (let i = 0; i < 10 && live !== sha; i++) {
+// The live version.json names the commit it was built from, and the worker, manifest, pack index, a page and a font
+// must be served with the right types (scripts/live-checks.mjs). A few tries cover the moment the new files reach
+// every server.
+const font = someFont(join(dirname(fileURLToPath(import.meta.url)), '..', 'apps', 'web', 'out'));
+let problems = ['not checked yet'];
+for (let i = 0; i < 10 && problems.length > 0; i++) {
   if (i > 0) wait(15_000);
-  live = await fetch(`${SITE}/version.json?v=${Date.now()}`, { cache: 'no-store' })
-    .then((r) => r.json())
-    .then((v) => v.commit)
-    .catch(() => null);
+  problems = await liveChecks((url) => fetch(url, { cache: 'no-store' }), SITE, sha, font);
 }
-if (live !== sha) stop(`The deploy finished, but the site still shows ${live ?? 'nothing'} instead of ${sha}. Check it in a browser.`);
+if (problems.length > 0) stop(`The deploy finished, but the live site is not right yet:\n${problems.join('\n')}\nCheck it in a browser.`);
 console.log(`\n✓ ${sha.slice(0, 7)} is live on ${SITE}`);

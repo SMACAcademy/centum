@@ -1,5 +1,5 @@
 /**
- * Theme bootstrapping shared by the inline <head> script (runs before first paint) and ThemeProvider. Settings in
+ * Theme bootstrapping shared by the inline <head> script (runs before first paint) and StoreProvider's applyTheme. Settings in
  * IndexedDB are the source of truth; localStorage mirrors theme and motion because IndexedDB is asynchronous and
  * the first paint must already be in the right theme. Ported in spirit from CA_Foundation src/ui/theme/themeScript.ts.
  */
