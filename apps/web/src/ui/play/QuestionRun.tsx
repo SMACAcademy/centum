@@ -3,7 +3,7 @@
 import type { ChapterPack, Response } from '@centum/content-schema';
 import type { Template } from '@centum/generators';
 import { fixesMistake, similarQuestion, type SessionPlan } from '@centum/learning';
-import { createSession, eventsForAttempt, eventsForCompletion, reduce, summary, type SessionAction, type SessionAttempt, type SessionState } from '@centum/play';
+import { createSession, eventsForAttempt, eventsForCompletion, eventsForStart, reduce, summary, type SessionAction, type SessionAttempt, type SessionState } from '@centum/play';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { REMOVED_ELSEWHERE, useStore } from '@/state/StoreProvider';
 import { Button } from '@/ui/primitives/Button';
@@ -24,13 +24,15 @@ interface Props {
   onRetry?(): void;
   /** A practice run (mistake review): attempts are written, but no level result and no level XP. */
   practice?: boolean;
+  /** A new try: its session_started is written in the same transaction as its first answer (backlog 1B). */
+  startOnFirstAnswer?: boolean;
 }
 
 /**
  * Plays a question level. The session is a pure reducer; every new attempt is written once, in one transaction, as
  * soon as it happens, so leaving at any moment loses nothing (master prompt §8.3; plan 1B Review Focus 2).
  */
-export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetry, practice = false }: Props) {
+export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetry, practice = false, startOnFirstAnswer = false }: Props) {
   const { active, settings, progress, events, write, notice } = useStore();
   const [startedAt] = useState(() => Date.now());
   const [s, setS] = useState<SessionState>(() => createSession(plan, settings.challengeTimer, startedAt, resumeAttempts));
@@ -49,6 +51,7 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
   const written = useRef(resumeAttempts.length);
   const region = useRef<HTMLElement>(null);
   const completed = useRef(false);
+  const unstarted = useRef(startOnFirstAnswer);
 
   const dispatch = useCallback((a: SessionAction) => setS((cur) => reduce(cur, a)), []);
 
@@ -62,7 +65,9 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
       const asked = s.plan.questions.find((x) => x.id === a.questionId);
       const fixes = fixesMistake(progress?.mistakes ?? [], { questionId: a.questionId, templateId: asked?.templateId ?? null }, s.plan.sessionId);
       const firstTry = !events.some((e) => e.type === 'attempt' && (e.payload as { questionId?: string }).questionId === a.questionId);
-      void write(eventsForAttempt(s, active.id, i, { fixesMistake: fixes, firstTry }));
+      const start = unstarted.current ? eventsForStart(s.plan, active.id, a.at) : [];
+      unstarted.current = false;
+      void write([...start, ...eventsForAttempt(s, active.id, i, { fixesMistake: fixes, firstTry })]);
     }
     if (s.phase === 'done' && !completed.current && !practice) {
       completed.current = true;
