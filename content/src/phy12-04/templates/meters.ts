@@ -26,13 +26,15 @@ export const shunt: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const G = rng.pick(G_VALUES);
     const Ig = rng.pick([1, 2, 4, 5, 10]);
     const I = rng.pick([0.5, 1, 2, 5, 10]);
-    if (I / (Ig / 1000) < 50) return null;
+    // I at least 200 Ig: then S ≈ IgG/I (taking I − Ig as I) is within 0.5% and marked right, never a 1–2% miss
+    // with no feedback (rulings-2-phy12-04 R2-02). The named mistake below is kept for the record but never shown.
+    if (I / (Ig / 1000) < 200) return null;
     const S = ((Ig / 1000) * G) / (I - Ig / 1000);
     return numeric({
       prompt: `A galvanometer of resistance ${G} Ω gives a full-scale deflection for a current of ${Ig} mA. What shunt resistance converts it into an ammeter that reads up to ${n(I)} A?`,
