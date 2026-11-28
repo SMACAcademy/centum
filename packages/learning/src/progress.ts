@@ -172,3 +172,13 @@ export function deriveProgress(all: StoredEvent[], now: number, opts: { chapterP
     mistakesCorrected: corrected,
   };
 }
+
+/**
+ * A subject's progress for Home's subject ring (backlog 1B): the share of levels passed, 0 to 100, over every level of
+ * the chapters given (the learner's registered chapters for that subject and class). 0 when there are none.
+ */
+export function levelsPassedPercent(chapters: { ladder: { id: string }[] }[], levels: Record<string, LevelProgress>): number {
+  const all = chapters.flatMap((c) => c.ladder);
+  if (all.length === 0) return 0;
+  return Math.round((100 * all.filter((l) => levels[l.id]?.passed).length) / all.length);
+}

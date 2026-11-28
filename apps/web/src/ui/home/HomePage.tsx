@@ -1,6 +1,6 @@
 'use client';
 
-import { recommendNext, rankFor } from '@centum/learning';
+import { levelsPassedPercent, recommendNext, rankFor } from '@centum/learning';
 import { SUBJECTS } from '@centum/progress-store';
 import Link from 'next/link';
 import { useChapters, useLoadedChapters } from '@/content/chapters';
@@ -34,6 +34,11 @@ export function HomePage() {
     unlockAll: settings.unlockAll,
     now: Date.now(),
   });
+  // The open subject's ring: levels passed over the levels of the learner's registered chapters (backlog 1B).
+  const subjectPercent = levelsPassedPercent(
+    mine.map((c) => loaded[c.id]!.pack),
+    progress.levels,
+  );
   const goal = active.dailyGoalXp;
   const today = progress.xpToday;
 
@@ -99,7 +104,7 @@ export function HomePage() {
         <ul className="subject-grid">
           {SUBJECTS.map((s) => (
             <li key={s.id} className={`subject-card subject-${s.hue}`}>
-              <Ring value={0} size={48} stroke={6} hue={s.hue} label={`${s.name} progress`} />
+              <Ring value={s.status === 'open' && s.id === active.subject ? subjectPercent : 0} size={48} stroke={6} hue={s.hue} label={`${s.name} progress`} />
               <div>
                 <h2>{s.name}</h2>
                 <p className="soft small">{STATUS_NOTE[s.status]}</p>
