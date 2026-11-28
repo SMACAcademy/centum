@@ -54,7 +54,7 @@ describe('downloadFiles', () => {
         port!.postMessage({ type: 'CACHE_DONE', failed: ['/y.js'] });
       }),
     };
-    await expect(downloadFiles(worker, 'physics', ['/x.js', '/y.js'], progress)).resolves.toEqual(['/y.js']);
+    await expect(downloadFiles(worker as unknown as Pick<ServiceWorker, 'postMessage'>, 'physics', ['/x.js', '/y.js'], progress)).resolves.toEqual(['/y.js']);
     expect(progress).toHaveBeenCalledWith({ done: 1, total: 2 });
   });
 
