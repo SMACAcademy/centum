@@ -62,6 +62,31 @@ describe('srs', () => {
     expect(s.interval).toBe(3);
   });
 
+  it('a lapse followed by Good restarts small: 1 day, not 3 (backlog 1B)', () => {
+    const learnt = nextReview(nextReview(undefined, 'good', now), 'good', now + DAY);
+    expect(learnt.interval).toBe(3);
+    const lapsed = nextReview(learnt, 'again', learnt.due);
+    const relearnt = nextReview(lapsed, 'good', learnt.due);
+    expect(relearnt.interval).toBe(1);
+    expect(relearnt.step).toBe(0);
+  });
+
+  it('after a lapse of a mature card, the next pass lands on the stepped-back rung', () => {
+    let s = nextReview(undefined, 'good', now);
+    for (let i = 0; i < 4; i++) s = nextReview(s, 'good', s.due);
+    const relearnt = nextReview(nextReview(s, 'again', s.due), 'good', s.due);
+    expect(relearnt.step).toBe(2);
+  });
+
+  it('an early review of a card that is not due leaves its schedule as it was', () => {
+    const s = nextReview(nextReview(undefined, 'good', now), 'good', now + DAY);
+    expect(nextReview(s, 'good', s.due - DAY)).toEqual(s);
+    expect(nextReview(s, 'easy', s.due - DAY)).toEqual(s);
+    expect(nextReview(s, 'hard', s.due - 1)).toEqual(s);
+    // Forgetting is still a lapse, due or not.
+    expect(nextReview(s, 'again', s.due - DAY).interval).toBe(0);
+  });
+
   it('keeps ease inside [1.4, 2.8]', () => {
     let s = nextReview(undefined, 'easy', now);
     for (let i = 0; i < 20; i++) s = nextReview(s, 'easy', s.due);
