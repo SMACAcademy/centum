@@ -31,16 +31,44 @@ function planWith(question: Question): SessionPlan {
   return { ...planSession(pack, templates, pack.ladder[4]!, learnerId, 1), questions: [question] };
 }
 
-function show(plan: SessionPlan, withTemplates: Template[] = templates) {
+function show(plan: SessionPlan, withTemplates: Template[] = templates, startOnFirstAnswer = false) {
   render(
     <StoreProvider open={() => Promise.resolve(store)}>
-      <QuestionRun pack={pack} templates={withTemplates} plan={plan} />
+      <QuestionRun pack={pack} templates={withTemplates} plan={plan} startOnFirstAnswer={startOnFirstAnswer} />
     </StoreProvider>,
   );
 }
 
 const attempts = async () => (await store.eventsFor(learnerId)).filter((e) => e.type === 'attempt');
 const numericTemplate = () => templates.find((t) => t.id === 'phy12-99.speed-numeric')!;
+
+describe('QuestionRun start record (final review, re-graded Important 7)', () => {
+  it('when the first answer could not be saved, the next answer still writes the try’s start', async () => {
+    const real = store;
+    let failFirst = true;
+    store = {
+      ...real,
+      appendEvents: (events) => {
+        if (failFirst) {
+          failFirst = false;
+          return Promise.reject(new Error('quota'));
+        }
+        return real.appendEvents(events);
+      },
+    };
+    const mcq = pack.handwritten.find((q) => q.id === 'hw:phy12-99:04')!;
+    const plan = { ...planWith(mcq), questions: [mcq, { ...mcq, id: 'hw:phy12-99:04b' } as Question] };
+    show(plan, templates, true);
+    fireEvent.click(await screen.findByRole('radio', { name: /the speed/i }));
+    fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /next question/i }));
+    fireEvent.click(await screen.findByRole('radio', { name: /the speed/i }));
+    fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
+    await waitFor(async () => expect(await attempts()).toHaveLength(1));
+    const starts = (await real.eventsFor(learnerId)).filter((e) => e.type === 'session_started');
+    expect(starts.map((e) => (e.payload as { sessionId: string }).sessionId)).toEqual([plan.sessionId]);
+  });
+});
 
 describe('QuestionRun', () => {
   it('a wrong MCQ answer shows the named mistake and why, and writes the attempt once', async () => {

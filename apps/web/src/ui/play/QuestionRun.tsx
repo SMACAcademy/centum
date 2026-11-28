@@ -73,7 +73,10 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
       const firstTry = !events.some((e) => e.type === 'attempt' && (e.payload as { questionId?: string }).questionId === a.questionId);
       const start = unstarted.current ? eventsForStart(s.plan, active.id, a.at) : [];
       unstarted.current = false;
-      void write([...start, ...eventsForAttempt(s, active.id, i, { fixesMistake: fixes, firstTry })]);
+      // If this write fails, the start goes with the next answer instead, so the try never lacks its start (1D review).
+      void write([...start, ...eventsForAttempt(s, active.id, i, { fixesMistake: fixes, firstTry })]).then((saved) => {
+        if (!saved && start.length > 0) unstarted.current = true;
+      });
     }
     if (s.phase === 'done' && !completed.current && !practice) {
       completed.current = true;

@@ -266,9 +266,21 @@ describe('review fixes: open sessions per level', () => {
   it('keeps the open session of every level, not only the latest', () => {
     const now = Date.UTC(2026, 10, 28);
     const start = (sessionId: string, levelId: string, at: number) => ev('session_started', at, { sessionId, levelId, chapterId: 'phy12-99', seed: sessionId, questionIds: ['q1'] });
-    const p = deriveProgress([start('S4', 'phy12-99.L04', now - 2), start('S3b', 'phy12-99.L03', now - 1)], now);
+    const answer = (sessionId: string, at: number) => attempt(at, { sessionId, correct: true });
+    const p = deriveProgress([start('S4', 'phy12-99.L04', now - 4), answer('S4', now - 3), start('S3b', 'phy12-99.L03', now - 2), answer('S3b', now - 1)], now);
     expect(p.openSession?.sessionId).toBe('S3b');
     expect(p.openSessions['phy12-99.L04']?.sessionId).toBe('S4');
     expect(p.openSessions['phy12-99.L03']?.sessionId).toBe('S3b');
+  });
+
+  it('Home’s open session skips a try with no answers (logs written by the version that started a try on opening a level)', () => {
+    // Final review, re-graded Important 6: such tries made Home offer "Resume … You answered 0 of 4".
+    const now = Date.UTC(2026, 10, 28);
+    const start = (sessionId: string, levelId: string, at: number) => ev('session_started', at, { sessionId, levelId, chapterId: 'phy12-99', seed: sessionId, questionIds: ['q1'] });
+    const p = deriveProgress([start('S4', 'phy12-99.L04', now - 3), attempt(now - 2, { sessionId: 'S4', correct: true }), start('S3', 'phy12-99.L03', now - 1)], now);
+    expect(p.openSession?.sessionId).toBe('S4');
+    const empty = deriveProgress([start('S3', 'phy12-99.L03', now - 1)], now);
+    expect(empty.openSession).toBeNull();
+    expect(empty.openSessions['phy12-99.L03']?.sessionId).toBe('S3');
   });
 });

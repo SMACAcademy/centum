@@ -93,6 +93,20 @@ describe('StoreProvider notice (1B review)', () => {
     expect(seen?.notice).toBeNull();
   });
 
+  it('an empty write (a passed reading level finished again) does not hide the notice while saving still fails', async () => {
+    // Final review, re-graded Important 8.
+    const broken: Store = { ...store, appendEvents: (events) => (events.length === 0 ? Promise.resolve([]) : Promise.reject(new Error('quota'))) };
+    mount(broken);
+    await waitFor(() => expect(seen?.ready).toBe(true));
+    await act(async () => {
+      await seen!.write([{ type: 'session_started', learnerId: 'x', at: 1, payload: {} }]);
+    });
+    await act(async () => {
+      expect(await seen!.write([])).toBe(true);
+    });
+    expect(seen?.notice).toMatch(/could not be saved/i);
+  });
+
   it('the learner can dismiss a notice', async () => {
     const broken: Store = { ...store, appendEvents: () => Promise.reject(new Error('quota')) };
     mount(broken);

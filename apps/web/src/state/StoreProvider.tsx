@@ -114,6 +114,8 @@ export function StoreProvider({ children, open = openShared }: { children: React
   const write = useCallback(
     async (events: NewEvent[]) => {
       if (!state.store) return false;
+      // Nothing to save proves nothing about saving, so it must not clear a "could not be saved" notice (1D review).
+      if (events.length === 0) return true;
       try {
         await state.store.appendEvents(events);
         // Saving works again, so a notice from an earlier failure is out of date.

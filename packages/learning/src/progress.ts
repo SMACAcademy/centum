@@ -148,7 +148,8 @@ export function deriveProgress(all: StoredEvent[], now: number, opts: { chapterP
     const open: OpenSession = { sessionId, levelId: s.levelId, questionIds: s.questionIds, answered: answeredBySession.get(sessionId) ?? 0 };
     const sameLevel = openSessions[s.levelId];
     if (!sameLevel || s.at >= startedAt(sameLevel.sessionId)) openSessions[s.levelId] = open;
-    if (!openSession || s.at >= startedAt(openSession.sessionId)) openSession = open;
+    // Home offers to resume only a try with answers: older logs started a try just by opening a level (1D review).
+    if (open.answered > 0 && (!openSession || s.at >= startedAt(openSession.sessionId))) openSession = open;
   }
 
   const { mistakes, corrected } = deriveMistakes(events.filter((e) => e.type === 'mistake_tagged' || e.type === 'mistake_dismissed' || (e.type === 'attempt' && inScope(e))));
