@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { REMOVED_ELSEWHERE, useStore } from '@/state/StoreProvider';
 import { Button } from '@/ui/primitives/Button';
 import { AnswerInput, initialResponse } from './AnswerInput';
+import { clearClock, restoreClock, saveClock } from './challengeClock';
 import { Countdown } from './Countdown';
 import { Feedback, verdictText } from './Feedback';
 import { HintPanel } from './HintPanel';
@@ -35,7 +36,12 @@ interface Props {
 export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetry, practice = false, startOnFirstAnswer = false }: Props) {
   const { active, settings, progress, events, write, notice } = useStore();
   const [startedAt] = useState(() => Date.now());
-  const [s, setS] = useState<SessionState>(() => createSession(plan, settings.challengeTimer, startedAt, resumeAttempts));
+  // A reload continues the countdown saved for this question instead of starting it again (backlog 1B).
+  const [s, setS] = useState<SessionState>(() =>
+    createSession(plan, settings.challengeTimer, startedAt, resumeAttempts, {
+      timerRemainingMs: restoreClock(plan.sessionId, Math.min(resumeAttempts.length, plan.questions.length), startedAt),
+    }),
+  );
   const q = s.plan.questions[s.index];
   const [draft, setDraft] = useState<Response | null>(() => (q ? initialResponse(q) : null));
   const [revealed, setRevealed] = useState(false);
@@ -88,12 +94,41 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
     }
   }, [s.phase, s.index]);
 
+  // The challenge clock is saved on this device whenever it starts, pauses or resumes, and cleared at the end, so a
+  // reload continues it (backlog 1B). Between those moments it runs down predictably from the saved point.
+  const latest = useRef(s);
+  const savedAs = useRef('');
+  useEffect(() => {
+    latest.current = s;
+    const as = `${s.index}:${s.phase}:${String(s.timer?.running)}`;
+    if (savedAs.current === as) return;
+    savedAs.current = as;
+    if (s.phase === 'done') clearClock(s.plan.sessionId);
+    else if (s.phase === 'answering' && s.timer) saveClock(s.plan.sessionId, s.index, s.timer);
+  }, [s]);
+  // Leaving the run inside the app (no hidden page) pauses the clock too, as hiding the tab does.
+  useEffect(
+    () => () => {
+      const cur = latest.current;
+      const paused = reduce(cur, { type: 'pause', now: Date.now() });
+      if (paused.phase === 'answering' && paused.timer && cur.timer?.running) saveClock(paused.plan.sessionId, paused.index, paused.timer);
+      savedAs.current = '';
+    },
+    [],
+  );
+
   // The challenge clock ticks, and stops while the tab is hidden (master prompt §7.2).
   const hasTimer = s.timer !== null;
   useEffect(() => {
     if (!hasTimer) return;
     const tick = setInterval(() => dispatch({ type: 'tick', now: Date.now() }), 250);
-    const onVisibility = () => dispatch({ type: document.hidden ? 'pause' : 'resume', now: Date.now() });
+    const onVisibility = () => {
+      const action = { type: document.hidden ? 'pause' : 'resume', now: Date.now() } as const;
+      // Saved at once: leaving or reloading hides the page and may not leave time for another render.
+      const next = reduce(latest.current, action);
+      if (next.phase === 'answering' && next.timer) saveClock(next.plan.sessionId, next.index, next.timer);
+      dispatch(action);
+    };
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
       clearInterval(tick);

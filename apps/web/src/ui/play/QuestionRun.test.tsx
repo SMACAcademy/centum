@@ -149,4 +149,53 @@ describe('QuestionRun', () => {
       expect(similar.textContent).toMatch(/couldn.t read that number/i);
     });
   });
+
+  describe('the challenge countdown across a reload (backlog 1B)', () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+      Object.defineProperty(document, 'hidden', { value: false, configurable: true });
+      localStorage.clear();
+    });
+
+    const setHidden = (hidden: boolean) => {
+      Object.defineProperty(document, 'hidden', { value: hidden, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+
+    it('a reload continues the same countdown; the time the page was away does not count, as when hidden', async () => {
+      const t0 = 1_800_000_000_000;
+      let now = t0;
+      vi.spyOn(Date, 'now').mockImplementation(() => now);
+      const challenge = planSession(pack, templates, pack.ladder[5]!, learnerId, 1);
+      show(challenge);
+      expect((await screen.findByText(/^\d+s$/)).textContent).toBe('20s');
+      now = t0 + 5_000;
+      await waitFor(() => expect(document.querySelector('.countdown-value')?.textContent).toBe('15s'));
+      // Leaving or reloading the page hides it first.
+      setHidden(true);
+      cleanup();
+      now = t0 + 120_000;
+      setHidden(false);
+      show(challenge);
+      await screen.findByText(/^\d+s$/);
+      expect(document.querySelector('.countdown-value')?.textContent).toBe('15s');
+      now = t0 + 123_000;
+      await waitFor(() => expect(document.querySelector('.countdown-value')?.textContent).toBe('12s'));
+    });
+
+    it('leaving the run inside the app and coming back continues the countdown too', async () => {
+      const t0 = 1_800_000_000_000;
+      let now = t0;
+      vi.spyOn(Date, 'now').mockImplementation(() => now);
+      const challenge = planSession(pack, templates, pack.ladder[5]!, learnerId, 1);
+      show(challenge);
+      await screen.findByText('20s');
+      now = t0 + 8_000;
+      await waitFor(() => expect(document.querySelector('.countdown-value')?.textContent).toBe('12s'));
+      cleanup();
+      now = t0 + 60_000;
+      show(challenge);
+      expect((await screen.findByText(/^\d+s$/)).textContent).toBe('12s');
+    });
+  });
 });

@@ -61,9 +61,15 @@ function timerFor(plan: SessionPlan, q: Question | undefined, enabled: boolean, 
   return seconds === null || seconds === undefined ? null : { remainingMs: seconds * 1000, running: true, lastAt: now };
 }
 
-export function createSession(plan: SessionPlan, timerEnabled: boolean, now: number, resumeAttempts: SessionAttempt[] = []): SessionState {
+/**
+ * A try at a level, resumed at its first unanswered question. `opts.timerRemainingMs` continues that question's saved
+ * challenge countdown (clamped to the full time), so a reload does not start the clock again (backlog 1B).
+ */
+export function createSession(plan: SessionPlan, timerEnabled: boolean, now: number, resumeAttempts: SessionAttempt[] = [], opts: { timerRemainingMs?: number } = {}): SessionState {
   const index = Math.min(resumeAttempts.length, plan.questions.length);
   const done = index >= plan.questions.length;
+  const timer = done ? null : timerFor(plan, plan.questions[index], timerEnabled, now);
+  if (timer && opts.timerRemainingMs !== undefined) timer.remainingMs = Math.min(timer.remainingMs, Math.max(0, opts.timerRemainingMs));
   return {
     plan,
     index,
@@ -71,7 +77,7 @@ export function createSession(plan: SessionPlan, timerEnabled: boolean, now: num
     attempts: [...resumeAttempts],
     hintsShown: 0,
     questionStartedAt: now,
-    timer: done ? null : timerFor(plan, plan.questions[index], timerEnabled, now),
+    timer,
     timerEnabled,
     unreadable: false,
     ask: null,
