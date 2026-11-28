@@ -1,5 +1,5 @@
 import { CIRCUIT_SCENES, parseRich, type Question } from '@centum/content-schema/lite';
-import { isRoundingBoundary, parseNumber } from '@centum/units';
+import { UNITS, isRoundingBoundary, parseNumber } from '@centum/units';
 import { SeedRejectedError, buildQuestion, type Template } from './api';
 import { HARNESS_DEFAULTS, type HarnessOptions } from './config';
 
@@ -99,19 +99,82 @@ function checkCircuitScene(q: Question, add: (rule: string, detail: string) => v
   for (const key of Object.keys(q.figure.labels)) if (!ids.includes(key)) add('figure-label', `circuit scene ${q.figure.scene} has no element ${key}`);
 }
 
-const unitKey = (u: string) => u.replace(/\s+/g, '').replace(/ohm/gi, 'Ω').replace(/Ω/g, 'Ω').toLowerCase();
+/** One spelling per unit symbol: no spaces, ohm and the ohm sign as Ω, micro (µ, μ or a leading u) as µ. */
+const unitKey = (u: string) =>
+  u
+    .replace(/\s+/g, '')
+    .replace(/ohms?/gi, 'Ω')
+    .replace(/Ω/g, 'Ω')
+    .replace(/μ/g, 'µ')
+    .replace(/^u(?=.)/, 'µ');
+
+const PREFIXES: Record<string, number> = { '': 1, k: 1e3, M: 1e6, m: 1e-3, c: 1e-2, 'µ': 1e-6, n: 1e-9 };
+
+/** Each way to read a unit as an SI prefix and the unit it scales (the whole unit with no prefix comes first). */
+function prefixSplits(unit: string): [number, string][] {
+  const out: [number, string][] = [[1, unit]];
+  for (const [p, f] of Object.entries(PREFIXES)) if (p && unit.length > p.length && unit.startsWith(p)) out.push([f, unit.slice(p.length)]);
+  return out;
+}
+
+/** Every unit symbol the registry knows, with the ohm, ampere and volt family used by circuit labels. */
+const KNOWN_UNITS = new Set([...Object.values(UNITS).flatMap((u) => [u.symbol, u.id]), 'Ω', 'A', 'V', 'W', 'S', 'C', 'F', 'H', 'T', '%', '°'].filter(Boolean).map(unitKey));
+const isKnownUnit = (unit: string) => prefixSplits(unit).some(([, base]) => KNOWN_UNITS.has(base));
 
 /**
- * A circuit figure prints only its labels (plan 1C Review Focus 3). None may read as the answer: a label whose number
- * is within tolerance of the answer counts when it has the answer's unit or no unit at all.
+ * The factors that turn a number in `shown` into the answer's unit: 1 for the same unit, 1000 for km/s against m/s,
+ * 0.001 for A against mA. Empty when the two are unrelated.
+ */
+function unitFactors(shown: string, answer: string): number[] {
+  const factors: number[] = [];
+  for (const [fs, bs] of prefixSplits(shown)) for (const [fa, ba] of prefixSplits(answer)) if (bs !== '' && bs === ba) factors.push(fs / fa);
+  return factors;
+}
+
+/**
+ * A number in visible text: not part of a name (R1, E₂), not the 3 of 10³ or the 000 of 1,000. The look-behinds keep
+ * a match from starting inside a word, a number or an exponent.
+ */
+const NUMBER_START = /(?<![\p{L}\p{N}_.^×·*])(?<!\d,)(?<![×·*]\s)[+\-−]?\.?\d/gu;
+
+/** Every number in a text, with the unit written after it ('' when none). */
+function numbersIn(text: string): { value: number; unit: string }[] {
+  const out: { value: number; unit: string }[] = [];
+  for (const m of text.matchAll(NUMBER_START)) {
+    // The number's own clause (a list goes on after ", "); parseNumber reads all that follows as the unit, so a
+    // superscript later in the clause could spoil it: then fewer and fewer words are tried.
+    const clause = text.slice(m.index).split(/[,;](?=\s)|;/)[0]!;
+    const words = clause.split(/\s+/);
+    let read = parseNumber(clause);
+    for (let n = Math.min(words.length, 6); !read && n > 0; n--) read = parseNumber(words.slice(0, n).join(' '));
+    if (!read) continue;
+    const unit = /^[^\s,;:()]*/.exec(read.unitText)![0].replace(/[.]+$/, '');
+    out.push({ value: read.value, unit });
+  }
+  return out;
+}
+
+/**
+ * A circuit figure prints its labels and is announced by its summary (plan 1C Review Focus 3). Neither may show the
+ * answer: every number in every label and in the summary is checked, read in the answer's unit when its unit is the
+ * answer's with any SI prefix (500 mA against 0.5 A), and as it stands when no unit follows it (nothing, or a word
+ * that is not a unit). A number in an unrelated unit is a given value, not the answer. Sizes are compared, so a
+ * signed answer does not hide behind its sign.
  */
 function checkFigureReveals(q: Extract<Question, { kind: 'numeric' }>, add: (rule: string, detail: string) => void) {
   if (q.figure?.type !== 'circuit') return;
-  const tol = Math.max((q.tolerance?.rel ?? 0.01) * Math.abs(q.answer), q.tolerance?.abs ?? 0);
-  for (const [element, label] of Object.entries(q.figure.labels)) {
-    const value = parseNumber(label.slice(label.lastIndexOf('=') + 1).trim());
-    if (!value || Math.abs(value.value - q.answer) > Math.max(tol, 1e-12)) continue;
-    if (value.unitText === '' || unitKey(value.unitText) === unitKey(q.unit)) add('figure-reveals-answer', `label ${element} "${label}" shows the answer`);
+  const tol = Math.max((q.tolerance?.rel ?? 0.01) * Math.abs(q.answer), q.tolerance?.abs ?? 0, 1e-12);
+  const answerUnit = q.unit === '1' ? '' : unitKey(q.unit);
+  const texts: [string, string][] = [...Object.entries(q.figure.labels).map(([element, label]): [string, string] => [`label ${element}`, label]), ['the summary', q.figure.ariaSummary]];
+  for (const [where, text] of texts) {
+    for (const { value, unit } of numbersIn(text)) {
+      const key = unitKey(unit);
+      const factors = key === '' || !isKnownUnit(key) ? [1] : unitFactors(key, answerUnit);
+      if (factors.some((f) => Math.abs(Math.abs(value * f) - Math.abs(q.answer)) <= tol)) {
+        add('figure-reveals-answer', `${where} "${text}" shows the answer`);
+        break;
+      }
+    }
   }
 }
 

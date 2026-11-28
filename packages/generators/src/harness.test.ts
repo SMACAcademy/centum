@@ -189,6 +189,34 @@ describe('runHarness', () => {
   it('figure-reveals-answer passes a label with the same number in another unit, or a different number', () => {
     expect(rules(circuit((v) => `${v} Ω`))).not.toContain('figure-reveals-answer');
     expect(rules(circuit((v) => `${v * 3} m/s`))).not.toContain('figure-reveals-answer');
+    expect(rules(circuit((v) => `${v} km/s`))).not.toContain('figure-reveals-answer');
+  });
+
+  // Backlog 1C: every number in a label, text-first labels, unit prefixes and the summary.
+  it('figure-reveals-answer reads every number in a label, including labels that start with text', () => {
+    expect(rules(circuit((v) => `6 V, ${v} m/s`))).toContain('figure-reveals-answer');
+    expect(rules(circuit((v) => `speed ${v} m/s`))).toContain('figure-reveals-answer');
+    expect(rules(circuit((v) => `G, ${v} m/s`))).toContain('figure-reveals-answer');
+  });
+
+  it('figure-reveals-answer normalises SI prefixes against the answer unit', () => {
+    expect(rules(circuit((v) => `${v / 1000} km/s`))).toContain('figure-reveals-answer');
+    expect(rules(circuit((v) => `${v * 1000} mm/s`))).toContain('figure-reveals-answer');
+    const inMilliamps = (label: (v: number) => string) =>
+      speed((b) => ({ ...b, unit: 'mA', figure: { type: 'circuit', scene: 'cell-load', params: {}, labels: { R: label(b.answer) }, ariaSummary: 'A cell and a load.' } }));
+    expect(rules(inMilliamps((v) => `${v / 1000} A`))).toContain('figure-reveals-answer');
+    expect(rules(inMilliamps((v) => `${v * 1000} µA`))).toContain('figure-reveals-answer');
+    expect(rules(inMilliamps((v) => `${v * 1000} uA`))).toContain('figure-reveals-answer');
+    expect(rules(inMilliamps((v) => `${v / 1e6} kA`))).toContain('figure-reveals-answer');
+    expect(rules(inMilliamps((v) => `${v} A`))).not.toContain('figure-reveals-answer');
+  });
+
+  it('figure-reveals-answer checks the figure summary too, but not element names like R1', () => {
+    const summary = (text: (v: number) => string) =>
+      speed((b) => ({ ...b, figure: { type: 'circuit', scene: 'series', params: {}, labels: { R1: '2 Ω' }, ariaSummary: text(b.answer) } }));
+    expect(rules(summary((v) => `A cell drives a load; the speed is ${v} m/s.`))).toContain('figure-reveals-answer');
+    expect(rules(summary((v) => `A cell drives a load at ${v / 1000} km/s.`))).toContain('figure-reveals-answer');
+    expect(rules(summary(() => 'R1, R2 and R3 in series across E.'))).not.toContain('figure-reveals-answer');
   });
 
   // Backlog 1C: generated figures get the scene and label-key checks the schema gives hand-written questions.
