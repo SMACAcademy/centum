@@ -14,7 +14,8 @@ import { CH } from './concepts';
  * - the direction of a field (or force) that is not there: fieldAngle when noField = 1, netAngle when noNetForce = 1;
  * - every field and force at P when tooClose = 1 (the model then holds the distance at 1 cm);
  * - pairMoment and fieldAlongP when isDipole = 0 (and fieldAlongP when there is no field to compare);
- * - hitX when hitsPlate = 0, and exitAngle when hitsPlate = 1;
+ * - hitX when hitsPlate = 0, and exitAngle and exitDeflection when hitsPlate = 1;
+ * - the charge inside the Gaussian sphere and its flux when a charge sits on the sphere (onSphere = 1);
  * - the shell's field exactly on the shell, where the model gives the outside value.
  * The field inside the shell, the net force on a dipole in a uniform field and the flux out of a surface holding no
  * net charge are genuine zeros and are shown as 0.
@@ -50,6 +51,8 @@ const sig = (id: string, result: string, symbol: string, name: string, meaning: 
 
 const is = (quantity: string, value: number): Condition => ({ type: 'compare', quantity, op: 'eq', value });
 const TOO_CLOSE = { when: is('tooClose', 1), text: 'not measured: P is within 1 cm of a charge, so move it further away' };
+// Plan 2C final review I1: a charge on the surface is neither inside nor outside, and the field there is infinite.
+const ON_SPHERE = { when: is('onSphere', 1), text: 'not defined: a charge sits on the sphere, so resize it' };
 const NOT_DIPOLE = { when: is('isDipole', 0), text: 'none: q₁ and q₂ are not equal and opposite, so they are not a dipole' };
 
 const lab: LabSpec = {
@@ -157,9 +160,9 @@ const lab: LabSpec = {
     { id: 'dipoleNetForce', symbol: 'net F', name: 'Net force on the dipole', meaning: 'qE − qE: truly zero in a uniform field.', result: 'dipoleNetForce', format: { kind: 'number', digits: 2 }, unit: 'N', color: 'neutral', highlight: 'dipole' },
     sig('flux', 'flux', 'Φ', 'Flux through the surface (N m²/C)', 'EA cos θ: negative when the field goes in through the back.', 'curve', { highlight: 'flux', headline: true }),
     { id: 'projectedArea', symbol: 'A cos θ', name: 'Area the field passes through', meaning: 'The surface’s shadow on a plane at right angles to E.', result: 'projectedArea', format: { kind: 'number', digits: 1 }, unit: 'cm2', color: 'curve', highlight: 'flux' },
-    { id: 'qEnclosed', symbol: 'q_enc', name: 'Charge inside the sphere', meaning: 'The sum of the charges inside, with their signs.', result: 'qEnclosed', format: { kind: 'number', digits: 1 }, unit: 'uC', color: 'secant', highlight: 'gauss' },
-    sig('gaussFlux', 'gaussFlux', 'Φ', 'Flux out of the sphere (N m²/C)', 'q_enc/ε₀, whatever the sphere’s size. Truly zero when the charge inside adds to zero.', 'tangent', { highlight: 'gauss', headline: true }),
-    sig('avgField', 'avgField', 'Φ/area', 'Average outward field over the sphere', 'Smaller for a bigger sphere, but there is more area, and the flux stays the same.', 'tangent', { unit: 'N/C', highlight: 'gauss' }),
+    { id: 'qEnclosed', symbol: 'q_enc', name: 'Charge inside the sphere', meaning: 'The sum of the charges inside, with their signs.', result: 'qEnclosed', format: { kind: 'number', digits: 1 }, unit: 'uC', color: 'secant', highlight: 'gauss', unavailable: [ON_SPHERE] },
+    sig('gaussFlux', 'gaussFlux', 'Φ', 'Flux out of the sphere (N m²/C)', 'q_enc/ε₀, whatever the sphere’s size. Truly zero when the charge inside adds to zero.', 'tangent', { highlight: 'gauss', headline: true, unavailable: [ON_SPHERE] }),
+    sig('avgField', 'avgField', 'Φ/area', 'Average outward field over the sphere', 'Smaller for a bigger sphere, but there is more area, and the flux stays the same.', 'tangent', { unit: 'N/C', highlight: 'gauss', unavailable: [ON_SPHERE] }),
     sig('appField', 'appField', 'E', 'Field of the line, sheet or shell', 'At the chosen distance: λ/2πε₀r, σ/2ε₀, or 0 inside the shell and kQ/r² outside.', 'tangent', {
       unit: 'N/C',
       highlight: 'sources',
@@ -168,7 +171,7 @@ const lab: LabSpec = {
     }),
     { id: 'insideShell', symbol: 'inside?', name: 'Inside the shell', meaning: 'Inside a charged shell the field is zero.', result: 'insideShell', format: { kind: 'label', labels: { '0': 'no', '1': 'yes' } }, color: 'neutral', highlight: 'sources' },
     sig('accel', 'accel', 'a', 'Acceleration across the plates (Entrance)', '|q|E/m: huge, because an electron’s mass is tiny.', 'angle', { unit: 'm/s2', highlight: 'plates' }),
-    { id: 'exitDeflection', symbol: 'y', name: 'Sideways shift on leaving the plates (Entrance)', meaning: 'qEL²/2mv₀² for plates L = 5 cm long; 10 mm, half the gap, when it reaches a plate.', result: 'exitDeflection', format: { kind: 'number', digits: 2 }, unit: 'mm', color: 'angle', highlight: 'plates', headline: true },
+    { id: 'exitDeflection', symbol: 'y', name: 'Sideways shift on leaving the plates (Entrance)', meaning: 'qEL²/2mv₀² for plates L = 5 cm long.', result: 'exitDeflection', format: { kind: 'number', digits: 2 }, unit: 'mm', color: 'angle', highlight: 'plates', headline: true, unavailable: [{ when: is('hitsPlate', 1), text: 'none: it hits a plate and does not get out' }] },
     { id: 'hitsPlate', symbol: 'hits?', name: 'Hits a plate (Entrance)', meaning: 'Whether it is pulled into a plate before it gets out.', result: 'hitsPlate', format: { kind: 'label', labels: { '0': 'no: it gets through', '1': 'yes' } }, color: 'secant', highlight: 'plates' },
     { id: 'hitX', symbol: 'x_hit', name: 'Where it hits the plate (Entrance)', meaning: 'Distance along the plate from the entrance.', result: 'hitX', format: { kind: 'number', digits: 2 }, unit: 'cm', color: 'secant', highlight: 'plates', unavailable: [{ when: is('hitsPlate', 0), text: 'nowhere: it gets out between the plates' }] },
     { id: 'exitAngle', symbol: 'angle out', name: 'Angle it leaves at (Entrance)', meaning: 'Its direction on leaving the plates, from the original line.', result: 'exitAngle', format: { kind: 'number', digits: 1 }, unit: 'deg', color: 'angle', highlight: 'plates', unavailable: [{ when: is('hitsPlate', 1), text: 'none: it hits a plate and does not get out' }] },
@@ -316,7 +319,7 @@ const lab: LabSpec = {
         id: 'zero-flux',
         prompt: 'In Gauss, make the flux out of the sphere zero while it still holds charges.',
         hint: 'Make the charges inside add up to zero.',
-        condition: { type: 'all', conditions: [is('gaussFlux', 0), { type: 'compare', quantity: 'enclosedCount', op: 'gt', value: 1 }] },
+        condition: { type: 'all', conditions: [is('gaussFlux', 0), { type: 'compare', quantity: 'enclosedCount', op: 'gt', value: 1 }, is('onSphere', 0)] },
       },
       { id: 'inside-shell', prompt: 'Find a point where a charged shell has no field at all.', hint: 'Choose the shell and move the point.', condition: { type: 'all', conditions: [is('source', 2), is('insideShell', 1)] } },
     ],
@@ -411,7 +414,7 @@ const lab: LabSpec = {
       // Examiner (rulings-2-phy12-01 R2-08): A cos θ and the flux can be negative, and the Gaussian sphere's flux changes
       // when it grows past a charge, so these two cards say so instead of "passes through −50 cm²" or "however big it is".
       { id: 'flux', title: 'Flux', body: 'Here A cos θ = {{projectedArea}}, so the flux EA cos θ is {{flux}} N m²/C. Both turn negative when the field goes in through the back of the surface.', when: { type: 'mode', is: 'flux' } },
-      { id: 'gauss', title: 'Gauss’s theorem', body: 'The sphere holds {{qEnclosed}} in all, so the net flux out of it is {{gaussFlux}} N m²/C. Resize it: the flux changes only when a charge crosses the surface.', when: { type: 'mode', is: 'gauss' } },
+      { id: 'gauss', title: 'Gauss’s theorem', body: 'The sphere holds {{qEnclosed}} in all, so the net flux out of it is {{gaussFlux}} N m²/C. Resize it: the flux changes only when a charge crosses the surface.', when: { type: 'all', conditions: [{ type: 'mode', is: 'gauss' }, is('onSphere', 0)] } },
       {
         id: 'sources',
         title: 'Line, sheet',

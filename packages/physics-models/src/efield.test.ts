@@ -142,6 +142,14 @@ describe("flux and Gauss's law", () => {
     expect(derive({ q1: 2, q2: -2, q3: 1, sep: 10, px: -3, py: 0, gaussR: 4 }).qEnclosed).toBe(3);
   });
 
+  // Plan 2C final review I1: on the surface the field is infinite and the flux is not defined, so the model says so.
+  it("flags a charge that sits exactly on the sphere", () => {
+    expect(derive({ q1: 2, q2: -2, q3: 0, sep: 10, gaussR: 10 }).onSphere).toBe(1);
+    expect(derive({ q1: 2, q2: -2, q3: 0, sep: 10, gaussR: 9.5 }).onSphere).toBe(0);
+    expect(derive({ q1: 2, q2: 0, q3: 0, sep: 10, gaussR: 10 }).onSphere).toBe(0);
+    expect(derive({ q1: 2, q2: -2, q3: 1, sep: 10, px: -2, py: 4, gaussR: 5 }).onSphere).toBe(1);
+  });
+
   it("matches the flux of kq/r² over a sphere around a lone charge", () => {
     const r = derive({ q1: 1, q2: 0, q3: 0, gaussR: 10 });
     expect(r.avgField * r.sphereArea).toBeCloseTo(r.gaussFlux, 6);

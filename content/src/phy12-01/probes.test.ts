@@ -587,7 +587,8 @@ function* states(): Generator<{ mode: string; set: Record<string, unknown> }> {
   }
   for (const theta of [0, 30, 90, 150, 180]) for (const fieldE of [0, 50000]) yield { mode: 'dipole', set: { theta, fieldE } };
   for (const tilt of [0, 60, 90, 120, 180]) yield { mode: 'flux', set: { tilt, fieldE: 20000, area: 200 } };
-  for (const gaussR of [1, 4, 12, 40]) for (const [q1, q2] of [[2, -2], [-3, 1], [0, 0]]) yield { mode: 'gauss', set: { q1, q2, q3: 0, sep: 10, gaussR } };
+  for (const gaussR of [1, 4, 10, 12, 40]) for (const [q1, q2] of [[2, -2], [-3, 1], [0, 0]]) yield { mode: 'gauss', set: { q1, q2, q3: 0, sep: 10, gaussR } };
+  yield { mode: 'gauss', set: { q1: 2, q2: -2, q3: 1, sep: 10, px: -2, py: 4, gaussR: 5 } };
   for (const source of ['line', 'sheet', 'shell']) for (const dist of [0.5, 5, 10, 20, 40]) yield { mode: 'sources', set: { source, amount: 2, dist } };
   for (const [fieldE, speed] of [[1000, 30000], [100000, 1000]]) yield { mode: 'plates', set: { fieldE, speed } };
 }
@@ -618,6 +619,26 @@ describe('phy12-01 probes: the lab’s Explain cards', () => {
     expect(flux(8)).toBe(flux(4));
     expect(flux(12)).toBe(0);
     expect(flux(4)).toBeCloseTo(2e-6 / E0, 3);
+  });
+
+  // Plan 2C final review I1: a charge on the surface is neither in nor out; the flux there is not defined.
+  it('a charge on the Gaussian sphere makes q_enc, Φ and Φ/area stand-ins, and the Gauss card stays hidden', () => {
+    for (const set of [{ q1: 2, q2: -2, q3: 0, sep: 10, gaussR: 10 }, { q1: 2, q2: -2, q3: 1, sep: 10, px: -2, py: 4, gaussR: 5 }]) {
+      const r = at(set);
+      for (const id of ['qEnclosed', 'gaussFlux', 'avgField']) expect(standIn(id, r), `${id} at ${JSON.stringify(set)}`).toBeDefined();
+      const card = lab.activities.explain.find((c) => c.id === 'gauss')!;
+      expect(holds(card.when!, r, 'gauss')).toBe(false);
+    }
+  });
+
+  // Plan 2C final review M1 (graded up): a charge that hits a plate never leaves, so it has no shift on leaving.
+  it('the shift on leaving the plates is a stand-in when the charge hits a plate, and a value when it gets through', () => {
+    const hits = at({ fieldE: 100000, speed: 1000 });
+    expect(hits.hitsPlate).toBe(1);
+    expect(standIn('exitDeflection', hits)).toBeDefined();
+    const through = at({ fieldE: 1000, speed: 30000 });
+    expect(through.hitsPlate).toBe(0);
+    expect(standIn('exitDeflection', through)).toBeUndefined();
   });
 
   it('the flux card’s claim holds: A cos θ and Φ both turn negative past 90°', () => {

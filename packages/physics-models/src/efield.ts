@@ -169,6 +169,8 @@ export type EfieldResults = {
   /** Charge inside the Gaussian sphere, µC; how many charges are inside. */
   qEnclosed: number;
   enclosedCount: number;
+  /** 1 when a charge sits exactly on the sphere: the field there is infinite, so q_enc and Φ are not defined (plan 2C). */
+  onSphere: number;
   /** Φ = q_enc / ε₀, N m²/C. */
   gaussFlux: number;
   /** The sphere's area, m², and the average outward field over it, Φ / area, N/C. */
@@ -205,7 +207,7 @@ const OUTPUTS = [
   "fieldX", "fieldY", "field", "fieldAngle", "noField", "tooClose", "isDipole", "pairMoment", "pDirection", "fieldAlongP", "probeR",
   "dipoleCharge", "dipoleLength", "theta", "fieldE", "dipoleP", "torque", "maxTorque", "energy", "forceEach", "dipoleNetForce",
   "area", "tilt", "flux", "projectedArea",
-  "gaussR", "qEnclosed", "enclosedCount", "gaussFlux", "sphereArea", "avgField",
+  "gaussR", "qEnclosed", "enclosedCount", "onSphere", "gaussFlux", "sphereArea", "avgField",
   "source", "amount", "dist", "appField", "insideShell",
   "particle", "speed", "accel", "hitsPlate", "hitX", "exitDeflection", "transit", "exitAngle", "progress", "posX", "posY", "time",
 ] as const satisfies readonly (keyof EfieldResults)[];
@@ -383,11 +385,13 @@ export const efieldModel: SimulationModel<EfieldState, EfieldParams, EfieldResul
 
     // ── Gauss's law: a sphere centred on q₁ ──
     const R = s.gaussR;
-    const inside = [
+    const charges = [
       { q: q1, d: 0 },
       { q: q2, d: sep },
       { q: q3, d: dA },
-    ].filter((c) => c.q !== 0 && c.d < R);
+    ].filter((c) => c.q !== 0);
+    const inside = charges.filter((c) => c.d < R);
+    const onSphere = charges.some((c) => Math.abs(c.d - R) < 1e-9) ? 1 : 0;
     const qEnclosed = inside.reduce((sum, c) => sum + c.q, 0);
     const gaussFlux = (qEnclosed * UC) / EF_EPSILON0;
     const sphereArea = 4 * Math.PI * (R * CM) ** 2;
@@ -450,6 +454,7 @@ export const efieldModel: SimulationModel<EfieldState, EfieldParams, EfieldResul
       gaussR: R,
       qEnclosed: z(qEnclosed),
       enclosedCount: inside.length,
+      onSphere,
       gaussFlux: z(gaussFlux),
       sphereArea,
       avgField: z(gaussFlux / sphereArea),
