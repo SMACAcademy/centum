@@ -322,7 +322,8 @@ describe('chapter modules', () => {
       const mod = (await entry.load()) as unknown as { marker?: string };
       expect(mod.marker).toBe(`${CHAPTER_MARKER_PREFIX}${entry.subject}:${entry.id}`);
     }
-  });
+    // Loading a whole chapter compiles all of its TypeScript, which takes more than 5 s under a full parallel run.
+  }, 30_000);
 });
 
 describe('shell markers', () => {
