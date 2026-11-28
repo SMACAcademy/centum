@@ -24,7 +24,7 @@ export const planeFlux: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const E = rng.pick([200, 500, 1000, 2000, 4000]);
@@ -36,7 +36,9 @@ export const planeFlux: Template<NumericQuestion> = {
     const cos = theta === 0 ? 1 : 0.5;
     const exact = E * A * 1e-4 * cos;
     const angleText = withSurface ? `the field makes ${given}° with the plane of the card` : `the field makes ${given}° with the normal to the card`;
-    const wrongCos = withSurface ? Math.cos(given * DEG) : Math.sin(given * DEG);
+    // Exact values at the angles used, so the slip at 90° is a true 0 and not cos 90° = 6 × 10⁻¹⁷ (examiner, R2-04).
+    const COS: Record<number, number> = { 0: 1, 30: Math.sqrt(3) / 2, 60: 0.5, 90: 0 };
+    const wrongCos = withSurface ? COS[given]! : COS[90 - given]!;
     return numeric({
       prompt: `A flat card of area ${A} cm² is held in a uniform electric field of ${E} N/C, so that ${angleText}. What is the electric flux through the card, in N m²/C?`,
       conventions: [precision(3)],

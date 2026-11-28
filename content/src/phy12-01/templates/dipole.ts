@@ -244,7 +244,7 @@ export const dipoleTorque: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const q = rng.pick([1, 2, 4, 5]);
@@ -276,7 +276,8 @@ export const dipoleTorque: Template<NumericQuestion> = {
       sig: 3,
       unit: 'N m',
       errors: [
-        ...(theta === 90 ? [] : [{ value: p * E * Math.cos(theta * DEG), mistake: 'Used cos θ', why: 'The arm of the couple is 2a sin θ, so τ = pE sin θ.', misconceptionId: 'torque-uses-cos' }]),
+        // The size the cos θ slip gives (the question asks for a size, so a learner drops the sign of cos 150°).
+        ...(theta === 90 ? [] : [{ value: Math.abs(p * E * Math.cos(theta * DEG)), mistake: 'Used cos θ', why: 'The arm of the couple is 2a sin θ, so τ = pE sin θ.', misconceptionId: 'torque-uses-cos' }]),
         { value: exact / 2, mistake: 'Used half the length as the arm', why: 'The two forces are 2a sin θ apart; p = q × 2a.', misconceptionId: 'torque-uses-a' },
         { value: exact * 100, mistake: 'Left the length in centimetres', why: 'p must be in C m for τ in N m.', misconceptionId: 'torque-length-cm' },
       ],
@@ -343,9 +344,13 @@ export const torqueAngle: Template<NumericQuestion> = {
   },
 };
 
+/**
+ * Examiner (rulings-2-phy12-01 R2-03): the two turning options name only the sense of turning. Each used to end
+ * "towards E", so the wrong one claimed to turn p towards E while turning it away.
+ */
 const TORQUE = {
-  into: 'Into the page (⊗): it turns p clockwise, towards E',
-  out: 'Out of the page (⊙): it turns p anticlockwise, towards E',
+  into: 'Into the page (⊗): it turns p clockwise',
+  out: 'Out of the page (⊙): it turns p anticlockwise',
   none: 'There is no torque: the two forces are equal and opposite',
   push: 'There is no torque: the field pushes the dipole along E',
 } as const;
@@ -358,7 +363,7 @@ export const torqueDirection: Template<McqQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const theta = rng.pick([30, 45, 60, 120, 135, 150]);

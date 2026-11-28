@@ -181,6 +181,8 @@ export const concepts: Concept[] = [
       { id: 'angle-from-sin-wrong', text: 'Reads the angle from cos θ (or tan θ) when sin θ = τ/pE.' },
       { id: 'forces-cancel-no-torque', text: 'Thinks two equal and opposite forces cannot turn a body.' },
       { id: 'torque-length-cm', text: 'Leaves the length of the dipole in centimetres in τ = pE sin θ.' },
+      { id: 'arm-full-length', text: 'Takes the whole length 2a as the arm of the couple, instead of the perpendicular distance 2a sin θ.' },
+      { id: 'equilibrium-at-max-torque', text: 'Takes the position of largest torque, θ = 90°, for a position of equilibrium.' },
     ],
   },
   {
@@ -236,6 +238,7 @@ export const concepts: Concept[] = [
       { id: 'finite-wire-same', text: 'Uses the infinite-wire result near the end of a short wire.' },
       { id: 'shell-distance-from-surface', text: 'Measures the distance outside a shell from its surface instead of its centre.' },
       { id: 'sheet-inverted', text: 'Turns σ = 2ε₀E upside down, writing σ = E/2ε₀.' },
+      { id: 'gauss-surface-without-symmetry', text: 'Picks a Gaussian surface before using the symmetry that makes E constant and normal on it.' },
     ],
   },
   {

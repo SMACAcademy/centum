@@ -398,23 +398,31 @@ const lab: LabSpec = {
       {
         id: 'field',
         title: 'The field at P',
-        body: 'A test charge at P would feel {{field}} for each coulomb, pointing at {{fieldAngle}} from the +x direction.',
+        body: 'The field at P is {{field}}, pointing at {{fieldAngle}} from the +x direction: that many newtons on each coulomb of a small test charge placed there.',
         when: { type: 'all', conditions: [{ type: 'mode', is: 'field' }, is('noField', 0), is('tooClose', 0), is('isDipole', 0)] },
       },
       {
         id: 'dipole-field',
         title: 'The field of a dipole',
-        body: 'q₁ and q₂ form a dipole of moment {{pairMoment}} C m. At P its field is {{field}}; compared with p it is {{fieldAlongP}} (+1 along p, −1 against it).',
+        body: 'q₁ and q₂ form a dipole of moment {{pairMoment}} C m. At P its field is {{field}}, and the cosine of the angle between that field and p is {{fieldAlongP}}: +1 means along p (on the axis), −1 against p (on the equatorial line).',
         when: { type: 'all', conditions: [{ type: 'mode', is: 'field' }, is('isDipole', 1), is('noField', 0), is('tooClose', 0)] },
       },
       { id: 'dipole', title: 'The dipole', body: 'p = {{dipoleP}} C m. Each end feels {{forceEach}}, but the net force is {{dipoleNetForce}}: only a torque of {{torque}} N m, out of a largest possible {{maxTorque}} N m.', when: { type: 'mode', is: 'dipole' } },
-      { id: 'flux', title: 'Flux', body: 'The field passes through {{projectedArea}} of the surface face-on, so the flux is {{flux}} N m²/C.', when: { type: 'mode', is: 'flux' } },
-      { id: 'gauss', title: 'Gauss’s theorem', body: 'The sphere holds {{qEnclosed}}, so {{gaussFlux}} N m²/C of flux leaves it, however big it is.', when: { type: 'mode', is: 'gauss' } },
+      // Examiner (rulings-2-phy12-01 R2-08): A cos θ and the flux can be negative, and the Gaussian sphere's flux changes
+      // when it grows past a charge, so these two cards say so instead of "passes through −50 cm²" or "however big it is".
+      { id: 'flux', title: 'Flux', body: 'Here A cos θ = {{projectedArea}}, so the flux EA cos θ is {{flux}} N m²/C. Both turn negative when the field goes in through the back of the surface.', when: { type: 'mode', is: 'flux' } },
+      { id: 'gauss', title: 'Gauss’s theorem', body: 'The sphere holds {{qEnclosed}} in all, so the net flux out of it is {{gaussFlux}} N m²/C. Resize it: the flux changes only when a charge crosses the surface.', when: { type: 'mode', is: 'gauss' } },
       {
         id: 'sources',
-        title: 'Line, sheet, shell',
-        body: 'At this distance the field is {{appField}}. Inside the shell? {{insideShell}}.',
-        when: { type: 'all', conditions: [{ type: 'mode', is: 'sources' }, { type: 'not', condition: { type: 'all', conditions: [is('source', 2), is('dist', 10)] } }] },
+        title: 'Line, sheet',
+        body: 'At this distance the field is {{appField}}.',
+        when: { type: 'all', conditions: [{ type: 'mode', is: 'sources' }, { type: 'not', condition: is('source', 2) }] },
+      },
+      {
+        id: 'shell',
+        title: 'Thin shell',
+        body: 'At this distance from the centre the shell’s field is {{appField}}. Inside the shell? {{insideShell}}.',
+        when: { type: 'all', conditions: [{ type: 'mode', is: 'sources' }, is('source', 2), { type: 'not', condition: is('dist', 10) }] },
       },
       { id: 'plates', title: 'Between the plates (Entrance)', body: 'Accelerating at {{accel}} across the field, it leaves {{exitDeflection}} off its line.', when: { type: 'all', conditions: [{ type: 'mode', is: 'plates' }, is('hitsPlate', 0)] } },
     ],

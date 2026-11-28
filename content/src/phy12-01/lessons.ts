@@ -248,7 +248,7 @@ export const lessons: ChapterPack['lessons'] = [
       },
       {
         type: 'why',
-        md: 'For a **closed** surface the normal at every point is taken **outward**. Field lines leaving the surface give positive flux and lines entering give negative flux. A uniform field through a closed cylinder whose axis lies along E enters one flat end (−EA), leaves the other (+EA) and grazes the curved side (0): the total is zero. There is no charge inside, and that is no accident: Gauss’s theorem, next.',
+        md: 'For a **closed** surface the normal at every point is taken **outward**. Field lines leaving the surface give positive flux and lines entering give negative flux. Hold a closed cube in a uniform field with two of its faces at right angles to E: the field enters one of them (−EA), leaves the opposite one (+EA) and grazes the other four (0 each), so the total is zero. There is no charge inside, and that is no accident: Gauss’s theorem, next.',
       },
       { type: 'lab', labId: LAB, mode: 'flux' },
       check(6, 'flux', {
@@ -370,7 +370,7 @@ export const lessons: ChapterPack['lessons'] = [
           { value: 'd', mistake: 'Gave the dipole a net force as well', why: 'There is a torque but no net force in a uniform field.', misconceptionId: 'uniform-field-net-force' },
         ],
       }),
-      { type: 'exam', md: 'Derive τ = pE sin θ with a labelled diagram, write $\\boldsymbol\\tau = \\mathbf p\\times\\mathbf E$, and state both results: **net force zero** in a uniform field, and the torque tends to **align p with E**. Then say when τ is greatest (θ = 90°) and when it is zero (θ = 0° or 180°).' },
+      { type: 'exam', md: 'Derive τ = pE sin θ with a labelled diagram, write $\\boldsymbol\\tau = \\mathbf p\\times\\mathbf E$, and state both results: **net force zero** in a uniform field, and the torque tends to **align p with E**. Then say when τ is greatest (θ = 90°) and when it is zero (θ = 0° or 180°). For the direction, apply the right-hand rule to p × E in your own figure: with E to the right and p turned anticlockwise from it, τ points into the page and turns p clockwise, back towards E.' },
     ],
   },
   {
