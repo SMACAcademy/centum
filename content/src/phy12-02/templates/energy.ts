@@ -151,7 +151,7 @@ export const separateWork: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const q1 = rng.pick([1, 2, 3, 4, 5, 6]);
@@ -164,7 +164,7 @@ export const separateWork: Template<NumericQuestion> = {
     const W = U2 - U1;
     const { unit, scale } = energyUnit(W);
     return numeric({
-      prompt: `Charges of +${q1} µC and ${signed(q2, 'µC')} are held ${r1} cm apart in air. How much work must an outside agent do to move them ${toInfinity ? 'infinitely far apart' : `slowly until they are ${r2} cm apart`}?`,
+      prompt: `Charges of +${q1} µC and ${signed(q2, 'µC')} are held ${r1} cm apart in air. How much work must an outside agent do to move them slowly until they are ${toInfinity ? 'infinitely far apart' : `${r2} cm apart`}?`,
       conventions: [K_NOTE, ZERO_FAR, SIGN_NOTE, precision(3, unit)],
       hints: ['The work done by the agent is the change in potential energy: W = U_final − U_initial.', 'U = kq₁q₂/r for each separation.'],
       working: [

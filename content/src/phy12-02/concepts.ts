@@ -114,6 +114,7 @@ export const concepts: Concept[] = [
       { id: 'equipotentials-cross', text: 'Thinks two equipotential surfaces can cross.' },
       { id: 'field-from-potential-r2', text: 'Takes E = V/r² for a point charge, from V = kq/r.' },
       { id: 'field-spacing-cm', text: 'Leaves the spacing in centimetres when finding E in V/m.' },
+      { id: 'field-from-sum', text: 'Uses the sum of the two potentials, not their difference, to find the field between equipotentials.' },
     ],
   },
   {
@@ -172,6 +173,7 @@ export const concepts: Concept[] = [
       { id: 'ions-move-in-metal', text: 'Thinks the positive ions of a metal drift in a field.' },
       { id: 'shell-inside-uses-r', text: 'Uses kQ/r with the distance from the centre for a point inside a charged sphere.' },
       { id: 'shell-outside-uses-radius', text: 'Uses the radius, or the distance from the surface, for a point outside a charged sphere.' },
+      { id: 'sphere-potential-inverse-square', text: 'Uses kQ/r², the field’s law, for the potential outside a charged sphere.' },
     ],
   },
   {
@@ -252,6 +254,7 @@ export const concepts: Concept[] = [
       { id: 'energy-dielectric-connected-falls', text: 'Thinks the stored energy falls when a dielectric is slid in with the battery connected.' },
       { id: 'battery-work-equals-stored', text: 'Thinks a battery does work ½QV in charging a capacitor, the same as the energy stored.' },
       { id: 'energy-density-no-half', text: 'Writes the energy density as ε₀E² without the ½, or as ε₀E.' },
+      { id: 'energy-density-mm', text: 'Leaves the gap in millimetres when finding E = V/d for the energy density.' },
       { id: 'energy-dielectric-unchanged', text: 'Thinks the stored energy does not change when a dielectric is slid in.' },
     ],
   },

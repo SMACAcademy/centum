@@ -296,7 +296,7 @@ export const zeroPotential: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const a = rng.pick([1, 2, 3, 4, 5, 6, 7]);
@@ -305,6 +305,9 @@ export const zeroPotential: Template<NumericQuestion> = {
     const unit = rng.pick([1, 2]);
     const [qa, qb] = [a * unit, b * unit];
     const d = rng.pick([6, 8, 10, 12, 14, 15, 16, 18, 20, 24, 30]);
+    // Never the reprint's own pairs (a 3 : 2 ratio 15 cm apart, a 5 : 3 ratio 16 cm apart): the same question with
+    // the charges scaled would have the same answer (rulings-2-phy12-02 R2-07).
+    if ((2 * a === 3 * b && d === 15) || (3 * a === 5 * b && d === 16)) return null;
     const outside = rng.bool(0.35) && qa > qb;
     const exact = outside ? (qb * d) / (qa - qb) : (qa * d) / (qa + qb);
     const fromWrong = outside ? d + exact : d - exact;
@@ -456,7 +459,8 @@ export const dipolePotential: Template<NumericQuestion> = {
     ];
     const t = (theta! * Math.PI) / 180;
     const exactV = V(dipoleCharges, at((r! / 100) * Math.cos(t), (r! / 100) * Math.sin(t)));
-    // The short-dipole formula drops terms of order (a/r)², here at most 10⁻⁴ of the answer.
+    // The short-dipole formula drops terms of order (a/r)², here at most 10⁻⁴ of the answer (a = 1 mm at r = 10 cm,
+    // on the axis): 2 × 10⁻⁴ bounds that with a factor of 2 and stays well inside the 3 s.f. rounding.
     return near(q.exact!, exactV, 2e-4) && q.answer === roundSig(q.exact!, 3);
   },
 };
@@ -470,7 +474,7 @@ export const fieldFromPotential: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     if (rng.bool()) {
@@ -495,7 +499,7 @@ export const fieldFromPotential: Template<NumericQuestion> = {
         errors: [
           { value: (V1 - V2) * (d / 100), mistake: 'Multiplied by the spacing', why: 'E is the potential difference per unit distance: divide.', misconceptionId: 'field-is-v-times-d' },
           { value: (V1 - V2) / d, mistake: 'Left the spacing in centimetres', why: 'V/m needs d in metres.', misconceptionId: 'field-spacing-cm' },
-          { value: (V1 + V2) / (d / 100), mistake: 'Added the two potentials', why: 'Only the difference between the surfaces sets the field.', misconceptionId: 'field-is-v-times-d' },
+          { value: (V1 + V2) / (d / 100), mistake: 'Added the two potentials', why: 'Only the difference between the surfaces sets the field.', misconceptionId: 'field-from-sum' },
         ],
       });
     }
@@ -554,7 +558,7 @@ export const conductorPotential: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const R = rng.pick([5, 6, 9, 10, 12, 15, 18, 20]);
@@ -587,7 +591,7 @@ export const conductorPotential: Template<NumericQuestion> = {
           : [
               { value: VR, mistake: 'Used the radius instead of the distance', why: 'Outside, V = kQ/r with r from the centre.', misconceptionId: 'shell-outside-uses-radius' },
               { value: (K * Q * 1e-9) / (r / 100 - R / 100), mistake: 'Measured from the surface', why: 'The sphere acts as a point charge at its centre.', misconceptionId: 'shell-outside-uses-radius' },
-              { value: (K * Q * 1e-9) / (r / 100) ** 2, mistake: 'Divided by r²', why: 'The field goes as 1/r²; the potential as 1/r.', misconceptionId: 'conductor-field-inside' },
+              { value: (K * Q * 1e-9) / (r / 100) ** 2, mistake: 'Divided by r²', why: 'The field goes as 1/r²; the potential as 1/r.', misconceptionId: 'sphere-potential-inverse-square' },
             ],
     });
   },
@@ -595,9 +599,10 @@ export const conductorPotential: Template<NumericQuestion> = {
     const [R, Q, rRead] = readNumbers(q.prompt);
     const r = q.prompt.includes('at its centre') ? 0 : rRead!;
     const shell = sphereCharges(Q! * 1e-9, R! / 100);
-    // The point is placed off every lattice axis; 4000 points give the potential to about 10⁻⁴ inside and out.
+    // The point is placed off every lattice axis (a unit direction); 4000 points give the potential to within
+    // 1.5 × 10⁻⁶ at R/2, 2R and 3R, and exactly at the centre, so 10⁻⁵ is tight and well inside the 3 s.f. rounding.
     const p: Vec3 = r === 0 ? [0, 0, 0] : [(r / 100) * 0.6, (r / 100) * 0.48, (r / 100) * 0.64];
-    return near(q.exact!, V(shell, p), 1e-3) && q.answer === roundSig(q.exact!, 3);
+    return near(q.exact!, V(shell, p), 1e-5) && q.answer === roundSig(q.exact!, 3);
   },
 };
 
