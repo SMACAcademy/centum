@@ -18,7 +18,7 @@ export const quickSheet: QuickSheet = {
     { id: 'prism-min', name: 'Minimum deviation', tex: 'n = \\dfrac{\\sin\\frac{A + D_m}{2}}{\\sin\\frac{A}{2}}, \\quad D_m = (n - 1)A \\text{ (thin)}', symbols: 'D_m least deviation', validity: 'i = e, r = A/2.', why: 'The symmetric ray.' },
     { id: 'magnifier', name: 'Simple microscope', tex: 'm = 1 + \\dfrac{D}{f} \\text{ (image at } D), \\quad m = \\dfrac{D}{f} \\text{ (at } \\infty)', symbols: 'D = 25 cm', validity: 'Lens close to the eye.', why: 'The object can be held closer than D.' },
     { id: 'microscope', name: 'Compound microscope', tex: 'm = \\dfrac{L}{f_o}\\cdot\\dfrac{D}{f_e}', symbols: 'L tube length between the inner foci', validity: 'Final image at infinity.', why: 'm = m_o m_e.' },
-    { id: 'telescope', name: 'Astronomical telescope', tex: 'm = \\dfrac{f_o}{f_e}, \\quad L = f_o + f_e', symbols: 'f_o long, f_e short', validity: 'Normal adjustment.', why: 'Ratio of the angles at the eye and at the objective.' },
+    { id: 'telescope', name: 'Astronomical telescope', tex: 'm = \\dfrac{f_o}{f_e}, \\quad L = f_o + f_e; \\quad m = \\dfrac{f_o}{f_e}\\left(1 + \\dfrac{f_e}{D}\\right) \\text{ (image at } D)', symbols: 'f_o long, f_e short', validity: 'Normal adjustment; the second form with the final image at the near point.', why: 'Ratio of the angles at the eye and at the objective.' },
     { id: 'systems', name: 'Separated lenses (Entrance)', tex: 'u_2 = v_1 - d, \\quad f = \\dfrac{D^2 - d^2}{4D} \\text{ (displacement)}', symbols: 'd separation or shift', validity: 'Element by element.', why: 'Measure each object from its own lens.' },
   ],
   derivations: [

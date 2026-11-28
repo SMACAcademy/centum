@@ -2,7 +2,7 @@ import type { NumericQuestion } from '@centum/content-schema';
 import { fact } from '@centum/facts';
 import type { Template } from '@centum/generators';
 import { traceSystem, traceThinElement } from '@centum/optics-sim';
-import { CARTESIAN, CHAPTER, ENTRANCE_NO_ADV, INSTRUMENTS, NAMES, agrees, agreesTraced, bisect, n, near, numeric, readNumbers, show } from './kit';
+import { CARTESIAN, CHAPTER, INSTRUMENTS, NAMES, agrees, agreesTraced, bisect, n, near, numeric, readNumbers, show } from './kit';
 
 /**
  * Optical instruments (concepts `microscope` and `telescope`): CBSE, JEE Main and NEET, not JEE Advanced
@@ -226,7 +226,7 @@ export const telescopeImage: Template<NumericQuestion> = {
   difficulty: 'complex',
   learningStage: 'board',
   exams: INSTRUMENTS,
-  version: 1,
+  version: 2,
   marks: 3,
   generate(rng) {
     const fo = rng.pick([80, 120, 150, 160, 200, 240]);
@@ -237,12 +237,13 @@ export const telescopeImage: Template<NumericQuestion> = {
     const alpha = H / (X * 1000);
     const hi = fo * alpha;
     return numeric({
-      prompt: `A telescope has an objective of focal length ${fo} cm and an eyepiece of focal length ${fe} cm. It is pointed at ${thing} ${H} m tall, ${n(X)} km away. Find the height of the image formed by the objective.`,
+      prompt: `A telescope has an objective of focal length ${fo} cm and an eyepiece of focal length ${fe} cm. It is pointed at ${thing} ${H} m tall, ${n(X)} km away. Find the size of the image formed by the objective.`,
+      conventions: ['Give the size of the image as a length, without a sign, to 3 significant figures.'],
       hints: ['The object is so far away that its image forms in the objective’s focal plane.', 'The object and its image subtend the same angle at the objective: h/f_o = H/X, with the angle in radians.'],
       working: [
         { title: 'Angle', text: `$\\alpha = \\dfrac{H}{X} = \\dfrac{${H}\\,\\text{m}}{${n(X * 1000)}\\,\\text{m}} = ${n(alpha, 5)}\\,\\text{rad}$` },
         { title: 'Image height', text: `$h = f_o\\,\\alpha = ${fo}\\,\\text{cm}\\times${n(alpha, 5)}$` },
-        { title: 'Answer', text: `$h = ${show(hi, 3).tex}\\,\\text{cm}$ (inverted)` },
+        { title: 'Answer', text: `$h = ${show(hi, 3).tex}\\,\\text{cm}$ in size (the image is inverted)` },
       ],
       explanation: 'Only the objective forms this first image; the eyepiece then magnifies it as a magnifier would.',
       exact: hi,
@@ -268,10 +269,11 @@ export const telescopeNear: Template<NumericQuestion> = {
   conceptId: 'telescope',
   kind: 'numeric',
   difficulty: 'medium',
-  learningStage: 'entrance',
-  exams: ENTRANCE_NO_ADV,
-  version: 1,
-  marks: 4,
+  // In the reprint's exercises and in CBSE board papers, so a CBSE practice item, not an entrance extra (rulings-2-phy12-09 R2-04).
+  learningStage: 'practice',
+  exams: INSTRUMENTS,
+  version: 2,
+  marks: 2,
   generate(rng) {
     const fo = rng.pick([60, 75, 90, 120, 150, 200]);
     const fe = rng.pick([2.5, 4, 5, 6.25, 10]);

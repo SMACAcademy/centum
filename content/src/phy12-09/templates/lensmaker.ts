@@ -29,9 +29,11 @@ const tracedFocal = (index: number, R1: number, R2: number, outside = 1) =>
   ], Math.min(Math.abs(R1), Math.abs(R2)));
 
 const SIZES = [10, 12, 15, 20, 24, 30, 40, 60];
+/** The reprint's worked example (faces of 10 cm and 15 cm, f = 12 cm, so n = 1.5), which no seed may reproduce. */
+const isBookExample = (index: number, a: number, b: number) => index === 1.5 && a * b === 150 && a + b === 25;
 /** Biconvex lenses (index, face sizes in cm) whose focal length is tidy. */
 const INDEX_CASES = [1.4, 1.5, 1.6, 1.75].flatMap((index) =>
-  SIZES.flatMap((a) => SIZES.flatMap((b) => (tidy(1 / ((index - 1) * (1 / a + 1 / b))) ? [{ index, a, b }] : []))),
+  SIZES.flatMap((a) => SIZES.flatMap((b) => (tidy(1 / ((index - 1) * (1 / a + 1 / b))) && !isBookExample(index, a, b) ? [{ index, a, b }] : []))),
 );
 const describe = (shape: Shape, a: number, b: number) =>
   shape === 'biconvex' || shape === 'biconcave'
@@ -58,7 +60,7 @@ export const lensMakerF: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const shape = rng.pick(['biconvex', 'biconvex', 'biconcave', 'plano-convex', 'plano-concave'] as const);
@@ -84,7 +86,15 @@ export const lensMakerF: Template<NumericQuestion> = {
       unit: 'cm',
       unitChoices: ['cm', 'm'],
       errors: [
-        { value: 1 / ((GLASS - 1) * (1 / R1 + (Number.isFinite(R2) ? 1 / R2 : 0))), mistake: 'Gave R₂ the wrong sign', why: 'The second face of a biconvex lens has its centre of curvature against the light: R₂ < 0.', misconceptionId: 'lm-r2-sign' },
+        {
+          value: 1 / ((GLASS - 1) * (1 / R1 + (Number.isFinite(R2) ? 1 / R2 : 0))),
+          mistake: 'Gave R₂ the wrong sign',
+          why:
+            shape === 'biconcave'
+              ? 'The second face of a biconcave lens has its centre of curvature along the light, beyond the lens: R₂ > 0.'
+              : 'The second face of a biconvex lens has its centre of curvature against the light, on the side the light comes from: R₂ < 0.',
+          misconceptionId: 'lm-r2-sign',
+        },
         { value: 1 / (GLASS * K), mistake: 'Used n instead of n − 1', why: 'The bending depends on how much the glass differs from air: (n − 1).', misconceptionId: 'lm-no-minus-one' },
         { value: (GLASS - 1) * K, mistake: 'Gave 1/f as f', why: 'The formula gives 1/f; take the reciprocal.', misconceptionId: 'lm-reciprocal' },
       ],
@@ -105,7 +115,7 @@ export const lensMakerN: Template<NumericQuestion> = {
   difficulty: 'complex',
   learningStage: 'board',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 3,
   generate(rng) {
     const { index, a, b } = rng.pick(rng.bool(0.5) ? INDEX_CASES.filter((c) => c.a === c.b) : INDEX_CASES.filter((c) => c.a !== c.b));
@@ -152,12 +162,13 @@ export const lensInLiquid: Template<NumericQuestion> = {
   difficulty: 'complex',
   learningStage: 'entrance',
   exams: ENTRANCE,
-  version: 1,
+  version: 2,
   marks: 4,
   generate(rng) {
     const g = rng.pick(GLASSES);
     const w = OPTICAL_MEDIA.water;
-    const fa = rng.pick([10, 12, 15, 18, 20, 25, 30]);
+    // A 20 cm lens of n = 1.5 put in water is the reprint's worked example; no seed gives it.
+    const fa = rng.pick(g === OPTICAL_MEDIA.glass ? [10, 12, 15, 18, 25, 30] : [10, 12, 15, 18, 20, 25, 30]);
     const fl = (fa * (g.n - 1)) / (g.n / w.n - 1);
     return numeric({
       prompt: `A thin convex lens of ${g.name.toLowerCase()} (refractive index ${g.n}) has a focal length of ${fa} cm in air. Find its focal length when it is immersed in water of refractive index ${w.n}.`,
@@ -197,13 +208,14 @@ export const lensPower: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const convex = rng.bool();
     const lens = convex ? 'convex' : 'concave';
     if (rng.bool()) {
-      const F = rng.pick([10, 12.5, 20, 25, 40, 50, 80, 125, 200]);
+      // Not 50 cm: f = 0.5 m is the reprint's worked example.
+      const F = rng.pick([10, 12.5, 20, 25, 40, 80, 125, 200]);
       const f = convex ? F : -F;
       const P = 100 / f;
       return numeric({
@@ -264,11 +276,12 @@ const tracedPairFocal = (fs: number[], gap = 0) =>
   ).v;
 
 const CONTACT = [10, 12, 15, 20, 24, 25, 30, 40, 50, 60];
-/** Pairs whose asked-for answer (P in dioptres or f in cm) is tidy. */
+/** Pairs whose asked-for answer (P in dioptres or f in cm) is tidy; never the reprint's exercise (30 cm with a 20 cm concave lens). */
 const PAIR_CASES = CONTACT.flatMap((F1) =>
   CONTACT.filter((x) => x !== F1).flatMap((F2) =>
     (['concave', 'convex'] as const).flatMap((second) =>
       [true, false].flatMap((askPower) => {
+        if (F1 === 30 && F2 === 20 && second === 'concave') return [];
         const f2 = second === 'concave' ? -F2 : F2;
         const P = 100 / F1 + 100 / f2;
         const f = 1 / (1 / F1 + 1 / f2);
@@ -298,7 +311,7 @@ export const contactPair: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const second = rng.bool(0.7) ? 'concave' : 'convex';

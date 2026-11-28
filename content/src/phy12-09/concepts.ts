@@ -32,7 +32,7 @@ export const concepts: Concept[] = [
       { id: 'f-double', text: 'Takes the focal length as twice the radius of curvature.' },
       { id: 'f-sign-ignored', text: 'Gives a concave mirror a positive focal length (or a convex one a negative focal length) in the Cartesian convention.' },
       { id: 'convex-mirror-real', text: 'A convex mirror can form a real image of a real object.' },
-      { id: 'half-mirror-half-image', text: 'Covering half of a mirror cuts off half of the image.' },
+      { id: 'half-mirror-half-image', text: 'Covering part of a mirror cuts off the matching part of the image.' },
       { id: 'normal-not-radius', text: 'The normal at a point of a curved mirror is not along the radius through that point.' },
       { id: 'sign-by-side', text: 'Signs distances by whether they are left or right of the mirror, not by the direction of the incident light.' },
     ],
@@ -235,6 +235,7 @@ export const concepts: Concept[] = [
       { id: 'gap-not-subtracted', text: 'Uses the first image distance as the second object distance without measuring it from the second lens.' },
       { id: 'virtual-object-sign', text: 'Gives a virtual object, where the light is converging, a negative object distance.' },
       { id: 'displacement-formula', text: 'In the displacement method, uses (D − d)/4 or (D² + d²)/4D for f.' },
+      { id: 'second-lens-ignored', text: 'Takes the image the first lens would form as the final image, though a second lens meets the light before it gets there.' },
     ],
   },
 ];

@@ -95,11 +95,11 @@ colours of the sky or on the rainbow; dispersion appears only as a one-line defi
 | f from u and v (bench method); lens maker's f and n; lens in water | numeric | foundation / practice / board / entrance |
 | Power; lenses in contact (power, f and image) | numeric | foundation / practice / board |
 | Prism deviation, r₂, thin prism, index from D_m | numeric | foundation / practice |
-| Magnifier, compound microscope (power and object position), telescope (power, length, image size) | numeric | foundation / practice / board |
+| Magnifier, compound microscope (power and object position), telescope (power, length, image size, power with the final image at the near point) | numeric | foundation / practice / board |
 | Assertion–reason on images, slabs, optical density, TIR, lenses in liquids, prisms, instruments | ar | board |
 | Derivations in order (mirror equation, lens maker, prism) | order | board |
 | 2-, 3- and 5-mark long answers with marks per point | long | board |
-| Entrance: separated lenses, displacement method, telescope at the near point, cut lens | numeric / mcq | entrance |
+| Entrance: separated lenses, displacement method, cut lens | numeric / mcq | entrance |
 
 ## Labs
 

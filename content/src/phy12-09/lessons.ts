@@ -35,17 +35,17 @@ export const lessons: ChapterPack['lessons'] = [
       },
       { type: 'lab', labId: LAB, mode: 'mirrors' },
       check(1, 'mirrors', {
-        prompt: 'The lower half of a concave mirror is covered with black paper. What happens to the image of a candle in front of it?',
+        prompt: 'A round sticker is stuck over the middle of a large concave mirror, leaving a ring of mirror round it. What happens to the real image of a distant street lamp formed by the mirror?',
         options: [
           { id: 'a', text: 'The whole image still forms, but it is dimmer' },
-          { id: 'b', text: 'Only the upper half of the image forms' },
-          { id: 'c', text: 'Only the lower half of the image forms' },
+          { id: 'b', text: 'The image forms with a dark hole in its middle' },
+          { id: 'c', text: 'Only the edges of the image form' },
           { id: 'd', text: 'No image forms at all' },
         ],
         answer: 'a',
         conventions: [],
-        hints: ['Every point of the uncovered half still receives rays from every point of the candle.'],
-        working: [{ title: 'Rays', text: 'Each point of the candle sends rays to the whole uncovered half, and they still meet at its image point. Fewer rays arrive, so the image is fainter.' }],
+        hints: ['Every point of the uncovered ring still receives rays from every point of the lamp.'],
+        working: [{ title: 'Rays', text: 'Each point of the lamp sends rays to the whole uncovered ring, and they still meet at its image point. Fewer rays arrive, so the image is fainter.' }],
         explanation: 'Covering part of a mirror reduces the light, not the picture.',
         errors: [{ value: 'b', mistake: 'Thought each part of the mirror makes one part of the image', why: 'Every part of the mirror forms the whole image.', misconceptionId: 'half-mirror-half-image', key: true }],
       }),
@@ -139,8 +139,9 @@ export const lessons: ChapterPack['lessons'] = [
         head: ['Medium', 'n', 'C'],
         rows: [
           ['Water', '1.33', 'about 49°'],
+          ['Glass (typical)', '1.5', 'about 42°'],
           ['Crown glass', '1.52', 'about 41°'],
-          ['Dense flint glass', '1.62', 'about 37°'],
+          ['Dense flint glass', '1.62', 'about 38°'],
           ['Diamond', '2.42', 'about 24°'],
         ],
       },
@@ -347,7 +348,7 @@ export const lessons: ChapterPack['lessons'] = [
         type: 'why',
         md: 'A magnifier gives the image the same angle as the object has at the lens; it helps because it lets you hold the object far closer than 25 cm and still see it sharply. Very short focal lengths are hard to make without aberrations, so a single lens stops at about 9×: the compound microscope multiplies two magnifications.',
       },
-      { type: 'exam', md: 'The ray diagram of a compound microscope (2 marks) shows the object just beyond $F_o$, the real inverted first image inside $F_e$ and the final image. Write $m = m_o m_e$ and state where the final image is (near point or infinity).' },
+      { type: 'exam', md: 'The ray diagram of a compound microscope (2 marks) shows the object just beyond $F_o$, the real inverted first image at $F_e$ (normal adjustment) or just inside it (final image at the near point), and the final image. Write $m = m_o m_e$ and state where the final image is (near point or infinity).' },
     ],
   },
   {
@@ -355,7 +356,7 @@ export const lessons: ChapterPack['lessons'] = [
     blocks: [
       {
         type: 'text',
-        md: 'An **astronomical (refracting) telescope** has an objective of long focal length and large aperture and an eyepiece of short focal length. The objective forms a real image of a distant object at its focus; the eyepiece magnifies it. In **normal adjustment** (final image at infinity): $$m = \\dfrac{\\beta}{\\alpha} = \\dfrac{f_o}{f_e}, \\qquad L = f_o + f_e$$ The final image is inverted.',
+        md: 'An **astronomical (refracting) telescope** has an objective of long focal length and large aperture and an eyepiece of short focal length. The objective forms a real image of a distant object at its focus; the eyepiece magnifies it. In **normal adjustment** (final image at infinity): $$m = \\dfrac{\\beta}{\\alpha} = \\dfrac{f_o}{f_e}, \\qquad L = f_o + f_e$$ The final image is inverted.\n\nIf the eyepiece is moved in a little so that the final image is at the near point $D$, the eyepiece works as a magnifier with its image at $D$, and $$m = \\dfrac{f_o}{f_e}\\left(1 + \\dfrac{f_e}{D}\\right)$$ slightly more, at the cost of a strained eye.',
       },
       {
         type: 'table',
