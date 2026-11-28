@@ -360,7 +360,7 @@ export const lessons: ChapterPack['lessons'] = [
     blocks: [
       {
         type: 'text',
-        md: 'In a ferromagnet the atomic moments interact so strongly that they line up with each other on their own, over regions called **domains**, each about a millimetre across and holding about 10¹¹ atoms. Each domain is magnetised, but in an unmagnetised sample the domains point every which way and their moments cancel.',
+        md: 'In a ferromagnet the atomic moments interact so strongly that they line up with each other on their own, over regions called **domains**, typically about a millimetre across or smaller. Each domain is magnetised, but in an unmagnetised sample the domains point every which way and their moments cancel.',
       },
       {
         type: 'steps',
