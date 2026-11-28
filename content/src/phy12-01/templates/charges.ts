@@ -70,7 +70,7 @@ export const coulombScale: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const F0 = rng.pick([2, 3, 4, 6, 8, 12, 18, 36]);
@@ -79,8 +79,10 @@ export const coulombScale: Template<NumericQuestion> = {
     const c = rng.pick([0.5, 2, 3]);
     if (a === 1 && b === 1) return null;
     const exact = (F0 * a * b) / (c * c);
+    // Examiner (rulings-2-phy12-01 R2-05): a factor of 1 reads "is left as it was", never "is made 1 times as large".
+    const first = a === 1 ? 'The first charge is left as it was' : `The first charge is made ${a} times as large`;
     return numeric({
-      prompt: `Two point charges in air exert a force of ${F0} N on each other. The first charge is made ${a} times as large, ${b === 1 ? 'the second is left as it was' : `the second ${b} times as large`}, and the distance between them is changed to ${n(c)} times what it was. What is the new force between them?`,
+      prompt: `Two point charges in air exert a force of ${F0} N on each other. ${first}, ${b === 1 ? 'the second is left as it was' : `the second ${b} times as large`}, and the distance between them is changed to ${n(c)} times what it was. What is the new force between them?`,
       conventions: [VACUUM, precision(3)],
       hints: ['F is proportional to q₁q₂ and to 1/r².'],
       working: [
@@ -94,13 +96,14 @@ export const coulombScale: Template<NumericQuestion> = {
       unit: 'N',
       errors: [
         { value: (F0 * a * b) / c, mistake: 'Divided by the distance factor, not its square', why: 'Coulomb’s law goes as 1/r².', misconceptionId: 'distance-scales-linearly' },
-        { value: (F0 * a) / (c * c), mistake: 'Changed the force for the first charge only', why: 'Both charges were changed, so both factors multiply the force.', misconceptionId: 'only-one-charge-scaled' },
+        ...(a === 1 || b === 1 ? [] : [{ value: (F0 * a) / (c * c), mistake: 'Changed the force for the first charge only', why: 'Both charges were changed, so both factors multiply the force.', misconceptionId: 'only-one-charge-scaled' }]),
         { value: F0 * a * b, mistake: 'Left out the change in distance', why: 'The new distance divides the force by the square of its factor.', misconceptionId: 'change-ignored' },
       ],
     });
   },
   verify: (q) => {
-    const [F0, a] = readNumbers(q.prompt);
+    const [F0] = readNumbers(q.prompt);
+    const a = Number(/first charge is made (\d+) times/.exec(q.prompt)?.[1] ?? 1);
     const b = Number(/the second (\d+) times/.exec(q.prompt)?.[1] ?? 1);
     const c = Number(/changed to ([\d.]+) times/.exec(q.prompt)?.[1]);
     const before = sizeOf(force([{ q: UC, at: [0, 0, 0] }, { q: UC, at: [0.1, 0, 0] }], 1));
