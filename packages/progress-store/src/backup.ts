@@ -35,6 +35,16 @@ const NOT_CENTUM = 'This file is not a Centum backup. Choose a file named centum
 const NEWER = 'This backup was made by a newer version of Centum. Reload the page to update, then try again.';
 const DAMAGED = 'This backup is damaged or was edited, so it cannot be restored safely. Try another backup file.';
 const EMPTY = 'This backup holds no profiles, so there is nothing to restore.';
+const CUT_SHORT =
+  'This backup file is damaged: it ends part-way, perhaps because the download or copy did not finish. Try another backup file, or back up again on the device it came from.';
+
+/**
+ * Text that is not complete JSON but opens like a file Centum wrote (1A review M1). exportBackup always puts the app
+ * marker first, so a backup cut short anywhere after its first line still starts this way; foreign JSON does not.
+ */
+function looksLikeCentum(text: string): boolean {
+  return /^\s*\{\s*"app"\s*:\s*"centum"/.test(text);
+}
 
 const learnerSchema = z.object({
   id: z.string().min(1),
@@ -143,7 +153,7 @@ export async function validateBackup(json: unknown): Promise<BackupValidation> {
     try {
       raw = JSON.parse(raw);
     } catch {
-      return { ok: false, reason: NOT_CENTUM };
+      return { ok: false, reason: looksLikeCentum(raw) ? CUT_SHORT : NOT_CENTUM };
     }
   }
   if (raw === null || typeof raw !== 'object' || (raw as { app?: unknown }).app !== APP) return { ok: false, reason: NOT_CENTUM };

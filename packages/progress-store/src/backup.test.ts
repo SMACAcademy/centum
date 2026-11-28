@@ -70,6 +70,17 @@ describe('validateBackup rejects wrong files', () => {
     await expectRejected('%PDF-1.7', /not a Centum backup/);
   });
 
+  it('a real Centum backup cut short (download or copy stopped) is damaged, not foreign (1A review M1)', async () => {
+    const { store } = await storeWith('Asha', 3);
+    const text = JSON.stringify(await exportBackup(store), null, 1);
+    for (const cut of [0.2, 0.5, 0.9]) await expectRejected(text.slice(0, Math.floor(text.length * cut)), /^This backup file is damaged/);
+  });
+
+  it('truncated JSON from another app is still not a Centum backup', async () => {
+    await expectRejected('{"app": "foundation-ladder", "schemaVersion": 1, "learn', /not a Centum backup/);
+    await expectRejected('{"name": "centum notes", "items": [', /not a Centum backup/);
+  });
+
   it('a newer schema version', async () => {
     const { store } = await storeWith();
     const file = await exportBackup(store);
