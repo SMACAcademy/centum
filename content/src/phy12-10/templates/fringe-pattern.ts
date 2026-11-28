@@ -38,15 +38,19 @@ export const fringeChange: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const beta = rng.pick([1.2, 1.5, 1.8, 2.4, 3]);
     const groups = rng.shuffle([D_CHANGES, SCREEN_CHANGES, LIGHT_CHANGES]).slice(0, rng.pick([2, 3]));
     const changes = groups.map((g) => rng.pick(g));
     const factor = changes.reduce((f, c) => f * c.factor, 1);
+    // Changes that cancel leave β as given: a learner who ignored every change would score, so such seeds are rejected.
+    if (Math.abs(factor - 1) < 1e-9) return null;
     const after = beta * factor;
     if (Math.abs(Number(after.toPrecision(3)) - after) > 1e-9 * after) return null;
+    const texts = changes.map((c) => c.text);
+    const listed = texts.length === 3 ? `${texts[0]}, ${texts[1]} and ${texts[2]}` : texts.join(' and ');
     const dChange = changes.find((c) => c.part === 'd');
     const screen = changes.find((c) => c.part === 'D');
     const light = changes.find((c) => c.part === 'lambda');
@@ -55,7 +59,7 @@ export const fringeChange: Template<NumericQuestion> = {
     if (screen) errors.push({ value: after / screen.factor, mistake: 'Left out the change of screen distance', why: 'β = λD/d grows in proportion to D.', misconceptionId: 'fringe-ignores-D' });
     if (light) errors.push({ value: (after / light.factor) * (1 / light.factor), mistake: 'Took β as inversely proportional to λ', why: 'Longer waves give wider fringes: β is proportional to λ.', misconceptionId: 'fringe-lambda-inverted' });
     return numeric({
-      prompt: `In a double-slit experiment the fringes are ${n(beta)} mm wide. ${capital(changes.map((c) => c.text).join(', and '))}. Find the new fringe width.`,
+      prompt: `In a double-slit experiment the fringes are ${n(beta)} mm wide. ${capital(listed)}. Find the new fringe width.`,
       hints: ['Write β = λD/d and see how each change scales it.', 'Multiply the old width by every factor in turn.'],
       working: [
         { title: 'Formula', text: '$\\beta = \\dfrac{\\lambda D}{d}$, so $\\beta\\prime = \\beta\\cdot\\dfrac{\\lambda\\prime}{\\lambda}\\cdot\\dfrac{D\\prime}{D}\\cdot\\dfrac{d}{d\\prime}$' },
