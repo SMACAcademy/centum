@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { LAB_MODELS } from './registry';
 
 describe('LAB_MODELS', () => {
-  it('registers the circuit lab and the two optics labs (plan 2A Task 1)', () => {
-    expect(Object.keys(LAB_MODELS).sort()).toEqual(['dccircuit', 'rayoptics', 'waveoptics']);
+  it('registers the circuit lab, the two optics labs (plan 2A Task 1) and the four magnetism, induction and AC labs (plan 2B Task 2)', () => {
+    expect(Object.keys(LAB_MODELS).sort()).toEqual(['accircuit', 'dccircuit', 'induction', 'lorentz', 'magmatter', 'rayoptics', 'waveoptics']);
   });
 
   it.each(Object.keys(LAB_MODELS))('%s loads a model and a renderer of that id', async (id) => {

@@ -15,3 +15,7 @@ export {
   WAVE_OPTICS_SCREEN_HALF,
   type WaveOpticsLayout,
 } from './waveoptics/renderer';
+export { lorentzRenderer, computeLorentzLayout, lorentzSig, type LorentzLayout } from './lorentz/renderer';
+export { magMatterRenderer, computeMagMatterLayout, magMatterSig, type MagMatterLayout } from './magmatter/renderer';
+export { inductionRenderer, computeInductionLayout, type InductionLayout } from './induction/renderer';
+export { acCircuitRenderer, computeAcLayout, acNice, acSci, acWavelength, AC_LAMBDA_RANGE, type AcLayout } from './accircuit/renderer';
