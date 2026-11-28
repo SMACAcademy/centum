@@ -199,6 +199,28 @@
     color: var(--ink);
     font-size: 14px;
   }
+  /* A waiting update (plan 1D Task 4): stays until the learner picks Reload or Later. */
+  .update-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 8px 16px;
+    background: var(--surface-2);
+    border-bottom: 2px solid var(--primary);
+    color: var(--ink);
+  }
+  .update-strip p {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-weight: 600;
+  }
+  .offline-page {
+    max-width: 36rem;
+    margin: 0 auto;
+    padding: 48px 20px;
+  }
   .content {
     flex: 1;
     padding: 20px 16px 96px;

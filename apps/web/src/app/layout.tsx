@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { StoreProvider } from '@/state/StoreProvider';
 import { TestHooks } from '@/test/TestHooks';
+import { UpdateStrip } from '@/ui/pwa/UpdateStrip';
 import { themeScript } from '@/ui/theme/themeScript';
 import './globals.css';
 
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <StoreProvider>
+          <UpdateStrip />
           {children}
           <TestHooks />
         </StoreProvider>
