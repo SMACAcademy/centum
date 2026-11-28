@@ -456,7 +456,8 @@ export const dipolePotential: Template<NumericQuestion> = {
     ];
     const t = (theta! * Math.PI) / 180;
     const exactV = V(dipoleCharges, at((r! / 100) * Math.cos(t), (r! / 100) * Math.sin(t)));
-    // The short-dipole formula drops terms of order (a/r)², here at most 10⁻⁴ of the answer.
+    // The short-dipole formula drops terms of order (a/r)², here at most 10⁻⁴ of the answer (a = 1 mm at r = 10 cm,
+    // on the axis): 2 × 10⁻⁴ bounds that with a factor of 2 and stays well inside the 3 s.f. rounding.
     return near(q.exact!, exactV, 2e-4) && q.answer === roundSig(q.exact!, 3);
   },
 };
@@ -595,9 +596,10 @@ export const conductorPotential: Template<NumericQuestion> = {
     const [R, Q, rRead] = readNumbers(q.prompt);
     const r = q.prompt.includes('at its centre') ? 0 : rRead!;
     const shell = sphereCharges(Q! * 1e-9, R! / 100);
-    // The point is placed off every lattice axis; 4000 points give the potential to about 10⁻⁴ inside and out.
+    // The point is placed off every lattice axis (a unit direction); 4000 points give the potential to within
+    // 1.5 × 10⁻⁶ at R/2, 2R and 3R, and exactly at the centre, so 10⁻⁵ is tight and well inside the 3 s.f. rounding.
     const p: Vec3 = r === 0 ? [0, 0, 0] : [(r / 100) * 0.6, (r / 100) * 0.48, (r / 100) * 0.64];
-    return near(q.exact!, V(shell, p), 1e-3) && q.answer === roundSig(q.exact!, 3);
+    return near(q.exact!, V(shell, p), 1e-5) && q.answer === roundSig(q.exact!, 3);
   },
 };
 
