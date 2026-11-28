@@ -1,4 +1,5 @@
 import { CHAPTERS } from '@centum/content';
+import { STAGED } from '@centum/content/staged';
 import type { LabSpec, Quantity, Results } from '@centum/lab';
 import { UNITS } from '@centum/units';
 import { describe, expect, it } from 'vitest';
@@ -7,14 +8,18 @@ import { LAB_MODELS } from './registry';
 
 /**
  * Plan 2B final review (I2, M4): every Explain card of every lab, filled with its model's real results for each option
- * of each choice control, shows no unit twice and leaves no placeholder unfilled.
+ * of each choice control, shows no unit twice and leaves no placeholder unfilled. Staged chapters are checked too (plan 2C),
+ * so a lab is clean before its examiner sees it.
  */
+const REAL = [...CHAPTERS, ...STAGED.filter((s) => !CHAPTERS.some((c) => c.id === s.id))];
 describe('Explain text in every lab', () => {
   it('never doubles a unit and never leaves a {{placeholder}}', async () => {
     const problems: string[] = [];
-    for (const chapter of CHAPTERS) {
+    const checked: string[] = [];
+    for (const chapter of REAL) {
       const { pack } = await chapter.load();
       for (const lab of (pack.labs ?? []) as LabSpec[]) {
+        checked.push(lab.id);
         const { model } = await LAB_MODELS[lab.simulation.model]!();
         const quantities = new Map<string, Quantity>(lab.quantities.map((q) => [q.id, q]));
         const base = { ...model.defaultParams, ...lab.simulation.params } as Record<string, unknown>;
@@ -39,6 +44,7 @@ describe('Explain text in every lab', () => {
         }
       }
     }
+    expect(checked).toEqual(expect.arrayContaining(STAGED.map((c) => expect.stringMatching(new RegExp(String.raw`^${c.id}\.lab\.`)))));
     expect([...new Set(problems)]).toEqual([]);
   }, 60_000);
 });

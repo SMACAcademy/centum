@@ -81,6 +81,22 @@ describe('real chapters (registered and staged)', () => {
   it.each(REAL.map((c) => [c.id, c] as const))('%s lists every CBSE content line', async (_id, entry) => {
     expect(coverageGaps((await entry.load()).pack)).toEqual([]);
   });
+
+  // Plan 2C: chapters authored in parallel guessed each other's concept ids, and nothing checked the guesses.
+  it('every buildsOn link names a real concept, in its own chapter or another real one', async () => {
+    const concepts = new Map<string, Set<string>>();
+    for (const entry of REAL) concepts.set(entry.id, new Set((await entry.load()).pack.concepts.map((c) => c.id)));
+    const bad: string[] = [];
+    for (const entry of REAL) {
+      for (const concept of (await entry.load()).pack.concepts) {
+        for (const link of concept.buildsOn ?? []) {
+          const [chapter, id] = link.includes(':') ? link.split(':') : [entry.id, link];
+          if (!concepts.get(chapter!)?.has(id!)) bad.push(`${entry.id}:${concept.id} → ${link}`);
+        }
+      }
+    }
+    expect(bad).toEqual([]);
+  });
 });
 
 describe('phy12-03 generators (plan 1C Task 10)', () => {
