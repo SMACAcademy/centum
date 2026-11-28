@@ -7,7 +7,11 @@ import { BANDS, C, CBSE, CHAPTER, agrees, answerText, bandIndex, bandMistakes, c
  * checked by an independent cross product; amplitudes from the printed numbers.
  */
 
-const CONTEXTS = ['a radio signal arriving at a receiver', 'a beam of light from a lamp', 'a microwave beam in a laboratory', 'sunlight reaching a solar panel'];
+/**
+ * Settings whose fields can believably be 1.5–300 V m⁻¹ (house rules §16; rulings-2-phy12-08 R2-06). A received radio
+ * signal (µV m⁻¹ to mV m⁻¹) and sunlight (about 10³ V m⁻¹) cannot, so they are not used.
+ */
+const CONTEXTS = ['the beam of a radar transmitter', 'a beam of light from a lamp', 'a microwave beam in a laboratory', 'a laser beam in a laboratory'];
 
 export const bFromE: Template<NumericQuestion> = {
   id: `${CHAPTER}.b-from-e`,
@@ -17,7 +21,7 @@ export const bFromE: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const E0 = rng.pick([1.5, 3, 4.5, 9, 12, 15, 18, 24, 30, 45, 60, 90, 150, 300]);
@@ -57,7 +61,7 @@ export const eFromB: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const BnT = rng.pick([20, 40, 50, 80, 100, 150, 200, 250, 300, 600]);
