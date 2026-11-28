@@ -62,13 +62,23 @@ describe("the phase view", () => {
 });
 
 describe("the resonance view", () => {
-  it("marks f₀ and reports Q with the words, and hides the axis numbers without them", () => {
+  it("marks f₀ with the words, leaves the Entrance-only Q out, and hides the axis numbers without them", () => {
     const r = results({ circuit: "LCR" }, { resistance: 10, freq: 159 });
-    const t = text(r, [...LCR, "quality"]);
+    const t = text(r, LCR);
     expect(t).toContain("f₀ 159 Hz");
-    expect(t).toContain("f 159 Hz · I 23.0 A · Q 10.0 · at resonance");
+    expect(t).toContain("f 159 Hz · I 23.0 A · at resonance");
+    expect(t).not.toMatch(/Q \d/);
     const hidden = render(r, ["circuit", "phasors", "resonance"]).texts();
     expect(hidden.join(" ")).not.toMatch(/159|23|f₀/);
+  });
+
+  it("does not call a circuit in step when it is within 1 Hz of f₀ but far out of phase", () => {
+    // 1000 mH, 10 µF, 1 Ω: f₀ ≈ 50.3 Hz, so 50 Hz counts as resonant, yet X_L − X_C ≈ −4.2 Ω against R = 1 Ω.
+    const r = results({ circuit: "LCR" }, { resistance: 1, inductance: 1000, capacitance: 10, freq: 50 });
+    expect(r.atResonance).toBe(1);
+    const t = text(r, LCR);
+    expect(t).toMatch(/leads 76\.\d°/);
+    expect(t).not.toContain("at resonance");
   });
 
   it("asks for the LCR circuit when another is chosen", () => {

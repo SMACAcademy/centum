@@ -22,5 +22,5 @@ export const syllabus: SyllabusLine[] = [
   { line: 'AC generator', exams: [...CBSE], covers: ['generator', 'sb-generator-emf', L(2), L(3)] },
   { line: 'transformer', exams: [...CBSE], covers: ['transformer', 'sb-transformer', LAB, L(1), L(2), L(3)] },
   { line: 'Sharpness of resonance: quality factor and bandwidth (Entrance; the 2026-27 text has Q only in its summary table)', exams: ['jee-main', 'jee-adv', 'neet'], covers: ['sharpness', L(10)] },
-  { line: 'LC oscillations (JEE Advanced; not in the 2026-27 text)', exams: ['jee-adv'], covers: ['lc-oscillations', L(10)] },
+  { line: 'LC oscillations (JEE Advanced; no section in the 2026-27 text, which keeps one exercise on their angular frequency)', exams: ['jee-adv'], covers: ['lc-oscillations', L(10)] },
 ];

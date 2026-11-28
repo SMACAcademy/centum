@@ -133,6 +133,7 @@ export const concepts: Concept[] = [
       { id: 'vl-at-most-supply', text: 'Thinks the voltage across L or C can never exceed the supply voltage.' },
       { id: 'above-resonance-capacitive', text: 'Thinks a series LCR circuit driven above its resonant frequency is capacitive.' },
       { id: 'tuning-no-square', text: 'Finds C (or L) for resonance from ω instead of ω².' },
+      { id: 'tuning-microfarad', text: 'Leaves a capacitance in microfarad when finding the inductance for resonance.' },
       { id: 'below-resonance-inductive', text: 'Thinks a series LCR circuit driven below its resonant frequency is inductive.' },
       { id: 'any-lc-resonant', text: 'Thinks a circuit with both L and C is at resonance whatever the frequency.' },
       { id: 'resonance-phase-shift', text: 'Thinks the current is out of phase with the source voltage at resonance.' },

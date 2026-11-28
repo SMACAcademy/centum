@@ -52,7 +52,7 @@ export const lessons: ChapterPack['lessons'] = [
         options: [
           { id: 'a', text: 'Its frequency is 50 Hz and its peak voltage is 300 V' },
           { id: 'b', text: 'Its frequency is 100 Hz and its peak voltage is 300 V' },
-          { id: 'c', text: 'Its frequency is 314 Hz and its rms voltage is 300 V' },
+          { id: 'c', text: 'Its frequency is 314 Hz and its peak voltage is 300 V' },
           { id: 'd', text: 'Its frequency is 50 Hz and its rms voltage is 300 V' },
         ],
         answer: 'a',
@@ -90,7 +90,7 @@ export const lessons: ChapterPack['lessons'] = [
       {
         type: 'example',
         title: 'The mains peak',
-        md: 'A wall socket is rated 230 V. That is an rms value, so the voltage peaks at $$v_m = \\sqrt{2}\\times230 \\approx 1.414\\times230 \\approx 325\\ \\text{V}$$ in each half cycle. An appliance’s insulation must stand this peak, not just 230 V.',
+        md: 'A wall socket is rated 230 V. That is an rms value, so the voltage peaks at $$v_m = \\sqrt{2}\\times230 \\approx 1.414\\times230 \\approx 325\\ \\text{V}$$ in each half cycle. An appliance’s insulation must stand this peak, not just 230 V. (The textbook quotes household mains as 240 V, which peaks at about 340 V; whichever value a question gives, it is an rms value.)',
       },
       {
         type: 'why',
@@ -188,7 +188,7 @@ export const lessons: ChapterPack['lessons'] = [
           { id: 'a', text: '100 Ω' },
           { id: 'b', text: '0.01 Ω' },
           { id: 'c', text: '628 Ω' },
-          { id: 'd', text: '10⁸ Ω' },
+          { id: 'd', text: '10⁻⁴ Ω' },
         ],
         answer: 'a',
         conventions: [],
@@ -198,7 +198,7 @@ export const lessons: ChapterPack['lessons'] = [
         errors: [
           { value: 'b', mistake: 'Used X_C = ωC', why: 'X_C = 1/(ωC).', misconceptionId: 'xc-not-inverse', key: true },
           { value: 'c', mistake: 'Used X_C = 1/(fC)', why: 'The reactance uses ω = 2πf.', misconceptionId: 'xc-no-2pi' },
-          { value: 'd', mistake: 'Left C in microfarad', why: '1 µF = 10⁻⁶ F.', misconceptionId: 'xc-microfarad' },
+          { value: 'd', mistake: 'Left C in microfarad', why: 'Taking 100/π µF as 100/π F makes X_C a million times too small; 1 µF = 10⁻⁶ F.', misconceptionId: 'xc-microfarad' },
         ],
       }),
       { type: 'exam', md: '“A capacitor blocks DC but passes AC”: give the reason in one line, $X_C = 1/(2\\pi fC)$ is infinite at f = 0 and finite for AC. In the phase derivation, end with $i = i_m\\sin(\\omega t + \\pi/2)$ and the phasor diagram with I a quarter turn ahead of V.' },
@@ -414,7 +414,7 @@ export const lessons: ChapterPack['lessons'] = [
     blocks: [
       {
         type: 'text',
-        md: 'A **transformer** has two coils wound on one laminated soft-iron core: the **primary** ($N_p$ turns, on the supply) and the **secondary** ($N_s$ turns, on the load). It works by **mutual induction**: the alternating primary current sets up an alternating flux in the core, which links the secondary and induces an emf in it.\n\nFor an ideal transformer, $$\\dfrac{V_s}{V_p} = \\dfrac{N_s}{N_p}, \\qquad I_pV_p = I_sV_s \\;\\Rightarrow\\; \\dfrac{I_s}{I_p} = \\dfrac{N_p}{N_s}$$ $N_s > N_p$: **step-up** (the voltage rises and the current falls); $N_s < N_p$: **step-down**.',
+        md: 'A **transformer** has two coils wound on one laminated soft-iron core: the **primary** ($N_p$ turns, on the supply) and the **secondary** ($N_s$ turns, on the load). It works by **mutual induction**: the alternating primary current sets up an alternating flux in the core; that flux threads every turn of the secondary as well, and its change drives an emf there.\n\nFor an ideal transformer, $$\\dfrac{V_s}{V_p} = \\dfrac{N_s}{N_p}, \\qquad I_pV_p = I_sV_s \\;\\Rightarrow\\; \\dfrac{I_s}{I_p} = \\dfrac{N_p}{N_s}$$ $N_s > N_p$: **step-up** (the voltage rises and the current falls); $N_s < N_p$: **step-down**.',
       },
       {
         type: 'storyboard',
@@ -443,7 +443,7 @@ export const lessons: ChapterPack['lessons'] = [
         md: 'Power is sent across the country at a high voltage. For a power P sent at voltage V, the line current is $P/V$ and the heat lost is $(P/V)^2r$: stepping the voltage up 20 times cuts the current 20 times and the loss **400** times. Near the town it is stepped down in stages to 230 V. A transformer does nothing with DC, since a steady current gives no changing flux.',
       },
       { type: 'lab', labId: LAB, mode: 'transformer' },
-      { type: 'exam', md: 'The 5-mark question asks for a **neat labelled diagram** (core, primary, secondary, input and output), the principle (mutual induction), the derivation of $V_s/V_p = N_s/N_p$ and $I_s/I_p = N_p/N_s$, and two causes of energy loss with their remedies. A step-up transformer does not create energy: the current falls as the voltage rises.' },
+      { type: 'exam', md: 'The 2026-27 sample paper’s 5-mark AC question asks for a **neat labelled diagram** of a step-up transformer. A full answer gives that diagram (core, primary, secondary, input and output), the principle (mutual induction), the derivation of $V_s/V_p = N_s/N_p$ and $I_s/I_p = N_p/N_s$, and, when asked, causes of energy loss with their remedies. A step-up transformer does not create energy: the current falls as the voltage rises.' },
     ],
   },
   {
@@ -489,7 +489,7 @@ export const lessons: ChapterPack['lessons'] = [
     blocks: [
       {
         type: 'text',
-        md: '**JEE Advanced extra.** A capacitor charged to $q_0$ is joined across an ideal coil at t = 0. The loop rule gives $L\\dfrac{d^2q}{dt^2} + \\dfrac{q}{C} = 0$, the equation of simple harmonic motion, so $$q = q_0\\cos\\omega_0t, \\qquad i = -\\dfrac{dq}{dt} = q_0\\omega_0\\sin\\omega_0t, \\qquad \\omega_0 = \\dfrac{1}{\\sqrt{LC}}$$',
+        md: '**JEE Advanced extra.** The 2026-27 text has no section on this; one of its end-of-chapter exercises asks only for the angular frequency of the free oscillations, which is the same $\\omega_0 = 1/\\sqrt{LC}$ as the resonant angular frequency. A capacitor charged to $q_0$ is joined across an ideal coil at t = 0. The loop rule gives $L\\dfrac{d^2q}{dt^2} + \\dfrac{q}{C} = 0$, the equation of simple harmonic motion, so $$q = q_0\\cos\\omega_0t, \\qquad i = -\\dfrac{dq}{dt} = q_0\\omega_0\\sin\\omega_0t, \\qquad \\omega_0 = \\dfrac{1}{\\sqrt{LC}}$$',
       },
       {
         type: 'table',
@@ -497,7 +497,7 @@ export const lessons: ChapterPack['lessons'] = [
         head: ['LC circuit', 'Mass on a spring'],
         rows: [
           ['Charge q', 'Displacement x'],
-          ['Current i = dq/dt', 'Velocity v = dx/dt'],
+          ['Current i (the rate of change of q)', 'Velocity v (the rate of change of x)'],
           ['Inductance L', 'Mass m'],
           ['1/C', 'Spring constant k'],
           ['Electric energy q²/2C', 'Potential energy kx²/2'],

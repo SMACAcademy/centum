@@ -56,7 +56,7 @@ const ladder: LevelSpec[] = [
     source: { templateIds: t('rms-heating', 'generator-instant', 'inductor-current', 'capacitor-current', 'lcr-phase', 'voltmeter-supply', 'average-power', 'wattless-current', 'tuning', 'resonance-side', 'transformer-current') },
   },
   { id: `${CH}.L08`, kind: 'complex', title: 'Complex problems', count: 6, passMark: 0.6, source: { templateIds: t('lcr-current', 'element-voltages', 'resonance-voltage', 'transmission-loss') } },
-  { id: `${CH}.L09`, kind: 'board', title: 'Board form: derivations and long answers', count: 6, passMark: 0.6, source: { handwrittenIds: hw(19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30) } },
+  { id: `${CH}.L09`, kind: 'board', title: 'Board form: derivations and long answers', count: 6, passMark: 0.6, source: { handwrittenIds: hw(19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30), stages: ['board'] } },
   {
     id: `${CH}.L10`,
     kind: 'entrance',

@@ -17,7 +17,7 @@ export const transformerVoltage: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const Vp = rng.pick([110, 220, 230, 240]);
@@ -51,18 +51,20 @@ export const transformerVoltage: Template<NumericQuestion> = {
         ],
       });
     }
+    // A whole number of turns is shown without a decimal point: 50 turns to 2 significant figures, not “50.0”.
+    const turnsSig = Ns < 100 ? 2 : 3;
     return numeric({
       prompt: `A ${kind} transformer is to give an rms output of ${Vs} V from a ${Vp} V (rms) supply. Its primary has ${Np} turns. How many turns should its secondary have?`,
-      conventions: ['Take the transformer as ideal.', 'Give the answer as a whole number of turns, to 3 significant figures.'],
+      conventions: ['Take the transformer as ideal.', `Give the answer as a whole number of turns, to ${turnsSig} significant figures.`],
       hints: ['N_s/N_p = V_s/V_p.'],
       working: [
         { title: 'Formula', text: '$N_s = N_p\\dfrac{V_s}{V_p}$' },
         { title: 'Substitute', text: `$N_s = ${Np}\\times\\dfrac{${Vs}}{${Vp}}$` },
-        { title: 'Answer', text: `$N_s = ${show(Ns, 3).tex}$` },
+        { title: 'Answer', text: `$N_s = ${show(Ns, turnsSig).tex}$` },
       ],
       explanation: 'The voltage per turn is the same in both coils, so the turns are in the ratio of the voltages.',
       exact: Ns,
-      sig: 3,
+      sig: turnsSig,
       unit: '1',
       errors: [{ value: (Np * Vp) / Vs, mistake: 'Turned the voltage ratio upside down', why: 'More output voltage needs more secondary turns: N_s = N_p V_s/V_p.', misconceptionId: 'ratio-inverted' }],
     });

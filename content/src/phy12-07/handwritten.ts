@@ -75,7 +75,7 @@ export const handwritten: Question[] = [
     hints: ['What does the heating depend on: i or i²?'],
     working: [{ title: 'Judge each', text: 'Both are true. The current is negative half the time, so its mean is zero, but i² is positive throughout: R explains A.' }],
     explanation: 'This is why AC needs the rms value, the square root of the mean of i².',
-    errors: [{ value: 'C', mistake: 'Thought a zero average means no heating', why: 'Heating depends on i², whose average is i_m²/2.', misconceptionId: 'ac-average-zero-no-heat' }],
+    errors: [{ value: 'D', mistake: 'Thought the heating follows the average current, which is zero', why: 'Heating depends on i², whose average is i_m²/2, so both statements are true.', misconceptionId: 'ac-average-zero-no-heat' }],
   }),
   mcq(2, 'rms', 'foundation', {
     prompt: 'Which statement defines the rms value of an alternating current?',
@@ -120,7 +120,7 @@ export const handwritten: Question[] = [
     hints: ['What is the frequency of a steady current?'],
     working: [{ title: 'Judge each', text: 'Both are true. A steady current does not change, so there is no back emf: X_L = 0. An alternating current changes all the time: X_L = 2πfL. R explains A.' }],
     explanation: 'That is why a choke is used to block AC while letting DC through.',
-    errors: [{ value: 'C', mistake: 'Thought a coil opposes DC', why: 'An ideal coil has no resistance, and a steady current induces no emf.', misconceptionId: 'inductor-blocks-dc' }],
+    errors: [{ value: 'D', mistake: 'Thought a coil opposes DC', why: 'An ideal coil has no resistance, and a steady current induces no emf: X_L = 0 at f = 0, so both statements are true.', misconceptionId: 'inductor-blocks-dc' }],
   }),
   mcq(5, 'capacitor', 'foundation', {
     prompt: 'How does the reactance of a capacitor change as the frequency of the supply is increased?',
@@ -176,7 +176,7 @@ export const handwritten: Question[] = [
     explanation: 'Resonance needs both L and C; then Z = R.',
     errors: [
       { value: 'A', mistake: 'Thought an RC circuit can resonate', why: 'Nothing cancels the capacitive reactance.', misconceptionId: 'resonance-rl', key: true },
-      { value: 'C', mistake: 'Accepted R', why: 'At resonance the reactances cancel and Z = R.', misconceptionId: 'resonance-z-zero' },
+      { value: 'C', mistake: 'Accepted A', why: 'An RC circuit has no inductive reactance to cancel X_C, so it has no resonance at all; X_C = R only makes φ = 45°.', misconceptionId: 'resonance-rl' },
     ],
   }),
   mcq(9, 'resonance', 'foundation', {
@@ -204,7 +204,7 @@ export const handwritten: Question[] = [
     hints: ['P = VI cos φ.'],
     working: [{ title: 'Judge each', text: 'Both are true, and with φ = π/2, P = VI cos(π/2) = 0: R explains A.' }],
     explanation: 'The coil stores energy for a quarter cycle and returns it in the next.',
-    errors: [{ value: 'C', mistake: 'Thought a coil takes power', why: 'A pure coil has no resistance; P = VI cos 90° = 0.', misconceptionId: 'power-in-reactance' }],
+    errors: [{ value: 'D', mistake: 'Thought a coil takes power', why: 'A pure coil has no resistance; P = VI cos 90° = 0, so both statements are true.', misconceptionId: 'power-in-reactance' }],
   }),
   mcq(11, 'ac-power', 'practice', {
     prompt: 'An electric heater is labelled 2 kW, 230 V. What does the 2 kW refer to?',
@@ -244,12 +244,12 @@ export const handwritten: Question[] = [
   }),
   ar(13, 'wattless', {
     assertion: 'A low power factor increases the power wasted in the lines that supply a factory.',
-    reason: 'To deliver a given power at a given voltage, a smaller cos φ needs a larger current.',
+    reason: 'For the same power taken at the same voltage, a smaller cos φ means a larger current.',
     answer: 'A',
     hints: ['P = VI cos φ: what must I be for fixed P and V?', 'The lines lose I²r.'],
     working: [{ title: 'Judge each', text: 'Both are true. I = P/(V cos φ) grows as cos φ falls, and the line loss I²r grows with it: R explains A.' }],
     explanation: 'Suppliers ask large users to keep their power factor near 1, often with capacitors across inductive loads.',
-    errors: [{ value: 'C', mistake: 'Thought the extra wattless current costs nothing', why: 'The wattless current still flows in the lines and heats them.', misconceptionId: 'wattless-no-line-loss' }],
+    errors: [{ value: 'D', mistake: 'Thought the wattless current costs nothing and the current is P/V whatever the power factor', why: 'I = P/(V cos φ) grows as cos φ falls, and that whole current, wattless part included, heats the lines.', misconceptionId: 'wattless-no-line-loss' }],
   }),
   mcq(14, 'generator', 'practice', {
     prompt: 'The coil of an AC generator is turned twice as fast. What happens to the peak emf and to the frequency of its output?',
@@ -285,7 +285,7 @@ export const handwritten: Question[] = [
     hints: ['A transformer works by mutual induction.'],
     working: [{ title: 'Judge each', text: 'Both are true. With no change of flux there is no induced emf in the secondary: R explains A.' }],
     explanation: 'A transformer needs an alternating (or changing) primary current.',
-    errors: [{ value: 'C', mistake: 'Thought a transformer works on DC', why: 'Induction needs a changing flux.', misconceptionId: 'transformer-dc' }],
+    errors: [{ value: 'D', mistake: 'Thought a transformer works on DC', why: 'Induction needs a changing flux, and a steady current gives none, so both statements are true.', misconceptionId: 'transformer-dc' }],
   }),
   mcq(17, 'transformer', 'foundation', {
     prompt: 'Why is the core of a transformer made of thin insulated sheets (laminated) rather than a solid block of iron?',
@@ -430,7 +430,7 @@ export const handwritten: Question[] = [
     explanation: 'Power is stepped up to a high voltage for transmission because the line loss falls as the square of the current.',
     model: [
       { text: '(a) Diagram: a laminated soft-iron core with the primary (fewer turns) to the AC input and the secondary (more turns) to the output, input and output marked.', marks: 1 },
-      { text: '(a) Principle: mutual induction. The alternating primary current makes an alternating flux in the core, which links the secondary and induces an emf in it.', marks: 1 },
+      { text: '(a) Principle: mutual induction. The alternating primary current makes an alternating flux in the core; the same flux threads the secondary coil, and its change drives an emf across it.', marks: 1 },
       { text: '(b) With flux Φ in each turn: ε_s = −N_s dΦ/dt and ε_p = −N_p dΦ/dt, with v_p = ε_p and v_s = ε_s.', marks: 1 },
       { text: '(b) Dividing: V_s/V_p = N_s/N_p (greater than 1 for a step-up transformer).', marks: 0.5 },
       { text: '(b) No losses: I_pV_p = I_sV_s, so I_s/I_p = N_p/N_s: the current is stepped down.', marks: 0.5 },
@@ -438,7 +438,7 @@ export const handwritten: Question[] = [
     ],
   }),
   long(28, 'lcr-series', 'complex', {
-    prompt: '(a) A series LCR circuit is connected to a source v = v_m sin ωt. Draw its phasor diagram and use it to obtain the impedance of the circuit and the phase angle between the voltage and the current. (b) What is the condition for resonance? Obtain the resonant frequency, and sketch how the current amplitude varies with ω for two different resistances. (5 marks)',
+    prompt: '(a) A series LCR circuit is connected to a source v = v_m sin ωt. Draw its phasor diagram, and from it find the circuit’s impedance and the phase angle between the source voltage and the current. (b) What is the condition for resonance? Obtain the resonant frequency, and sketch how the current amplitude varies with ω for two different resistances. (5 marks)',
     hints: ['Take the current as the reference phasor.', 'At resonance X_L = X_C.'],
     working: [{ title: 'Points', text: 'Phasor diagram; Pythagoras; Z; tan φ; condition; ω₀; graph.' }],
     explanation: 'CBSE asks the series LCR circuit by phasors only; no differential equation is needed.',
@@ -456,7 +456,7 @@ export const handwritten: Question[] = [
     'lcr-series',
     'complex',
     {
-      prompt: 'A 60 Ω resistor, an inductor of 1.2/π H and a capacitor of 50/π µF are connected in series to a 220 V, 50 Hz supply. Find (i) the impedance, (ii) the rms current, (iii) the power factor and (iv) the average power. Does the current lead or lag? (3 marks)',
+      prompt: 'A 60 Ω resistor, an inductor of 1.2/π H and a capacitor of 50/π µF are joined in series across a 220 V, 50 Hz supply. Find (i) the impedance, (ii) the rms current, (iii) the power factor and (iv) the average power. Does the current lead or lag? (3 marks)',
       hints: ['X_L = 2πfL and X_C = 1/(2πfC): the π cancels.', 'Z = √(R² + (X_L − X_C)²).'],
       working: [{ title: 'Points', text: 'Reactances; Z; I; cos φ; P; lead or lag.' }],
       explanation: 'X_C > X_L, so the circuit is capacitive and the current leads.',
