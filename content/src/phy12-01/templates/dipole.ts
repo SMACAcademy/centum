@@ -244,7 +244,7 @@ export const dipoleTorque: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const q = rng.pick([1, 2, 4, 5]);
@@ -276,7 +276,8 @@ export const dipoleTorque: Template<NumericQuestion> = {
       sig: 3,
       unit: 'N m',
       errors: [
-        ...(theta === 90 ? [] : [{ value: p * E * Math.cos(theta * DEG), mistake: 'Used cos θ', why: 'The arm of the couple is 2a sin θ, so τ = pE sin θ.', misconceptionId: 'torque-uses-cos' }]),
+        // The size the cos θ slip gives (the question asks for a size, so a learner drops the sign of cos 150°).
+        ...(theta === 90 ? [] : [{ value: Math.abs(p * E * Math.cos(theta * DEG)), mistake: 'Used cos θ', why: 'The arm of the couple is 2a sin θ, so τ = pE sin θ.', misconceptionId: 'torque-uses-cos' }]),
         { value: exact / 2, mistake: 'Used half the length as the arm', why: 'The two forces are 2a sin θ apart; p = q × 2a.', misconceptionId: 'torque-uses-a' },
         { value: exact * 100, mistake: 'Left the length in centimetres', why: 'p must be in C m for τ in N m.', misconceptionId: 'torque-length-cm' },
       ],
