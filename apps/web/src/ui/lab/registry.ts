@@ -5,6 +5,8 @@ import type { AnySimulationRenderer } from '@centum/lab-render';
 export interface LabModule {
   model: AnySimulationModel;
   renderer: AnySimulationRenderer;
+  /** '__labModule:<id>': lets the build find this lab's chunks and hold them to the per-lab budget (scripts/build-sw.mjs). */
+  marker: string;
 }
 
 /**

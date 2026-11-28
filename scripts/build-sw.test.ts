@@ -9,6 +9,8 @@ import {
   buildServiceWorker,
   CHAPTER_BUDGET_BYTES,
   CHAPTER_MARKER_PREFIX,
+  LAB_BUDGET_BYTES,
+  LAB_MARKER_PREFIX,
   classifyChunks,
   PRECACHE_BUDGET_BYTES,
   registryChapterIds,
@@ -299,8 +301,13 @@ describe('buildServiceWorker: chapter chunks', () => {
   it('in the test build, allows the staged list as a second loader, and packs its chapters (plan 2A)', async () => {
     // Test mode loads chapters awaiting their examiner through content/src/staged.ts, a loader of its own.
     await put('_next/static/chunks/staged.js', 'load(["static/chunks/p04.js"])');
-    const { chapters } = await buildServiceWorker(outDir, { testBuild: true });
+    const { chapters } = await buildServiceWorker(outDir, { testBuild: true, chapterIds: ['phy12-03'] });
     expect(chapters['phy12-04']).toContain('/_next/static/chunks/p04.js');
+  });
+
+  it('in the test build, still fails a partial loader that names a registered chapter (plan 2B: only the staged list is exempt)', async () => {
+    await put('_next/static/chunks/other.js', 'load(["static/chunks/p03.js"])');
+    await expect(buildServiceWorker(outDir, { testBuild: true, chapterIds: ['phy12-03'] })).rejects.toThrow(/other\.js.*registry/s);
   });
 
   it('fails when a registered chapter has no chunk of its own (its marker was lost)', async () => {
@@ -345,5 +352,33 @@ describe('shell markers', () => {
     await put('_next/static/chunks/play.js', 'load(["static/chunks/p03.js"])');
     await put('_next/static/chunks/p03.js', `${chunk('phy12-03')};const m="ids are alphanumeric with dashes"`);
     await expect(buildServiceWorker(outDir, { shellForbids: { 'ids are alphanumeric with dashes': 'the lab schema' } })).resolves.toBeDefined();
+  });
+});
+
+/** A lab module's chunk (each carries its marker in the object the registry returns). */
+const labChunk = (id: string, pad = 0) => `({model:{},renderer:{},marker:"${LAB_MARKER_PREFIX}${id}"})${' '.repeat(pad)}`;
+
+describe('buildServiceWorker: lab chunks (plan 2B Task 1)', () => {
+  beforeEach(async () => {
+    await put('play/index.html', '<script src="/_next/static/chunks/play.js"></script>');
+    await put('_next/static/chunks/play.js', 'load(["static/chunks/lab-ray.js","static/chunks/lab-ray-draw.js"]);load(["static/chunks/lab-wave.js"])');
+    await put('_next/static/chunks/lab-ray.js', labChunk('rayoptics'));
+    await put('_next/static/chunks/lab-ray-draw.js', 'function drawRays(){}');
+    await put('_next/static/chunks/lab-wave.js', labChunk('waveoptics'));
+  });
+
+  it('keeps lab chunks in the precache (labs work offline) but counts them per lab, not against the lazy budget', async () => {
+    const { files, labs, labBytes, lazyShellBytes } = await buildServiceWorker(outDir, { lazyShellBudgetBytes: 14 });
+    expect(files).toEqual(expect.arrayContaining(['/_next/static/chunks/lab-ray.js', '/_next/static/chunks/lab-ray-draw.js', '/_next/static/chunks/lab-wave.js']));
+    expect(labs.rayoptics).toEqual(['/_next/static/chunks/lab-ray-draw.js', '/_next/static/chunks/lab-ray.js']);
+    expect(labs.waveoptics).toEqual(['/_next/static/chunks/lab-wave.js']);
+    expect(labBytes.rayoptics).toBeGreaterThan(0);
+    // Only the fixture's own app.js (14 bytes, named by no page) counts; the labs do not.
+    expect(lazyShellBytes).toBe(14);
+  });
+
+  it('fails when one lab is over the lab budget, naming it', async () => {
+    await put('_next/static/chunks/lab-wave.js', labChunk('waveoptics', LAB_BUDGET_BYTES));
+    await expect(buildServiceWorker(outDir)).rejects.toThrow(/waveoptics.*over the per-lab budget/);
   });
 });

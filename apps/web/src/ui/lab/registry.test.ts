@@ -12,3 +12,9 @@ describe('LAB_MODELS', () => {
     expect(lab.renderer.id).toBe(id);
   });
 });
+
+describe('lab markers (plan 2B Task 1)', () => {
+  it.each(Object.keys(LAB_MODELS))('%s carries its build marker in the object the registry returns', async (id) => {
+    expect((await LAB_MODELS[id]!()).marker).toBe(`__labModule:${id}`);
+  });
+});

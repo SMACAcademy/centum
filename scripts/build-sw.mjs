@@ -19,14 +19,12 @@ export const INDEX_BYTES_PER_CHAPTER = 800;
  * leave the shell through `classifyChunks`, so a jump here means it has stopped doing so. Set from the
  * measured build (plan 1D Task 2): see LAZY_SHELL_BUDGET_BYTES in the ledger ruling.
  *
- * Plan 2A Task 1 ruling: lab code is app code that must work offline, so it stays in the shell, each lab in a lazy
- * chunk of its own (facts, physics-models and lab-render are marked side-effect free, so a lab screen fetches only
- * its own lab). Measured with the two optics labs: 135 602 bytes in the Pages build (lab screen 45 KB, dccircuit
- * 31 KB, rayoptics 32 KB, waveoptics 27 KB) and 168 543 in the test build (test-mode chunks add 33 KB); the budget
- * is the larger plus about 25%, as in 1D. A whole chapter leaking into the shell (100 KB or more) still breaks it;
- * each further lab (about 30 KB) is a deliberate raise.
+ * Lab code is app code that must work offline, so it stays in the shell, each lab in a lazy chunk of its own. Since
+ * plan 2B Task 1 each lab is found by its marker and held to LAB_BUDGET_BYTES instead, so this budget covers only the
+ * rest: 46 128 bytes in the Pages build (mostly the lab screen) and 79 069 in the test build (test-mode chunks add
+ * 33 KB), measured 2026-11-28; the budget is the larger plus about 25%, as in 1D. Adding labs no longer moves it.
  */
-export const LAZY_SHELL_BUDGET_BYTES = 210_000;
+export const LAZY_SHELL_BUDGET_BYTES = 100_000;
 /**
  * Every chapter module (content/src/<id>/index.ts) exports `marker`: this prefix, its subject id, ':' and its
  * chapter id, so the built chunk that holds the chapter's code can be found and its subject known.
@@ -36,6 +34,16 @@ export const CHAPTER_MARKER_PREFIX = '__chapterModule:';
  * Lists each chapter's chunks for the offline download; precached so the app can read it offline. The number
  * goes up when the form of the file changes: a page and a worker of different builds can meet while an update waits.
  */
+/**
+ * Every lab module (apps/web/src/ui/lab/models/<id>.ts) carries this prefix and its lab id in the object the registry
+ * returns, so the built chunks of each lab can be found (plan 2B Task 1). Lab code stays in the precache, since labs
+ * must work offline, but each lab is held to LAB_BUDGET_BYTES instead of the shared lazy budget.
+ */
+export const LAB_MARKER_PREFIX = '__labModule:';
+/** The build fails when the code of any one lab is larger than this. */
+export const LAB_BUDGET_BYTES = 60_000;
+const LAB_MARKER = new RegExp(`${LAB_MARKER_PREFIX}([a-z0-9-]+)`, 'g');
+
 export const OFFLINE_PACKS_FILE = 'offline-packs.1.json';
 /**
  * Text that marks code which must never reach the app shell, with what it is. The lab schema (Zod, about 6 KB)
@@ -184,7 +192,7 @@ export function assertLoaderChunksPlaced(texts, otherText, chapterOf, chapters) 
  * Chapter code must be loaded only through the registry (content/src/registry.ts), whose loader names every
  * chapter. Throws when another chunk names only some of them: the split could no longer be trusted.
  */
-export async function classifyChunks(outDir, relPaths, { allowPartialLoaders = false } = {}) {
+export async function classifyChunks(outDir, relPaths, { allowPartialLoaders = false, registeredIds = [] } = {}) {
   const candidates = relPaths.filter((p) => p.startsWith(CHUNK_DIR) && p.endsWith('.js'));
   const others = relPaths.filter((p) => !candidates.includes(p));
   const otherText = (await Promise.all(others.filter((p) => !p.startsWith(MEDIA_DIR)).map((p) => readFile(fileOf(outDir, p), 'utf8')))).join('\n');
@@ -209,8 +217,10 @@ export async function classifyChunks(outDir, relPaths, { allowPartialLoaders = f
     if (chapterOf.has(relPath)) continue;
     const text = texts.get(relPath);
     const named = [...chapterOf.keys()].filter((p) => text.includes(loaderName(p)));
-    // The test build loads chapters awaiting their examiner through content/src/staged.ts, a second loader by design.
-    if (named.length === 0 || named.length === chapterOf.size || allowPartialLoaders) continue;
+    if (named.length === 0 || named.length === chapterOf.size) continue;
+    // The test build loads chapters awaiting their examiner through content/src/staged.ts, a second loader by design. It
+    // names only chapters outside the registry; any other partial loader still fails (plan 2B Task 1).
+    if (allowPartialLoaders && named.every((p) => !registeredIds.includes(chapterOf.get(p)))) continue;
     const idsOf = (paths) => [...new Set(paths.map((p) => chapterOf.get(p)))].sort().join(', ');
     const missing = [...chapterOf.keys()].filter((p) => !named.includes(p));
     throw new Error(
@@ -226,8 +236,27 @@ export async function classifyChunks(outDir, relPaths, { allowPartialLoaders = f
 
   for (const id of Object.keys(chapters)) chapters[id].sort();
   assertLoaderChunksPlaced(texts, otherText, chapterOf, chapters);
+
+  // Labs: a chunk holding one lab's marker that no page names, plus chunks only that lab's loaders fetch.
+  const inChapters = new Set(Object.values(chapters).flat());
+  const labs = {};
+  const labOf = new Map();
+  for (const relPath of candidates) {
+    if (inChapters.has(relPath) || otherText.includes(loaderName(relPath))) continue;
+    const ids = new Set([...texts.get(relPath).matchAll(LAB_MARKER)].map((m) => m[1]));
+    if (ids.size !== 1) continue;
+    const [id] = ids;
+    (labs[id] ??= []).push(relPath);
+    labOf.set(relPath, id);
+  }
+  for (const [chunk, ids] of chunksOnlyChaptersLoad(texts, otherText, labOf)) {
+    if (inChapters.has(chunk)) continue;
+    for (const id of ids) labs[id].push(chunk);
+  }
+  for (const id of Object.keys(labs)) labs[id].sort();
   return {
     chapters: Object.fromEntries(Object.entries(chapters).sort(([a], [b]) => (a < b ? -1 : 1))),
+    labs: Object.fromEntries(Object.entries(labs).sort(([a], [b]) => (a < b ? -1 : 1))),
     subjects,
     lazyChunks: candidates.filter((p) => !otherText.includes(loaderName(p))),
   };
@@ -257,6 +286,7 @@ export async function buildServiceWorker(outDir, opts = {}) {
     templatePath = DEFAULT_TEMPLATE,
     budgetBytes = PRECACHE_BUDGET_BYTES,
     chapterBudgetBytes = CHAPTER_BUDGET_BYTES,
+    labBudgetBytes = LAB_BUDGET_BYTES,
     indexBytesPerChapter = INDEX_BYTES_PER_CHAPTER,
     lazyShellBudgetBytes = LAZY_SHELL_BUDGET_BYTES,
     shellForbids = {},
@@ -277,7 +307,7 @@ export async function buildServiceWorker(outDir, opts = {}) {
   const twins = await payloadTwins(outDir, allPaths);
   const relPaths = allPaths.filter((p) => !twins.has(p));
 
-  const { chapters, subjects, lazyChunks } = await classifyChunks(outDir, relPaths, { allowPartialLoaders: testBuild });
+  const { chapters, labs, subjects, lazyChunks } = await classifyChunks(outDir, relPaths, { allowPartialLoaders: testBuild, registeredIds: chapterIds ?? [] });
   // A chapter whose marker was lost (tree-shaken, or a module without `marker`) would end up in the shell.
   const unmarked = (chapterIds ?? []).filter((id) => !Object.hasOwn(chapters, id));
   if (unmarked.length > 0) {
@@ -328,7 +358,14 @@ export async function buildServiceWorker(outDir, opts = {}) {
       if (text.includes(marker)) throw new Error(`${relPath} is in the app shell but carries ${what}. Load it lazily or keep it out of screen code.`);
     }
   }
-  const lazyInShell = lazyChunks.filter((p) => !chapterFiles.has(p));
+  const labFiles = new Set(Object.values(labs).flat());
+  const labBytes = Object.fromEntries(Object.entries(labs).map(([id, list]) => [id, list.reduce((sum, p) => sum + sizes.get(p), 0)]));
+  for (const [id, bytes] of Object.entries(labBytes)) {
+    if (bytes > labBudgetBytes) {
+      throw new Error(`Lab ${id}'s code is ${bytes} bytes, over the per-lab budget of ${labBudgetBytes} bytes. Split the lab or raise LAB_BUDGET_BYTES on purpose.`);
+    }
+  }
+  const lazyInShell = lazyChunks.filter((p) => !chapterFiles.has(p) && !labFiles.has(p));
   const lazyShellBytes = lazyInShell.reduce((sum, p) => sum + sizes.get(p), 0);
   if (lazyShellBytes > lazyShellBudgetBytes) {
     throw new Error(
@@ -358,7 +395,8 @@ export async function buildServiceWorker(outDir, opts = {}) {
 
   const chapterUrls = Object.fromEntries(Object.entries(chapters).map(([id, list]) => [id, list.map(urlPathOf)]));
   const chapterBytes = Object.fromEntries(Object.entries(chapters).map(([id, list]) => [id, list.reduce((sum, p) => sum + sizes.get(p), 0)]));
-  return { version, files, totalBytes, lazyShellBytes, chapters: chapterUrls, chapterBytes, subjects, twins: [...twins].sort(), fontTwins: [...fontTwins].sort() };
+  const labUrls = Object.fromEntries(Object.entries(labs).map(([id, list]) => [id, list.map(urlPathOf)]));
+  return { version, files, totalBytes, lazyShellBytes, chapters: chapterUrls, chapterBytes, labs: labUrls, labBytes, subjects, twins: [...twins].sort(), fontTwins: [...fontTwins].sort() };
 }
 
 /** Builds the worker for the export in `outDir` and prints the sizes against their budgets. */
@@ -367,7 +405,7 @@ export async function buildServiceWorkerCli(outDir, env = process.env) {
   const basePath = env.NEXT_PUBLIC_BASE_PATH ?? '';
   const testBuild = env.NEXT_PUBLIC_TEST_MODE === '1';
   const result = await buildServiceWorker(outDir, { chapterIds, basePath, shellForbids: SHELL_FORBIDS, testBuild });
-  const { version, files, totalBytes, lazyShellBytes, chapterBytes, twins, fontTwins } = result;
+  const { version, files, totalBytes, lazyShellBytes, chapterBytes, labBytes, twins, fontTwins } = result;
   console.log(
     `Service worker ${version}${basePath ? ` under ${basePath}/` : ''}: ${files.length} files, ${totalBytes} bytes precached ` +
       `(budget ${PRECACHE_BUDGET_BYTES}); ${lazyShellBytes} bytes of chunks no page names (limit ${LAZY_SHELL_BUDGET_BYTES}); ` +
@@ -375,6 +413,8 @@ export async function buildServiceWorkerCli(outDir, env = process.env) {
   );
   const ids = Object.keys(chapterBytes);
   console.log(`Chapter packs: ${ids.length}${ids.length ? ` (${ids.map((id) => `${id}: ${chapterBytes[id]} bytes`).join(', ')}; budget ${CHAPTER_BUDGET_BYTES} each)` : ''}.`);
+  const labIds = Object.keys(labBytes);
+  console.log(`Labs: ${labIds.length}${labIds.length ? ` (${labIds.map((id) => `${id}: ${labBytes[id]} bytes`).join(', ')}; budget ${LAB_BUDGET_BYTES} each)` : ''}.`);
   return result;
 }
 
