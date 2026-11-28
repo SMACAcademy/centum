@@ -6,6 +6,7 @@ import { useId, useState } from 'react';
 import { useSettings, useStore } from '@/state/StoreProvider';
 import { Button } from '@/ui/primitives/Button';
 import { Card } from '@/ui/primitives/Card';
+import { AutoBackupPanel } from '@/ui/backup/AutoBackupPanel';
 import { BackupPanel } from './BackupPanel';
 import { RestorePanel } from './RestorePanel';
 
@@ -138,6 +139,7 @@ export function SettingsPage() {
       <Card>
         <h2>Back up</h2>
         <BackupPanel />
+        <AutoBackupPanel />
       </Card>
 
       <Card>

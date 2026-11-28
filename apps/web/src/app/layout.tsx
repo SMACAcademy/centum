@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { withBase } from '@/config/basePath';
 import { StoreProvider } from '@/state/StoreProvider';
 import { TestHooks } from '@/test/TestHooks';
+import { BackupKeeper } from '@/ui/backup/BackupKeeper';
 import { UpdateStrip } from '@/ui/pwa/UpdateStrip';
 import { themeScript } from '@/ui/theme/themeScript';
 import './globals.css';
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <StoreProvider>
           <UpdateStrip />
           {children}
+          <BackupKeeper />
           <TestHooks />
         </StoreProvider>
       </body>

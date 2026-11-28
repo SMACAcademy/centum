@@ -5,6 +5,7 @@ import { SUBJECTS } from '@centum/progress-store';
 import Link from 'next/link';
 import { useChapters, useLoadedChapters } from '@/content/chapters';
 import { useStore } from '@/state/StoreProvider';
+import { BackupReminder } from './BackupReminder';
 import { Card } from '@/ui/primitives/Card';
 import { Chip } from '@/ui/primitives/Chip';
 import { Ring } from '@/ui/primitives/Ring';
@@ -90,6 +91,8 @@ export function HomePage() {
           </p>
         </div>
       </Card>
+
+      <BackupReminder />
 
       <Card className="span-12">
         <p className="label">Subjects</p>
