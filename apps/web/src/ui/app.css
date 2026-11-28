@@ -111,7 +111,8 @@
   .gate-restore summary {
     cursor: pointer;
     font-weight: 600;
-    min-height: 32px;
+    min-height: 44px;
+    padding-block: 10px;
   }
   .gate-restore[open] summary {
     margin-bottom: 12px;
