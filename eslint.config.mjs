@@ -3,7 +3,7 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['**/node_modules/**', '**/.next/**', '**/out/**', '**/out-*/**', 'test-results/**', 'playwright-report*/**', '.superpowers/**', '**/next-env.d.ts'],
+    ignores: ['**/node_modules/**', '**/.next/**', '**/out/**', '**/out-*/**', 'test-results/**', 'playwright-report*/**', '.superpowers/**', '.claude/**', '**/next-env.d.ts'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
