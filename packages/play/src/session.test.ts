@@ -148,7 +148,8 @@ describe('events', () => {
 
   it('reading a lesson and reviewing a card produce their events', () => {
     expect(eventsForReading('phy12-99.L01', 'phy12-99', 'L', 5, false).map((e) => e.type)).toEqual(['level_result', 'xp']);
-    expect(eventsForReading('phy12-99.L01', 'phy12-99', 'L', 5, true).map((e) => e.type)).toEqual(['level_result']);
+    // A reading level already passed has nothing new to record: no second level_result (a reload) and no XP.
+    expect(eventsForReading('phy12-99.L01', 'phy12-99', 'L', 5, true)).toEqual([]);
     const review = eventsForCardReview('c1', 'phy12-99', 'good', { step: 0, ease: 2.3, interval: 1, due: 9, lapses: 0 }, 'L', 5);
     expect(review.map((e) => [e.type, e.payload.amount ?? e.payload.grade])).toEqual([
       ['card_review', 'good'],

@@ -1,4 +1,5 @@
 import type { ChapterPack } from '@centum/content-schema';
+import { eventsForReading } from '@centum/play';
 import { openStore, type Store } from '@centum/progress-store';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -77,6 +78,18 @@ describe('LabRun (discover level)', () => {
     await waitFor(async () => expect(await results()).toHaveLength(1));
     expect((await store.eventsFor(learnerId)).filter((e) => e.type === 'xp')).toHaveLength(1);
     expect(screen.getByRole('link', { name: /lesson/i }).getAttribute('href')).toMatch(/^\/play\/?\?level=phy12-99\.L02$/);
+  });
+
+  it('finishing the lab again after a reload writes no second level_result', async () => {
+    // An earlier visit passed the level (under its own session id); this mount is the reload.
+    await store.appendEvents(eventsForReading('phy12-99.L01', pack.chapter.id, learnerId, 1, false));
+    renderRun();
+    await screen.findByRole('tab', { name: 'Activities' });
+    passTheLab();
+    fireEvent.click(screen.getByRole('button', { name: /finish lab/i }));
+    expect(await screen.findByRole('heading', { name: /lab complete/i })).toBeTruthy();
+    expect(await results()).toHaveLength(1);
+    expect((await store.eventsFor(learnerId)).filter((e) => e.type === 'xp')).toHaveLength(1);
   });
 });
 
