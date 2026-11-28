@@ -180,7 +180,7 @@ export const waveEquationBand: Template<McqQuestion> = {
   difficulty: 'complex',
   learningStage: 'board',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const lambda = rng.pick(BAND_LAMBDAS);

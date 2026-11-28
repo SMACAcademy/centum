@@ -18,7 +18,7 @@ export const bandFromWavelength: Template<McqQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const i = rng.int(0, BANDS.length - 1);
@@ -63,7 +63,7 @@ export const bandFromFrequency: Template<McqQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const id = rng.pick(BANDS).id;
