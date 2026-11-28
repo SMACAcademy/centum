@@ -355,7 +355,7 @@ export const lessons: ChapterPack['lessons'] = [
     blocks: [
       {
         type: 'text',
-        md: 'An **astronomical (refracting) telescope** has an objective of long focal length and large aperture and an eyepiece of short focal length. The objective forms a real image of a distant object at its focus; the eyepiece magnifies it. In **normal adjustment** (final image at infinity): $$m = \\dfrac{\\beta}{\\alpha} = \\dfrac{f_o}{f_e}, \\qquad L = f_o + f_e$$ The final image is inverted.',
+        md: 'An **astronomical (refracting) telescope** has an objective of long focal length and large aperture and an eyepiece of short focal length. The objective forms a real image of a distant object at its focus; the eyepiece magnifies it. In **normal adjustment** (final image at infinity): $$m = \\dfrac{\\beta}{\\alpha} = \\dfrac{f_o}{f_e}, \\qquad L = f_o + f_e$$ The final image is inverted.\n\nIf the eyepiece is moved in a little so that the final image is at the near point $D$, the eyepiece works as a magnifier with its image at $D$, and $$m = \\dfrac{f_o}{f_e}\\left(1 + \\dfrac{f_e}{D}\\right)$$ slightly more, at the cost of a strained eye.',
       },
       {
         type: 'table',

@@ -2,7 +2,7 @@ import type { NumericQuestion } from '@centum/content-schema';
 import { fact } from '@centum/facts';
 import type { Template } from '@centum/generators';
 import { traceSystem, traceThinElement } from '@centum/optics-sim';
-import { CARTESIAN, CHAPTER, ENTRANCE_NO_ADV, INSTRUMENTS, NAMES, agrees, agreesTraced, bisect, n, near, numeric, readNumbers, show } from './kit';
+import { CARTESIAN, CHAPTER, INSTRUMENTS, NAMES, agrees, agreesTraced, bisect, n, near, numeric, readNumbers, show } from './kit';
 
 /**
  * Optical instruments (concepts `microscope` and `telescope`): CBSE, JEE Main and NEET, not JEE Advanced
@@ -269,10 +269,11 @@ export const telescopeNear: Template<NumericQuestion> = {
   conceptId: 'telescope',
   kind: 'numeric',
   difficulty: 'medium',
-  learningStage: 'entrance',
-  exams: ENTRANCE_NO_ADV,
-  version: 1,
-  marks: 4,
+  // In the reprint's exercises and in CBSE board papers, so a CBSE practice item, not an entrance extra (rulings-2-phy12-09 R2-04).
+  learningStage: 'practice',
+  exams: INSTRUMENTS,
+  version: 2,
+  marks: 2,
   generate(rng) {
     const fo = rng.pick([60, 75, 90, 120, 150, 200]);
     const fe = rng.pick([2.5, 4, 5, 6.25, 10]);

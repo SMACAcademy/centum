@@ -139,9 +139,8 @@ export const ENTRANCE: ExamTag[] = ['jee-main', 'jee-adv', 'neet'];
 
 export const CHAPTER = 'phy12-09';
 
-/** Instruments are CBSE, JEE Main and NEET only (content-plan §3.2 row 9); the telescope at the near point is Entrance. */
+/** Instruments are CBSE, JEE Main and NEET only (content-plan §3.2 row 9), the telescope at the near point included. */
 export const INSTRUMENTS: ExamTag[] = ['cbse12', 'jee-main', 'neet'];
-export const ENTRANCE_NO_ADV: ExamTag[] = ['jee-main', 'neet'];
 
 /** The convention every mirror and lens question states (house rules §9, plan 2A Review Focus 1). */
 export const CARTESIAN = 'Use the Cartesian sign convention: distances are measured from the pole or optical centre, positive in the direction of the incident light; heights are positive above the axis.';
