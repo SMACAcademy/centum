@@ -125,7 +125,7 @@ export const lessons: ChapterPack['lessons'] = [
       },
       {
         type: 'why',
-        md: 'Testing the idea with visible light needs charges oscillating near $10^{14}\\,\\text{Hz}$, far beyond any circuit, which reaches only about $10^{11}\\,\\text{Hz}$. So the first laboratory proof came with radio waves of wavelength a few metres, made by sparks across a gap. Later work produced waves of a few millimetres, and then sent radio signals over many kilometres.',
+        md: 'Testing the idea with visible light needs charges oscillating near $10^{14}\\,\\text{Hz}$, far beyond any circuit, which reaches only about $10^{11}\\,\\text{Hz}$. So the first laboratory proof came with radio waves of wavelength a few metres, made by sparks across a gap. Later work in Kolkata produced much shorter waves, from about two and a half centimetres down to a few millimetres, and other work sent radio signals over many kilometres.',
       },
       { type: 'exam', md: 'A one-mark favourite: “Can a charge moving with uniform velocity radiate?” Answer no, with the reason: only an accelerated charge produces a time-varying field that radiates. Remember that uniform circular motion is accelerated.' },
     ],
@@ -171,7 +171,7 @@ export const lessons: ChapterPack['lessons'] = [
           { value: 'd', mistake: 'Made B parallel to E', why: 'E and B are perpendicular to each other.', misconceptionId: 'e-parallel-b' },
         ],
       }),
-      { type: 'exam', md: 'Draw the wave as two sine curves on perpendicular axes, in phase, with the direction of travel marked: label E, B and the travel direction (½ mark each in a sketch). For directions, write $\\hat{n} \\propto \\mathbf{E}\\times\\mathbf{B}$.' },
+      { type: 'exam', md: 'Draw the wave as two sine curves on perpendicular axes, in phase, and label E, B and the direction of travel: an unlabelled sketch earns nothing. Then state that the three are mutually perpendicular and that E and B are in phase. For directions, write $\\hat{n} \\propto \\mathbf{E}\\times\\mathbf{B}$.' },
     ],
   },
   {
@@ -273,7 +273,7 @@ export const lessons: ChapterPack['lessons'] = [
           ['Microwaves', 'special vacuum tubes (klystron, magnetron) and Gunn diodes', 'radar for aircraft, speed guns, microwave ovens'],
           ['Infrared', 'hot bodies and vibrating molecules; LEDs', 'remote controls, physiotherapy lamps, satellite crop surveys'],
           ['Visible', 'electrons in atoms dropping to lower levels', 'seeing; the eye is the detector'],
-          ['Ultraviolet', 'special lamps, very hot bodies, the sun', 'killing germs in water purifiers, precise eye surgery'],
+          ['Ultraviolet', 'special lamps, very hot bodies, the sun (in atoms, inner electrons dropping to lower levels)', 'killing germs in water purifiers, precise eye surgery'],
           ['X-rays', 'fast electrons striking a metal target', 'medical imaging, treating some cancers'],
           ['Gamma rays', 'nuclear reactions and radioactive nuclei', 'destroying cancer cells'],
         ],
