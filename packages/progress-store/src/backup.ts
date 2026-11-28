@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { NICKNAME_MAX_LENGTH } from './config';
 import { SUBJECT_IDS } from './subjects';
 import { EVENT_TYPES, type ClassLevel, type Store, type StoreDump } from './types';
 
@@ -49,7 +50,7 @@ function looksLikeCentum(text: string): boolean {
 
 const learnerSchema = z.object({
   id: z.string().min(1),
-  nickname: z.string().min(1).max(60),
+  nickname: z.string().min(1).max(NICKNAME_MAX_LENGTH),
   classLevel: z.enum(['XI', 'XII']),
   subject: z.enum(SUBJECT_IDS),
   target: z.enum(['board', 'board-jee', 'board-neet', 'board-all']),

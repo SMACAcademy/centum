@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { backupFileName, exportBackup, importBackup, sealBackup, validateBackup, type BackupFile } from './backup';
-import { openStore, type Learner, type Store } from './index';
+import { AVATAR_COUNT, NICKNAME_MAX_LENGTH, openStore, type Learner, type Store } from './index';
 
 const input: Omit<Learner, 'id' | 'createdAt'> = {
   nickname: 'Asha',
@@ -107,6 +107,21 @@ describe('validateBackup rejects wrong files', () => {
     const file = await exportBackup(store);
     const orphaned = await sealBackup({ ...file, events: file.events.map((e) => ({ ...e, learnerId: 'nobody' })) });
     await expectRejected(orphaned, /damaged/);
+  });
+});
+
+describe('nickname length (1A review M16)', () => {
+  it('the backup schema allows exactly the nickname length the profile form allows', async () => {
+    expect(NICKNAME_MAX_LENGTH).toBe(24);
+    const longest = await storeWith('A'.repeat(NICKNAME_MAX_LENGTH));
+    expect((await validateBackup(await exportBackup(longest.store))).ok).toBe(true);
+    const file = await exportBackup((await storeWith('Asha')).store);
+    const tooLong = await sealBackup({ ...file, learners: file.learners.map((l) => ({ ...l, nickname: 'A'.repeat(NICKNAME_MAX_LENGTH + 1) })) });
+    await expectRejected(tooLong, /damaged/);
+  });
+
+  it('avatars come from a fixed set', () => {
+    expect(AVATAR_COUNT).toBe(6);
   });
 });
 

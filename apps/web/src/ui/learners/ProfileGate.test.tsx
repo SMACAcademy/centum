@@ -1,4 +1,4 @@
-import { openStore, type Store } from '@centum/progress-store';
+import { NICKNAME_MAX_LENGTH, openStore, type Store } from '@centum/progress-store';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { StoreProvider } from '@/state/StoreProvider';
@@ -99,6 +99,14 @@ describe('ProfileGate', () => {
       </StoreProvider>,
     );
     expect((await screen.findByRole('alert')).textContent).toMatch(/could not open your progress/i);
+  });
+
+  it('a nickname over the shared limit shows an error and creates nothing (1A review M16)', async () => {
+    renderGate();
+    fireEvent.change(await screen.findByLabelText(/nickname/i), { target: { value: 'A'.repeat(NICKNAME_MAX_LENGTH + 1) } });
+    fireEvent.click(screen.getByRole('button', { name: /start learning/i }));
+    expect(await screen.findByText(`Keep the nickname to ${NICKNAME_MAX_LENGTH} characters or fewer.`)).toBeTruthy();
+    expect(await store.listLearners()).toHaveLength(0);
   });
 
   it('empty nickname shows an error and creates nothing', async () => {

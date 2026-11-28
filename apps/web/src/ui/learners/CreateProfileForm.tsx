@@ -1,6 +1,6 @@
 'use client';
 
-import type { ClassLevel, Learner, TargetProfile } from '@centum/progress-store';
+import { AVATAR_COUNT, NICKNAME_MAX_LENGTH, type ClassLevel, type Learner, type TargetProfile } from '@centum/progress-store';
 import { useId, useState, type FormEvent } from 'react';
 import { useStore } from '@/state/StoreProvider';
 import { Button } from '@/ui/primitives/Button';
@@ -29,7 +29,7 @@ export function CreateProfileForm({ onCreated }: { onCreated: (learner: Learner)
     event.preventDefault();
     const name = nickname.trim();
     if (name.length === 0) return setError('Enter a nickname (any name you like).');
-    if (name.length > 24) return setError('Keep the nickname to 24 characters or fewer.');
+    if (name.length > NICKNAME_MAX_LENGTH) return setError(`Keep the nickname to ${NICKNAME_MAX_LENGTH} characters or fewer.`);
     if (!store) return;
     setBusy(true);
     try {
@@ -39,7 +39,7 @@ export function CreateProfileForm({ onCreated }: { onCreated: (learner: Learner)
         subject: 'physics',
         target,
         dailyGoalXp: goal,
-        avatar: learners.length % 6,
+        avatar: learners.length % AVATAR_COUNT,
       });
       await store.setSettings({ activeLearnerId: learner.id });
       onCreated(learner);
@@ -59,7 +59,8 @@ export function CreateProfileForm({ onCreated }: { onCreated: (learner: Learner)
           name="nickname"
           autoComplete="nickname"
           value={nickname}
-          maxLength={40}
+          // Room past the limit, so an over-long paste shows the message above instead of being cut silently.
+          maxLength={NICKNAME_MAX_LENGTH * 2}
           aria-invalid={error !== null}
           aria-describedby={error ? ids.error : undefined}
           onChange={(e) => {
