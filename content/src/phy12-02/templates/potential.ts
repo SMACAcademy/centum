@@ -296,7 +296,7 @@ export const zeroPotential: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const a = rng.pick([1, 2, 3, 4, 5, 6, 7]);
@@ -305,6 +305,9 @@ export const zeroPotential: Template<NumericQuestion> = {
     const unit = rng.pick([1, 2]);
     const [qa, qb] = [a * unit, b * unit];
     const d = rng.pick([6, 8, 10, 12, 14, 15, 16, 18, 20, 24, 30]);
+    // Never the reprint's own pairs (a 3 : 2 ratio 15 cm apart, a 5 : 3 ratio 16 cm apart): the same question with
+    // the charges scaled would have the same answer (rulings-2-phy12-02 R2-07).
+    if ((2 * a === 3 * b && d === 15) || (3 * a === 5 * b && d === 16)) return null;
     const outside = rng.bool(0.35) && qa > qb;
     const exact = outside ? (qb * d) / (qa - qb) : (qa * d) / (qa + qb);
     const fromWrong = outside ? d + exact : d - exact;
