@@ -51,3 +51,14 @@ describe('Ring', () => {
     expect(over.container.querySelector('svg')?.getAttribute('aria-label')).toContain('100');
   });
 });
+
+describe('decorative Ring (backlog M11)', () => {
+  it('is hidden from screen readers, with no role and no label', () => {
+    const { container } = render(<Ring decorative value={88} size={30} stroke={5} />);
+    const svg = container.querySelector('svg')!;
+    expect(svg.getAttribute('aria-hidden')).toBe('true');
+    expect(svg.getAttribute('role')).toBeNull();
+    expect(svg.getAttribute('aria-label')).toBeNull();
+    expect(container.querySelector('[data-part="progress"]')).not.toBeNull();
+  });
+});
