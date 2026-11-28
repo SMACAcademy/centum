@@ -74,7 +74,8 @@ test('after Save Physics, a practice level of each optics chapter plays with no 
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
   await page.goto('./settings/');
   await page.getByRole('button', { name: /save physics for offline use/i }).click();
-  await expect(page.getByText(/saved on this device/i)).toBeVisible({ timeout: 30_000 });
+  // The panel's intro also says 'saved on this device'; wait for the subject's own success line (plan 2B).
+  await expect(page.getByText(/Physics works without a connection/)).toBeVisible({ timeout: 30_000 });
 
   await context.setOffline(true);
   for (const level of ['phy12-08.L03', 'phy12-09.L04', 'phy12-10.L04']) {

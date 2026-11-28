@@ -1,0 +1,72 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/**
+ * Plan 2B Task 7: every Discover lab in every one of its modes (the 2A deferred minor), and offline play of each new
+ * chapter after "Save Physics", under the Pages base path.
+ */
+async function seed(page: Page, passed: string[] = []) {
+  await page.goto('./');
+  await page.waitForFunction(() => 'seedLearner' in ((window as unknown as { __centum?: object }).__centum ?? {}));
+  await page.evaluate(
+    (levels) =>
+      (window as unknown as { __centum: { seedLearner(f: unknown): Promise<string> } }).__centum.seedLearner({
+        nickname: 'Asha',
+        events: (levels as string[]).map((levelId, i) => ({
+          type: 'level_result',
+          at: Date.now() - 60_000 + i,
+          payload: { sessionId: `seed:${levelId}`, levelId, chapterId: levelId.split('.')[0], score: 1, max: 1, passed: true, stars: 3, questionIds: [] },
+        })),
+      }),
+    passed,
+  );
+}
+
+function errorsOf(page: Page): string[] {
+  const errors: string[] = [];
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  page.on('pageerror', (e) => errors.push(e.message));
+  return errors;
+}
+
+const LABS = ['phy12-03', 'phy12-04', 'phy12-05', 'phy12-06', 'phy12-07', 'phy12-09', 'phy12-10'];
+
+for (const chapter of LABS) {
+  test(`${chapter}: the Discover lab draws every mode with live values and no errors`, async ({ page }) => {
+    const errors = errorsOf(page);
+    await seed(page);
+    await page.goto(`./play/?level=${chapter}.L01`);
+    await expect(page.getByRole('tablist', { name: /lab views/i })).toBeVisible();
+    await page.getByRole('tab', { name: 'Play' }).click();
+    const modes = page.getByRole('group', { name: 'What to show' }).getByRole('button');
+    const count = await modes.count();
+    for (let i = 0; i < Math.max(count, 1); i++) {
+      if (count > 0) {
+        await modes.nth(i).click();
+        await expect(modes.nth(i)).toHaveAttribute('aria-pressed', 'true');
+      }
+      await expect(page.locator('canvas').first(), `${chapter} mode ${i}`).toBeVisible();
+      await expect(page.getByRole('group', { name: /live values/i })).toBeVisible();
+    }
+    expect(errors).toEqual([]);
+  });
+}
+
+test('after Save Physics, a practice level of each magnetism, EMI and AC chapter plays with no connection', async ({ page, context }) => {
+  const reading = ['phy12-04', 'phy12-05', 'phy12-06', 'phy12-07'].flatMap((c) => [`${c}.L01`, `${c}.L02`, `${c}.L03`]);
+  await seed(page, reading);
+  await page.goto('./home/?__sw=1');
+  await expect(page.getByRole('heading', { name: /hello, asha/i })).toBeVisible();
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  await page.goto('./settings/');
+  await page.getByRole('button', { name: /save physics for offline use/i }).click();
+  // The panel's intro also says 'saved on this device'; wait for the subject's own success line (plan 2B).
+  await expect(page.getByText(/Physics works without a connection/)).toBeVisible({ timeout: 30_000 });
+
+  await context.setOffline(true);
+  for (const level of ['phy12-04.L04', 'phy12-05.L04', 'phy12-06.L04', 'phy12-07.L04']) {
+    await page.goto(`./play/?level=${level}`);
+    await expect(page.locator('.question-prompt').first(), level).toBeVisible();
+  }
+  await context.setOffline(false);
+});
