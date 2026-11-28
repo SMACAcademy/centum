@@ -561,22 +561,24 @@ describe('phy12-07 probes: scope (content-plan §3.2 row 7)', () => {
 const lab = pack.labs[0] as LabSpec;
 const BASE: AcParams = { ...acCircuitModel.defaultParams, ...(lab.simulation.params as Partial<AcParams>) };
 const STATE_KEYS = new Set(acCircuitModel.stateVariables as readonly string[]);
-type Run = { state: AcState; params: AcParams; r: Record<string, number> };
+type Res = ReturnType<typeof acCircuitModel.derive>;
+type Run = { state: AcState; params: AcParams; r: Res };
 function at(set: Record<string, unknown>, from: Run | null = null): Run {
   let state = from?.state ?? acCircuitModel.initialize(BASE);
   const params = { ...(from?.params ?? BASE) };
   for (const [k, v] of Object.entries(set)) if (!STATE_KEYS.has(k)) (params as Record<string, unknown>)[k] = v;
   for (const [k, v] of Object.entries(set)) if (STATE_KEYS.has(k)) state = acCircuitModel.setVariable(state, k, v as number, params);
-  return { state, params, r: acCircuitModel.derive(state, params) as unknown as Record<string, number> };
+  return { state, params, r: acCircuitModel.derive(state, params) };
 }
-const holds = (c: Condition, r: Record<string, number>, mode?: string) => evaluateCondition(c, { results: r, ...(mode ? { mode } : {}) });
+const flat = (r: Res) => r as unknown as Record<string, number>;
+const holds = (c: Condition, r: Res, mode?: string) => evaluateCondition(c, { results: flat(r), ...(mode ? { mode } : {}) });
 const card = (id: string) => lab.activities.explain.find((e) => e.id === id)!;
 /** The text a label readout shows: its unavailable text if one applies, else its label for the value. */
-function labelText(id: string, r: Record<string, number>) {
+function labelText(id: string, r: Res) {
   const q = lab.quantities.find((x) => x.id === id)!;
   const u = (q.unavailable ?? []).find((x) => holds(x.when, r));
   if (u) return u.text;
-  return (q.format as { kind: 'label'; labels: Record<string, string> }).labels[String(r[q.result])]!;
+  return (q.format as { kind: 'label'; labels: Record<string, string> }).labels[String(flat(r)[q.result])]!;
 }
 const deg = (rad: number) => (rad * 180) / Math.PI;
 
@@ -584,7 +586,8 @@ describe('phy12-07 probes: the lab says what the model shows', () => {
   it('each Watch step’s numbers', () => {
     let s: Run | null = null;
     const steps = lab.watch.map((w) => (s = at(w.set as Record<string, unknown>, s)).r);
-    const [r1, l2, c3, lcr4, res5, l6, t7, lc8] = steps as [Record<string, number>, Record<string, number>, Record<string, number>, Record<string, number>, Record<string, number>, Record<string, number>, Record<string, number>, Record<string, number>];
+    expect(steps).toHaveLength(8);
+    const [r1, l2, c3, lcr4, res5, l6, t7, lc8] = steps as [Res, Res, Res, Res, Res, Res, Res, Res];
     expect(r1.vpeak).toBeCloseTo(311, 0);
     expect(r1.irms).toBeCloseTo(2.2, 6);
     expect(r1.phase).toBe(0);
@@ -659,7 +662,7 @@ describe('phy12-07 probes: the lab says what the model shows', () => {
     expect(r104.phase).toBeLessThan(0); // capacitive, the current leads
     expect(r242.phase).toBeGreaterThan(0); // inductive, the current lags
 
-    const shows = (id: string, r: Record<string, number>, mode?: string) => !card(id).when || holds(card(id).when!, r, mode);
+    const shows = (id: string, r: Res, mode?: string) => !card(id).when || holds(card(id).when!, r, mode);
     expect(shows('one-element', at({ circuit: 'L' }).r)).toBe(true);
     expect(shows('lcr', at({ circuit: 'LCR', freq: 100 }).r)).toBe(true);
     expect(shows('at-resonance', at({ circuit: 'LCR', inductance: 100, capacitance: 10, resistance: 10, freq: 159 }).r)).toBe(true);
