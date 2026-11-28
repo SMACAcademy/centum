@@ -187,7 +187,7 @@ export const tuning: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const [L, C, w0] = rng.pick(PAIRS);
@@ -227,7 +227,7 @@ export const tuning: Template<NumericQuestion> = {
       unitChoices: ['H', 'µF', 'Ω'],
       errors: [
         { value: 1 / (w0 * C * 1e-6), mistake: 'Used ω₀ instead of ω₀²', why: 'L = 1/(ω₀²C).', misconceptionId: 'tuning-no-square' },
-        { value: 1 / (w0 * w0 * C), mistake: 'Left C in microfarad', why: 'Use C in farad: 1 µF = 10⁻⁶ F.', misconceptionId: 'tuning-no-square' },
+        { value: 1 / (w0 * w0 * C), mistake: 'Left C in microfarad', why: 'Use C in farad: 1 µF = 10⁻⁶ F.', misconceptionId: 'tuning-microfarad' },
       ],
     });
   },
