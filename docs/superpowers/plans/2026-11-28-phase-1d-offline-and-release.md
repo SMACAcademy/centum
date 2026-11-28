@@ -172,7 +172,7 @@ Style attributes are server-rendered by React and KaTeX, so styles need `'unsafe
   - the offline page `BASE + '/offline/index.html'`.
 
 **Adaptations:**
-- A chapter belongs to a subject by its id prefix: `phy12-03` belongs to physics. The worker gets a `{ prefix: subjectId }` map, written into the template by the build as `__SUBJECTS__`.
+- A chapter belongs to the subject named in its pack index entry (`offline-packs.1.json` `chapters[id].subject`, taken from the chapter marker `__chapterModule:<subject>:<id>`; ruling in Task 2).
 - Navigations are cache-first: the saved page, then the network, then the offline page.
 
 **Steps:**
