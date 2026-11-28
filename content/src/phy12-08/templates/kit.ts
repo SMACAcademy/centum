@@ -224,8 +224,10 @@ export function bandMistakes(i: number): { index: number; mistake: string; why: 
   const out: { index: number; mistake: string; why: string; misconceptionId: string; key?: true }[] = [];
   const shorter = BANDS[i - 1];
   const longer = BANDS[i + 1];
-  if (shorter) out.push({ index: i - 1, mistake: 'Took the neighbouring band on the short-wavelength side', why: `${cap(shorter.name)} have shorter wavelengths than this; the value lies in the next band along.`, misconceptionId: 'band-neighbour', key: true });
-  if (longer) out.push({ index: i + 1, mistake: 'Took the neighbouring band on the long-wavelength side', why: `${cap(longer.name)} have longer wavelengths than this; the value lies in the next band along.`, misconceptionId: 'band-neighbour', ...(shorter ? {} : { key: true as const }) });
+  // “Visible light” is singular; every other band name is plural (rulings-2-phy12-08 R2-08).
+  const have = (b: (typeof BANDS)[number]) => (b.id === 'visible' ? 'has' : 'have');
+  if (shorter) out.push({ index: i - 1, mistake: 'Took the neighbouring band on the short-wavelength side', why: `${cap(shorter.name)} ${have(shorter)} shorter wavelengths than this; the value lies in the next band along.`, misconceptionId: 'band-neighbour', key: true });
+  if (longer) out.push({ index: i + 1, mistake: 'Took the neighbouring band on the long-wavelength side', why: `${cap(longer.name)} ${have(longer)} longer wavelengths than this; the value lies in the next band along.`, misconceptionId: 'band-neighbour', ...(shorter ? {} : { key: true as const }) });
   if (last - i !== i) out.push({ index: last - i, mistake: 'Read the spectrum from the wrong end', why: 'Ordered by wavelength, gamma rays are shortest and radio waves longest; ordering by frequency reverses the list.', misconceptionId: 'order-by-frequency' });
   const skip = (j: number) => {
     const between = BANDS[(i + j) / 2]!;

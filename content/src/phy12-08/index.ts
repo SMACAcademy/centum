@@ -22,7 +22,9 @@ const hw = (...ns: number[]) => ns.map((k) => `hw:${CH}:${String(k).padStart(2, 
  * XII-8 Electromagnetic Waves (plan 2A Task 4): the standard ladder without a Discover level, because the chapter has
  * a storyboard instead of a lab. The lesson and cards lead, and are always open (isUnlocked). Every level except
  * Entrance form draws only cbse12 items (content.test.ts); Entrance form is optional, so it never blocks the levels
- * after it. Staged until its examiner signs it off.
+ * after it. Staged until its examiner signs it off. Board form names `stages: ['board']` as well as its hand-written
+ * items: a source with no template filter matches every template, Entrance ones included, whenever the hand-written
+ * list falls short of the count (rulings-2-phy12-08 R2-03).
  */
 const ladder: LevelSpec[] = [
   { id: `${CH}.L01`, kind: 'lesson', title: 'Lesson', count: 0, passMark: 1, source: {} },
@@ -47,7 +49,7 @@ const ladder: LevelSpec[] = [
     source: { templateIds: t('e-from-b', 'wave-equation', 'medium-speed', 'radar-echo', 'band-from-frequency', 'e-b-direction', 'spectrum-order', 'b-from-e') },
   },
   { id: `${CH}.L07`, kind: 'complex', title: 'Complex problems', count: 6, passMark: 0.6, source: { templateIds: t('tuning-band', 'wave-equation-band', 'field-vector', 'wave-equation', 'medium-speed', 'e-from-b') } },
-  { id: `${CH}.L08`, kind: 'board', title: 'Board form: explanations and long answers', count: 6, passMark: 0.6, source: { handwrittenIds: hw(1, 3, 4, 6, 7, 9, 11, 14, 15, 16, 17, 18, 19, 20, 21) } },
+  { id: `${CH}.L08`, kind: 'board', title: 'Board form: explanations and long answers', count: 6, passMark: 0.6, source: { handwrittenIds: hw(1, 3, 4, 6, 7, 9, 11, 14, 15, 16, 17, 18, 19, 20, 21), stages: ['board'] } },
   {
     id: `${CH}.L09`,
     kind: 'entrance',

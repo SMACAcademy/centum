@@ -12,12 +12,17 @@ type Prefix = keyof typeof PREFIX;
 /** The power of ten a student might wrongly use for each prefix (kilo as mega, mega as kilo, giga as mega). */
 const WRONG: Record<Prefix, [number, string]> = { kHz: [1e6, 'Took kilo as 10⁶'], MHz: [1e3, 'Took mega as 10³'], GHz: [1e6, 'Took giga as 10⁶'] };
 
+/**
+ * Each source's frequencies give a wavelength inside the band its name implies, by the chapter's table (radio above
+ * 0.1 m, microwaves 0.1 m to 1 mm): 1.5, 2.5 and 3 GHz would give 0.2, 0.12 and 0.1 m, radio by that table, so the
+ * radar and the microwave link start at 5 GHz (rulings-2-phy12-08 R2-07).
+ */
 const SOURCES: { text: string; unit: Prefix; values: number[] }[] = [
   { text: 'An AM radio station broadcasts', unit: 'kHz', values: [600, 750, 1000, 1200, 1500] },
   { text: 'A short-wave transmitter sends its signal', unit: 'MHz', values: [6, 7.5, 10, 15, 20, 25] },
   { text: 'A television transmitter broadcasts', unit: 'MHz', values: [60, 75, 100, 150, 200, 300, 600] },
-  { text: 'A ship’s radar works', unit: 'GHz', values: [3, 5, 6, 10, 15] },
-  { text: 'A microwave telephone link works', unit: 'GHz', values: [1.5, 2.5, 7.5, 20] },
+  { text: 'A ship’s radar works', unit: 'GHz', values: [5, 6, 10, 15] },
+  { text: 'A microwave telephone link works', unit: 'GHz', values: [6, 7.5, 12, 20] },
 ];
 
 const prefixIn = (text: string): Prefix | undefined => (['kHz', 'MHz', 'GHz'] as const).find((p) => text.includes(` ${p}`));
@@ -30,7 +35,7 @@ export const wavelengthFromFrequency: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const s = rng.pick(SOURCES);
