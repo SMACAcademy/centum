@@ -86,6 +86,19 @@ describe('CircuitFigure', () => {
     expect(container.querySelector('[data-part="span"]')?.textContent).toBe('Vs');
   });
 
+  it('draws a capacitor network: two equal plates per capacitor, and a battery with a switch and a labelled slab (plan 2C)', () => {
+    const series: Figure = { type: 'circuit', scene: 'cap-series', params: {}, labels: { C1: '2 μF', E: '12 V' }, ariaSummary: 'Three capacitors in series.' };
+    const { container } = render(<CircuitFigure figure={series} />);
+    expect(container.querySelectorAll('[data-part="capacitor"]')).toHaveLength(3);
+    expect([...container.querySelectorAll('svg text')].map((t) => t.textContent).sort()).toEqual(['12 V', '2 μF']);
+    cleanup();
+    const open: Figure = { type: 'circuit', scene: 'cap-battery', params: { closed: 0 }, labels: { K: 'K = 3', S: 'S' }, ariaSummary: 'A capacitor and a battery with the switch open.' };
+    const second = render(<CircuitFigure figure={open} />).container;
+    expect(second.querySelector('[data-part="switch"]')?.getAttribute('data-closed')).toBe('false');
+    expect(second.querySelector('[data-part="dielectric"] rect')).toBeTruthy();
+    expect([...second.querySelectorAll('svg text')].map((t) => t.textContent).sort()).toEqual(['K = 3', 'S']);
+  });
+
   it('an unknown scene renders a plain fallback (the summary and labels) instead of throwing', () => {
     const ghost = { type: 'circuit', scene: 'ghost', params: {}, labels: { E: '6 V' }, ariaSummary: 'A cell drives a load.' } as unknown as Figure;
     const { container } = render(<CircuitFigure figure={ghost} />);

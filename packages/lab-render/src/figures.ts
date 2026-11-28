@@ -1,6 +1,8 @@
 import { CIRCUIT_SCENES, type CircuitFigure } from '@centum/content-schema/lite';
+import type { ChargePart } from './figures-charges';
 import type { OpticsPart } from './figures-optics';
 
+export { chargeFigure, type ChargePart } from './figures-charges';
 export { opticsFigure, type OpticsPart } from './figures-optics';
 
 /**
@@ -30,15 +32,25 @@ export type CircuitPart =
   | { kind: 'ac-source'; a: Pt; b: Pt; label?: FigureLabel }
   /** An inductor or a transformer winding: `loops` humps along a → b, bulging to the left of a → b (side 1) or the right (−1). */
   | { kind: 'inductor'; a: Pt; b: Pt; loops: number; side: 1 | -1; label?: FigureLabel }
-  /** A capacitor: two equal plates across the segment. */
-  | { kind: 'capacitor'; a: Pt; b: Pt; label?: FigureLabel }
+  /**
+   * A capacitor: two equal plates across the middle of the segment, `gap` apart (default 8) and each 2 × `plate`
+   * long (default 12).
+   */
+  | { kind: 'capacitor'; a: Pt; b: Pt; gap?: number; plate?: number; label?: FigureLabel }
+  /** A switch (key) from a to b: the blade lies along a → b when closed and is lifted clear of b when open. */
+  | { kind: 'switch'; a: Pt; b: Pt; closed: boolean; label?: FigureLabel }
+  /** A dielectric slab: the rectangle with opposite corners a and b. */
+  | { kind: 'dielectric'; a: Pt; b: Pt; label?: FigureLabel }
   /** A transformer's iron core: two parallel lines along a → b. */
   | { kind: 'core'; a: Pt; b: Pt }
   /** A voltage across two points: a line from a to b with a tick at each end. */
   | { kind: 'span'; a: Pt; b: Pt; label?: FigureLabel };
 
-/** A part of a question diagram: a circuit part or an optics part (figures-optics.ts). */
-export type FigurePart = CircuitPart | OpticsPart;
+/**
+ * A part of a question diagram: a circuit part, an optics part (figures-optics.ts),
+ * or a charge part (figures-charges.ts).
+ */
+export type FigurePart = CircuitPart | OpticsPart | ChargePart;
 
 export interface FigureDrawing {
   width: number;
@@ -316,6 +328,69 @@ const SCENES: Record<string, Builder> = {
     ...ifLabelled('arrow', label('Ig', [170, 26]), [150, 40], [190, 40]),
     ...ifLabelled('arrow', label('Is', [170, 174]), [150, 158], [190, 158]),
   ],
+
+  // Capacitor scenes (plan 2C Task 2): capacitor labels sit clear of the plates.
+  'cap-series': (label, param) => {
+    const n = param('n', 3) === 2 ? 2 : 3;
+    const xs = n === 2 ? [[90, 120], [200, 230]] : [[60, 90], [145, 175], [230, 260]];
+    const parts: FigurePart[] = [{ kind: 'wire', points: [[30, 160], [30, 40], [xs[0]![0]!, 40]] }];
+    xs.forEach(([a, b], i) => {
+      parts.push({ kind: 'capacitor', a: [a!, 40], b: [b!, 40], label: label(`C${i + 1}`, [(a! + b!) / 2, 18]) });
+      const next = xs[i + 1];
+      parts.push({ kind: 'wire', points: next ? [[b!, 40], [next[0]!, 40]] : [[b!, 40], [290, 40], [290, 160], [180, 160]] });
+    });
+    parts.push({ kind: 'cell', a: [140, 160], b: [180, 160], plusAtA: true, label: label('E', [160, 182]) });
+    parts.push({ kind: 'wire', points: [[140, 160], [30, 160]] });
+    return parts;
+  },
+
+  'cap-parallel': (label, param) => {
+    const n = param('n', 3) === 2 ? 2 : 3;
+    const xs = n === 2 ? [140, 230] : [120, 190, 260];
+    const parts: FigurePart[] = [
+      { kind: 'wire', points: [[40, 160], [40, 115]] },
+      { kind: 'cell', a: [40, 115], b: [40, 85], plusAtA: false, label: label('E', left(40, 100), 'end') },
+      { kind: 'wire', points: [[40, 85], [40, 40], [xs[xs.length - 1]!, 40]] },
+      { kind: 'wire', points: [[40, 160], [xs[xs.length - 1]!, 160]] },
+    ];
+    xs.forEach((x, i) => {
+      parts.push({ kind: 'wire', points: [[x, 40], [x, 70]] });
+      parts.push({ kind: 'capacitor', a: [x, 70], b: [x, 130], label: label(`C${i + 1}`, [x + 18, 100], 'start') });
+      parts.push({ kind: 'wire', points: [[x, 130], [x, 160]] });
+    });
+    return parts;
+  },
+
+  'cap-mixed': (label) => [
+    { kind: 'wire', points: [[40, 160], [40, 115]] },
+    { kind: 'cell', a: [40, 115], b: [40, 85], plusAtA: false, label: label('E', left(40, 100), 'end') },
+    { kind: 'wire', points: [[40, 85], [40, 40], [90, 40]] },
+    { kind: 'capacitor', a: [90, 40], b: [130, 40], label: label('C1', [110, 18]) },
+    { kind: 'wire', points: [[130, 40], [260, 40]] },
+    { kind: 'node', at: [180, 40], name: 'P' },
+    ...[180, 260].flatMap((x, i): FigurePart[] => [
+      { kind: 'wire', points: [[x, 40], [x, 70]] },
+      { kind: 'capacitor', a: [x, 70], b: [x, 130], label: label(i === 0 ? 'C2' : 'C3', [x + 18, 100], 'start') },
+      { kind: 'wire', points: [[x, 130], [x, 160]] },
+    ]),
+    { kind: 'node', at: [180, 160], name: 'Q' },
+    { kind: 'wire', points: [[40, 160], [260, 160]] },
+  ],
+
+  'cap-battery': (label, param) => {
+    const K = label('K', [240, 110]);
+    return [
+      { kind: 'wire', points: [[50, 170], [50, 125]] },
+      { kind: 'cell', a: [50, 125], b: [50, 95], plusAtA: false, label: label('E', left(50, 110), 'end') },
+      { kind: 'wire', points: [[50, 95], [50, 50], [110, 50]] },
+      { kind: 'switch', a: [110, 50], b: [160, 50], closed: param('closed', 1) !== 0, label: label('S', [135, 24]) },
+      { kind: 'wire', points: [[160, 50], [240, 50], [240, 70]] },
+      { kind: 'capacitor', a: [240, 70], b: [240, 150], gap: 40, plate: 30, label: label('C', [280, 110], 'start') },
+      ...(K ? [{ kind: 'dielectric' as const, a: [214, 94] as Pt, b: [266, 126] as Pt, label: K }] : []),
+      ...ifLabelled('span', label('V', [194, 110], 'end'), [202, 90], [202, 130]),
+      { kind: 'wire', points: [[240, 150], [240, 170], [50, 170]] },
+    ];
+  },
 
   'galvanometer-series': (label) => [
     { kind: 'wire', points: [[40, 100], [80, 100]] },

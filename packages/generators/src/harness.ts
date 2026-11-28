@@ -85,8 +85,8 @@ export function checkQuestion(q: Question, options: Partial<HarnessOptions> = {}
   checkOptions(q, opts.minOptionGap, add);
   if (q.kind === 'numeric') checkDisplay(q, add);
   if (isSceneFigure(q.figure)) {
-    // A circuit or optics figure must name a scene the drawer has, with labels only on that scene's keys (backlog
-    // 1C). The schema checks this for hand-written questions; generated ones are only built at run time.
+    // A circuit, optics or charge figure must name a scene the drawer has, with labels only on that scene's keys
+    // (backlog 1C). The schema checks this for hand-written questions; generated ones are only built at run time.
     const problems = sceneProblems(q.figure);
     for (const p of problems) add(p.rule, p.detail);
     if (q.kind === 'numeric') checkFigureReveals(q, q.figure, add);
@@ -136,7 +136,7 @@ const unitKey = (u: string) =>
     .replace(/μ/g, 'µ')
     .replace(/^u(?=.)/, 'µ');
 
-const PREFIXES: Record<string, number> = { '': 1, k: 1e3, M: 1e6, m: 1e-3, c: 1e-2, 'µ': 1e-6, n: 1e-9 };
+const PREFIXES: Record<string, number> = { '': 1, k: 1e3, M: 1e6, m: 1e-3, c: 1e-2, 'µ': 1e-6, n: 1e-9, p: 1e-12 };
 
 /** Each way to read a unit as an SI prefix and the unit it scales (the whole unit with no prefix comes first). */
 function prefixSplits(unit: string): [number, string][] {
@@ -183,12 +183,11 @@ function numbersIn(text: string): { value: number; unit: string }[] {
 }
 
 /**
- * A circuit or optics figure prints its labels and is announced by its summary (plan 1C Review Focus 3, plan 2A
- * Review Focus 2). Neither may show the
- * answer: every number in every label and in the summary is checked, read in the answer's unit when its unit is the
- * answer's with any SI prefix (500 mA against 0.5 A), and as it stands when no unit follows it (nothing, or a word
- * that is not a unit). A number in an unrelated unit is a given value, not the answer. Sizes are compared, so a
- * signed answer does not hide behind its sign.
+ * A circuit, optics or charge figure prints its labels and is announced by its summary (plan 1C Review Focus 3,
+ * plan 2A Review Focus 2, plan 2C Task 2). Neither may show the answer: every number in every label and in the
+ * summary is checked, read in the answer's unit when its unit is the answer's with any SI prefix (500 mA against
+ * 0.5 A), and as it stands when no unit follows it (nothing, or a word that is not a unit). A number in an unrelated
+ * unit is a given value, not the answer. Sizes are compared, so a signed answer does not hide behind its sign.
  */
 function checkFigureReveals(q: Extract<Question, { kind: 'numeric' }>, figure: SceneFigure, add: (rule: string, detail: string) => void) {
   const tol = Math.max((q.tolerance?.rel ?? 0.01) * Math.abs(q.answer), q.tolerance?.abs ?? 0, 1e-12);

@@ -320,6 +320,37 @@ describe('runHarness and optics figures (plan 2A Task 2, Review Focus 2)', () =>
   });
 });
 
+describe('runHarness and charge figures (plan 2C Task 2)', () => {
+  const charges = (scene: string, labels: (v: number) => Record<string, string>, summary = 'Point charges.') =>
+    speed((b) => ({ ...b, figure: { type: 'charges', scene, params: {}, labels: labels(b.answer), ariaSummary: summary } as never }));
+
+  it('reports figure-scene for a charge scene that does not exist, and figure-label for a key the scene does not have', () => {
+    expect(rules(charges('hexagon', () => ({})))).toContain('figure-scene');
+    const found = rules(charges('square', () => ({ q1: 'q', q5: 'q' })));
+    expect(found).toContain('figure-label');
+    expect(found).not.toContain('figure-scene');
+  });
+
+  it('a known charge scene with its own label keys passes both checks', () => {
+    const found = rules(charges('dipole', () => ({ q1: '−q', q2: '+q', d: '2a', P: 'P', r: 'r', E0: 'E', theta: 'θ' })));
+    expect(found).not.toContain('figure-scene');
+    expect(found).not.toContain('figure-label');
+  });
+
+  it('figure-reveals-answer flags a charge label or summary that shows the answer, and passes given values', () => {
+    expect(rules(charges('line', (v) => ({ q1: '+2 μC', q2: '−3 μC', E: `${v} m/s` })))).toContain('figure-reveals-answer');
+    expect(rules(charges('line', () => ({ q1: '+2 μC', q2: '−3 μC', d12: '30 cm' })))).not.toContain('figure-reveals-answer');
+    expect(rules(speed((b) => ({ ...b, figure: { type: 'charges', scene: 'triangle', params: {}, labels: {}, ariaSummary: `Three charges; the speed is ${b.answer} m/s.` } })))).toContain(
+      'figure-reveals-answer',
+    );
+  });
+
+  it('reads pico as a prefix (pF and pC labels against an answer in another prefix)', () => {
+    const inPicofarads = speed((b) => ({ ...b, unit: 'pF', figure: { type: 'circuit', scene: 'cap-series', params: {}, labels: { C1: `${b.answer / 1000} nF` }, ariaSummary: 'Capacitors in series.' } }));
+    expect(rules(inPicofarads)).toContain('figure-reveals-answer');
+  });
+});
+
 describe('runHarness and maths', () => {
   it('nested TeX braces inside $…$ are not placeholders, but {{name}} in prose is', () => {
     const tex = speed((b) => ({ ...b, working: [{ title: 'Substitute', text: String.raw`$v = \dfrac{100\,\text{m}}{5\,\text{s}}$` }] }));
