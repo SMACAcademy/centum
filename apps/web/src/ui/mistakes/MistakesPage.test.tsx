@@ -73,6 +73,14 @@ describe('MistakesPage', () => {
     expect(await screen.findByText(/this question was updated/i)).toBeTruthy();
   });
 
+  it('shows an order answer as the steps text, not their ids (backlog 1B)', async () => {
+    await store.appendEvents([wrong('hw:phy12-99:02', { kind: 'order', ids: ['answer', 'formula', 'substitute'] })]);
+    show();
+    const answer = (await screen.findByText('Your answer')).parentElement!;
+    expect(answer.textContent).toMatch(/State the speed with its unit\..*Write.*Substitute the distance and time with units\./);
+    expect(answer.textContent).not.toMatch(/answer → formula/);
+  });
+
   it('with no open mistakes says so', async () => {
     show();
     expect(await screen.findByText(/no mistakes to clear/i)).toBeTruthy();
