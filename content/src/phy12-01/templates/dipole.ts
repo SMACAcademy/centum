@@ -344,9 +344,13 @@ export const torqueAngle: Template<NumericQuestion> = {
   },
 };
 
+/**
+ * Examiner (rulings-2-phy12-01 R2-03): the two turning options name only the sense of turning. Each used to end
+ * "towards E", so the wrong one claimed to turn p towards E while turning it away.
+ */
 const TORQUE = {
-  into: 'Into the page (⊗): it turns p clockwise, towards E',
-  out: 'Out of the page (⊙): it turns p anticlockwise, towards E',
+  into: 'Into the page (⊗): it turns p clockwise',
+  out: 'Out of the page (⊙): it turns p anticlockwise',
   none: 'There is no torque: the two forces are equal and opposite',
   push: 'There is no torque: the field pushes the dipole along E',
 } as const;
@@ -359,7 +363,7 @@ export const torqueDirection: Template<McqQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const theta = rng.pick([30, 45, 60, 120, 135, 150]);
