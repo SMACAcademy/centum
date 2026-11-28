@@ -2,7 +2,7 @@ import type { Quantity, Results } from '@centum/lab';
 import { rayOpticsModel, waveOpticsModel } from '@centum/physics-models';
 import { CHAPTERS } from '@centum/content';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { formatQuantity } from './format';
+import { fillQuantities, formatQuantity } from './format';
 
 /**
  * Plan 2A final review, Important 1: a readout must never show a stand-in number as physics. The model reports an
@@ -67,5 +67,22 @@ describe('XII-10 lab readouts with no fringes', () => {
       const beta = waveLab.quantities.find((x) => x.result === 'fringeWidth');
       if (beta) expect(formatQuantity(beta, r, 'deg'), slits).toMatch(/no fringes/i);
     }
+  });
+});
+
+describe('fillQuantities: explanation text never doubles a unit (plan 2B, found by the XII-5 author)', () => {
+  const u = q({ id: 'u', result: 'u', unit: 'cm' as Quantity['unit'], unavailable: [{ when: { type: 'compare', quantity: 'atInfinity', op: 'eq', value: 1 }, text: 'at infinity' }] });
+  const quantities = new Map([['u', u]]);
+  it('a placeholder followed by its own unit shows the unit once', () => {
+    expect(fillQuantities('u = {{u}} cm, so', quantities, { u: -30, atInfinity: 0 } as Results, 'deg')).toBe('u = −30.0 cm, so');
+  });
+  it('a bare placeholder gets its unit from the formatter', () => {
+    expect(fillQuantities('u = {{u}}.', quantities, { u: -30, atInfinity: 0 } as Results, 'deg')).toBe('u = −30.0 cm.');
+  });
+  it('an unavailable value drops the unit written after it', () => {
+    expect(fillQuantities('v = {{u}} cm here', quantities, { u: 0, atInfinity: 1 } as Results, 'deg')).toBe('v = at infinity here');
+  });
+  it('leaves unknown placeholders alone', () => {
+    expect(fillQuantities('{{nope}} cm', quantities, {} as Results, 'deg')).toBe('{{nope}} cm');
   });
 });

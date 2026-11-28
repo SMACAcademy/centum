@@ -5,7 +5,7 @@
 
 import { evaluateCondition } from '@centum/lab';
 import { RichText } from '@/ui/rich/RichText';
-import { formatQuantity } from '../format';
+import { fillQuantities } from '../format';
 import { useLab } from '../lab-context';
 import { useLabSnapshot } from '../useLabSession';
 
@@ -15,11 +15,7 @@ export function ExplainPanel() {
   const snap = useLabSnapshot(session);
   const ctx = { results: snap.results, mode: ui.mode };
   const sections = spec.activities.explain.filter((s) => !s.when || evaluateCondition(s.when, ctx));
-  const fill = (body: string) =>
-    body.replace(/\{\{(\w+)\}\}/g, (whole, id: string) => {
-      const q = quantities.get(id);
-      return q ? formatQuantity(q, snap.results, ui.angleUnit) : whole;
-    });
+  const fill = (body: string) => fillQuantities(body, quantities, snap.results, ui.angleUnit);
   return (
     <div className="lab-activity" aria-live="polite">
       {sections.map((s) => (

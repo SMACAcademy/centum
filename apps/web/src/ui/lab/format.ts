@@ -97,3 +97,20 @@ export function superscript(n: number): string {
 export function symbolOf(spec: LabSpec, id: string): string {
   return spec.quantities.find((q) => q.id === id)?.symbol ?? spec.variables.find((v) => v.id === id)?.symbol ?? id;
 }
+
+/**
+ * Fills `{{quantityId}}` in an Explain card's text with the live value (plan 2B). Authors sometimes write the unit after
+ * the placeholder ("u = {{objectDistance}} cm") and sometimes rely on the value carrying it ("u = {{objectDistance}}"):
+ * when the text right after a placeholder is the quantity's own unit, the formatted value (which has the unit) takes
+ * its place, so a unit is never shown twice; an unavailable value ("at infinity") takes it too.
+ */
+export function fillQuantities(body: string, quantities: ReadonlyMap<string, Quantity>, results: Results, angleUnit: AngleUnit): string {
+  return body.replace(/\{\{(\w+)\}\}( ?)([^\s,.;:!?)]*)/g, (whole, id: string, space: string, next: string) => {
+    const q = quantities.get(id);
+    if (!q) return whole;
+    const value = formatQuantity(q, results, angleUnit);
+    const unit = q.unit && q.format.kind !== 'angle' && q.format.kind !== 'label' ? UNITS[q.unit].symbol : '';
+    if (unit && next === unit) return value;
+    return `${value}${space}${next}`;
+  });
+}
