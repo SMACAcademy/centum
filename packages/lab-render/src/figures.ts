@@ -1,4 +1,4 @@
-import { CIRCUIT_SCENES, type CircuitFigure } from '@centum/content-schema';
+import { CIRCUIT_SCENES, type CircuitFigure } from '@centum/content-schema/lite';
 
 /**
  * Question diagrams (plan 1C Task 5). Unlike the lab renderer, which prints live values, a question figure prints

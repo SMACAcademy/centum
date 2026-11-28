@@ -1,11 +1,9 @@
-import { PACK_RULES } from '@centum/content-schema';
 import type { ChapterEntry } from '../registry';
 
 /**
  * Test-only chapters. Only test-mode code imports this module (NEXT_PUBLIC_TEST_MODE === '1'), so production builds
  * never contain it; scripts/check-no-test-code.mjs fails the release if the marker "centum-fixture" leaks.
  */
-export const FIXTURE_RULES = { ...PACK_RULES, minConcepts: 2, minCards: 3 };
 
 export const FIXTURE_CHAPTERS: ChapterEntry[] = [
   {

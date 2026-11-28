@@ -1,4 +1,4 @@
-import { parseGenId, type ChapterPack, type LevelKind, type LevelSpec, type Question } from '@centum/content-schema';
+import { parseGenId, type ChapterPack, type LevelKind, type LevelSpec, type Question } from '@centum/content-schema/lite';
 import { SeedRejectedError, buildQuestion, makeRng, type Template } from '@centum/generators';
 import type { LevelProgress } from './progress';
 

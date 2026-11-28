@@ -1,4 +1,4 @@
-import { parseRich, type Question } from '@centum/content-schema';
+import { parseRich, type Question } from '@centum/content-schema/lite';
 import { isRoundingBoundary, parseNumber } from '@centum/units';
 import { SeedRejectedError, buildQuestion, type Template } from './api';
 import { HARNESS_DEFAULTS, type HarnessOptions } from './config';

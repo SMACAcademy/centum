@@ -2,7 +2,8 @@
 // template at 300 seeds. Prints each issue and exits 1 if there are any. Usage: pnpm content:check
 import { validatePack } from '@centum/content-schema';
 import { checkQuestion, runHarness } from '@centum/generators';
-import { FIXTURE_CHAPTERS, FIXTURE_RULES } from '../content/src/fixtures';
+import { FIXTURE_CHAPTERS } from '../content/src/fixtures';
+import { FIXTURE_RULES } from '../content/src/fixtures/rules';
 import { CHAPTERS, type ChapterEntry } from '../content/src/registry';
 import { STAGED } from '../content/src/staged';
 

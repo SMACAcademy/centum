@@ -1,6 +1,6 @@
 'use client';
 
-import { AR_OPTIONS, type Question, type Response } from '@centum/content-schema';
+import { AR_OPTIONS, type Question, type Response } from '@centum/content-schema/lite';
 import { makeRng } from '@centum/generators';
 import { useId, useState } from 'react';
 import { RichText } from '@/ui/rich/RichText';

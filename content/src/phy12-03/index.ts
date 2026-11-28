@@ -10,6 +10,12 @@ import { templates } from './templates';
 
 export { templates };
 
+/**
+ * Lets the build find this chapter's code chunks for its offline pack (scripts/build-sw.mjs, plan 1D Task 2). It
+ * stays in the bundle because the registry's `load()` hands the whole module on; nothing else may name it.
+ */
+export const marker = '__chapterModule:physics:phy12-03';
+
 const t = (...names: string[]) => names.map((name) => `${CH}.${name}`);
 const hw = (...ns: number[]) => ns.map((k) => `hw:${CH}:${String(k).padStart(2, '0')}`);
 

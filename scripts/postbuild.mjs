@@ -30,4 +30,6 @@ if (isCli) {
   const problems = checkRoutes(outDir);
   for (const p of problems) console.error(`postbuild: ${p}`);
   if (problems.length > 0) process.exit(1);
+  const { buildServiceWorkerCli } = await import('./build-sw.mjs');
+  await buildServiceWorkerCli(outDir);
 }

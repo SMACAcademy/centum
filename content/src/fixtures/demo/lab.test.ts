@@ -1,4 +1,4 @@
-import { checkLab } from '@centum/lab';
+import { checkLab } from '@centum/lab/spec';
 import { dcCircuitModel } from '@centum/physics-models';
 import { describe, expect, it } from 'vitest';
 import { pack } from './pack';

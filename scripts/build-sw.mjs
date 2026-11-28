@@ -1,0 +1,374 @@
+// Writes <out>/sw.js (the worker template with the version and the precache list filled in) and
+// <out>/offline-packs.1.json (each chapter's code chunks, which Settings → Offline saves by subject).
+// Runs last in scripts/postbuild.mjs, after the pages are final; also `node scripts/build-sw.mjs [outDir]`.
+// Ported from CA_Foundation scripts/build-sw.mjs: topics became chapters, papers became subjects, and chapters
+// have no pages of their own (they are query routes), so a pack is code only. Budgets: master prompt §8.4.
+import { createHash } from 'node:crypto';
+import { readdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { dirname, join, relative, sep } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+/** The build fails when the app shell (everything the worker saves at install) is larger than this. */
+export const PRECACHE_BUDGET_BYTES = 3_000_000;
+/** The build fails when the code of any one chapter is larger than this. */
+export const CHAPTER_BUDGET_BYTES = 1_000_000;
+/** The build fails when the pack index costs more than this per chapter (it is precached on every device). */
+export const INDEX_BYTES_PER_CHAPTER = 800;
+/**
+ * The build fails when the shell's script chunks that no page names are larger than this. Chapter code must
+ * leave the shell through `classifyChunks`, so a jump here means it has stopped doing so. Set from the
+ * measured build (plan 1D Task 2): see LAZY_SHELL_BUDGET_BYTES in the ledger ruling.
+ */
+export const LAZY_SHELL_BUDGET_BYTES = 130_000;
+/**
+ * Every chapter module (content/src/<id>/index.ts) exports `marker`: this prefix, its subject id, ':' and its
+ * chapter id, so the built chunk that holds the chapter's code can be found and its subject known.
+ */
+export const CHAPTER_MARKER_PREFIX = '__chapterModule:';
+/**
+ * Lists each chapter's chunks for the offline download; precached so the app can read it offline. The number
+ * goes up when the form of the file changes: a page and a worker of different builds can meet while an update waits.
+ */
+export const OFFLINE_PACKS_FILE = 'offline-packs.1.json';
+/**
+ * Text that marks code which must never reach the app shell, with what it is. The lab schema (Zod, about 6 KB)
+ * is needed only by tests and content checks; the 1C review found it in every page through content-schema's
+ * main entry, so screens import '@centum/content-schema/lite' instead.
+ */
+export const SHELL_FORBIDS = { 'ids are alphanumeric with dashes': 'the lab schema (@centum/lab spec/schema.ts)' };
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const DEFAULT_TEMPLATE = join(ROOT, 'apps', 'web', 'src', 'sw', 'sw.template.js');
+const WORKER_FILE = 'sw.js';
+/** The not-found pages: a direct request may be answered with status 404, which would fail the install. */
+const NOT_FOUND_PAGES = new Set(['404.html', '404/index.html', '_not-found/index.html']);
+const CHUNK_DIR = '_next/static/chunks/';
+const CHUNK_URL_DIR = `/${CHUNK_DIR}`;
+const MEDIA_DIR = '_next/static/media/';
+const CHAPTER_MARKER = new RegExp(`${CHAPTER_MARKER_PREFIX}([a-z]+):([a-z]{3}[0-9]{2}-[0-9]{2})`, 'g');
+/** The list of chunks a lazy loader fetches together: ["static/chunks/a.js","static/chunks/b.js"]. */
+const LOADER_LIST = /\[("static\/chunks\/[^"\]]+\.js"(?:,"static\/chunks\/[^"\]]+\.js")*)\]/g;
+/** A route's full payload under its second name; Next writes the same bytes as `index.txt` beside it. */
+const FULL_PAYLOAD = /(^|\/)__next\._full\.txt$/;
+
+/**
+ * Fonts a woff2-capable browser never asks for: a .woff or .ttf whose family (the name before the first dot)
+ * also has a .woff2. Every browser the app supports reads woff2, so these stay in the export but are neither
+ * precached nor part of the version.
+ */
+export function unusedFontTwins(relPaths) {
+  const familyOf = (p) => p.slice(MEDIA_DIR.length).split('.')[0];
+  const woff2 = new Set(relPaths.filter((p) => p.startsWith(MEDIA_DIR) && p.endsWith('.woff2')).map(familyOf));
+  return new Set(relPaths.filter((p) => p.startsWith(MEDIA_DIR) && /\.(woff|ttf)$/.test(p) && woff2.has(familyOf(p))));
+}
+
+/** The `__next._full.txt` files that are byte for byte the `index.txt` beside them (the client asks only for `index.txt`). */
+export async function payloadTwins(outDir, relPaths) {
+  const present = new Set(relPaths);
+  const twins = new Set();
+  for (const relPath of relPaths) {
+    if (!FULL_PAYLOAD.test(relPath)) continue;
+    const sibling = relPath.replace(FULL_PAYLOAD, '$1index.txt');
+    if (!present.has(sibling)) continue;
+    const [a, b] = await Promise.all([readFile(fileOf(outDir, relPath)), readFile(fileOf(outDir, sibling))]);
+    if (a.equals(b)) twins.add(relPath);
+  }
+  return twins;
+}
+
+/** Every file under `dir`, as POSIX paths relative to `base`. */
+async function walk(dir, base) {
+  const found = [];
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) found.push(...(await walk(full, base)));
+    else if (entry.isFile()) found.push(relative(base, full).split(sep).join('/'));
+  }
+  return found;
+}
+
+/** The URL path the browser asks for when it wants `relPath`. */
+function urlPathOf(relPath) {
+  if (/[?#]/.test(relPath)) throw new Error(`Cannot precache "${relPath}": the name contains ? or #.`);
+  const url = new URL('http://localhost/');
+  url.pathname = relPath;
+  return url.pathname;
+}
+
+const fileOf = (outDir, relPath) => join(outDir, ...relPath.split('/'));
+
+/** The name a chunk loader uses for a chunk: pages say /_next/static/chunks/<file>, loaders static/chunks/<file>. */
+const loaderName = (relPath) => relPath.slice('_next/'.length);
+
+const occurrences = (text, name) => text.split(name).length - 1;
+
+/** The chunks named by each loader list in `texts`, with the chapters whose own chunks are among them. */
+function loaderLists(texts, chapterOf) {
+  return [...texts.values()].flatMap((text) => [...text.matchAll(LOADER_LIST)].map(([, list]) => parseLoaderList(list, chapterOf)));
+}
+
+function parseLoaderList(list, chapterOf) {
+  const chunks = [...list.matchAll(/"static\/chunks\/([^"]+)"/g)].map((m) => `${CHUNK_DIR}${m[1]}`);
+  return { chunks, ids: new Set(chunks.flatMap((c) => (chapterOf.has(c) ? [chapterOf.get(c)] : []))) };
+}
+
+/**
+ * The chunks that only chapters load: code the bundler split out of a chapter (the circuit solver, say). Such a
+ * chunk has no marker, so it is found from the loaders: every mention of it anywhere is in a list of chunks that
+ * also holds one chapter's own chunk, and no page names it. It belongs to each of those chapters. A chunk
+ * mentioned in any other way stays in the shell, so a change in the bundler's output can cost bytes but never a
+ * chunk a screen needs. Returns `Map<relPath, Set<chapterId>>`.
+ */
+function chunksOnlyChaptersLoad(texts, otherText, chapterOf) {
+  const owners = new Map();
+  const mentions = new Map();
+  for (const { chunks, ids } of loaderLists(texts, chapterOf)) {
+    if (ids.size !== 1) continue;
+    const [id] = ids;
+    for (const chunk of chunks.filter((c) => !chapterOf.has(c))) {
+      if (!owners.has(chunk)) owners.set(chunk, new Set());
+      owners.get(chunk).add(id);
+      mentions.set(chunk, (mentions.get(chunk) ?? 0) + 1);
+    }
+  }
+  for (const chunk of owners.keys()) {
+    const name = loaderName(chunk);
+    const named = [...texts].reduce((sum, [relPath, text]) => sum + (relPath === chunk ? 0 : occurrences(text, name)), 0);
+    if (!texts.has(chunk) || named !== mentions.get(chunk) || otherText.includes(name)) owners.delete(chunk);
+  }
+  return owners;
+}
+
+/**
+ * Checks the split against the loaders. Every chunk a loader list fetches for chapter C must be in the shell or in
+ * C's pack, or C would fail offline. A chunk fetched by a single chapter's list may stay in the shell only when
+ * something else names it, or the shell is carrying chapter code.
+ */
+export function assertLoaderChunksPlaced(texts, otherText, chapterOf, chapters) {
+  const packed = new Set(Object.values(chapters).flat());
+  const inShell = (chunk) => texts.has(chunk) && !packed.has(chunk);
+  const lists = loaderLists(texts, chapterOf);
+  for (const { chunks, ids } of lists) {
+    for (const id of ids) {
+      const lost = chunks.filter((c) => !inShell(c) && !chapters[id]?.includes(c));
+      if (lost.length > 0) {
+        throw new Error(`Chapter ${id} loads ${lost.join(', ')}, which is neither in the shell nor in its pack, so it would fail offline.`);
+      }
+    }
+  }
+  const outsideChapterLists = [...texts.values()]
+    .map((text) => text.replace(LOADER_LIST, (whole, list) => (parseLoaderList(list, chapterOf).ids.size === 1 ? '' : whole)))
+    .join('\n');
+  const unexplained = lists
+    .filter(({ ids }) => ids.size === 1)
+    .flatMap(({ chunks }) => chunks)
+    .filter((c) => inShell(c) && !outsideChapterLists.includes(loaderName(c)) && !otherText.includes(loaderName(c)));
+  if (unexplained.length > 0) {
+    throw new Error(`${[...new Set(unexplained)].join(', ')} stay(s) in the shell though only one chapter's loaders name them: they belong in its pack.`);
+  }
+}
+
+/**
+ * Finds the script chunks that belong to chapters only. A chunk is a chapter's when it holds that chapter's marker
+ * and no other's, and no file outside the chunk folder (a page, its payload or a build manifest) names it. A chunk
+ * only chapters load belongs to each of them. Every other file is app shell. Returns
+ * `{ chapters: { [id]: relPath[] }, subjects: { [id]: subjectId }, lazyChunks }`.
+ *
+ * Chapter code must be loaded only through the registry (content/src/registry.ts), whose loader names every
+ * chapter. Throws when another chunk names only some of them: the split could no longer be trusted.
+ */
+export async function classifyChunks(outDir, relPaths) {
+  const candidates = relPaths.filter((p) => p.startsWith(CHUNK_DIR) && p.endsWith('.js'));
+  const others = relPaths.filter((p) => !candidates.includes(p));
+  const otherText = (await Promise.all(others.filter((p) => !p.startsWith(MEDIA_DIR)).map((p) => readFile(fileOf(outDir, p), 'utf8')))).join('\n');
+  const texts = new Map();
+  for (const relPath of candidates) texts.set(relPath, await readFile(fileOf(outDir, relPath), 'utf8'));
+
+  const chapters = {};
+  const subjects = {};
+  const chapterOf = new Map();
+  for (const relPath of candidates) {
+    const found = [...texts.get(relPath).matchAll(CHAPTER_MARKER)];
+    const ids = new Set(found.map((m) => m[2]));
+    if (ids.size !== 1) continue;
+    if (otherText.includes(loaderName(relPath))) continue;
+    const [id] = ids;
+    subjects[id] = found[0][1];
+    (chapters[id] ??= []).push(relPath);
+    chapterOf.set(relPath, id);
+  }
+
+  for (const relPath of candidates) {
+    if (chapterOf.has(relPath)) continue;
+    const text = texts.get(relPath);
+    const named = [...chapterOf.keys()].filter((p) => text.includes(loaderName(p)));
+    if (named.length === 0 || named.length === chapterOf.size) continue;
+    const idsOf = (paths) => [...new Set(paths.map((p) => chapterOf.get(p)))].sort().join(', ');
+    const missing = [...chapterOf.keys()].filter((p) => !named.includes(p));
+    throw new Error(
+      `${relPath} names the chunks of ${idsOf(named)} but not those of ${idsOf(missing)}. Chapter code must be loaded ` +
+        'only through content/src/registry.ts, which names every chapter; otherwise the build cannot tell which chunks ' +
+        'an offline download needs.',
+    );
+  }
+
+  for (const [chunk, ids] of chunksOnlyChaptersLoad(texts, otherText, chapterOf)) {
+    for (const id of ids) chapters[id].push(chunk);
+  }
+
+  for (const id of Object.keys(chapters)) chapters[id].sort();
+  assertLoaderChunksPlaced(texts, otherText, chapterOf, chapters);
+  return {
+    chapters: Object.fromEntries(Object.entries(chapters).sort(([a], [b]) => (a < b ? -1 : 1))),
+    subjects,
+    lazyChunks: candidates.filter((p) => !otherText.includes(loaderName(p))),
+  };
+}
+
+/** The chapter ids in the CHAPTERS list of content/src/registry.ts (the chapters that ship). */
+export async function registryChapterIds(registryFile) {
+  const source = await readFile(registryFile, 'utf8');
+  const list = /export const CHAPTERS: ChapterEntry\[\] = \[([\s\S]*?)\n\];/.exec(source);
+  if (!list) throw new Error(`${registryFile} has no CHAPTERS list.`);
+  return [...list[1].matchAll(/\bid: '([^']+)'/g)].map((m) => m[1]);
+}
+
+/** The offline-packs.1.json text: code by its name in `chunkDir`, with each chapter's subject and size. */
+function packsListing(version, chapterFiles, subjects, sizes) {
+  const chapters = Object.fromEntries(
+    Object.entries(chapterFiles).map(([id, files]) => [
+      id,
+      { subject: subjects[id], bytes: files.reduce((sum, p) => sum + sizes.get(p), 0), files: files.map((p) => p.slice(CHUNK_DIR.length)) },
+    ]),
+  );
+  return `${JSON.stringify({ version, chunkDir: CHUNK_URL_DIR, chapters })}\n`;
+}
+
+export async function buildServiceWorker(outDir, opts = {}) {
+  const {
+    templatePath = DEFAULT_TEMPLATE,
+    budgetBytes = PRECACHE_BUDGET_BYTES,
+    chapterBudgetBytes = CHAPTER_BUDGET_BYTES,
+    indexBytesPerChapter = INDEX_BYTES_PER_CHAPTER,
+    lazyShellBudgetBytes = LAZY_SHELL_BUDGET_BYTES,
+    shellForbids = {},
+    chapterIds,
+    // The sub-path the site is served under ('' or '/name'); the worker puts it in front of every path.
+    basePath = '',
+  } = opts;
+  if (!/^(\/[a-z0-9-]+)?$/.test(basePath)) throw new Error(`basePath must be '' or '/name', not "${basePath}".`);
+
+  const exported = (await walk(outDir, outDir))
+    .filter((p) => p !== WORKER_FILE && p !== OFFLINE_PACKS_FILE && !NOT_FOUND_PAGES.has(p) && !p.endsWith('.map'))
+    .sort();
+  if (exported.length === 0) throw new Error(`Nothing to precache: ${outDir} has no files.`);
+  const fontTwins = unusedFontTwins(exported);
+  const allPaths = exported.filter((p) => !fontTwins.has(p));
+  const twins = await payloadTwins(outDir, allPaths);
+  const relPaths = allPaths.filter((p) => !twins.has(p));
+
+  const { chapters, subjects, lazyChunks } = await classifyChunks(outDir, relPaths);
+  // A chapter whose marker was lost (tree-shaken, or a module without `marker`) would end up in the shell.
+  const unmarked = (chapterIds ?? []).filter((id) => !Object.hasOwn(chapters, id));
+  if (unmarked.length > 0) {
+    throw new Error(
+      `Chapter(s) ${unmarked.sort().join(', ')} have no chunk of their own in the build: their module must export ` +
+        `marker = '${CHAPTER_MARKER_PREFIX}<subject>:<id>' and be loaded only through content/src/registry.ts.`,
+    );
+  }
+  const chapterFiles = new Set(Object.values(chapters).flat());
+
+  // The worker's own code is part of the version, so a change to it alone gets a new cache name. Chapter chunks
+  // count too: the worker carries saved ones over to the new version's cache.
+  const template = await readFile(templatePath, 'utf8');
+  const versionHash = createHash('sha256');
+  versionHash.update(`worker\0${createHash('sha256').update(template).digest('hex')}\n`);
+  versionHash.update(`base\0${basePath}\n`);
+  const sizes = new Map();
+  for (const relPath of relPaths) {
+    const content = await readFile(fileOf(outDir, relPath));
+    sizes.set(relPath, (await stat(fileOf(outDir, relPath))).size);
+    versionHash.update(`${relPath}\0${createHash('sha256').update(content).digest('hex')}\n`);
+  }
+  const version = versionHash.digest('hex').slice(0, 12);
+
+  for (const [id, files] of Object.entries(chapters)) {
+    const bytes = files.reduce((sum, p) => sum + sizes.get(p), 0);
+    if (bytes > chapterBudgetBytes) {
+      throw new Error(
+        `Chapter ${id}'s code is ${bytes} bytes, over the per-chapter budget of ${chapterBudgetBytes} bytes. ` +
+          'Split the chapter or raise CHAPTER_BUDGET_BYTES on purpose.',
+      );
+    }
+  }
+
+  const packs = packsListing(version, chapters, subjects, sizes);
+  const chapterCount = Object.keys(chapters).length;
+  const perChapter = chapterCount === 0 ? 0 : Math.round(Buffer.byteLength(packs) / chapterCount);
+  if (perChapter > indexBytesPerChapter) {
+    throw new Error(
+      `${OFFLINE_PACKS_FILE} costs ${perChapter} bytes per chapter, over the limit of ${indexBytesPerChapter}. It is precached on ` +
+        'every device: split chapter code into fewer chunks or raise INDEX_BYTES_PER_CHAPTER on purpose.',
+    );
+  }
+  const shell = relPaths.filter((p) => !chapterFiles.has(p));
+  for (const relPath of shell.filter((p) => /\.(js|html|txt|css)$/.test(p))) {
+    const text = await readFile(fileOf(outDir, relPath), 'utf8');
+    for (const [marker, what] of Object.entries(shellForbids)) {
+      if (text.includes(marker)) throw new Error(`${relPath} is in the app shell but carries ${what}. Load it lazily or keep it out of screen code.`);
+    }
+  }
+  const lazyInShell = lazyChunks.filter((p) => !chapterFiles.has(p));
+  const lazyShellBytes = lazyInShell.reduce((sum, p) => sum + sizes.get(p), 0);
+  if (lazyShellBytes > lazyShellBudgetBytes) {
+    throw new Error(
+      `The shell holds ${lazyShellBytes} bytes of chunks that no page names (${lazyInShell.join(', ')}), over the limit of ` +
+        `${lazyShellBudgetBytes}. Check that code only chapters load still reaches their packs (\`chunksOnlyChaptersLoad\`).`,
+    );
+  }
+  const totalBytes = shell.reduce((sum, p) => sum + sizes.get(p), 0) + Buffer.byteLength(packs);
+  if (totalBytes > budgetBytes) {
+    throw new Error(
+      `The service worker precache is ${totalBytes} bytes, over the budget of ${budgetBytes} bytes. ` +
+        'Leave something out of the export or raise PRECACHE_BUDGET_BYTES on purpose.',
+    );
+  }
+
+  const files = [...shell, OFFLINE_PACKS_FILE].sort().map(urlPathOf);
+
+  for (const token of ['__VERSION__', '__PRECACHE__', ...(basePath ? ['__BASE__'] : [])]) {
+    if (!template.includes(token)) throw new Error(`The worker template has no ${token} placeholder.`);
+  }
+  const source = template
+    .replaceAll('__VERSION__', () => version)
+    .replaceAll('__BASE__', () => basePath)
+    .replaceAll('__PRECACHE__', () => JSON.stringify(files));
+  await writeFile(join(outDir, OFFLINE_PACKS_FILE), packs);
+  await writeFile(join(outDir, WORKER_FILE), source);
+
+  const chapterUrls = Object.fromEntries(Object.entries(chapters).map(([id, list]) => [id, list.map(urlPathOf)]));
+  const chapterBytes = Object.fromEntries(Object.entries(chapters).map(([id, list]) => [id, list.reduce((sum, p) => sum + sizes.get(p), 0)]));
+  return { version, files, totalBytes, lazyShellBytes, chapters: chapterUrls, chapterBytes, subjects, twins: [...twins].sort(), fontTwins: [...fontTwins].sort() };
+}
+
+/** Builds the worker for the export in `outDir` and prints the sizes against their budgets. */
+export async function buildServiceWorkerCli(outDir, env = process.env) {
+  const chapterIds = await registryChapterIds(join(ROOT, 'content', 'src', 'registry.ts'));
+  const basePath = env.NEXT_PUBLIC_BASE_PATH ?? '';
+  const result = await buildServiceWorker(outDir, { chapterIds, basePath, shellForbids: SHELL_FORBIDS });
+  const { version, files, totalBytes, lazyShellBytes, chapterBytes, twins, fontTwins } = result;
+  console.log(
+    `Service worker ${version}${basePath ? ` under ${basePath}/` : ''}: ${files.length} files, ${totalBytes} bytes precached ` +
+      `(budget ${PRECACHE_BUDGET_BYTES}); ${lazyShellBytes} bytes of chunks no page names (limit ${LAZY_SHELL_BUDGET_BYTES}); ` +
+      `${twins.length} payload twins and ${fontTwins.length} unused font files left out.`,
+  );
+  const ids = Object.keys(chapterBytes);
+  console.log(`Chapter packs: ${ids.length}${ids.length ? ` (${ids.map((id) => `${id}: ${chapterBytes[id]} bytes`).join(', ')}; budget ${CHAPTER_BUDGET_BYTES} each)` : ''}.`);
+  return result;
+}
+
+const isCli = process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (isCli) {
+  const { resolveOutDir } = await import('./postbuild.mjs');
+  await buildServiceWorkerCli(process.argv[2] ?? resolveOutDir(process.env));
+}

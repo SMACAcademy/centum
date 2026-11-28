@@ -1,4 +1,4 @@
-import { genId, type Difficulty, type ExamTag, type LearningStage, type Question } from '@centum/content-schema';
+import { genId, type Difficulty, type ExamTag, type LearningStage, type Question } from '@centum/content-schema/lite';
 import { makeRng, type Rng } from './rng';
 
 /**

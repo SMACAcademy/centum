@@ -1,4 +1,4 @@
-import { parseRich, type RichText as Rich } from '@centum/content-schema';
+import { parseRich, type RichText as Rich } from '@centum/content-schema/lite';
 import { Fragment } from 'react';
 import { Math } from './Math';
 

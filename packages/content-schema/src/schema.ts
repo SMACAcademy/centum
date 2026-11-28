@@ -1,4 +1,4 @@
-import { LabSpecSchema } from '@centum/lab';
+import { LabSpecSchema } from '@centum/lab/spec';
 import { SUBJECT_IDS } from '@centum/progress-store';
 import { z } from 'zod';
 import { checkRules } from './rules';
