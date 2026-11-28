@@ -8,6 +8,7 @@ import { Button } from '@/ui/primitives/Button';
 import { Card } from '@/ui/primitives/Card';
 import { AutoBackupPanel } from '@/ui/backup/AutoBackupPanel';
 import { BackupPanel } from './BackupPanel';
+import { OfflinePanel } from './OfflinePanel';
 import { RestorePanel } from './RestorePanel';
 
 function Choice<K extends 'theme' | 'motion'>({
@@ -134,6 +135,11 @@ export function SettingsPage() {
           checked={settings.unlockAll}
           onChange={(unlockAll) => void update({ unlockAll })}
         />
+      </Card>
+
+      <Card>
+        <h2>Offline</h2>
+        <OfflinePanel />
       </Card>
 
       <Card>
