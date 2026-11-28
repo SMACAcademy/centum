@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 /**
  * Plan 2B Task 7: every Discover lab in every one of its modes (the 2A deferred minor), and offline play of each new
- * chapter after "Save Physics", under the Pages base path.
+ * chapter after "Save Physics", under the Pages base path. Plan 2C adds the electrostatics chapters (XII-1, XII-2).
  */
 async function seed(page: Page, passed: string[] = []) {
   await page.goto('./');
@@ -28,7 +28,7 @@ function errorsOf(page: Page): string[] {
   return errors;
 }
 
-const LABS = ['phy12-03', 'phy12-04', 'phy12-05', 'phy12-06', 'phy12-07', 'phy12-09', 'phy12-10'];
+const LABS = ['phy12-01', 'phy12-02', 'phy12-03', 'phy12-04', 'phy12-05', 'phy12-06', 'phy12-07', 'phy12-09', 'phy12-10'];
 
 for (const chapter of LABS) {
   test(`${chapter}: the Discover lab draws every mode with live values and no errors`, async ({ page }) => {
@@ -51,8 +51,10 @@ for (const chapter of LABS) {
   });
 }
 
-test('after Save Physics, a practice level of each magnetism, EMI and AC chapter plays with no connection', async ({ page, context }) => {
-  const reading = ['phy12-04', 'phy12-05', 'phy12-06', 'phy12-07'].flatMap((c) => [`${c}.L01`, `${c}.L02`, `${c}.L03`]);
+const OFFLINE = ['phy12-01', 'phy12-02', 'phy12-04', 'phy12-05', 'phy12-06', 'phy12-07'];
+
+test('after Save Physics, a practice level of each electrostatics, magnetism, EMI and AC chapter plays with no connection', async ({ page, context }) => {
+  const reading = OFFLINE.flatMap((c) => [`${c}.L01`, `${c}.L02`, `${c}.L03`]);
   await seed(page, reading);
   await page.goto('./home/?__sw=1');
   await expect(page.getByRole('heading', { name: /hello, asha/i })).toBeVisible();
@@ -64,7 +66,7 @@ test('after Save Physics, a practice level of each magnetism, EMI and AC chapter
   await expect(page.getByText(/Physics works without a connection/)).toBeVisible({ timeout: 30_000 });
 
   await context.setOffline(true);
-  for (const level of ['phy12-04.L04', 'phy12-05.L04', 'phy12-06.L04', 'phy12-07.L04']) {
+  for (const level of OFFLINE.map((c) => `${c}.L04`)) {
     await page.goto(`./play/?level=${level}`);
     await expect(page.locator('.question-prompt').first(), level).toBeVisible();
   }
@@ -76,7 +78,7 @@ test('after Save Physics, a practice level of each magnetism, EMI and AC chapter
   await context.setOffline(false);
 });
 
-for (const chapter of ['phy12-04', 'phy12-05', 'phy12-06', 'phy12-07']) {
+for (const chapter of OFFLINE) {
   test(`${chapter}: the lesson opens and steps through to its end (2B review I3)`, async ({ page }) => {
     const errors = errorsOf(page);
     await seed(page, [`${chapter}.L01`]);

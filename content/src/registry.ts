@@ -17,6 +17,8 @@ export interface ChapterEntry {
  * XII-4 to XII-10 were examined in Phases 2A and 2B: each "sound after corrections" (docs/plans/rulings-2-<id>.md).
  */
 export const CHAPTERS: ChapterEntry[] = [
+  { id: 'phy12-01', subject: 'physics', classLevel: 'XII', number: 1, title: 'Electric Charges and Fields', load: () => import('./phy12-01') },
+  { id: 'phy12-02', subject: 'physics', classLevel: 'XII', number: 2, title: 'Electrostatic Potential and Capacitance', load: () => import('./phy12-02') },
   { id: 'phy12-03', subject: 'physics', classLevel: 'XII', number: 3, title: 'Current Electricity', load: () => import('./phy12-03') },
   { id: 'phy12-04', subject: 'physics', classLevel: 'XII', number: 4, title: 'Moving Charges and Magnetism', load: () => import('./phy12-04') },
   { id: 'phy12-05', subject: 'physics', classLevel: 'XII', number: 5, title: 'Magnetism and Matter', load: () => import('./phy12-05') },

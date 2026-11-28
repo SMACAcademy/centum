@@ -4,7 +4,7 @@ import { evaluateCondition } from '@centum/lab';
 import { levelTemplates, planSession } from '@centum/learning';
 import { capacitorModel, type CapacitorParams, type CapacitorState } from '@centum/physics-models';
 import { describe, expect, it } from 'vitest';
-import { STAGED } from '../staged';
+import { CHAPTERS } from '../registry';
 import * as chapter from './index';
 
 /**
@@ -32,9 +32,9 @@ const lessonChecks = (): Question[] => pack.lessons.flatMap((l) => l.blocks.flat
 const textOf = (q: Question) => [q.prompt, q.explanation, ...q.working.map((w) => w.text), ...(q.kind === 'long' ? q.model.map((m) => m.text) : []), ...(q.kind === 'order' ? q.items.map((i) => i.text) : [])].join(' ');
 
 describe('phy12-02 module', () => {
-  it('exports its chunk marker and is staged as chapter 2', () => {
+  it('exports its chunk marker and is registered as chapter 2 (plan 2C, after its examiner)', () => {
     expect(marker).toBe('__chapterModule:physics:phy12-02');
-    const entry = STAGED.find((s) => s.id === CH);
+    const entry = CHAPTERS.find((s) => s.id === CH);
     expect(entry).toBeDefined();
     expect(entry!.title).toBe('Electrostatic Potential and Capacitance');
     expect(entry!.number).toBe(2);
