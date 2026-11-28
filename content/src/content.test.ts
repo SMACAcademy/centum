@@ -137,8 +137,8 @@ describe('real chapter ladders (plan 1C Task 11)', () => {
 });
 
 describe('content', () => {
-  it('the production registry holds only examined chapters: XII-3 (1C), XII-8, XII-9 and XII-10 (2A)', () => {
-    expect(CHAPTERS.map((c) => c.id)).toEqual(['phy12-03', 'phy12-08', 'phy12-09', 'phy12-10']);
+  it('the production registry holds only examined chapters: XII-3 (1C), XII-8 to XII-10 (2A), XII-4 to XII-7 (2B)', () => {
+    expect(CHAPTERS.map((c) => c.id)).toEqual(['phy12-03', 'phy12-04', 'phy12-05', 'phy12-06', 'phy12-07', 'phy12-08', 'phy12-09', 'phy12-10']);
   });
 
   it.each(FIXTURE_CHAPTERS.map((c) => [c.id, c] as const))('fixture %s validates with relaxed rules', async (_id, entry) => {

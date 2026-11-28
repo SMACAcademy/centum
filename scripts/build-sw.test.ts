@@ -320,7 +320,7 @@ describe('buildServiceWorker: chapter chunks', () => {
 
 describe('registryChapterIds', () => {
   it('reads the CHAPTERS list of the real registry', async () => {
-    expect(await registryChapterIds(fileURLToPath(new URL('../content/src/registry.ts', import.meta.url)))).toEqual(['phy12-03', 'phy12-08', 'phy12-09', 'phy12-10']);
+    expect(await registryChapterIds(fileURLToPath(new URL('../content/src/registry.ts', import.meta.url)))).toEqual(['phy12-03', 'phy12-04', 'phy12-05', 'phy12-06', 'phy12-07', 'phy12-08', 'phy12-09', 'phy12-10']);
   });
 
   it('fails when the file has no CHAPTERS list', async () => {
