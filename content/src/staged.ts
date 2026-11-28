@@ -5,5 +5,6 @@ import type { ChapterEntry } from './registry';
  * registered chapters, but they never ship: a chapter moves to CHAPTERS after its examiner's verdict.
  */
 export const STAGED: ChapterEntry[] = [
+  { id: 'phy12-06', subject: 'physics', classLevel: 'XII', number: 6, title: 'Electromagnetic Induction', load: () => import('./phy12-06') },
   { id: 'phy12-07', subject: 'physics', classLevel: 'XII', number: 7, title: 'Alternating Current', load: () => import('./phy12-07') },
 ];
