@@ -443,7 +443,7 @@ export const lessons: ChapterPack['lessons'] = [
         md: 'Power is sent across the country at a high voltage. For a power P sent at voltage V, the line current is $P/V$ and the heat lost is $(P/V)^2r$: stepping the voltage up 20 times cuts the current 20 times and the loss **400** times. Near the town it is stepped down in stages to 230 V. A transformer does nothing with DC, since a steady current gives no changing flux.',
       },
       { type: 'lab', labId: LAB, mode: 'transformer' },
-      { type: 'exam', md: 'The 5-mark question asks for a **neat labelled diagram** (core, primary, secondary, input and output), the principle (mutual induction), the derivation of $V_s/V_p = N_s/N_p$ and $I_s/I_p = N_p/N_s$, and two causes of energy loss with their remedies. A step-up transformer does not create energy: the current falls as the voltage rises.' },
+      { type: 'exam', md: 'The 2026-27 sample paper’s 5-mark AC question asks for a **neat labelled diagram** of a step-up transformer. A full answer gives that diagram (core, primary, secondary, input and output), the principle (mutual induction), the derivation of $V_s/V_p = N_s/N_p$ and $I_s/I_p = N_p/N_s$, and, when asked, causes of energy loss with their remedies. A step-up transformer does not create energy: the current falls as the voltage rises.' },
     ],
   },
   {
