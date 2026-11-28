@@ -245,7 +245,7 @@ export const handwritten: Question[] = [
     explanation: 'A free dipole lines up with the field.',
     errors: [
       { value: 'b', mistake: 'Chose the unstable position', why: 'At 180° the torque is zero, but any small turn grows.', misconceptionId: 'torque-turns-away', key: true },
-      { value: 'c', mistake: 'Chose the position of largest torque', why: 'At 90° the torque is pE, the most: far from equilibrium.', misconceptionId: 'torque-greatest-aligned' },
+      { value: 'c', mistake: 'Chose the position of largest torque', why: 'At 90° the torque is pE, the most: far from equilibrium.', misconceptionId: 'equilibrium-at-max-torque' },
       { value: 'd', mistake: 'Thought no net force means equilibrium', why: 'There is still a torque except at 0° and 180°.', misconceptionId: 'forces-cancel-no-torque' },
     ],
   }),
@@ -358,7 +358,7 @@ export const handwritten: Question[] = [
     hints: ['The Gaussian surface is chosen to match the symmetry.'],
     working: [{ title: 'Order', text: 'Symmetry, surface, flux, charge enclosed, result.' }],
     explanation: 'Without the symmetry, E could not be taken outside the flux integral.',
-    errors: [{ value: 'surface', mistake: 'Chose the surface before the symmetry', why: 'The surface is picked so that E is normal and constant on it, which needs the symmetry first.', misconceptionId: 'finite-wire-same' }],
+    errors: [{ value: 'surface', mistake: 'Chose the surface before the symmetry', why: 'The surface is picked so that E is normal and constant on it, which needs the symmetry first.', misconceptionId: 'gauss-surface-without-symmetry' }],
   }),
   order(22, 'dipole-torque', 2, {
     prompt: 'Put the steps of the derivation of the torque on a dipole in a uniform field in order.',
@@ -372,7 +372,7 @@ export const handwritten: Question[] = [
     hints: ['Forces first, then their sum, then their moment.'],
     working: [{ title: 'Order', text: 'Forces, net force zero, arm of the couple, torque.' }],
     explanation: 'The torque of a couple is one force times the arm, the same about any point.',
-    errors: [{ value: 'arm', mistake: 'Used the full length 2a as the arm', why: 'The arm is the perpendicular distance between the forces, 2a sin θ.', misconceptionId: 'torque-uses-cos' }],
+    errors: [{ value: 'arm', mistake: 'Used the full length 2a as the arm', why: 'The arm is the perpendicular distance between the forces, 2a sin θ.', misconceptionId: 'arm-full-length' }],
   }),
   long(23, 'charge', 'medium', {
     prompt: 'Distinguish between conductors and insulators, giving one example of each, and explain why a nylon comb gets charged on combing dry hair but a steel spoon held in the hand does not when rubbed. (2 marks)',
