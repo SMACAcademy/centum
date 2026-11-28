@@ -144,6 +144,9 @@ importers:
       '@centum/generators':
         specifier: workspace:*
         version: link:../packages/generators
+      '@centum/optics-sim':
+        specifier: workspace:*
+        version: link:../packages/optics-sim
       '@centum/units':
         specifier: workspace:*
         version: link:../packages/units

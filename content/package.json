@@ -16,6 +16,7 @@
     "@centum/generators": "workspace:*",
     "@centum/circuit-sim": "workspace:*",
     "@centum/facts": "workspace:*",
+    "@centum/optics-sim": "workspace:*",
     "@centum/units": "workspace:*"
   },
   "devDependencies": {
