@@ -33,8 +33,8 @@ export const lessons: ChapterPack['lessons'] = [
         id: 'sb-displacement-current',
         title: 'Why Ampère’s law needs a second term',
         steps: [
-          { md: 'Take a circular loop of radius $r$ round the lead of a charging capacitor. With a flat surface on the loop, the lead’s current $i$ crosses it: $B(2\\pi r) = \\mu_0 i$.', changed: ['loop', 'flat surface', 'B'], marks: 0.5 },
-          { md: 'Keep the same loop but stretch the surface into a pouch whose bottom lies between the plates. No conduction current crosses this surface, so the old law gives $B(2\\pi r) = 0$. One loop, two answers: the law is inconsistent.', changed: ['pouch surface', 'contradiction'], marks: 0.5 },
+          { md: 'Draw and label the figure: a charging capacitor, a circular loop of radius $r$ round one lead, a flat surface on the loop that the lead crosses, and a pouch on the same loop whose bottom lies between the plates.', changed: ['capacitor', 'loop', 'flat surface', 'pouch surface'], marks: 0.5 },
+          { md: 'The lead’s current $i$ crosses the flat surface, so $B(2\\pi r) = \\mu_0 i$. No conduction current crosses the pouch, so the old law gives $B(2\\pi r) = 0$. One loop, two answers: the law is inconsistent.', changed: ['B', 'contradiction'], marks: 0.5 },
           { md: 'What does cross the pouch is the electric field between the plates, $E = \\dfrac{Q}{\\varepsilon_0A}$. Its flux through the pouch is $\\Phi_E = EA = \\dfrac{Q}{\\varepsilon_0}$.', changed: ['E', 'Φ_E'], marks: 0.5 },
           { md: 'As the plates charge, $Q$ changes at the rate $i = \\dfrac{dQ}{dt}$, so $\\dfrac{d\\Phi_E}{dt} = \\dfrac{1}{\\varepsilon_0}\\dfrac{dQ}{dt}$, that is $$\\varepsilon_0\\dfrac{d\\Phi_E}{dt} = i$$ This is the **displacement current** $i_d$.', changed: ['dΦ_E/dt', 'i_d'], marks: 0.5 },
           { md: 'Add it to the conduction current $i_c$: $$\\oint \\mathbf{B}\\cdot d\\mathbf{l} = \\mu_0\\left(i_c + \\varepsilon_0\\dfrac{d\\Phi_E}{dt}\\right)$$ This is the **Ampère–Maxwell law**. Every surface on the loop now carries the same total current.', changed: ['Ampère–Maxwell law'], marks: 0.5 },
@@ -64,7 +64,7 @@ export const lessons: ChapterPack['lessons'] = [
           { value: 'd', mistake: 'Used the charge instead of its rate of change', why: 'A steady charge gives a steady field and no displacement current; only a changing flux counts.', misconceptionId: 'flux-not-rate' },
         ],
       }),
-      { type: 'exam', md: 'For “why is displacement current needed?” write three points: the old law gives two answers for one loop (draw the two surfaces); the missing term is $\\varepsilon_0\\,d\\Phi_E/dt$; with it, $\\oint \\mathbf{B}\\cdot d\\mathbf{l} = \\mu_0(i_c + i_d)$ holds for every surface. Say that $i_d = i_c$ between the plates.' },
+      { type: 'exam', md: 'For “why is displacement current needed?” write three points: the old law gives two answers for one loop (draw the two surfaces); the missing term is $\\varepsilon_0\\,d\\Phi_E/dt$; with it, $\\oint \\mathbf{B}\\cdot d\\mathbf{l} = \\mu_0(i_c + i_d)$ holds for every surface. Say that $i_d = i_c$ between the plates. For the 3-mark “explain how Maxwell modified the law”, the six steps above earn ½ each, the labelled figure among them.' },
     ],
   },
   {
