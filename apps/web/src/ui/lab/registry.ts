@@ -21,4 +21,6 @@ export const LAB_MODELS: Record<string, () => Promise<LabModule>> = {
   magmatter: () => import('./models/magmatter').then((m) => m.magmatterLab),
   induction: () => import('./models/induction').then((m) => m.inductionLab),
   accircuit: () => import('./models/accircuit').then((m) => m.accircuitLab),
+  efield: () => import('./models/efield').then((m) => m.efieldLab),
+  capacitor: () => import('./models/capacitor').then((m) => m.capacitorLab),
 };

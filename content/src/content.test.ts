@@ -3,7 +3,17 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PACK_RULES, validatePack } from '@centum/content-schema';
 import { checkLab } from '@centum/lab/spec';
-import { acCircuitModel, dcCircuitModel, inductionModel, lorentzModel, magMatterModel, rayOpticsModel, waveOpticsModel } from '@centum/physics-models';
+import {
+  acCircuitModel,
+  capacitorModel,
+  dcCircuitModel,
+  efieldModel,
+  inductionModel,
+  lorentzModel,
+  magMatterModel,
+  rayOpticsModel,
+  waveOpticsModel,
+} from '@centum/physics-models';
 import { buildQuestion, runHarness } from '@centum/generators';
 import { levelTemplates, planSession } from '@centum/learning';
 import { describe, expect, it } from 'vitest';
@@ -26,6 +36,8 @@ const LAB_MODELS = {
   magmatter: magMatterModel,
   induction: inductionModel,
   accircuit: acCircuitModel,
+  efield: efieldModel,
+  capacitor: capacitorModel,
 } as const;
 
 describe('real chapters (registered and staged)', () => {
