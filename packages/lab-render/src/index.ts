@@ -19,3 +19,12 @@ export { lorentzRenderer, computeLorentzLayout, lorentzSig, type LorentzLayout }
 export { magMatterRenderer, computeMagMatterLayout, magMatterSig, type MagMatterLayout } from './magmatter/renderer';
 export { inductionRenderer, computeInductionLayout, type InductionLayout } from './induction/renderer';
 export { acCircuitRenderer, computeAcLayout, acNice, acSci, acWavelength, AC_LAMBDA_RANGE, type AcLayout } from './accircuit/renderer';
+export { efieldRenderer, computeEfieldLayout, efieldNumber, type EfieldLayout } from './efield/renderer';
+export {
+  capacitorRenderer,
+  computeCapacitorLayout,
+  capFigures,
+  capEquipotentialLevels,
+  capFieldLines,
+  type CapacitorLayout,
+} from './capacitor/renderer';

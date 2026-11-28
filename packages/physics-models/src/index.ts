@@ -5,3 +5,5 @@ export * from "./lorentz";
 export * from "./magmatter";
 export * from "./induction";
 export * from "./accircuit";
+export * from "./efield";
+export * from "./capacitor";
