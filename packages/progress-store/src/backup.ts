@@ -152,10 +152,11 @@ export function backupFileName(file: BackupFile): string {
 export async function validateBackup(json: unknown): Promise<BackupValidation> {
   let raw: unknown = json;
   if (typeof raw === 'string') {
+    const text = raw;
     try {
-      raw = JSON.parse(raw);
+      raw = JSON.parse(text);
     } catch {
-      return { ok: false, reason: looksLikeCentum(raw) ? CUT_SHORT : NOT_CENTUM };
+      return { ok: false, reason: looksLikeCentum(text) ? CUT_SHORT : NOT_CENTUM };
     }
   }
   if (raw === null || typeof raw !== 'object' || (raw as { app?: unknown }).app !== APP) return { ok: false, reason: NOT_CENTUM };
