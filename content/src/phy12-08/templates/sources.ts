@@ -32,7 +32,7 @@ export const sourceFrequency: Template<McqQuestion> = {
     return mcq(
       rng,
       {
-        prompt: `${who} with a frequency of $${show(f, 2).tex}$ Hz. What is the frequency of the electromagnetic waves it radiates?`,
+        prompt: `${who} with a frequency of $${show(f, 2).tex}$ Hz. At what frequency does it send out electromagnetic waves?`,
         hints: ['An oscillating charge makes fields that oscillate at its own rate.'],
         working: [{ title: 'Same frequency', text: `The wave’s fields go through one cycle for each cycle of the charge, so the wave has frequency $${show(f, 2).tex}\\,\\text{Hz}$.` }],
         explanation: 'The frequency of the wave equals the frequency of the oscillating source; the energy it carries comes from the source.',

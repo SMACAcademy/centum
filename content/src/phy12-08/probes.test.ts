@@ -75,7 +75,7 @@ const tableBand = (lambda: number) => TABLE.find(([, max]) => lambda < max)![0];
 /**
  * The wider ranges the reprint's own sections quote (UV down to 0.6 nm, X-rays 10 nm to 10⁻⁴ nm, gamma from 10⁻¹⁰ m
  * down, microwaves the gigahertz range), joined to the table's. A wavelength a generator uses must sit in exactly one
- * band by these, so no reading of the book makes another option right.
+ * band by these, so no reading of the reprint makes another option right.
  */
 const WIDE: [string, number, number][] = [
   ['Gamma rays', 0, 1e-10],

@@ -144,7 +144,7 @@ export const handwritten: Question[] = [
     errors: [{ value: 'C', mistake: 'Thought UV passes through glass', why: 'Ordinary glass absorbs most ultraviolet.', misconceptionId: 'uv-through-glass' }],
   }),
   ar(7, 'spectrum-uses', {
-    assertion: 'Infrared waves are often called heat waves.',
+    assertion: 'Infrared radiation is commonly known as heat radiation.',
     reason: 'Infrared waves travel faster than visible light in vacuum.',
     answer: 'C',
     hints: ['Do any electromagnetic waves travel faster than others in vacuum?'],
@@ -343,9 +343,9 @@ export const handwritten: Question[] = [
     explanation: 'Give the order of the frequencies: about 10¹⁴ Hz for light against about 10¹¹ Hz for circuits.',
     model: [
       { text: 'An oscillating charge is accelerated, and accelerated charges radiate.', marks: 0.5 },
-      { text: 'Its oscillating electric field produces an oscillating magnetic field, which produces an oscillating electric field, and so on: the fields travel outwards as a wave.', marks: 0.5 },
+      { text: 'The changing electric field it sets up creates a changing magnetic field, which in turn creates a changing electric field: the two keep regenerating each other and spread outwards as a wave.', marks: 0.5 },
       { text: 'The energy of the wave comes from the source.', marks: 0.5 },
-      { text: 'The wave’s frequency equals the frequency of oscillation of the charge.', marks: 0.5 },
+      { text: 'The wave has the same frequency as the charge’s to-and-fro motion.', marks: 0.5 },
       { text: 'Visible light has frequencies of about $10^{14}\\,\\text{Hz}$, but electronic circuits reach only about $10^{11}\\,\\text{Hz}$.', marks: 0.5 },
       { text: 'So charges could not be made to oscillate at light frequencies, and the test used radio waves of wavelength a few metres.', marks: 0.5 },
     ],
