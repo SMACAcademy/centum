@@ -7,7 +7,7 @@ import { CBSE, CHAPTER, answerText, mcq, readNumbers, show } from './kit';
 
 /** Each source with believable powers of ten for its frequency. */
 const OSCILLATORS: { text: string; powers: number[] }[] = [
-  { text: 'A charged particle oscillates about its mean position', powers: [6, 7, 8, 10, 11] },
+  { text: 'An electronic oscillator drives a charge to and fro along a short wire', powers: [6, 7, 8, 10, 11] },
   { text: 'The electrons in a transmitting aerial surge to and fro', powers: [6, 7, 8] },
   { text: 'An ion in a crystal vibrates about its site', powers: [12, 13] },
 ];
@@ -23,7 +23,7 @@ export const sourceFrequency: Template<McqQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const source = rng.pick(OSCILLATORS);
