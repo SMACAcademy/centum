@@ -43,7 +43,7 @@ export const lessons: ChapterPack['lessons'] = [
         md: 'Huygens’ principle turns “how does a wave move?” into geometry. Given one wavefront, it builds the next one, so it can follow a wave into a new medium or off a mirror, which is how it proves the laws of reflection and refraction.',
       },
       check(1, 'wavefront', {
-        prompt: 'A small bulb hangs far above a table. What is the shape of a small part of its wavefront reaching the table?',
+        prompt: 'A small bulb hangs far above a table. Which best describes a small patch of its wavefront as it reaches the table?',
         options: [
           { id: 'a', text: 'Very nearly plane' },
           { id: 'b', text: 'Cylindrical' },
@@ -326,8 +326,8 @@ export const lessons: ChapterPack['lessons'] = [
       },
       {
         type: 'example',
-        title: 'Two blades and a lamp',
-        md: 'Hold two blades edge to edge to make a narrow slit and look through it at a straight lamp filament parallel to it. You see a bright central band with fainter bands either side. Squeeze the slit narrower and the bands spread out; with a red filter they are wider than with a blue one.',
+        title: 'A laser through a calliper gap',
+        md: 'Close the jaws of a vernier calliper to a gap of about $0.1\\,\\text{mm}$ and shine a laser pointer through it onto a wall 3 m away (never into anyone’s eyes). The wall shows a bright central patch a few centimetres across, with fainter patches either side. Close the jaws further and the central patch stretches out; at the same gap a green pointer gives a narrower patch than a red one.',
       },
       {
         type: 'why',

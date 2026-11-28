@@ -157,7 +157,7 @@ export const coincidingFringes: Template<NumericQuestion> = {
   difficulty: 'complex',
   learningStage: 'board',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 3,
   generate(rng) {
     const [l1, l2, lcm] = rng.pick(PAIRS);
@@ -167,7 +167,7 @@ export const coincidingFringes: Template<NumericQuestion> = {
     const n1 = lcm / l1;
     const n2 = lcm / l2;
     return numeric({
-      prompt: `A double-slit experiment uses light with two wavelengths, ${l1} nm and ${l2} nm, together. The slits are ${d.toFixed(1)} mm apart and the screen is ${D.toFixed(1)} m away. Find the least distance from the central maximum at which a bright fringe of one wavelength falls exactly on a bright fringe of the other.`,
+      prompt: `A double-slit experiment uses light with two wavelengths, ${l1} nm and ${l2} nm, together. The slits are ${d.toFixed(1)} mm apart and the screen is ${D.toFixed(1)} m away. Find the distance from the centre of the pattern to the nearest point, other than the centre itself, where a bright fringe of one colour lands exactly on a bright fringe of the other.`,
       hints: ['Bright fringes coincide where n₁λ₁ = n₂λ₂, with whole numbers n₁ and n₂.', 'Find the smallest such n₁λ₁, then y = n₁λ₁D/d.'],
       working: [
         { title: 'Condition', text: `$n_1\\times${l1} = n_2\\times${l2}$; the smallest whole numbers are $n_1 = ${n1}$, $n_2 = ${n2}$` },
