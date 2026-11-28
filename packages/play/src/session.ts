@@ -29,8 +29,8 @@ export interface SessionState {
   unreadable: boolean;
   /** What to ask instead (for example, choose a unit); null means the default "couldn't read that number". */
   ask: string | null;
-  /** "Try a similar question": never scored, never written. */
-  practice?: { question: Question; result?: MarkResult };
+  /** "Try a similar question": never scored, never written. `unreadable` holds what to ask when its answer could not be read. */
+  practice?: { question: Question; result?: MarkResult; unreadable?: string };
 }
 
 export type SessionAction =
@@ -118,7 +118,8 @@ export function reduce(s: SessionState, a: SessionAction): SessionState {
     case 'practice_answer': {
       if (!s.practice) return s;
       const result = mark(s.practice.question, a.response);
-      return result.unreadable ? s : { ...s, practice: { ...s.practice, result } };
+      if (result.unreadable) return { ...s, practice: { question: s.practice.question, unreadable: result.ask ?? '' } };
+      return { ...s, practice: { question: s.practice.question, result } };
     }
     case 'stop':
       return { ...s, phase: 'done', timer: null };

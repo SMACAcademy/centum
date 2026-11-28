@@ -1,8 +1,8 @@
 'use client';
 
-import type { ChapterPack, Question, Response } from '@centum/content-schema';
-import { buildQuestion, type Template } from '@centum/generators';
-import { fixesMistake, type SessionPlan } from '@centum/learning';
+import type { ChapterPack, Response } from '@centum/content-schema';
+import type { Template } from '@centum/generators';
+import { fixesMistake, similarQuestion, type SessionPlan } from '@centum/learning';
 import { createSession, eventsForAttempt, eventsForCompletion, reduce, summary, type SessionAction, type SessionAttempt, type SessionState } from '@centum/play';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { REMOVED_ELSEWHERE, useStore } from '@/state/StoreProvider';
@@ -38,6 +38,8 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
   const [draft, setDraft] = useState<Response | null>(() => (q ? initialResponse(q) : null));
   const [revealed, setRevealed] = useState(false);
   const [similarDraft, setSimilarDraft] = useState<Response | null>(null);
+  // "Try a similar question" found none for this question (every seed tried was rejected).
+  const [noSimilar, setNoSimilar] = useState<string | null>(null);
   // A run belongs to the profile it started with; if another tab switches profile, nothing more is written (review I3).
   const [owner, setOwner] = useState(() => active?.id ?? null);
   useEffect(() => {
@@ -126,8 +128,9 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
   const similar = () => {
     const t = templates.find((x) => x.id === q.templateId);
     if (!t) return;
-    let other: Question = q;
-    for (let seed = (Date.now() % 1_000_000) + 1; other.id === q.id; seed++) other = buildQuestion(t, seed).question;
+    const other = similarQuestion(t, q.id, (Date.now() % 1_000_000) + 1);
+    if (!other) return setNoSimilar(q.id);
+    setNoSimilar(null);
     setSimilarDraft(initialResponse(other));
     dispatch({ type: 'try_similar', question: other, now: Date.now() });
   };
@@ -189,6 +192,11 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
               <p className="label">Similar question (not scored)</p>
               <QuestionView question={s.practice.question} />
               <AnswerInput question={s.practice.question} value={similarDraft} onChange={setSimilarDraft} disabled={Boolean(s.practice.result)} revealed />
+              {s.practice.unreadable !== undefined && (
+                <p className="field-error" role="alert">
+                  {s.practice.unreadable || UNREADABLE}
+                </p>
+              )}
               {s.practice.result ? (
                 <Feedback question={s.practice.question} result={s.practice.result} />
               ) : (
@@ -197,6 +205,11 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
                 </Button>
               )}
             </div>
+          )}
+          {noSimilar === q.id && !s.practice && (
+            <p className="soft" role="status">
+              No similar question this time.
+            </p>
           )}
           <div className="row-wrap">
             {q.templateId && (

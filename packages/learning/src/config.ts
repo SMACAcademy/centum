@@ -37,4 +37,6 @@ export const LEARNING_CONFIG = {
     ['Centurion', 12000],
   ] as [string, number][],
   recommend: { mistakes: 3, dueCards: 5 },
+  /** "Try a similar question": seeds tried before saying there is none this time (backlog 1B). */
+  similar: { tries: 5 },
 };

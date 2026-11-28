@@ -1,5 +1,6 @@
 import { parseGenId, type ChapterPack, type LevelKind, type LevelSpec, type Question } from '@centum/content-schema/lite';
 import { SeedRejectedError, buildQuestion, makeRng, type Template } from '@centum/generators';
+import { LEARNING_CONFIG } from './config';
 import type { LevelProgress } from './progress';
 
 /** Planning a level's questions and deciding what is open (ported in structure from CA_Foundation src/learning/ladder.ts). */
@@ -140,4 +141,20 @@ export function resumePlan(
   };
   if (level.timerSeconds !== undefined) plan.timerSeconds = level.timerSeconds;
   return { plan };
+}
+
+/**
+ * Another question from the same template for "Try a similar question": seeds from `start` up, skipping a seed the
+ * template rejects and the question itself, at most `tries` seeds. Null when none of them gives one (backlog 1B).
+ */
+export function similarQuestion(t: Template, avoid: string, start: number, tries = LEARNING_CONFIG.similar.tries): Question | null {
+  for (let seed = start; seed < start + tries; seed++) {
+    try {
+      const q = buildQuestion(t, seed).question;
+      if (q.id !== avoid) return q;
+    } catch (error) {
+      if (!(error instanceof SeedRejectedError)) throw error;
+    }
+  }
+  return null;
 }
