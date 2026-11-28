@@ -447,3 +447,56 @@ Each item gets its own failing test first. The items:
 - The live site is controlled by the worker, and a saved subject plays offline.
 - The budgets are printed and within limits.
 - An Outcome section here gives the counts and what is next: Phase 2 (the rest of Class 12 Physics).
+
+## Outcome (2026-11-28)
+
+All 13 tasks are done. The release dry run (`node scripts/release.mjs --dry`) passes. The deploy waits for the owner, because the last one was less than 24 hours ago.
+
+**What is built:**
+- **Offline:**
+  - A service worker under `/centum-pcmb/`. Install saves the app shell (2.12 MB of a 3 MB budget).
+  - A chapter's code (phy12-03: 167 KB of 1 MB) is saved when the chapter is first opened, or ahead of time through Me and settings → Offline, which saves a whole subject.
+  - Updates wait for **Reload** or **Later**. Saved chapters and subjects survive an update.
+  - An offline page and an installable manifest with maskable icons.
+- **Security and hosting:**
+  - A CSP meta tag with sha256 hashes on every page.
+  - A sitemap.
+  - A route guard: every page needs a title and the CSP.
+  - Budgets enforced by the build, plus a guard that keeps the Zod lab schema out of the shell.
+- **Backup:**
+  - Auto-backup into a folder (Chromium desktop). It is never silent when paused or failing.
+  - A weekly "Back up now" on Home.
+  - The browser is asked to keep the data after the first finished level.
+- **Release:**
+  - A frozen install.
+  - A wider live check: the worker, manifest, pack index, a page and a font.
+  - The Pages workflow builds only from main and runs the unit tests.
+- **Backlog:**
+  - 1A: M1, M3, M8, M9, M11, M12, M14, M16 and M17 (M6 was already done).
+  - All ten 1B minors.
+  - All six 1C minors.
+
+**Checks:**
+- 947 unit tests.
+- 123 browser tests: phone, tablet (new) and laptop, under the Pages base path, including offline, CSP and same-origin checks on every route.
+- The originality audit, the coverage check and the leak guard are clean.
+
+**Final review** by a fresh reviewer: 0 Critical, 4 Important and 8 Minor findings. Three Minors were re-graded to Important. All seven Important findings are fixed test-first:
+- an opened chapter survives an update offline, and a chapter that cannot load is named;
+- a failing auto-backup is never shown as on;
+- a paused auto-backup shows at once;
+- on a shared device, only backups of every profile count;
+- Home no longer offers to resume tries with no answers;
+- a failed first save keeps the try's start;
+- an empty write keeps the "not saved" warning.
+
+**Deferred minors:**
+- Reload in one tab reloads the other open tabs.
+- A chapter never opened before pressing "Later" fails online after a deploy.
+- The chapter-marker regex refuses dashed subject ids.
+- A reformatted registry could quietly disable the lost-marker guard.
+- The device store's memory copy goes stale across tabs.
+- The Zod jitless setting should move to a shared module.
+- Home's Full-Marks ring is still 0.
+
+**Next:** Phase 2, the rest of Class 12 Physics.
