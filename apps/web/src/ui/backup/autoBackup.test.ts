@@ -106,7 +106,8 @@ describe('auto-backup', () => {
   it('writes every profile into one file a day when there is progress newer than the last backup, then skips', async () => {
     const folder = fakeFolder();
     await deviceSet('backupFolder', folder as unknown as FolderHandle);
-    const day = Date.UTC(2026, 10, 28, 9);
+    // After every event in the store, including the learner created at the real clock time (never a fixed date).
+    const day = Date.now() + 60_000;
     expect(await writeAutoBackup(store, day)).toBe('written');
     const [name, text] = [...folder.files][0] ?? [];
     expect(name).toMatch(/^centum-backup-.+\.json$/);
