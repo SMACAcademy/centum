@@ -117,7 +117,7 @@ export function fillQuantities(body: string, quantities: ReadonlyMap<string, Qua
       continue;
     }
     out += formatQuantity(q, results, angleUnit);
-    // The author's own unit right after the placeholder (units may hold spaces, as "N m" does): the value already has it.
+    // A unit written right after the placeholder (units may hold spaces, as "N m" does): the value already has it.
     const unit = q.unit && q.format.kind !== 'angle' && q.format.kind !== 'label' ? UNITS[q.unit].symbol : '';
     for (const written of unit ? [` ${unit}`, unit] : []) {
       const after = body.charAt(from + written.length);
