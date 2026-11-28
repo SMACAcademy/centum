@@ -57,6 +57,14 @@ const label = (id: string, result: string, symbol: string, name: string, meaning
 const circuitIs = (value: number): Condition => ({ type: 'compare', quantity: 'circuit', op: 'eq', value });
 const none = (text: string, ...circuits: number[]) => circuits.map((c) => ({ when: circuitIs(c), text }));
 const notLcr = (text: string) => [{ when: { type: 'compare', quantity: 'circuit', op: 'lt', value: 3 } as Condition, text }];
+/**
+ * The model calls a series LCR circuit resonant anywhere within 1 Hz of f₀ and then reports lagLead = 0. With a small R
+ * and a large L the reactances can still differ by several times R there (1000 mH, 10 µF, 1 Ω at 50 Hz: φ ≈ −76°), so
+ * "in step" and "Z = R" are claimed only when the power factor is at least 0.99 as well (|φ| under about 8°).
+ */
+const resonantFlag: Condition = { type: 'compare', quantity: 'atResonance', op: 'eq', value: 1 };
+const inStepAtResonance: Condition = { type: 'all', conditions: [circuitIs(3), resonantFlag, { type: 'compare', quantity: 'powerFactor', op: 'gte', value: 0.99 }] };
+const nearButNotInStep = (op: 'gt' | 'lt'): Condition => ({ type: 'all', conditions: [circuitIs(3), resonantFlag, { type: 'compare', quantity: 'powerFactor', op: 'lt', value: 0.99 }, { type: 'compare', quantity: 'phase', op, value: 0 }] });
 
 const lab: LabSpec = {
   schemaVersion: 1,
@@ -98,7 +106,13 @@ const lab: LabSpec = {
     num('capacitiveReactance', 'xc', 'X_C', 'Capacitive reactance', '1/(ωC): the capacitor’s opposition. It falls as the frequency rises.', 1, 'secant', { unit: 'ohm', highlight: 'circuit', unavailable: none('none: this circuit has no capacitor', 0, 1) }),
     num('impedance', 'z', 'Z', 'Impedance', 'The whole opposition to the current: V_rms ÷ I_rms. R, X_L or X_C alone, or √(R² + (X_L − X_C)²).', 1, 'neutral', { unit: 'ohm', highlight: 'circuit', headline: true }),
     { id: 'phaseAngle', symbol: 'φ', name: 'Phase angle', meaning: 'How far the voltage is ahead of the current: positive when the current lags (inductive), negative when it leads (capacitive).', result: 'phase', format: { kind: 'angle' }, color: 'cosine', highlight: 'phasors', headline: true },
-    label('currentPhase', 'lagLead', 'current', 'The current, against the voltage', 'Whether the current peaks after the voltage, before it, or with it.', { '-1': 'leads the voltage', '0': 'keeps step with the voltage', '1': 'lags the voltage' }, 'cosine', { highlight: 'phasors' }),
+    label('currentPhase', 'lagLead', 'current', 'The current, against the voltage', 'Whether the current peaks after the voltage, before it, or with it.', { '-1': 'leads the voltage', '0': 'keeps step with the voltage', '1': 'lags the voltage' }, 'cosine', {
+      highlight: 'phasors',
+      unavailable: [
+        { when: nearButNotInStep('gt'), text: 'lags the voltage (within 1 Hz of f₀, but not yet in step)' },
+        { when: nearButNotInStep('lt'), text: 'leads the voltage (within 1 Hz of f₀, but not yet in step)' },
+      ],
+    }),
     num('current', 'irms', 'I_rms', 'Current (rms)', 'V_rms ÷ Z.', 3, 'cosine', { unit: 'A', highlight: 'traces', headline: true }),
     num('peakCurrent', 'ipeak', 'i_m', 'Peak current', '√2 times the rms current.', 3, 'cosine', { unit: 'A' }),
     num('resistorVoltage', 'vr', 'V_R', 'Voltage across R (rms)', 'In step with the current.', 1, 'angle', { unit: 'V', unavailable: none('none: this circuit has no resistor', 1, 2) }),
@@ -245,7 +259,7 @@ const lab: LabSpec = {
       id: 'lc-oscillation',
       topic: 'lc-oscillations',
       title: 'LC oscillations (Entrance)',
-      words: 'ω₀ = 1 ÷ √(LC)',
+      words: 'period = 2π√(LC), since ω₀ = 1 ÷ √(LC)',
       tokens: [{ kind: 'ref', id: 'lcPeriod' }, { kind: 'op', value: '=' }, { kind: 'text', value: '2π√(LC)' }],
       reading: 'A charged capacitor drives a current through the coil; the coil’s back emf keeps it flowing until the capacitor is charged the other way, and back again. q = q₀ cos ω₀t, and q²/2C + Li²/2 stays the same, like the energy of a mass on a spring.',
       assumptions: ['No resistance, so no energy is lost'],
@@ -357,20 +371,20 @@ const lab: LabSpec = {
       {
         id: 'one-element',
         title: 'Which peaks first',
-        body: 'The current {{currentPhase}}; the voltage is ahead of it by φ = {{phaseAngle}}. The opposition is Z = {{impedance}} Ω, so {{current}} A rms flows (peak {{peakCurrent}} A), while the voltage peaks at {{peakVoltage}} V.',
+        body: 'The current {{currentPhase}}: φ, the angle by which the voltage leads the current, is {{phaseAngle}}. The opposition is Z = {{impedance}} Ω, so {{current}} A rms flows (peak {{peakCurrent}} A), while the voltage peaks at {{peakVoltage}} V.',
         when: { type: 'compare', quantity: 'circuit', op: 'lte', value: 2 },
       },
       {
         id: 'lcr',
         title: 'Adding the phasors',
-        body: 'X_L = {{inductiveReactance}} Ω and X_C = {{capacitiveReactance}} Ω, so Z = {{impedance}} Ω and {{current}} A rms flows; the current {{currentPhase}} by {{phaseAngle}}. V_R = {{resistorVoltage}} V, V_L = {{inductorVoltage}} V and V_C = {{capacitorVoltage}} V add as phasors, not as numbers, to the supply voltage.',
-        when: { type: 'all', conditions: [circuitIs(3), { type: 'compare', quantity: 'atResonance', op: 'eq', value: 0 }] },
+        body: 'X_L = {{inductiveReactance}} Ω and X_C = {{capacitiveReactance}} Ω, so Z = {{impedance}} Ω and {{current}} A rms flows. The current {{currentPhase}}: φ, the angle by which the voltage leads it, is {{phaseAngle}}. V_R = {{resistorVoltage}} V, V_L = {{inductorVoltage}} V and V_C = {{capacitorVoltage}} V add as phasors, not as numbers, to the supply voltage.',
+        when: { type: 'all', conditions: [circuitIs(3), { type: 'not', condition: inStepAtResonance }] },
       },
       {
         id: 'at-resonance',
         title: 'Resonance',
-        body: 'At f₀ = {{resonantFrequency}} Hz the reactances are equal and cancel: Z = R and {{current}} A rms flows, in step with the voltage. V_L = {{inductorVoltage}} V and V_C = {{capacitorVoltage}} V cancel each other, though each can be far larger than the supply.',
-        when: { type: 'all', conditions: [circuitIs(3), { type: 'compare', quantity: 'atResonance', op: 'eq', value: 1 }] },
+        body: 'Near f₀ = {{resonantFrequency}} Hz the reactances all but cancel: Z = {{impedance}} Ω, practically R, and {{current}} A rms flows, in step with the voltage. V_L = {{inductorVoltage}} V and V_C = {{capacitorVoltage}} V cancel each other, though each can be far larger than the supply.',
+        when: inStepAtResonance,
       },
       {
         id: 'power',

@@ -129,6 +129,12 @@ export function acWavelength(metres: number): string {
 
 const deg = (rad: number) => Math.abs((rad * 180) / Math.PI).toFixed(1);
 
+/**
+ * Centum: the model calls a series LCR circuit resonant anywhere within 1 Hz of f₀, where a small R and a large L can
+ * still leave the current far out of step. Say "in step" and "Z = R" only when the power factor is at least 0.99 too.
+ */
+const inStep = (results: Record<string, unknown>) => num(results.lagLead, 1) === 0 && num(results.powerFactor) >= 0.99;
+
 function line(ctx: CanvasRenderingContext2D, x1: number, y1: number, x2: number, y2: number, colour: string, lineWidth = 2, dash?: number[]) {
   ctx.save();
   ctx.strokeStyle = colour;
@@ -355,8 +361,7 @@ export const acCircuitRenderer: SimulationRenderer<AcLayout> = {
         else if (kind === "L") caption("L: current lags the voltage by 90° (ELI)");
         else if (kind === "C") caption("C: current leads the voltage by 90° (ICE)");
         else {
-          const lag = num(results.lagLead);
-          caption(lag === 0 ? "In step: resonance, Z = R" : `current ${lag > 0 ? "lags" : "leads"} the voltage by ${deg(phase)}°`);
+          caption(inStep(results) ? "In step: resonance, Z = R" : `current ${phase > 0 ? "lags" : "leads"} the voltage by ${deg(phase)}°`);
         }
       }
     }
@@ -386,9 +391,9 @@ export const acCircuitRenderer: SimulationRenderer<AcLayout> = {
         const [px, py] = plane.toPx(f, irms);
         disc(ctx, px, py, 5, theme.angle);
         if (words) {
-          const lag = num(results.lagLead);
-          const state = lag === 0 ? "at resonance" : lag > 0 ? `lags ${deg(phase)}°` : `leads ${deg(phase)}°`;
-          caption(`f ${acNice(f)} Hz · I ${acNice(irms)} A · Q ${acNice(num(results.q))} · ${state}`);
+          // Q is an Entrance extra: this CBSE view leaves it to the readout that says so.
+          const state = inStep(results) ? "at resonance" : phase > 0 ? `lags ${deg(phase)}°` : `leads ${deg(phase)}°`;
+          caption(`f ${acNice(f)} Hz · I ${acNice(irms)} A · ${state}`);
         }
       }
     }
