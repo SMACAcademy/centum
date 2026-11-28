@@ -27,10 +27,21 @@ async function persistedNow(): Promise<keyof typeof PERSIST_TEXT> {
 export function BackupPanel() {
   const { store, active, learners } = useStore();
   const [persist, setPersist] = useState<keyof typeof PERSIST_TEXT | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     void persistedNow().then(setPersist);
   }, []);
+
+  async function backUp(learnerId: string | undefined) {
+    if (!store) return;
+    setError(null);
+    try {
+      await downloadBackup(store, learnerId);
+    } catch {
+      setError('The backup could not be made just now. Try again, or reload the page and try again.');
+    }
+  }
 
   return (
     <div className="stack">
@@ -38,11 +49,11 @@ export function BackupPanel() {
         Your progress lives only in this browser on this device. Clearing site data erases it. A backup file moves it to another browser or computer.
       </p>
       <div className="row-wrap">
-        <Button variant="primary" onClick={() => store && void downloadBackup(store, active?.id)} disabled={!store || !active}>
+        <Button variant="primary" onClick={() => void backUp(active?.id)} disabled={!store || !active}>
           <Icon name="download" /> Back up {active ? `${active.nickname}'s` : 'this'} progress
         </Button>
         {learners.length > 1 && (
-          <Button variant="secondary" onClick={() => store && void downloadBackup(store, undefined)} disabled={!store}>
+          <Button variant="secondary" onClick={() => void backUp(undefined)} disabled={!store}>
             <Icon name="download" /> Back up all profiles ({learners.length})
           </Button>
         )}
@@ -52,6 +63,11 @@ export function BackupPanel() {
           </Button>
         )}
       </div>
+      {error && (
+        <p className="field-error" role="alert">
+          {error}
+        </p>
+      )}
       {persist && (
         <p className="soft small" role="status">
           {PERSIST_TEXT[persist]}

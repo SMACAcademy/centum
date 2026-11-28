@@ -2,8 +2,8 @@
 
 import { chapterPrefixFor, deriveProgress, type Progress } from '@centum/learning';
 import { DEFAULT_SETTINGS, UnknownLearnerError, openStore, type DeviceSettings, type Learner, type NewEvent, type Store, type StoredEvent } from '@centum/progress-store';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { applyTheme } from '@/ui/theme/themeScript';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { followDevice } from '@/ui/theme/themeScript';
 
 interface StoreState {
   store: Store | null;
@@ -19,13 +19,20 @@ interface StoreState {
   notice: string | null;
   /** Another tab upgraded the database; this page must reload. */
   reloadNeeded: boolean;
+  /** The store could not be opened or first read, so `ready` will not come; the screens say so (1A review M8). */
+  openFailed: boolean;
 }
 
 interface StoreContextValue extends StoreState {
   /** Progress for the active learner's current course (master prompt §8.3: derived, never stored). */
   progress: Progress | null;
-  /** Writes events in one transaction. Returns false (and sets `notice`) when the write cannot be made. */
+  /**
+   * Writes events in one transaction. Returns false (and sets `notice`) when the write cannot be made; a later
+   * successful write clears the notice.
+   */
   write(events: NewEvent[]): Promise<boolean>;
+  /** Hides `notice` (the learner read it). */
+  dismissNotice(): void;
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
@@ -38,6 +45,7 @@ function openShared(): Promise<Store> {
 }
 
 export const REMOVED_ELSEWHERE = 'This profile was removed in another tab. Choose or create a profile to carry on.';
+export const READ_FAILED = 'Centum could not read your latest progress just now. Reload the page if something looks out of date.';
 
 /** Opens the progress store once and keeps learners, settings, events and progress in React state; applies the theme. */
 export function StoreProvider({ children, open = openShared }: { children: ReactNode; open?: () => Promise<Store> }) {
@@ -51,32 +59,52 @@ export function StoreProvider({ children, open = openShared }: { children: React
     events: [],
     notice: null,
     reloadNeeded: false,
+    openFailed: false,
   });
 
+  // Loads overlap when writes come quickly; each one's reads can finish in any order. Only the latest call may set
+  // state, so an older read landing late never overwrites a newer one (1A review M17).
+  const latestLoad = useRef(0);
   const load = useCallback(async (store: Store) => {
-    const [learners, settings] = await Promise.all([store.listLearners(), store.getSettings()]);
-    const active = learners.find((l) => l.id === settings.activeLearnerId) ?? null;
-    const events = active ? await store.eventsFor(active.id) : [];
-    setState((s) => ({ ...s, store, ready: true, persistent: store.persistent, learners, settings, active, events }));
+    const call = ++latestLoad.current;
+    try {
+      const [learners, settings] = await Promise.all([store.listLearners(), store.getSettings()]);
+      const active = learners.find((l) => l.id === settings.activeLearnerId) ?? null;
+      const events = active ? await store.eventsFor(active.id) : [];
+      if (call !== latestLoad.current) return;
+      setState((s) => ({ ...s, store, ready: true, persistent: store.persistent, learners, settings, active, events }));
+    } catch (error) {
+      if (call !== latestLoad.current) return;
+      console.warn('Progress could not be read.', error);
+      // Before the first read there is nothing to show; after it, the screens keep what they have and say so.
+      setState((s) => (s.ready ? { ...s, notice: READ_FAILED } : { ...s, openFailed: true }));
+    }
   }, []);
 
   useEffect(() => {
     let stops: (() => void)[] = [];
     let cancelled = false;
-    void open().then(async (store) => {
-      if (cancelled) return;
-      stops = [store.subscribe(() => void load(store)), store.onReloadNeeded(() => setState((s) => ({ ...s, reloadNeeded: true })))];
-      await load(store);
-    });
+    void open().then(
+      async (store) => {
+        if (cancelled) return;
+        stops = [store.subscribe(() => void load(store)), store.onReloadNeeded(() => setState((s) => ({ ...s, reloadNeeded: true })))];
+        await load(store);
+      },
+      (error: unknown) => {
+        console.warn('The progress store could not be opened.', error);
+        if (!cancelled) setState((s) => ({ ...s, openFailed: true }));
+      },
+    );
     return () => {
       cancelled = true;
       for (const stop of stops) stop();
     };
   }, [open, load]);
 
+  const { theme, motion } = state.settings;
   useEffect(() => {
-    if (state.ready) applyTheme(state.settings);
-  }, [state.ready, state.settings]);
+    if (state.ready) return followDevice({ theme, motion });
+  }, [state.ready, theme, motion]);
 
   const progress = useMemo(
     () => (state.active ? deriveProgress(state.events, Date.now(), { chapterPrefix: chapterPrefixFor(state.active) }) : null),
@@ -88,6 +116,8 @@ export function StoreProvider({ children, open = openShared }: { children: React
       if (!state.store) return false;
       try {
         await state.store.appendEvents(events);
+        // Saving works again, so a notice from an earlier failure is out of date.
+        setState((s) => (s.notice === null ? s : { ...s, notice: null }));
         return true;
       } catch (error) {
         const notice = error instanceof UnknownLearnerError ? REMOVED_ELSEWHERE : 'Your progress could not be saved just now. Back up from Me, then reload.';
@@ -98,7 +128,9 @@ export function StoreProvider({ children, open = openShared }: { children: React
     [state.store],
   );
 
-  const value = useMemo(() => ({ ...state, progress, write }), [state, progress, write]);
+  const dismissNotice = useCallback(() => setState((s) => (s.notice === null ? s : { ...s, notice: null })), []);
+
+  const value = useMemo(() => ({ ...state, progress, write, dismissNotice }), [state, progress, write, dismissNotice]);
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 

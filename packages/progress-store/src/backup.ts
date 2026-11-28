@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { NICKNAME_MAX_LENGTH } from './config';
 import { SUBJECT_IDS } from './subjects';
 import { EVENT_TYPES, type ClassLevel, type Store, type StoreDump } from './types';
 
@@ -27,7 +28,8 @@ export type BackupValidation =
   | {
       ok: true;
       file: BackupFile;
-      preview: { exportedAt: string; learners: { nickname: string; classLevel: ClassLevel; events: number }[] };
+      /** Learner ids are unique in a valid file, so screens can key the list by them (nicknames may repeat). */
+      preview: { exportedAt: string; learners: { id: string; nickname: string; classLevel: ClassLevel; events: number }[] };
     }
   | { ok: false; reason: string };
 
@@ -35,10 +37,20 @@ const NOT_CENTUM = 'This file is not a Centum backup. Choose a file named centum
 const NEWER = 'This backup was made by a newer version of Centum. Reload the page to update, then try again.';
 const DAMAGED = 'This backup is damaged or was edited, so it cannot be restored safely. Try another backup file.';
 const EMPTY = 'This backup holds no profiles, so there is nothing to restore.';
+const CUT_SHORT =
+  'This backup file is damaged: it ends part-way, perhaps because the download or copy did not finish. Try another backup file, or back up again on the device it came from.';
+
+/**
+ * Text that is not complete JSON but opens like a file Centum wrote (1A review M1). exportBackup always puts the app
+ * marker first, so a backup cut short anywhere after its first line still starts this way; foreign JSON does not.
+ */
+function looksLikeCentum(text: string): boolean {
+  return /^\s*\{\s*"app"\s*:\s*"centum"/.test(text);
+}
 
 const learnerSchema = z.object({
   id: z.string().min(1),
-  nickname: z.string().min(1).max(60),
+  nickname: z.string().min(1).max(NICKNAME_MAX_LENGTH),
   classLevel: z.enum(['XI', 'XII']),
   subject: z.enum(SUBJECT_IDS),
   target: z.enum(['board', 'board-jee', 'board-neet', 'board-all']),
@@ -140,10 +152,11 @@ export function backupFileName(file: BackupFile): string {
 export async function validateBackup(json: unknown): Promise<BackupValidation> {
   let raw: unknown = json;
   if (typeof raw === 'string') {
+    const text = raw;
     try {
-      raw = JSON.parse(raw);
+      raw = JSON.parse(text);
     } catch {
-      return { ok: false, reason: NOT_CENTUM };
+      return { ok: false, reason: looksLikeCentum(text) ? CUT_SHORT : NOT_CENTUM };
     }
   }
   if (raw === null || typeof raw !== 'object' || (raw as { app?: unknown }).app !== APP) return { ok: false, reason: NOT_CENTUM };
@@ -167,6 +180,7 @@ export async function validateBackup(json: unknown): Promise<BackupValidation> {
     preview: {
       exportedAt: file.exportedAt,
       learners: file.learners.map((l) => ({
+        id: l.id,
         nickname: l.nickname,
         classLevel: l.classLevel,
         events: file.events.filter((e) => e.learnerId === l.id).length,

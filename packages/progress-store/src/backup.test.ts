@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { backupFileName, exportBackup, importBackup, sealBackup, validateBackup, type BackupFile } from './backup';
-import { openStore, type Learner, type Store } from './index';
+import { AVATAR_COUNT, NICKNAME_MAX_LENGTH, openStore, type Learner, type Store } from './index';
 
 const input: Omit<Learner, 'id' | 'createdAt'> = {
   nickname: 'Asha',
@@ -32,7 +32,7 @@ describe('exportBackup and validateBackup', () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.file).toEqual(file);
-    expect(result.preview.learners).toEqual([{ nickname: 'Asha', classLevel: 'XII', events: 3 }]);
+    expect(result.preview.learners).toEqual([{ id: file.learners[0]!.id, nickname: 'Asha', classLevel: 'XII', events: 3 }]);
     expect(result.preview.exportedAt).toBe(file.exportedAt);
   });
 
@@ -70,6 +70,17 @@ describe('validateBackup rejects wrong files', () => {
     await expectRejected('%PDF-1.7', /not a Centum backup/);
   });
 
+  it('a real Centum backup cut short (download or copy stopped) is damaged, not foreign (1A review M1)', async () => {
+    const { store } = await storeWith('Asha', 3);
+    const text = JSON.stringify(await exportBackup(store), null, 1);
+    for (const cut of [0.2, 0.5, 0.9]) await expectRejected(text.slice(0, Math.floor(text.length * cut)), /^This backup file is damaged/);
+  });
+
+  it('truncated JSON from another app is still not a Centum backup', async () => {
+    await expectRejected('{"app": "foundation-ladder", "schemaVersion": 1, "learn', /not a Centum backup/);
+    await expectRejected('{"name": "centum notes", "items": [', /not a Centum backup/);
+  });
+
   it('a newer schema version', async () => {
     const { store } = await storeWith();
     const file = await exportBackup(store);
@@ -96,6 +107,21 @@ describe('validateBackup rejects wrong files', () => {
     const file = await exportBackup(store);
     const orphaned = await sealBackup({ ...file, events: file.events.map((e) => ({ ...e, learnerId: 'nobody' })) });
     await expectRejected(orphaned, /damaged/);
+  });
+});
+
+describe('nickname length (1A review M16)', () => {
+  it('the backup schema allows exactly the nickname length the profile form allows', async () => {
+    expect(NICKNAME_MAX_LENGTH).toBe(24);
+    const longest = await storeWith('A'.repeat(NICKNAME_MAX_LENGTH));
+    expect((await validateBackup(await exportBackup(longest.store))).ok).toBe(true);
+    const file = await exportBackup((await storeWith('Asha')).store);
+    const tooLong = await sealBackup({ ...file, learners: file.learners.map((l) => ({ ...l, nickname: 'A'.repeat(NICKNAME_MAX_LENGTH + 1) })) });
+    await expectRejected(tooLong, /damaged/);
+  });
+
+  it('avatars come from a fixed set', () => {
+    expect(AVATAR_COUNT).toBe(6);
   });
 });
 

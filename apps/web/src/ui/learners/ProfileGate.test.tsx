@@ -1,4 +1,4 @@
-import { openStore, type Store } from '@centum/progress-store';
+import { NICKNAME_MAX_LENGTH, openStore, type Store } from '@centum/progress-store';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { StoreProvider } from '@/state/StoreProvider';
@@ -43,6 +43,70 @@ describe('ProfileGate', () => {
     expect(made?.classLevel).toBe('XII');
     await waitFor(async () => expect((await store.getSettings()).activeLearnerId).toBe(made?.id));
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/home/'));
+  });
+
+  it('warns on the start page that progress is not saved when storage is blocked, mentioning private windows (1A review M3)', async () => {
+    // The memory store (IndexedDB blocked or missing) says persistent: false.
+    renderGate();
+    await screen.findByLabelText(/nickname/i);
+    const banner = screen.getByText(/not being saved/i);
+    expect(banner.getAttribute('role')).toBe('status');
+    expect(banner.textContent).toMatch(/private window/i);
+    expect(banner.textContent).toMatch(/lost/i);
+  });
+
+  it('shows no not-saving warning when the store is saving', async () => {
+    const saving: Store = { ...store, persistent: true };
+    render(
+      <StoreProvider open={() => Promise.resolve(saving)}>
+        <ProfileGate />
+      </StoreProvider>,
+    );
+    await screen.findByLabelText(/nickname/i);
+    expect(screen.queryByText(/not being saved/i)).toBeNull();
+  });
+
+  it('a profile that cannot be created shows an error and lets the learner try again (1A review M8)', async () => {
+    const broken: Store = { ...store, createLearner: () => Promise.reject(new Error('quota')) };
+    render(
+      <StoreProvider open={() => Promise.resolve(broken)}>
+        <ProfileGate />
+      </StoreProvider>,
+    );
+    fireEvent.change(await screen.findByLabelText(/nickname/i), { target: { value: 'Asha' } });
+    fireEvent.click(screen.getByRole('button', { name: /start learning/i }));
+    expect((await screen.findByRole('alert')).textContent).toMatch(/could not be created/i);
+    expect((screen.getByRole('button', { name: /start learning/i }) as HTMLButtonElement).disabled).toBe(false);
+    expect(replace).not.toHaveBeenCalled();
+  });
+
+  it('a store that cannot be read on first load says so instead of spinning (1A review M8)', async () => {
+    const broken: Store = { ...store, listLearners: () => Promise.reject(new Error('read failed')) };
+    render(
+      <StoreProvider open={() => Promise.resolve(broken)}>
+        <ProfileGate />
+      </StoreProvider>,
+    );
+    expect((await screen.findByRole('alert')).textContent).toMatch(/could not open your progress/i);
+    expect(screen.queryByText(/opening centum/i)).toBeNull();
+    expect(screen.getByRole('button', { name: /reload/i })).toBeTruthy();
+  });
+
+  it('a store that cannot be opened at all says so too', async () => {
+    render(
+      <StoreProvider open={() => Promise.reject(new Error('open failed'))}>
+        <ProfileGate />
+      </StoreProvider>,
+    );
+    expect((await screen.findByRole('alert')).textContent).toMatch(/could not open your progress/i);
+  });
+
+  it('a nickname over the shared limit shows an error and creates nothing (1A review M16)', async () => {
+    renderGate();
+    fireEvent.change(await screen.findByLabelText(/nickname/i), { target: { value: 'A'.repeat(NICKNAME_MAX_LENGTH + 1) } });
+    fireEvent.click(screen.getByRole('button', { name: /start learning/i }));
+    expect(await screen.findByText(`Keep the nickname to ${NICKNAME_MAX_LENGTH} characters or fewer.`)).toBeTruthy();
+    expect(await store.listLearners()).toHaveLength(0);
   });
 
   it('empty nickname shows an error and creates nothing', async () => {

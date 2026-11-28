@@ -58,10 +58,17 @@ export function SettingsPage() {
   const [settings, update] = useSettings();
   const confirmId = useId();
   const [confirmName, setConfirmName] = useState('');
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   async function deleteProfile() {
     if (!store || !active || confirmName.trim() !== active.nickname) return;
-    await store.deleteLearner(active.id);
+    setDeleteError(null);
+    try {
+      await store.deleteLearner(active.id);
+    } catch {
+      setDeleteError(`${active.nickname}'s profile could not be deleted just now. Nothing was removed. Reload the page and try again.`);
+      return;
+    }
     router.replace('/');
   }
 
@@ -164,6 +171,11 @@ export function SettingsPage() {
           <Button variant="danger" disabled={confirmName.trim() !== active.nickname} onClick={() => void deleteProfile()}>
             Delete this profile
           </Button>
+          {deleteError && (
+            <p className="field-error" role="alert">
+              {deleteError}
+            </p>
+          )}
         </Card>
       )}
     </div>

@@ -7,18 +7,21 @@ import { Button } from '@/ui/primitives/Button';
 import { Card } from '@/ui/primitives/Card';
 import { Ring } from '@/ui/primitives/Ring';
 import { RestorePanel } from '@/ui/settings/RestorePanel';
+import { NotSavingBanner } from '@/ui/shell/NotSavingBanner';
+import { OpenFailed } from '@/ui/shell/OpenFailed';
 import { CreateProfileForm } from './CreateProfileForm';
 
 /** The start page: create a profile, pick one, or restore a backup. With an active profile it goes Home. */
 export function ProfileGate() {
   const router = useRouter();
-  const { store, ready, learners, active } = useStore();
+  const { store, ready, openFailed, persistent, learners, active } = useStore();
   const [adding, setAdding] = useState(false);
 
   useEffect(() => {
     if (ready && active) router.replace('/home/');
   }, [ready, active, router]);
 
+  if (openFailed) return <OpenFailed />;
   if (!ready || active) {
     return (
       <main className="gate">
@@ -33,6 +36,7 @@ export function ProfileGate() {
 
   return (
     <main className="gate">
+      {!persistent && <NotSavingBanner />}
       <div className="gate-brand">
         <Ring value={100} size={56} stroke={7} label="Centum" />
         <div>

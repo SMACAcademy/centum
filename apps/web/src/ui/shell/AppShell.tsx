@@ -8,26 +8,20 @@ import { useStore } from '@/state/StoreProvider';
 import { Icon } from '@/ui/primitives/Icon';
 import { Ring } from '@/ui/primitives/Ring';
 import { NAV, isCurrent } from './nav';
-
-
-function NotSavingBanner() {
-  return (
-    <p className="not-saving" role="status">
-      Progress is not being saved in this browser (private browsing or blocked storage). Back up from Me before you close the tab.
-    </p>
-  );
-}
+import { NotSavingBanner } from './NotSavingBanner';
+import { OpenFailed } from './OpenFailed';
 
 /** Layout of every page after the profile gate. Without an active profile it sends the learner to the start page. */
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { ready, active, persistent, reloadNeeded, notice, progress } = useStore();
+  const { ready, openFailed, active, persistent, reloadNeeded, notice, dismissNotice, progress } = useStore();
 
   useEffect(() => {
     if (ready && !active) router.replace('/');
   }, [ready, active, router]);
 
+  if (openFailed) return <OpenFailed />;
   if (!ready || !active) {
     return (
       <main className="gate">
@@ -103,9 +97,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           </p>
         )}
         {notice && (
-          <p className="not-saving" role="alert">
-            {notice}
-          </p>
+          <div className="not-saving notice-row">
+            <p role="alert">{notice}</p>
+            <button type="button" className="btn btn-ghost" onClick={dismissNotice}>
+              Dismiss
+            </button>
+          </div>
         )}
         <main id="main" className="content" tabIndex={-1}>
           {children}

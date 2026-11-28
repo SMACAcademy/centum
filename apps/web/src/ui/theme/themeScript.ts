@@ -27,6 +27,31 @@ export function resolveTheme(
  */
 export const themeScript = `(function(){var d=document.documentElement;function q(x){try{return !!(window.matchMedia&&window.matchMedia(x).matches)}catch(e){return false}}var s={};try{s=JSON.parse(window.localStorage.getItem("${THEME_MIRROR_KEY}")||"{}")||{}}catch(e){s={}}var t=s.theme,m=s.motion;if(t!=="dark"&&t!=="light"&&t!=="contrast")t=q("${DARK_QUERY}")?"dark":"light";if(m!=="reduce"&&m!=="full")m=q("${REDUCED_MOTION_QUERY}")?"reduce":"full";d.setAttribute("data-theme",t);d.setAttribute("data-motion",m)})();`;
 
+/**
+ * Applies settings now and, while theme or motion is 'system' ("Device"), again whenever the OS colour scheme or
+ * reduced-motion setting changes, so the page follows the device without a reload (1A review M9). Returns a stop
+ * function that removes the listeners.
+ */
+export function followDevice(settings: Pick<DeviceSettings, 'theme' | 'motion'>): () => void {
+  applyTheme(settings);
+  if (typeof matchMedia !== 'function') return () => undefined;
+  const queries = [settings.theme === 'system' ? DARK_QUERY : null, settings.motion === 'system' ? REDUCED_MOTION_QUERY : null];
+  const onChange = () => applyTheme(settings);
+  const stops = queries
+    .filter((q): q is string => q !== null)
+    .map((q) => {
+      const list = matchMedia(q);
+      if (typeof list.addEventListener === 'function') {
+        list.addEventListener('change', onChange);
+        return () => list.removeEventListener('change', onChange);
+      }
+      // Safari before 14 has only the older listener API.
+      list.addListener?.(onChange);
+      return () => list.removeListener?.(onChange);
+    });
+  return () => stops.forEach((stop) => stop());
+}
+
 /** Applies settings to <html> and mirrors them for the next first paint. */
 export function applyTheme(settings: Pick<DeviceSettings, 'theme' | 'motion'>): void {
   const os = {
