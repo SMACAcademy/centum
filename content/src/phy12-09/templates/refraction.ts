@@ -22,7 +22,7 @@ export const lightSpeed: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     if (rng.bool()) {
@@ -43,7 +43,8 @@ export const lightSpeed: Template<NumericQuestion> = {
         errors: [{ value: c * m.n, mistake: 'Multiplied c by n', why: 'Light slows down in a medium: v = c/n, smaller than c.', misconceptionId: 'n-speed-inverted' }],
       });
     }
-    const mant = rng.pick([1.25, 1.5, 2, 2.25, 2.4, 2.5]);
+    // Speeds that give the indices real clear plastics have (about 1.33 to 1.56; house rules §16), exact to 3 figures.
+    const mant = rng.pick([1.92, 2, 2.2, 2.25]);
     const v = mant * 1e8;
     const index = c / v;
     const who = rng.pick(NAMES);
