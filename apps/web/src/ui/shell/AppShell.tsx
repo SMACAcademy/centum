@@ -15,7 +15,7 @@ import { OpenFailed } from './OpenFailed';
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { ready, openFailed, active, persistent, reloadNeeded, notice, progress } = useStore();
+  const { ready, openFailed, active, persistent, reloadNeeded, notice, dismissNotice, progress } = useStore();
 
   useEffect(() => {
     if (ready && !active) router.replace('/');
@@ -97,9 +97,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           </p>
         )}
         {notice && (
-          <p className="not-saving" role="alert">
-            {notice}
-          </p>
+          <div className="not-saving notice-row">
+            <p role="alert">{notice}</p>
+            <button type="button" className="btn btn-ghost" onClick={dismissNotice}>
+              Dismiss
+            </button>
+          </div>
         )}
         <main id="main" className="content" tabIndex={-1}>
           {children}

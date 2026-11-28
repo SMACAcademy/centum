@@ -66,6 +66,46 @@ describe('StoreProvider loads (1A review M17)', () => {
   });
 });
 
+describe('StoreProvider notice (1B review)', () => {
+  it('a "could not be saved" notice clears on the next successful write', async () => {
+    const learner = await store.createLearner({ nickname: 'Asha', classLevel: 'XII', subject: 'physics', target: 'board', dailyGoalXp: 50, avatar: 0 });
+    let failNext = true;
+    const flaky: Store = {
+      ...store,
+      appendEvents: (events) => {
+        if (failNext) {
+          failNext = false;
+          return Promise.reject(new Error('quota'));
+        }
+        return store.appendEvents(events);
+      },
+    };
+    mount(flaky);
+    await waitFor(() => expect(seen?.ready).toBe(true));
+    const event = { type: 'session_started' as const, learnerId: learner.id, at: Date.now(), payload: {} };
+    await act(async () => {
+      expect(await seen!.write([event])).toBe(false);
+    });
+    expect(seen?.notice).toMatch(/could not be saved/i);
+    await act(async () => {
+      expect(await seen!.write([event])).toBe(true);
+    });
+    expect(seen?.notice).toBeNull();
+  });
+
+  it('the learner can dismiss a notice', async () => {
+    const broken: Store = { ...store, appendEvents: () => Promise.reject(new Error('quota')) };
+    mount(broken);
+    await waitFor(() => expect(seen?.ready).toBe(true));
+    await act(async () => {
+      await seen!.write([{ type: 'session_started', learnerId: 'x', at: 1, payload: {} }]);
+    });
+    expect(seen?.notice).not.toBeNull();
+    act(() => seen!.dismissNotice());
+    expect(seen?.notice).toBeNull();
+  });
+});
+
 describe('StoreProvider theme (1A review M9)', () => {
   it('"Device" theme follows a live OS colour-scheme change without a reload', async () => {
     let dark = false;

@@ -26,8 +26,13 @@ interface StoreState {
 interface StoreContextValue extends StoreState {
   /** Progress for the active learner's current course (master prompt §8.3: derived, never stored). */
   progress: Progress | null;
-  /** Writes events in one transaction. Returns false (and sets `notice`) when the write cannot be made. */
+  /**
+   * Writes events in one transaction. Returns false (and sets `notice`) when the write cannot be made; a later
+   * successful write clears the notice.
+   */
   write(events: NewEvent[]): Promise<boolean>;
+  /** Hides `notice` (the learner read it). */
+  dismissNotice(): void;
 }
 
 const StoreContext = createContext<StoreContextValue | null>(null);
@@ -111,6 +116,8 @@ export function StoreProvider({ children, open = openShared }: { children: React
       if (!state.store) return false;
       try {
         await state.store.appendEvents(events);
+        // Saving works again, so a notice from an earlier failure is out of date.
+        setState((s) => (s.notice === null ? s : { ...s, notice: null }));
         return true;
       } catch (error) {
         const notice = error instanceof UnknownLearnerError ? REMOVED_ELSEWHERE : 'Your progress could not be saved just now. Back up from Me, then reload.';
@@ -121,7 +128,9 @@ export function StoreProvider({ children, open = openShared }: { children: React
     [state.store],
   );
 
-  const value = useMemo(() => ({ ...state, progress, write }), [state, progress, write]);
+  const dismissNotice = useCallback(() => setState((s) => (s.notice === null ? s : { ...s, notice: null })), []);
+
+  const value = useMemo(() => ({ ...state, progress, write, dismissNotice }), [state, progress, write, dismissNotice]);
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 

@@ -201,6 +201,18 @@
     color: var(--ink);
     font-size: 14px;
   }
+  /* A store notice the learner can dismiss (1B review). */
+  .notice-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+  }
+  .notice-row p {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+  }
   /* A waiting update (plan 1D Task 4): stays until the learner picks Reload or Later. */
   .update-strip {
     display: flex;
