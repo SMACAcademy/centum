@@ -240,7 +240,7 @@ export const lessons: ChapterPack['lessons'] = [
     blocks: [
       {
         type: 'text',
-        md: 'In Young’s experiment two slits S₁ and S₂, a distance $d$ apart and lit by one source, act as coherent sources. On a screen a distance $D$ away, a point P at height $y$ above the centre O receives waves with a path difference $\\Delta \\approx yd/D$. So **for CBSE, learn the final expressions**: $$y_n = \\frac{n\\lambda D}{d}\\ \\text{(bright)}, \\qquad y = \\left(n + \\tfrac12\\right)\\frac{\\lambda D}{d}\\ \\text{(dark, } n = 0, 1, 2, \\dots)$$ $$\\beta = \\frac{\\lambda D}{d}$$',
+        md: 'In Young’s experiment two slits S₁ and S₂, a distance $d$ apart and lit by one source, act as coherent sources. On a screen a distance $D$ away, a point P at height $y$ above the centre O (NCERT writes this distance as $x$) receives waves with a path difference $\\Delta \\approx yd/D$. So **for CBSE, learn the final expressions**: $$y_n = \\frac{n\\lambda D}{d}\\ \\text{(bright)}, \\qquad y = \\left(n + \\tfrac12\\right)\\frac{\\lambda D}{d}\\ \\text{(dark, } n = 0, 1, 2, \\dots)$$ $$\\beta = \\frac{\\lambda D}{d}$$',
       },
       {
         type: 'storyboard',
@@ -260,7 +260,7 @@ export const lessons: ChapterPack['lessons'] = [
         title: 'Fringes from a laser pointer',
         md: 'Slits $0.30\\,\\text{mm}$ apart, a screen $1.5\\,\\text{m}$ away and $\\lambda = 640\\,\\text{nm}$: $\\beta = \\dfrac{640\\times10^{-9}\\times1.5}{0.30\\times10^{-3}} = 3.2\\times10^{-3}\\,\\text{m} = 3.2\\,\\text{mm}$. The third bright fringe is $3\\beta = 9.6\\,\\text{mm}$ from the centre and the first dark fringe $\\beta/2 = 1.6\\,\\text{mm}$.',
       },
-      { type: 'exam', md: 'CBSE 2026-27 asks for the **final expression only**: write $\\beta = \\lambda D/d$, substitute in metres, and give β with its unit. Count bright fringes from the central one (n = 0), and state how you count the dark ones.' },
+      { type: 'exam', md: 'CBSE 2026-27 asks for the **final expression only**: write $\\beta = \\lambda D/d$, substitute in metres, and give β with its unit. Count bright fringes from the central one (n = 0); in $(n + \\tfrac12)\\lambda D/d$ the first dark fringe is n = 0, so the third dark fringe is $2.5\\beta$ from the centre.' },
     ],
   },
   {

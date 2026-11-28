@@ -5,7 +5,7 @@ import { CBSE_ADV, CHAPTER, agrees, n, numeric, readNumbers, show } from './kit'
 
 /**
  * Young’s double-slit experiment (concept `ydse`, NCERT 10.5): fringe width β = λD/d, bright fringes at nλD/d, dark
- * fringes at (n − ½)λD/d counting the first dark fringe as n = 1, and the angular width λ/d. CBSE asks for the final
+ * fringes at (n + ½)λD/d with n = 0 for the first dark fringe (as in the 2026-27 reprint), and the angular width λ/d. CBSE asks for the final
  * expressions only, so these items use them and never ask for the derivation. Every answer is re-solved with ydse()
  * from @centum/optics-sim, which finds the positions from path differences.
  */
@@ -93,7 +93,7 @@ export const nthBright: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const lambda = rng.pick(LAMBDAS);
@@ -118,7 +118,7 @@ export const nthBright: Template<NumericQuestion> = {
       unit: 'mm',
       unitChoices: ['mm', 'm', 'nm'],
       errors: [
-        { value: (k - 0.5) * beta, mistake: 'Used the dark-fringe condition', why: 'Bright fringes have a path difference nλ; (n − ½)λ gives the dark ones.', misconceptionId: 'bright-dark-swapped' },
+        { value: (k - 0.5) * beta, mistake: 'Used the dark-fringe condition', why: 'Bright fringes have a path difference nλ; (n + ½)λ gives the dark ones.', misconceptionId: 'bright-dark-swapped' },
         { value: (k - 1) * beta, mistake: 'Counted the central fringe as the first', why: 'The central fringe is the zeroth; the nth bright fringe is n fringe widths from it.', misconceptionId: 'counted-central-as-first' },
       ],
     });
@@ -138,7 +138,7 @@ export const nthDark: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const lambda = rng.pick(LAMBDAS);
@@ -152,9 +152,9 @@ export const nthDark: Template<NumericQuestion> = {
       prompt: `${setUp(lambda, D, d)} How far from the central bright fringe is the ${ORD[k]} dark fringe?`,
       conventions: [DARK_COUNT, 'Give the answer to 3 significant figures.'],
       ...(figure ? { figure } : {}),
-      hints: ['Dark fringes have a path difference of an odd number of half wavelengths.', 'The first dark fringe is half a fringe width from the centre: y = (n − ½)λD/d.'],
+      hints: ['Dark fringes have a path difference of an odd number of half wavelengths.', 'The first dark fringe is half a fringe width from the centre: y = (n + ½)λD/d with n = 0 for the first dark fringe.'],
       working: [
-        { title: 'Formula', text: '$y = \\left(n - \\tfrac{1}{2}\\right)\\dfrac{\\lambda D}{d}$, with $n = 1$ for the first dark fringe' },
+        { title: 'Formula', text: `$y = \\left(n + \\tfrac{1}{2}\\right)\\dfrac{\\lambda D}{d}$, with $n = 0$ for the first dark fringe, so $n = ${k - 1}$ for the ${ORD[k]}` },
         { title: 'Fringe width', text: `$\\beta = \\dfrac{${lambda}\\times10^{-9}\\times${D.toFixed(1)}}{${d.toFixed(2)}\\times10^{-3}}\\,\\text{m} = ${show(beta, 4).tex}\\,\\text{mm}$` },
         { title: 'Answer', text: `$y = ${n(k - 0.5)}\\times${show(beta, 4).tex} = ${show(y, 3).tex}\\,\\text{mm}$` },
       ],
@@ -165,7 +165,7 @@ export const nthDark: Template<NumericQuestion> = {
       unitChoices: ['mm', 'm', 'nm'],
       errors: [
         { value: k * beta, mistake: 'Used the bright-fringe condition', why: 'nλD/d is the nth bright fringe; the dark ones lie half a fringe width closer.', misconceptionId: 'bright-dark-swapped' },
-        { value: (k + 0.5) * beta, mistake: 'Used (n + ½) with the first dark fringe as n = 1', why: 'With n = 1 for the first dark fringe the position is (n − ½)λD/d; (n + ½) needs n = 0 for the first.', misconceptionId: 'dark-count-off-by-one' },
+        { value: (k + 0.5) * beta, mistake: 'Used (n + ½) with the first dark fringe as n = 1', why: `In y = (n + ½)λD/d the first dark fringe is n = 0, so the ${ORD[k]} is n = ${k - 1}.`, misconceptionId: 'dark-count-off-by-one' },
       ],
     });
   },
@@ -284,7 +284,7 @@ export const fringeSeparation: Template<NumericQuestion> = {
   difficulty: 'complex',
   learningStage: 'board',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 3,
   generate(rng) {
     const lambda = rng.pick([500, 600]);
@@ -301,7 +301,7 @@ export const fringeSeparation: Template<NumericQuestion> = {
       prompt: `${setUp(lambda, D, d)} Find the distance between the ${ORD[p]} bright fringe and the ${ORD[q]} dark fringe, ${same ? 'both on the same side' : 'on opposite sides'} of the central fringe.`,
       conventions: [DARK_COUNT, 'Give the answer to 3 significant figures.'],
       ...(figure ? { figure } : {}),
-      hints: ['Find each position from the centre: bright at nβ, dark at (n − ½)β.', 'Same side: subtract. Opposite sides: add.'],
+      hints: ['Find each position from the centre: bright at nβ, dark at (n + ½)β with n = 0 for the first dark fringe.', 'Same side: subtract. Opposite sides: add.'],
       working: [
         { title: 'Fringe width', text: `$\\beta = \\dfrac{\\lambda D}{d} = ${show(beta, 4).tex}\\,\\text{mm}$` },
         { title: 'Positions', text: `bright: $${p}\\beta = ${show(p * beta, 4).tex}\\,\\text{mm}$; dark: $${n(q - 0.5)}\\beta = ${show(darkAt, 4).tex}\\,\\text{mm}$` },
@@ -313,9 +313,9 @@ export const fringeSeparation: Template<NumericQuestion> = {
       unit: 'mm',
       unitChoices: ['mm', 'm', 'nm'],
       errors: [
-        { value: same ? Math.abs(p - q) * beta : (p + q) * beta, mistake: 'Placed the dark fringe like a bright one', why: 'The nth dark fringe is at (n − ½)β, half a fringe width inside the nth bright fringe.', misconceptionId: 'bright-dark-swapped' },
+        { value: same ? Math.abs(p - q) * beta : (p + q) * beta, mistake: 'Placed the dark fringe like a bright one', why: `The ${ORD[q]} dark fringe is at ${n(q - 0.5)}β, half a fringe width inside the ${ORD[q]} bright fringe.`, misconceptionId: 'bright-dark-swapped' },
         { value: same ? p * beta + darkAt : Math.abs(p * beta - darkAt), mistake: same ? 'Added positions on the same side' : 'Subtracted positions on opposite sides', why: 'Fringes on opposite sides are separated by the sum of their distances from the centre; on the same side, by the difference.', misconceptionId: 'fringe-gap-count' },
-        { value: same ? Math.abs(p * beta - (q + 0.5) * beta) : p * beta + (q + 0.5) * beta, mistake: 'Put the nth dark fringe at (n + ½)β', why: 'With the first dark fringe as n = 1 it is at (n − ½)β.', misconceptionId: 'dark-count-off-by-one' },
+        { value: same ? Math.abs(p * beta - (q + 0.5) * beta) : p * beta + (q + 0.5) * beta, mistake: 'Used (n + ½)β with the first dark fringe as n = 1', why: `In (n + ½)β the first dark fringe is n = 0, so the ${ORD[q]} is at ${n(q - 0.5)}β.`, misconceptionId: 'dark-count-off-by-one' },
       ],
     });
   },
