@@ -2,7 +2,7 @@
 
 import { chapterPrefixFor, deriveProgress, type Progress } from '@centum/learning';
 import { DEFAULT_SETTINGS, UnknownLearnerError, openStore, type DeviceSettings, type Learner, type NewEvent, type Store, type StoredEvent } from '@centum/progress-store';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { followDevice } from '@/ui/theme/themeScript';
 
 interface StoreState {
@@ -57,13 +57,19 @@ export function StoreProvider({ children, open = openShared }: { children: React
     openFailed: false,
   });
 
+  // Loads overlap when writes come quickly; each one's reads can finish in any order. Only the latest call may set
+  // state, so an older read landing late never overwrites a newer one (1A review M17).
+  const latestLoad = useRef(0);
   const load = useCallback(async (store: Store) => {
+    const call = ++latestLoad.current;
     try {
       const [learners, settings] = await Promise.all([store.listLearners(), store.getSettings()]);
       const active = learners.find((l) => l.id === settings.activeLearnerId) ?? null;
       const events = active ? await store.eventsFor(active.id) : [];
+      if (call !== latestLoad.current) return;
       setState((s) => ({ ...s, store, ready: true, persistent: store.persistent, learners, settings, active, events }));
     } catch (error) {
+      if (call !== latestLoad.current) return;
       console.warn('Progress could not be read.', error);
       // Before the first read there is nothing to show; after it, the screens keep what they have and say so.
       setState((s) => (s.ready ? { ...s, notice: READ_FAILED } : { ...s, openFailed: true }));

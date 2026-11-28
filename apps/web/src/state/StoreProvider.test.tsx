@@ -30,6 +30,42 @@ function mount(s: Store = store) {
   );
 }
 
+describe('StoreProvider loads (1A review M17)', () => {
+  it('an older load that finishes after a newer one does not overwrite the newer state', async () => {
+    const learner = await store.createLearner({ nickname: 'Asha', classLevel: 'XII', subject: 'physics', target: 'board', dailyGoalXp: 50, avatar: 0 });
+    await store.setSettings({ activeLearnerId: learner.id });
+    let hold = false;
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((r) => (release = r));
+    const outOfOrder: Store = {
+      ...store,
+      listLearners: async () => {
+        const result = await store.listLearners();
+        if (hold) await gate;
+        return result;
+      },
+    };
+    mount(outOfOrder);
+    await waitFor(() => expect(seen?.active?.nickname).toBe('Asha'));
+
+    hold = true;
+    await act(async () => {
+      await store.updateLearner(learner.id, { nickname: 'Old' }); // this load reads "Old", then stalls
+    });
+    hold = false;
+    await act(async () => {
+      await store.updateLearner(learner.id, { nickname: 'New' }); // this later load reads "New" and lands first
+    });
+    await waitFor(() => expect(seen?.active?.nickname).toBe('New'));
+    await act(async () => {
+      release();
+      await new Promise((r) => setTimeout(r, 10));
+    });
+    expect(seen?.active?.nickname).toBe('New');
+    expect(seen?.learners.map((l) => l.nickname)).toEqual(['New']);
+  });
+});
+
 describe('StoreProvider theme (1A review M9)', () => {
   it('"Device" theme follows a live OS colour-scheme change without a reload', async () => {
     let dark = false;
