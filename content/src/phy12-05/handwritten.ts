@@ -97,7 +97,7 @@ export const handwritten: Question[] = [
     answer: 'a',
     hints: ['Compare it with Gauss’s law of electrostatics, where the right-hand side is q/ε₀.'],
     working: [{ title: 'No sources', text: 'Charges are sources and sinks of E; there are no magnetic charges, so B lines close on themselves and the net flux through any closed surface is zero.' }],
-    explanation: 'The simplest magnetic element is a dipole or a current loop, never a lone pole.',
+    explanation: 'Every magnetic source, down to an electron circling in an atom, acts as a dipole (a current loop), never as a lone pole.',
     errors: [
       { value: 'b', mistake: 'Thought the field inside is zero', why: 'The field can be strong inside; only the net flux through the surface is zero.', misconceptionId: 'field-zero-inside', key: true },
       { value: 'c', mistake: 'Applied the law to each part', why: 'Flux leaves through some parts and enters through others; only the total is zero.', misconceptionId: 'open-surface-zero' },
