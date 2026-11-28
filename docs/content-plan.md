@@ -99,7 +99,7 @@ and readiness meter should say so for anyone whose target profile is "Board + TN
 | 3 | Current Electricity | ● | ● +metre bridge | ● +RC | ● +metre bridge | The metre bridge is a practical, not an NCERT section; RC circuits are a **JEE Adv extra** |
 | 4 | Moving Charges and Magnetism | ● (Ch 4–7: 17) | ● | ● | ● | The straight solenoid is **qualitative** (CBSE). Charge motion in B (4.3) is NCERT only for CBSE but core for JEE and NEET: tag **Entrance** |
 | 5 | Magnetism and Matter | ● | ● | ○ (mostly) | ● | The bar-magnet items are **qualitative** (CBSE). Gauss's law for magnetism (5.3) is not named but **the sample paper asks it**, so it is in scope. H and susceptibility (5.4) are NCERT only |
-| 6 | Electromagnetic Induction | ● | ● +eddy currents | ● +LR | ● +eddy currents | Motional emf (6.6) is not named by CBSE but is core for the entrance exams. Eddy currents are an **Entrance extra**. CBSE places the AC generator in Ch 7 |
+| 6 | Electromagnetic Induction | ● | ● +eddy currents | ● +LR | ● +eddy currents | Motional emf (6.6) is not named by CBSE but sits in the reprint under "induced emf"; **taught as CBSE** (examiner ruling, docs/plans/rulings-2-phy12-06.md R2-01). Eddy currents are an **Entrance extra**. CBSE places the AC generator in Ch 7 |
 | 7 | Alternating Current | ● | ● | ● +LC | ● | LCR is **phasors only** (CBSE). LC oscillations are a **JEE Adv extra** |
 | 8 | Electromagnetic Waves | ● (Ch 8–10: 18) | ● | ● | ● | Displacement current: **basic idea**. Transverse nature: **qualitative** |
 | 9 | Ray Optics and Optical Instruments | ● | ● | ● (instruments not listed) | ● | Cartesian sign convention, always stated |
