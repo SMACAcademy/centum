@@ -3,8 +3,8 @@ import { CH } from './concepts';
 
 /**
  * Hand-written questions for XII-6 (plan 2B Task 5): qualitative MCQs and assertion–reason items, derivation steps
- * in order, and long answers in the CBSE layout with marks per point, plus entrance-form items for motional emf, eddy
- * currents, LR circuits and the generator. Original wording (ADR 0005).
+ * in order, and long answers in the CBSE layout with marks per point (motional emf among them), plus entrance-form
+ * items for eddy currents, LR circuits and the generator. Original wording (ADR 0005).
  */
 
 const CBSE: ExamTag[] = ['cbse12', 'jee-main', 'jee-adv', 'neet'];
@@ -355,6 +355,20 @@ export const handwritten: Question[] = [
       { text: 'Explanation: switching the current changes the flux through coil 1, which induces the emf; a steady current gives a steady flux and no emf.', marks: 0.5 },
     ],
   }),
+  long(29, 'motional-emf', 'complex', {
+    prompt: 'A straight conductor of length l is moved at a steady speed v along two parallel rails joined at one end, in a uniform magnetic field B perpendicular to the plane of the rails. Derive the emf induced across the conductor from the change of flux, and show that the power needed to keep it moving equals the heat produced in a resistance R joining the rails. (3 marks)',
+    hints: ['Write the flux of the circuit with the conductor at a distance x from the joined end.', 'With a current I = ε/R, the field pushes back on the conductor with F = BIl.'],
+    working: [{ title: 'Points', text: 'Figure, flux, Faraday’s law, the force on the current, the two powers.' }],
+    explanation: 'Name Lenz’s law for the direction of the force: it opposes the motion that causes the current.',
+    model: [
+      { text: 'Labelled figure: rails a distance l apart, the conductor at a distance x from the joined end, B perpendicular to the plane, velocity v.', marks: 0.5 },
+      { text: 'The flux of the circuit is Φ = Blx.', marks: 0.5 },
+      { text: 'ε = −dΦ/dt = −Bl dx/dt, and dx/dt = v, so |ε| = Blv.', marks: 0.5 },
+      { text: 'The current is I = Blv/R, and the force on it in the field is F = BIl = B²l²v/R, against the motion (Lenz’s law).', marks: 0.5 },
+      { text: 'Power to keep the conductor moving: P = Fv = B²l²v²/R.', marks: 0.5 },
+      { text: 'Heat produced per second: I²R = (Blv/R)²R = B²l²v²/R, the same: the mechanical work becomes heat.', marks: 0.5 },
+    ],
+  }),
   ar(22, 'induction-experiments', {
     assertion: 'A strong magnet held still near a closed coil keeps a small steady current flowing in it.',
     reason: 'The emf induced in a coil is proportional to the magnetic flux through it.',
@@ -367,7 +381,7 @@ export const handwritten: Question[] = [
   mcq(
     23,
     'motional-emf',
-    'entrance',
+    'practice',
     {
       prompt: 'A straight metal rod moves at a steady speed in a uniform magnetic field that is perpendicular to the rod. In which case is no emf induced between its ends?',
       options: [
@@ -386,7 +400,6 @@ export const handwritten: Question[] = [
         { value: 'd', mistake: 'Thought any motion in a field gives an emf', why: 'The emf needs a force q v × B along the rod; sliding along itself the rod cuts no field lines.', misconceptionId: 'any-motion-emf' },
       ],
     },
-    ENTRANCE,
   ),
   mcq(
     24,

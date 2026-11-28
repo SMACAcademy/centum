@@ -4,7 +4,6 @@ import { CH } from './concepts';
 /** Lessons for XII-6: 3–6 teaching blocks per concept, each with an exam note. Original wording (ADR 0005). */
 
 const CBSE: ExamTag[] = ['cbse12', 'jee-main', 'jee-adv', 'neet'];
-const ENTRANCE: ExamTag[] = ['jee-main', 'jee-adv', 'neet'];
 
 const check = (n: number, conceptId: string, q: Omit<McqQuestion, 'id' | 'templateId' | 'chapterId' | 'conceptId' | 'kind' | 'difficulty' | 'learningStage' | 'exams' | 'marks'>, exams: ExamTag[] = CBSE): { type: 'check'; question: McqQuestion } => ({
   type: 'check',
@@ -151,7 +150,7 @@ export const lessons: ChapterPack['lessons'] = [
     blocks: [
       {
         type: 'text',
-        md: 'This section (NCERT 6.6) is in the reprint but not named in the CBSE 2026-27 list; JEE and NEET test it often. A rod of length l slides at speed v along rails in a uniform field B perpendicular to the rails, closing a circuit with them. The enclosed area changes by lv each second, so $$|\\varepsilon| = Blv$$ the **motional emf**.',
+        md: 'This section (NCERT 6.6) is not named separately in the CBSE 2026-27 list, but it is an induced emf, board papers ask it, and JEE and NEET test it often. A rod of length l slides at speed v along rails in a uniform field B perpendicular to the rails, closing a circuit with them. The enclosed area changes by lv each second, so $$|\\varepsilon| = Blv$$ the **motional emf**.',
       },
       {
         type: 'storyboard',
@@ -184,8 +183,8 @@ export const lessons: ChapterPack['lessons'] = [
         working: [{ title: 'Force', text: 'The current in the rod feels F = BIl, and by Lenz’s law that force opposes the motion that causes the current.' }],
         explanation: 'That opposing force is why work must be done to keep the rod moving: the work becomes heat.',
         errors: [{ value: 'b', mistake: 'Made the force help the motion', why: 'A force along the motion would speed the rod up and give energy for nothing.', misconceptionId: 'force-with-motion', key: true }],
-      }, ENTRANCE),
-      { type: 'exam', md: 'Entrance problems chain the steps: ε = Blv, I = ε/R, F = BIl, P = Fv = I²R. For direction, use q v × B on a positive charge: the end it is pushed towards is the positive end of the rod, and inside the rod the current flows towards that end.' },
+      }),
+      { type: 'exam', md: 'The board derivation (2–3 marks) is the storyboard above: figure, Φ = Blx, ε = −dΦ/dt, |ε| = Blv. Numericals chain the steps: ε = Blv, I = ε/R, F = BIl, P = Fv = I²R. For direction, use q v × B on a positive charge: the end it is pushed towards is the positive end of the rod, and inside the rod the current flows towards that end.' },
     ],
   },
   {
