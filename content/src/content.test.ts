@@ -5,7 +5,7 @@ import { PACK_RULES, validatePack } from '@centum/content-schema';
 import { checkLab } from '@centum/lab/spec';
 import { dcCircuitModel, rayOpticsModel, waveOpticsModel } from '@centum/physics-models';
 import { buildQuestion, runHarness } from '@centum/generators';
-import { planSession } from '@centum/learning';
+import { levelTemplates, planSession } from '@centum/learning';
 import { describe, expect, it } from 'vitest';
 import { FIXTURE_CHAPTERS } from './fixtures';
 import { FIXTURE_RULES } from './fixtures/rules';
@@ -86,6 +86,18 @@ describe('real chapter ladders (plan 1C Task 11)', () => {
       for (let attempt = 1; attempt <= 5; attempt++) {
         for (const q of planSession(pack, templates, level, 'learner', attempt).questions) expect(q.exams, `${level.id} → ${q.id}`).toContain('cbse12');
       }
+    }
+  });
+
+  it.each(REAL.map((c) => [c.id, c] as const))('%s: every item a CBSE level could ever draw carries cbse12 (its whole pool, not samples)', async (_id, entry) => {
+    // Plan 2A: the XII-8 examiner found a level whose template list fell back to every template once its hand-written
+    // list ran short. Sampling five sessions could miss that; this checks the pool itself.
+    const { pack, templates } = await entry.load();
+    for (const level of pack.ladder.filter((l) => l.kind !== 'entrance' && l.count > 0)) {
+      const handwritten = (level.source.handwrittenIds ?? []).map((id) => pack.handwritten.find((q) => q.id === id)!);
+      for (const q of handwritten) expect(q.exams, `${level.id} → ${q.id}`).toContain('cbse12');
+      if (handwritten.length >= level.count) continue;
+      for (const t of levelTemplates(level, templates)) expect(t.exams, `${level.id} → ${t.id}`).toContain('cbse12');
     }
   });
 

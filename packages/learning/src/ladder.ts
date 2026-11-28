@@ -19,7 +19,7 @@ export interface SessionPlan {
 const MAX_SEED = 2_147_483_646;
 
 /** Templates a level draws from: the listed ids, or every template matching its filters. */
-function matchingTemplates(level: LevelSpec, templates: Template[]): Template[] {
+export function levelTemplates(level: LevelSpec, templates: Template[]): Template[] {
   const s = level.source;
   if (s.templateIds) return s.templateIds.map((id) => templates.find((t) => t.id === id)).filter((t): t is Template => t !== undefined);
   return templates.filter(
@@ -44,7 +44,7 @@ export function planSession(pack: ChapterPack, templates: Template[], level: Lev
   if (!reading) {
     const handwritten = (level.source.handwrittenIds ?? []).map((id) => pack.handwritten.find((q) => q.id === id)).filter((q): q is Question => q !== undefined);
     questions.push(...rng.shuffle(handwritten).slice(0, level.count));
-    const order = rng.shuffle(matchingTemplates(level, templates));
+    const order = rng.shuffle(levelTemplates(level, templates));
     const used = new Set(questions.map((q) => q.id));
     for (let i = 0, tries = 0; questions.length < level.count && order.length > 0 && tries < level.count * 20; tries++, i++) {
       const t = order[i % order.length]!;

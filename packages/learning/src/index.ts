@@ -5,5 +5,5 @@ export { chapterPrefixFor, dayKey, deriveProgress, levelsPassedPercent, type Con
 export { dueCards, nextReview, type CardState } from './srs';
 export { addDays, deriveStreak, type DayActivity, type StreakState } from './streak';
 export { cardXpDue, xpForAttempt } from './xp';
-export { isUnlocked, planSession, rebuildQuestions, resumePlan, similarQuestion, type SessionPlan } from './ladder';
+export { isUnlocked, levelTemplates, planSession, rebuildQuestions, resumePlan, similarQuestion, type SessionPlan } from './ladder';
 export { recommendNext, type NextStep } from './recommend';
