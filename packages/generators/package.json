@@ -7,6 +7,7 @@
   "scripts": { "typecheck": "tsc -p . --noEmit" },
   "dependencies": {
     "@centum/content-schema": "workspace:*",
+    "@centum/optics-sim": "workspace:*",
     "@centum/units": "workspace:*"
   }
 }

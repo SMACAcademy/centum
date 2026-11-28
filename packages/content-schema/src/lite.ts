@@ -7,3 +7,4 @@
 export * from './types';
 export { genId, handwrittenIdPattern, isChapterId, levelId, parseGenId } from './ids';
 export { parseRich, type RichSegment } from './rich';
+export { drawsImage, isSceneFigure, sceneProblems, type SceneFigure } from './scenes';

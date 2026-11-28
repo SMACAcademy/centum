@@ -179,6 +179,9 @@ importers:
       '@centum/content-schema':
         specifier: workspace:*
         version: link:../content-schema
+      '@centum/optics-sim':
+        specifier: workspace:*
+        version: link:../optics-sim
       '@centum/units':
         specifier: workspace:*
         version: link:../units
@@ -222,6 +225,8 @@ importers:
       '@centum/content':
         specifier: workspace:*
         version: link:../../content
+
+  packages/optics-sim: {}
 
   packages/physics-models:
     dependencies:

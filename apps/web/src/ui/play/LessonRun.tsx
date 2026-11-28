@@ -9,8 +9,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useStore } from '@/state/StoreProvider';
 import { LazyLab } from '@/ui/lab/LazyLab';
 import { Button } from '@/ui/primitives/Button';
-import { CircuitFigure } from '@/ui/rich/CircuitFigure';
-import { GraphFigure } from '@/ui/rich/GraphFigure';
+import { FigureView } from '@/ui/rich/FigureView';
 import { RichText } from '@/ui/rich/RichText';
 import { StepPlayer } from '@/ui/story/StepPlayer';
 import { AnswerInput, initialResponse } from './AnswerInput';
@@ -94,7 +93,7 @@ function Block({ block, pack, storyStep }: { block: LessonBlock; pack: ChapterPa
         </div>
       );
     case 'figure':
-      return block.figure.type === 'graph' ? <GraphFigure figure={block.figure} /> : <CircuitFigure figure={block.figure} />;
+      return <FigureView figure={block.figure} />;
     case 'lab': {
       const spec = pack.labs.find((l) => l.id === block.labId);
       return spec ? <LazyLab key={block.labId} spec={spec} initialTab="play" initialMode={block.mode} /> : <p className="soft">This lab is not ready yet.</p>;

@@ -2,7 +2,7 @@ import { lineLab } from '@centum/lab/testing';
 import { describe, expect, it } from 'vitest';
 import { genId, isChapterId, levelId, parseGenId } from './ids';
 import { PACK_RULES, validatePack } from './schema';
-import type { ChapterPack, Question } from './types';
+import { OPTICS_SCENES, type ChapterPack, type Question } from './types';
 
 const CH = 'phy12-03';
 
@@ -228,6 +228,22 @@ describe('labs, discover levels, lab blocks, storyboards, syllabus and circuit f
     const q = (scene: string, labels: Record<string, string>) => ({ ...mcq(1), figure: { type: 'circuit' as const, scene, params: {}, labels, ariaSummary: 'A circuit.' } });
     expect(errorsOf(makePack({ handwritten: [q('ghost', {})] }))).toMatch(/unknown circuit scene/);
     expect(errorsOf(makePack({ handwritten: [q('wheatstone', { R9: '1 Ω' })] }))).toMatch(/no element R9/);
+  });
+
+  it('accepts an optics figure on a question (plan 2A Task 2)', () => {
+    const q = { ...mcq(1), figure: { type: 'optics' as const, scene: 'concave-mirror', params: { u: -30, f: -10 }, labels: { object: 'O', F: 'F', u: '30 cm' }, ariaSummary: 'A concave mirror.' } };
+    expect(errorsOf(makePack({ handwritten: [q] }))).toBe('');
+  });
+
+  it('rejects an optics figure with an unknown scene or a label key its scene does not have', () => {
+    const q = (scene: string, labels: Record<string, string>) => ({ ...mcq(1), figure: { type: 'optics' as const, scene, params: {}, labels, ariaSummary: 'A lens.' } });
+    expect(errorsOf(makePack({ handwritten: [q('ghost', {})] }))).toMatch(/unknown optics scene/);
+    expect(errorsOf(makePack({ handwritten: [q('convex-lens', { C: 'C' })] }))).toMatch(/no label C/);
+  });
+
+  it('every optics scene names its label keys once each', () => {
+    for (const [scene, keys] of Object.entries(OPTICS_SCENES)) expect(new Set(keys).size, scene).toBe(keys.length);
+    expect(Object.keys(OPTICS_SCENES).sort()).toEqual(['concave-lens', 'concave-mirror', 'convex-lens', 'convex-mirror', 'prism', 'refraction-slab', 'single-slit', 'tir', 'ydse']);
   });
 
   it('rejects a quick sheet with duplicate formula ids', () => {
