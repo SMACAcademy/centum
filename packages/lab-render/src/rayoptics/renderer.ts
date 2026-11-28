@@ -277,7 +277,9 @@ function drawBench(ctx: CanvasRenderingContext2D, layout: RayOpticsLayout, resul
   const plane = element === "plane-mirror";
   const words = has("labels");
 
-  label(ctx, words && !plane ? `${RAY_ELEMENTS[element].label} · f = ${signed(f)} cm` : RAY_ELEMENTS[element].label, width / 2, 14, {
+  // Lenses whose powers cancel have no focal length; never print the model's stand-in 0 (plan 2A review).
+  const heading = afocal ? `${RAY_ELEMENTS[element].label} · no power` : `${RAY_ELEMENTS[element].label} · f = ${signed(f)} cm`;
+  label(ctx, words && !plane ? heading : RAY_ELEMENTS[element].label, width / 2, 14, {
     color: theme.text,
     font: theme.fontStrong,
     align: "center",

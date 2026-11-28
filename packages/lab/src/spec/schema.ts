@@ -141,6 +141,12 @@ export const QuantitySchema = z.object({
   highlight: Id.optional(),
   /** Show in the compact live-values strip. */
   headline: z.boolean().optional(),
+  /**
+   * When a condition on the results holds, show this text instead of the number (Centum, plan 2A review): models
+   * report an image at infinity, a plane mirror's focal length or a ray that never emerges as a stand-in 0, which must
+   * never be read as physics.
+   */
+  unavailable: z.array(z.object({ when: ConditionSchema, text: Text })).optional(),
 });
 
 // ── Equations ────────────────────────────────────────────────────────────────

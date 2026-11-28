@@ -1,5 +1,5 @@
 // Ported from Lumen apps/web/lib/format.ts@2f04f77. Centum: a quantity with a unit shows its unit symbol.
-import type { LabSpec, Quantity, RangeControl, Results, Variable } from '@centum/lab';
+import { evaluateCondition, type LabSpec, type Quantity, type RangeControl, type Results, type Variable } from '@centum/lab';
 import { type AngleUnit, type UnitId, UNITS, convert, formatAngle, formatNumber, formatSignificant } from '@centum/units';
 
 /** Unit a range control is displayed in, given the angle preference. */
@@ -57,6 +57,9 @@ export function formatQuantityValue(quantity: Quantity, raw: number, angleUnit: 
 }
 
 export function formatQuantity(quantity: Quantity, results: Results, angleUnit: AngleUnit): string {
+  // A stand-in value (an image at infinity, a ray that never emerges) is shown as the lab spec says, never as a number.
+  const unavailable = quantity.unavailable?.find((u) => evaluateCondition(u.when, { results }));
+  if (unavailable) return unavailable.text;
   const raw = results[quantity.result];
   if (typeof raw !== 'number') return String(raw ?? '—');
   return formatQuantityValue(quantity, raw, angleUnit);

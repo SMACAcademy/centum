@@ -230,3 +230,11 @@ describe("Centum", () => {
     expect(render(r, layers, 800, true).calls).toEqual(render(r, layers, 800, false).calls);
   });
 });
+
+describe("no stand-in focal length (plan 2A review)", () => {
+  it("lenses in contact with no power are labelled as having no power, not f = 0.0 cm", () => {
+    const text = words(results({ element: "convex-lens", radius: 20, index: 1.5, partner: -5 }, { u: -30 }), ["bench", "rays", "labels"]);
+    expect(text).not.toMatch(/f = [−-]?0\.0 cm/);
+    expect(text).toMatch(/no power/);
+  });
+});

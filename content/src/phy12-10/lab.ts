@@ -25,7 +25,7 @@ const range = (id: string, symbol: string, name: string, meaning: string, unit: 
   color,
 });
 
-const quantity = (id: string, symbol: string, name: string, meaning: string, unit: Quantity['unit'], format: Quantity['format'], color: Color, extra: { headline?: boolean; highlight?: string } = {}): Quantity => ({
+const quantity = (id: string, symbol: string, name: string, meaning: string, unit: Quantity['unit'], format: Quantity['format'], color: Color, extra: Pick<Partial<Quantity>, 'headline' | 'highlight' | 'unavailable'> = {}): Quantity => ({
   id,
   symbol,
   name,
@@ -87,9 +87,9 @@ const ydseLab: LabSpec = {
     range('index', 'n', 'Refractive index', 'Of the medium the wave enters from air.', '1', 1, 2, 0.01, 'sine', [1.33, 1.5]),
   ],
   quantities: [
-    quantity('fringeWidth', 'β', 'Fringe width', 'The distance between neighbouring bright fringes: λD/d.', 'mm', num(2), 'angle', { headline: true, highlight: 'screen' }),
+    quantity('fringeWidth', 'β', 'Fringe width', 'The distance between neighbouring bright fringes: λD/d.', 'mm', num(2), 'angle', { headline: true, highlight: 'screen' , unavailable: [{ when: { type: 'compare', quantity: 'interferes', op: 'eq', value: 0 }, text: 'no fringes' }] }),
     quantity('pathDiff', 'Δ', 'Path difference', 'How much further the light from one slit travels to the probe than the light from the other: yd/D.', 'nm', num(0), 'sine', { highlight: 'curve' }),
-    quantity('pathWaves', 'Δ/λ', 'Path difference in wavelengths', 'A whole number at a bright fringe, a whole number and a half at a dark one.', undefined, num(2), 'sine', { headline: true }),
+    quantity('pathWaves', 'Δ/λ', 'Path difference in wavelengths', 'A whole number at a bright fringe, a whole number and a half at a dark one.', undefined, num(2), 'sine', { headline: true , unavailable: [{ when: { type: 'compare', quantity: 'interferes', op: 'eq', value: 0 }, text: 'no fringes' }] }),
     quantity('phase', 'φ', 'Phase difference', 'φ = 2πΔ/λ: how far out of step the two waves arrive.', undefined, { kind: 'angle' }, 'sine'),
     quantity('intensity', 'I/I₀', 'Intensity at the probe', 'In units of I₀, the intensity from one slit alone: 4 at a bright fringe, 0 at a dark one.', undefined, num(2), 'tangent', { headline: true, highlight: 'curve' }),
     {
