@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev --port 3000",
-    "build": "node ../../scripts/write-version.mjs && next build && node ../../scripts/flatten-segment-files.mjs",
+    "build": "node ../../scripts/write-version.mjs && next build && node ../../scripts/postbuild.mjs",
     "typecheck": "tsc -p . --noEmit"
   },
   "dependencies": {
