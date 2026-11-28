@@ -71,12 +71,12 @@ describe('writeSitemap', () => {
       '_not-found/index.html': page('Centum'),
       '404.html': page('Centum'),
     });
-    expect(writeSitemap(out, 'https://muthu4all.github.io/centum-pcmb')).toEqual([
-      'https://muthu4all.github.io/centum-pcmb/',
-      'https://muthu4all.github.io/centum-pcmb/home/',
-      'https://muthu4all.github.io/centum-pcmb/learn/chapter/',
+    expect(writeSitemap(out, 'https://smacacademy.github.io/centum')).toEqual([
+      'https://smacacademy.github.io/centum/',
+      'https://smacacademy.github.io/centum/home/',
+      'https://smacacademy.github.io/centum/learn/chapter/',
     ]);
-    expect(read(out, 'sitemap.xml')).toContain('<loc>https://muthu4all.github.io/centum-pcmb/home/</loc>');
+    expect(read(out, 'sitemap.xml')).toContain('<loc>https://smacacademy.github.io/centum/home/</loc>');
   });
 });
 

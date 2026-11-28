@@ -1,5 +1,5 @@
 /**
- * The sub-path the site is served under: '' at a domain's root (local runs and tests), '/centum-pcmb' on
+ * The sub-path the site is served under: '' at a domain's root (local runs and tests), '/centum' on
  * GitHub Pages. Set at build time with NEXT_PUBLIC_BASE_PATH; next.config.ts passes the same value to Next
  * as `basePath`. Ported from CA_Foundation src/ui/basePath.ts, with the format check moved here so it is tested.
  */

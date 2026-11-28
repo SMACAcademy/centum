@@ -1,6 +1,6 @@
 // Serves a static export (apps/web/out) for the end-to-end runs: `node scripts/static-server.mjs [dir] [port] [prefix]`.
 // Ported from CA_Foundation scripts/static-server.mjs.
-// With a prefix (`/centum-pcmb`) the export is served under it, as GitHub Pages serves a project site.
+// With a prefix (`/centum`) the export is served under it, as GitHub Pages serves a project site.
 // A folder URL ending in "/" gets its index.html, as the host does. Every file is streamed and its handle
 // closed when the response ends or the browser goes away; nothing is watched or cached, so a run of
 // thousands of tests never runs out of file handles.

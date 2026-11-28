@@ -4,7 +4,7 @@
 Physics, Chemistry, Mathematics and Biology, built for the CBSE board exam and the major entrance exams
 (JEE Main, JEE Advanced, NEET-UG and others).
 
-- **Live site:** https://muthu4all.github.io/centum-pcmb/ (coming soon)
+- **Live site:** https://smacacademy.github.io/centum/
 - **Subjects:** Physics first, then Mathematics or Chemistry, then Biology.
 - **Language:** English.
 

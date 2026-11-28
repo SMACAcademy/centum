@@ -8,7 +8,7 @@ describe('resolveBasePath', () => {
   });
 
   it('accepts a single lower-case segment', () => {
-    expect(resolveBasePath('/centum-pcmb')).toBe('/centum-pcmb');
+    expect(resolveBasePath('/centum')).toBe('/centum');
   });
 
   it.each(['centum', '/Centum', '/a/b', '/centum/'])('rejects %s and names the variable', (bad) => {

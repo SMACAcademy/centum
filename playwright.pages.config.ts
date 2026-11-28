@@ -1,11 +1,11 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * The GitHub Pages run: the test-mode export built with NEXT_PUBLIC_BASE_PATH=/centum-pcmb (pnpm build:pages:test), served
+ * The GitHub Pages run: the test-mode export built with NEXT_PUBLIC_BASE_PATH=/centum (pnpm build:pages:test), served
  * under that sub-path with nothing at the domain's root, as Pages serves a project site. Every file the app
  * asks for must be found under the base path. Ported from CA_Foundation playwright.pages.config.ts.
  */
-export const PAGES_BASE = '/centum-pcmb';
+export const PAGES_BASE = '/centum';
 const PORT = Number(process.env.E2E_PAGES_PORT) || 4392;
 const ORIGIN = `http://localhost:${PORT}`;
 

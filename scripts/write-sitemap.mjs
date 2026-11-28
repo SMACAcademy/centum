@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { htmlFiles } from './add-csp.mjs';
 
-export const SITE = 'https://muthu4all.github.io/centum-pcmb';
+export const SITE = 'https://smacacademy.github.io/centum';
 /** Pages that exist only to answer unknown addresses. */
 export const NOT_ROUTES = new Set(['404.html', '404/index.html', '_not-found/index.html']);
 

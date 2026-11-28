@@ -105,7 +105,7 @@ test('the site icon is declared under the base path and loads', async ({ page, r
   // Headless browsers never ask for a favicon, so without a declared icon real browsers 404 on /favicon.ico.
   await page.goto('./');
   const href = await page.locator('link[rel~="icon"]').first().getAttribute('href');
-  expect(href ?? '').toMatch(/^\/centum-pcmb\//);
+  expect(href ?? '').toMatch(/^\/centum\//);
   expect((await request.get(new URL(href ?? '', page.url()).toString())).status()).toBe(200);
 });
 

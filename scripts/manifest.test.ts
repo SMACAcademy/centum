@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-/** Plan 1D Task 5: the installable manifest (master prompt §8.4). Paths are relative so they resolve under /centum-pcmb/. */
+/** Plan 1D Task 5: the installable manifest (master prompt §8.4). Paths are relative so they resolve under /centum/. */
 const PUBLIC = fileURLToPath(new URL('../apps/web/public/', import.meta.url));
 
 interface Manifest {

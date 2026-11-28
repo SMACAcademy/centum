@@ -1,13 +1,14 @@
-# ADR 0002: Hosting on GitHub Pages: one site, base path `/centum-pcmb/`, deploys started by hand
+# ADR 0002: Hosting on GitHub Pages: one site, base path `/centum/`, deploys started by hand
 
 - **Status:** accepted (Phase 0, 2026-11-27)
 - **Context:** owner constraint (GitHub Pages only, no server); master prompt §8.2
+- **Moved:** 2026-11-28, from `muthu4all/centum-pcmb` to `SMACAcademy/centum` (owner decision; ADR 0006)
 
 ## Decision
 
 ### The site
 
-- One public repo, `muthu4all/centum-pcmb`, and one Pages site at `https://muthu4all.github.io/centum-pcmb/`,
+- One public repo, `SMACAcademy/centum`, and one Pages site at `https://smacacademy.github.io/centum/`,
   serving all four subjects. Each subject loads lazily and has its own offline pack.
 - Pages is built by GitHub Actions (`build_type: workflow`, set on 2026-11-27).
 
@@ -23,12 +24,13 @@
 
 ### Deploys
 
-- `pages.yml` only builds and uploads. It runs on `workflow_dispatch`, which saves Actions minutes.
+- `pages.yml` runs the unit tests, then builds and uploads, from `main` only. It runs on `workflow_dispatch`, which
+  saves Actions minutes.
 - Lint, unit tests, content checks and browser tests all run locally through `release:check`.
 - `scripts/release.mjs` and `Deploy.bat` are ported from CA Foundation. They refuse to run when not on
   `main`, when the working tree is dirty, or when a deploy already ran in the last 24 hours (`--again`
   overrides). After deploying, they smoke-test the live version file.
-- Playwright has a separate `playwright.pages.config.ts` that serves the export under `/centum-pcmb/`, so
+- Playwright has a separate `playwright.pages.config.ts` that serves the export under `/centum/`, so
   base-path bugs are caught locally.
 
 ## Limits and the split trigger

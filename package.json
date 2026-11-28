@@ -11,7 +11,7 @@
   "scripts": {
     "dev": "pnpm --filter @centum/web dev",
     "build": "pnpm --filter @centum/web build",
-    "build:pages": "cross-env NEXT_PUBLIC_BASE_PATH=/centum-pcmb pnpm build",
+    "build:pages": "cross-env NEXT_PUBLIC_BASE_PATH=/centum pnpm build",
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint .",
@@ -24,7 +24,7 @@
     "content:check": "tsx scripts/content-check.ts",
     "content:report": "tsx scripts/content-report.ts",
     "content:hash": "tsx scripts/content-hash.ts",
-    "build:pages:test": "cross-env NEXT_PUBLIC_BASE_PATH=/centum-pcmb NEXT_PUBLIC_TEST_MODE=1 CENTUM_OUT_DIR=out-test pnpm build",
+    "build:pages:test": "cross-env NEXT_PUBLIC_BASE_PATH=/centum NEXT_PUBLIC_TEST_MODE=1 CENTUM_OUT_DIR=out-test pnpm build",
     "audit:originality": "tsx scripts/audit-originality.ts",
     "coverage": "tsx scripts/coverage.ts",
     "icons": "node scripts/make-icons.mjs"

@@ -37,7 +37,7 @@ test('after one visit, Home reloads offline, and an unsaved address shows the of
   await seed(page);
   await visitUntilControlled(page);
   // The worker's scope is the base path, never the domain root.
-  expect(await page.evaluate(async () => (await navigator.serviceWorker.ready).scope)).toMatch(/\/centum-pcmb\/$/);
+  expect(await page.evaluate(async () => (await navigator.serviceWorker.ready).scope)).toMatch(/\/centum\/$/);
 
   await context.setOffline(true);
   await page.reload();

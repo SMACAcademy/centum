@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { liveChecks } from './live-checks.mjs';
 
 /** Plan 1D Task 9 (1A M13): after a deploy, the release checks the files a student's first visit needs. */
-const SITE = 'https://example.test/centum-pcmb';
+const SITE = 'https://example.test/centum';
 const SHA = 'abc1234def';
 const FONT = '/_next/static/media/inter.woff2';
 
@@ -18,7 +18,7 @@ const GOOD: Record<string, Answer> = {
 
 function fakeFetch(answers: Record<string, Answer>) {
   return async (url: string) => {
-    const path = new URL(url).pathname.replace('/centum-pcmb', '');
+    const path = new URL(url).pathname.replace('/centum', '');
     const a = answers[path];
     if (!a) return new Response('missing', { status: 404 });
     return new Response(a.body, { status: a.status ?? 200, headers: { 'content-type': a.type } });

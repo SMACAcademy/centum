@@ -47,6 +47,11 @@ the repository would change the site's path.
 So a rename (to `centum`, for example) is a deliberate owner decision. If it happens, do it before Phase 1D's
 offline release, when there are fewest installs.
 
+**Moved (2026-11-28, owner decision):** the repository is now `SMACAcademy/centum`, and the site is at
+https://smacacademy.github.io/centum/ (base path `/centum/`). It moved after the Phase 2A release, a day after
+launch; the owner confirmed that nobody else had used the old address, so no moving page was kept there. The origin
+changed too (`smacacademy.github.io`), so progress saved on the old address does not carry over.
+
 ## Applied (2026-11-28)
 
 The table is `packages/progress-store/src/subjects.ts` (`SUBJECTS`). It supplies:

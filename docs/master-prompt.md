@@ -38,8 +38,8 @@ LANGUAGE(S) .............. English only
 SOURCES FOLDER ........... E:\Learn3AI\Claude\PCMB\NCERT\<Subject>   (outside the repo; never committed)
                            Physics: NCERT\Physics\extracted\{keph1dd,keph2dd,leph1dd,leph2dd}  (reprint 2026-27)
 FIRST SUBJECT ............ Physics, Class 11 and Class 12 (28 chapters)
-REPOSITORY ............... https://github.com/muthu4all/centum-pcmb   (local: E:\Learn3AI\Claude\PCMB\centum-pcmb)
-PAGES URL ................ https://muthu4all.github.io/centum-pcmb/   (base path: /centum-pcmb/)
+REPOSITORY ............... https://github.com/SMACAcademy/centum   (local: E:\Learn3AI\Claude\PCMB\centum-pcmb; moved from muthu4all/centum-pcmb on 2026-11-28)
+PAGES URL ................ https://smacacademy.github.io/centum/   (base path: /centum/)
 SYNC / ACCOUNTS / DB ..... none. Static site, local device storage, file backup only.
 RUNTIME AI ............... none. (Optional "copy a tutor prompt" button only; section 7.11.)
 OWNER CONTACT ............ not needed; never send it to any service

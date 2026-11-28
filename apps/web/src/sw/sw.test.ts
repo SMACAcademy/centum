@@ -15,7 +15,7 @@ import { buildServiceWorker, CHAPTER_MARKER_PREFIX } from '../../../../scripts/b
 
 const ORIGIN = 'https://app.test';
 /** The base path the site has on GitHub Pages. */
-const PAGES_BASE = '/centum-pcmb';
+const PAGES_BASE = '/centum';
 const CHUNKS = '/_next/static/chunks/';
 const RECORD = '/__offline/subjects.json';
 /** The chapter route's page; it names the chunk that holds the registry's chapter loader. */

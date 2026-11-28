@@ -1,4 +1,4 @@
-// Deploy to GitHub Pages (https://muthu4all.github.io/centum-pcmb): every test runs on this computer, then
+// Deploy to GitHub Pages (https://smacacademy.github.io/centum): every test runs on this computer, then
 // GitHub builds and uploads the tested commit (workflow pages.yml, a few minutes). Double-click Deploy.bat, or:
 //   node scripts/release.mjs          test, then deploy
 //   --dry     test only: nothing is pushed or deployed
@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { liveChecks, someFont } from './live-checks.mjs';
 
-const SITE = 'https://muthu4all.github.io/centum-pcmb';
+const SITE = 'https://smacacademy.github.io/centum';
 const DAY = 24 * 3600 * 1000;
 const flag = (f) => process.argv.includes(f);
 const dry = flag('--dry');

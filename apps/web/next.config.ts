@@ -2,7 +2,7 @@ import path from 'node:path';
 import type { NextConfig } from 'next';
 import { resolveBasePath } from './src/config/basePath';
 
-// '' locally and in tests; '/centum-pcmb' for the GitHub Pages build (pnpm build:pages). Throws on a bad value.
+// '' locally and in tests; '/centum' for the GitHub Pages build (pnpm build:pages). Throws on a bad value.
 const basePath = resolveBasePath(process.env.NEXT_PUBLIC_BASE_PATH);
 
 const nextConfig: NextConfig = {
