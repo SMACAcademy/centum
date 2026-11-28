@@ -773,7 +773,7 @@ export const energyDensity: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const V = rng.pick([50, 100, 200, 300, 500, 1000]);
@@ -796,7 +796,7 @@ export const energyDensity: Template<NumericQuestion> = {
       errors: [
         { value: EPS0 * E * E, mistake: 'Left out the ½', why: 'u = ½ε₀E².', misconceptionId: 'energy-density-no-half' },
         { value: 0.5 * EPS0 * E, mistake: 'Did not square E', why: 'u = ½ε₀E², with E squared.', misconceptionId: 'energy-density-no-half' },
-        { value: 0.5 * EPS0 * (V / d) ** 2, mistake: 'Left d in millimetres', why: 'E = V/d needs d in metres.', misconceptionId: 'energy-density-no-half' },
+        { value: 0.5 * EPS0 * (V / d) ** 2, mistake: 'Left d in millimetres', why: 'E = V/d needs d in metres.', misconceptionId: 'energy-density-mm' },
       ],
     });
   },

@@ -470,7 +470,7 @@ export const fieldFromPotential: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     if (rng.bool()) {
@@ -495,7 +495,7 @@ export const fieldFromPotential: Template<NumericQuestion> = {
         errors: [
           { value: (V1 - V2) * (d / 100), mistake: 'Multiplied by the spacing', why: 'E is the potential difference per unit distance: divide.', misconceptionId: 'field-is-v-times-d' },
           { value: (V1 - V2) / d, mistake: 'Left the spacing in centimetres', why: 'V/m needs d in metres.', misconceptionId: 'field-spacing-cm' },
-          { value: (V1 + V2) / (d / 100), mistake: 'Added the two potentials', why: 'Only the difference between the surfaces sets the field.', misconceptionId: 'field-is-v-times-d' },
+          { value: (V1 + V2) / (d / 100), mistake: 'Added the two potentials', why: 'Only the difference between the surfaces sets the field.', misconceptionId: 'field-from-sum' },
         ],
       });
     }
@@ -554,7 +554,7 @@ export const conductorPotential: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const R = rng.pick([5, 6, 9, 10, 12, 15, 18, 20]);
@@ -587,7 +587,7 @@ export const conductorPotential: Template<NumericQuestion> = {
           : [
               { value: VR, mistake: 'Used the radius instead of the distance', why: 'Outside, V = kQ/r with r from the centre.', misconceptionId: 'shell-outside-uses-radius' },
               { value: (K * Q * 1e-9) / (r / 100 - R / 100), mistake: 'Measured from the surface', why: 'The sphere acts as a point charge at its centre.', misconceptionId: 'shell-outside-uses-radius' },
-              { value: (K * Q * 1e-9) / (r / 100) ** 2, mistake: 'Divided by r²', why: 'The field goes as 1/r²; the potential as 1/r.', misconceptionId: 'conductor-field-inside' },
+              { value: (K * Q * 1e-9) / (r / 100) ** 2, mistake: 'Divided by r²', why: 'The field goes as 1/r²; the potential as 1/r.', misconceptionId: 'sphere-potential-inverse-square' },
             ],
     });
   },
