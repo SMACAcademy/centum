@@ -415,7 +415,7 @@ export const lessons: ChapterPack['lessons'] = [
     blocks: [
       {
         type: 'text',
-        md: 'A **moving coil galvanometer** has a coil of N turns, area A, on a soft-iron core between curved magnet poles. The **radial field** keeps the plane of the coil along B at every deflection, so the torque is always NIAB (sin θ = 1). A spring of torsion constant k balances it: $$k\\phi = NIAB \\Rightarrow \\phi = \\left(\\dfrac{NAB}{k}\\right)I$$ The deflection is proportional to the current. **Current sensitivity** is φ/I = NAB/k; **voltage sensitivity** is φ/V = NAB/kR.',
+        md: 'A **moving coil galvanometer** has a coil of N turns, area A, on a soft-iron core between curved magnet poles. The **radial field** keeps the plane of the coil along B at every deflection, so the torque is always NIAB (sin θ = 1). A spring of torsion constant k balances it: $$k\\phi = NIAB \\Rightarrow \\phi = \\left(\\dfrac{NAB}{k}\\right)I$$ The deflection is proportional to the current. **Current sensitivity** is φ/I = NAB/k; **voltage sensitivity** is φ/V = NAB/kG, with G the resistance of the coil. (The reprint writes the coil’s resistance as $R_G$ and the shunt as $r_s$; these pages use G and S, as the marking schemes do.)',
       },
       {
         type: 'storyboard',
