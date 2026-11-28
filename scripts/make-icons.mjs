@@ -40,6 +40,7 @@ const targets = [
   ['icon-512.png', rounded, 512],
   ['icon-maskable-512.png', maskable, 512],
   ['apple-touch-icon.png', appleTouch, 180],
+  ['../../src/app/apple-icon.png', appleTouch, 180],
 ];
 for (const [name, svg, size] of targets) {
   await sharp(Buffer.from(svg), { density: 384 }).resize(size, size).png({ compressionLevel: 9, palette: true }).toFile(join(outDir, name));

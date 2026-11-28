@@ -10,9 +10,9 @@ import './globals.css';
 export const metadata: Metadata = {
   title: 'Centum',
   description: 'Learn it, practise it, score a centum. Class 11 and 12 Physics, Chemistry, Maths and Biology.',
-  // Next does not add the base path to these (master prompt §8.2), so withBase does.
+  // Next does not add the base path to the manifest link (master prompt §8.2), so withBase does. The Apple icon is
+  // app/apple-icon.png (a copy of public/icons/apple-touch-icon.png), which Next links with the base path itself.
   manifest: withBase('/manifest.webmanifest'),
-  icons: { apple: withBase('/icons/apple-touch-icon.png') },
 };
 
 export const viewport: Viewport = {
