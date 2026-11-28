@@ -388,7 +388,9 @@ export const acCircuitRenderer: SimulationRenderer<AcLayout> = {
         if (words) {
           const lag = num(results.lagLead);
           const state = lag === 0 ? "at resonance" : lag > 0 ? `lags ${deg(phase)}°` : `leads ${deg(phase)}°`;
-          caption(`f ${acNice(f)} Hz · I ${acNice(irms)} A · Q ${acNice(num(results.q))} · ${state}`);
+          // Q is an entrance extra (plan 2B, XII-7): printed only when the lab asks for the "quality" layer.
+          const quality = has("quality") ? ` · Q ${acNice(num(results.q))}` : "";
+          caption(`f ${acNice(f)} Hz · I ${acNice(irms)} A${quality} · ${state}`);
         }
       }
     }

@@ -298,7 +298,8 @@ export const magMatterRenderer: SimulationRenderer<MagMatterLayout> = {
       }
       if (words) {
         caption(`τ = ${magMatterSig(num(results.torque))} N m · U = ${magMatterSig(num(results.energy))} J`, height - 30);
-        caption(`small swings: T = ${magMatterSig(num(results.period))} s`);
+        // The swing period rests on a needle inertia from an earlier edition (plan 2B, XII-5): only on the "period" layer.
+        if (has("period")) caption(`small swings: T = ${magMatterSig(num(results.period))} s`);
       }
     }
 

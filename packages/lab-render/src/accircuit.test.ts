@@ -64,7 +64,7 @@ describe("the phase view", () => {
 describe("the resonance view", () => {
   it("marks f₀ and reports Q with the words, and hides the axis numbers without them", () => {
     const r = results({ circuit: "LCR" }, { resistance: 10, freq: 159 });
-    const t = text(r, LCR);
+    const t = text(r, [...LCR, "quality"]);
     expect(t).toContain("f₀ 159 Hz");
     expect(t).toContain("f 159 Hz · I 23.0 A · Q 10.0 · at resonance");
     const hidden = render(r, ["circuit", "phasors", "resonance"]).texts();
@@ -214,5 +214,13 @@ describe("Centum", () => {
 
   it("names a line that cannot carry the 10 kW instead of printing the capped 100 %", () => {
     expect(text(results({}, { vrms: 230, np: 1000, ns: 50 }), ["transformer", "labels"])).not.toContain("100.0%");
+  });
+});
+
+describe("entrance-only Q stays off the CBSE resonance caption (plan 2B, XII-7 author)", () => {
+  it("prints Q only when the lab asks for the quality layer", () => {
+    const r = results({ circuit: "LCR" });
+    expect(text(r, ["resonance", "labels"])).not.toMatch(/· Q /);
+    expect(text(r, ["resonance", "labels", "quality"])).toMatch(/· Q /);
   });
 });

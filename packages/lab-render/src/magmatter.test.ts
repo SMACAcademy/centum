@@ -49,7 +49,7 @@ describe("the torque view", () => {
   it("gives the torque, the energy and the period", () => {
     const t = text(results({ moment: 0.36, field: 250 }, { theta: deg(30) }), ["torque", "labels"]);
     expect(t).toContain("τ = 0.045 N m · U = −0.0779 J");
-    expect(text(results({ moment: 0.067, field: 10 }), ["torque", "labels"])).toContain("small swings: T = 0.665 s");
+    expect(text(results({ moment: 0.067, field: 10 }), ["torque", "labels", "period"])).toContain("small swings: T = 0.665 s");
     expect(text(results({ moment: 0.067, field: 10 }), ["torque"])).not.toContain("T = ");
   });
 
@@ -216,5 +216,13 @@ describe("Centum", () => {
 
   it.each(VIEWS)("draws the %s view the same with reduced motion: what moves in it is state that a reading reports", (_name, r, layers) => {
     expect(render(r, layers, 800, true).calls).toEqual(render(r, layers, 800, false).calls);
+  });
+});
+
+describe("the old-edition swing period stays off the torque caption (plan 2B, XII-5 author)", () => {
+  const texts = (layers: string[]) => render(results(), layers).texts().join(" | ");
+  it("prints the small-swing period only when the lab asks for the period layer", () => {
+    expect(texts(["torque", "labels"])).not.toMatch(/small swings/);
+    expect(texts(["torque", "labels", "period"])).toMatch(/small swings/);
   });
 });
