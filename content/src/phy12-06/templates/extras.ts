@@ -22,7 +22,7 @@ export const lrGrowth: Template<NumericQuestion> = {
   difficulty: 'complex',
   learningStage: 'entrance',
   exams: ADV,
-  version: 1,
+  version: 2,
   marks: 4,
   generate(rng) {
     const LmH = rng.pick([50, 100, 200, 400, 500]);
@@ -39,7 +39,7 @@ export const lrGrowth: Template<NumericQuestion> = {
     const k = AMP[unit]!;
     const prompt = grow
       ? `A coil of inductance ${LmH} mH and resistance ${R} Ω is connected through a switch to a battery of emf ${E} V and negligible internal resistance. Find the current ${tms} ms after the switch is closed.`
-      : `A coil of inductance ${LmH} mH and resistance ${R} Ω carries the steady current of a ${E} V battery. The battery is then removed and the coil’s ends are joined at the same instant. Find the current ${tms} ms later.`;
+      : `A coil of inductance ${LmH} mH and resistance ${R} Ω carries the steady current of a ${E} V battery of negligible internal resistance. The battery is then removed and the coil’s ends are joined at the same instant. Find the current ${tms} ms later.`;
     return numeric({
       prompt,
       conventions: [CALC, giveIn(unit)],

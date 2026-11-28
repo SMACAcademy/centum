@@ -1,7 +1,7 @@
 import type { CommonError, McqQuestion, NumericQuestion } from '@centum/content-schema';
 import { emfFromFlux } from '@centum/em-sim';
 import type { Template } from '@centum/generators';
-import { ALL, CHAPTER, MU0, MU0_LINE, NAMES, agrees, chosen, giveIn, loopCentreField, mcq, n, numeric, readNumbers, show, simpson, solenoidFieldPerNI } from './kit';
+import { ALL, CHAPTER, MU0, MU0_LINE, NAMES, agrees, answerLine, chosen, giveIn, loopCentreField, mcq, n, numeric, readNumbers, show, simpson, solenoidFieldPerNI } from './kit';
 import { VOLT_FACTOR, voltUnit } from './faraday';
 
 /**
@@ -330,7 +330,7 @@ export const selfFindL: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: ALL,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const [Lv, Lu] = rng.pick(INDUCTANCES);
@@ -350,7 +350,7 @@ export const selfFindL: Template<NumericQuestion> = {
       working: [
         { title: 'Formula', text: '$L = \\dfrac{|\\varepsilon|\\,\\Delta t}{\\Delta I}$' },
         { title: 'Substitute', text: `$L = \\dfrac{${n(E)}\\times${n(dt)}}{${Math.abs(I2 - I1)}}$` },
-        { title: 'Answer', text: `$L = ${show(L, 3).tex}\\,\\text{H} = ${show(value, 3).tex}\\,\\text{${unit}}$` },
+        { title: 'Answer', text: answerLine('L', L, 'H', value, unit) },
       ],
       explanation: 'One henry is the self-inductance in which a current changing at 1 A/s induces 1 V.',
       exact: value,
@@ -379,7 +379,7 @@ export const solenoidL: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: ALL,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const lcm = rng.pick([20, 25, 40, 50]);
@@ -398,7 +398,7 @@ export const solenoidL: Template<NumericQuestion> = {
       working: [
         { title: 'Flux linkage per ampere', text: `$L = \\dfrac{N\\Phi}{I} = \\dfrac{\\mu_r\\mu_0N^2A}{l}$` },
         { title: 'Substitute', text: `$L = \\dfrac{${core ? `${mu}\\times` : ''}4\\pi\\times10^{-7}\\times${N}^2\\times${A}\\times10^{-4}}{${n(l)}}$` },
-        { title: 'Answer', text: `$L = ${show(L, 3).tex}\\,\\text{H} = ${show(value, 3).tex}\\,\\text{${unit}}$` },
+        { title: 'Answer', text: answerLine('L', L, 'H', value, unit) },
       ],
       explanation: 'L depends only on the geometry and the core, never on the current: double the turns on the same length and L is four times as large.',
       exact: value,

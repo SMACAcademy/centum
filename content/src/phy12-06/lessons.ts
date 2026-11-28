@@ -347,7 +347,7 @@ export const lessons: ChapterPack['lessons'] = [
       },
       {
         type: 'why',
-        md: 'The emf is zero when the coil faces the field square on: the flux is greatest there but momentarily not changing. It is greatest, $\\varepsilon_0 = NBA\\omega$, when the coil’s plane lies along the field and the flux is passing through zero. Slip rings and brushes carry the alternating emf out; in India the mains turns at 50 Hz.',
+        md: 'The emf is zero when the coil faces the field square on: the flux is greatest there but momentarily not changing. It is greatest, $\\varepsilon_0 = NBA\\omega$, when the coil’s plane lies along the field and the flux is passing through zero. Slip rings and brushes carry the alternating emf out; in India the generators of the mains supply complete 50 cycles a second (50 Hz).',
       },
       { type: 'lab', labId: LAB, mode: 'generator' },
       { type: 'exam', md: 'Entrance numericals ask ε₀ = NBA·2πν or the emf at a given angle. Convert revolutions per second to ω = 2πν, and remember the emf goes as sin θ when θ is measured from the normal.' },

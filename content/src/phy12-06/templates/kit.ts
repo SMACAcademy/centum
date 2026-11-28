@@ -32,6 +32,13 @@ export function show(x: number, sig: number): { value: number; display: string; 
   return { value, display: text, tex: text };
 }
 
+/**
+ * The answer line of a working, in SI and then in the unit asked for: "$L = 0.120\,\text{H} = 120\,\text{mH}$". When the
+ * unit asked for is the SI unit the second half is left out, so the line never reads "1.20 H = 1.20 H".
+ */
+export const answerLine = (symbol: string, si: number, siUnit: string, value: number, unit: string) =>
+  `$${symbol} = ${show(si, 3).tex}\\,\\text{${siUnit}}${unit === siUnit ? '' : ` = ${show(value, 3).tex}\\,\\text{${unit}}`}$`;
+
 /** A tidy number for a prompt: up to `digits` decimals, trailing zeros dropped. */
 export const n = (x: number, digits = 3) => String(Number(x.toFixed(digits)));
 

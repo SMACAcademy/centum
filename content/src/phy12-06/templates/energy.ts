@@ -1,7 +1,7 @@
 import type { NumericQuestion } from '@centum/content-schema';
 import { emfFromFlux } from '@centum/em-sim';
 import type { Template } from '@centum/generators';
-import { ALL, CHAPTER, MU0, MU0_LINE, NAMES, agrees, giveIn, n, numeric, readNumbers, show, simpson, solenoidFieldPerNI } from './kit';
+import { ALL, CHAPTER, MU0, MU0_LINE, NAMES, agrees, answerLine, giveIn, n, numeric, readNumbers, show, simpson, solenoidFieldPerNI } from './kit';
 
 /**
  * Energy stored in an inductor (concept `inductor-energy`). Verify never uses ½LI²: it builds the current up from 0
@@ -42,7 +42,7 @@ export const inductorEnergy: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: ALL,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const [Lv, Lu] = rng.pick(INDUCTORS);
@@ -58,15 +58,15 @@ export const inductorEnergy: Template<NumericQuestion> = {
       working: [
         { title: 'Formula', text: '$U = \\tfrac12 LI^2$' },
         { title: 'Substitute', text: `$U = \\tfrac12\\times${show(L, 3).tex}\\,\\text{H}\\times(${I}\\,\\text{A})^2$` },
-        { title: 'Answer', text: `$U = ${show(U, 3).tex}\\,\\text{J} = ${show(value, 3).tex}\\,\\text{${unit}}$` },
+        { title: 'Answer', text: answerLine('U', U, 'J', value, unit) },
       ],
       explanation: 'Like ½mv² for a moving mass: L plays the part of inertia and I of the speed.',
       exact: value,
       sig: 3,
       unit,
       errors: [
-        { value: 2 * value, mistake: 'Left out the half', why: 'The back emf grows with the current from 0, so the average push is half: U = ½LI².', misconceptionId: 'energy-no-half' },
-        { value: 0.5 * L * I * f, mistake: 'Used I instead of I²', why: 'Both the back emf and the charge moved grow with I: U = ½LI².', misconceptionId: 'energy-linear-i' },
+        { value: 2 * value, mistake: 'Left out the half', why: 'The work against the back emf is ∫Li di from 0 to I: the current, and so the rate of doing work, starts at 0, which gives ½LI², not LI².', misconceptionId: 'energy-no-half' },
+        { value: 0.5 * L * I * f, mistake: 'Used I instead of I²', why: 'The work ∫Li di grows as the square of the final current: twice the current stores four times the energy.', misconceptionId: 'energy-linear-i' },
       ],
     });
   },
@@ -84,7 +84,7 @@ export const energyCurrent: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: ALL,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const [Lv, Lu] = rng.pick(INDUCTORS);
@@ -123,7 +123,7 @@ export const energyCurrent: Template<NumericQuestion> = {
       working: [
         { title: 'Rearrange', text: '$L = \\dfrac{2U}{I^2}$' },
         { title: 'Substitute', text: `$L = \\dfrac{2\\times${n(U, 4)}}{${I}^2}$` },
-        { title: 'Answer', text: `$L = ${show(L, 3).tex}\\,\\text{H} = ${show(value, 3).tex}\\,\\text{${unit}}$` },
+        { title: 'Answer', text: answerLine('L', L, 'H', value, unit) },
       ],
       explanation: 'One henry carrying one ampere stores half a joule.',
       exact: value,
@@ -174,7 +174,7 @@ export const solenoidEnergy: Template<NumericQuestion> = {
       working: [
         { title: 'Self-inductance', text: `$L = \\dfrac{\\mu_0N^2A}{l} = \\dfrac{4\\pi\\times10^{-7}\\times${N}^2\\times${A}\\times10^{-4}}{${n(l)}} = ${show(L, 3).tex}\\,\\text{H}$` },
         { title: 'Energy', text: `$U = \\tfrac12LI^2 = \\tfrac12\\times${show(L, 3).tex}\\times${I}^2$` },
-        { title: 'Answer', text: `$U = ${show(U, 3).tex}\\,\\text{J} = ${show(value, 3).tex}\\,\\text{${unit}}$` },
+        { title: 'Answer', text: answerLine('U', U, 'J', value, unit) },
       ],
       explanation: 'The energy sits in the field inside the solenoid, B²/2μ₀ in each cubic metre of its volume Al.',
       exact: value,
