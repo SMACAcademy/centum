@@ -15,7 +15,7 @@ export const chapter: ChapterPack['chapter'] = {
 };
 
 const ALL: ExamTag[] = ['cbse12', 'jee-main', 'jee-adv', 'neet'];
-/** NCERT-only or Entrance content: in the reprint (or not) but not on the CBSE 2026-27 list for this chapter. */
+/** Content outside the CBSE 2026-27 scope of this chapter: the AC generator (CBSE Ch 7) and the entrance extras. */
 const ENTRANCE: ExamTag[] = ['jee-main', 'jee-adv', 'neet'];
 
 export const concepts: Concept[] = [
@@ -96,11 +96,11 @@ export const concepts: Concept[] = [
   },
   {
     id: 'motional-emf',
-    title: 'Motional emf (Entrance; NCERT 6.6)',
-    oneLiner: 'A rod of length l moving at v across a field B has ε = Blv across its ends, from the change of the enclosed flux or from the force qv × B on its charges; the induced current feels a force against the motion. In the reprint (6.6); not named in the CBSE 2026-27 list, but core for JEE and NEET.',
+    title: 'Motional emf',
+    oneLiner: 'A rod of length l moving at v across a field B has ε = Blv across its ends, from the change of the enclosed flux or from the force qv × B on its charges; the induced current feels a force against the motion. NCERT 6.6: the CBSE 2026-27 list does not name it separately, but it is an induced emf and board papers ask it; core for JEE and NEET.',
     buildsOn: ['faraday-law', 'lenz-law'],
-    exams: ENTRANCE,
-    depth: 'full',
+    exams: ALL,
+    depth: 'derivation-required',
     ncertSection: '6.6',
     misconceptions: [
       { id: 'rod-no-flux', text: 'Thinks a rod moving in a uniform field has no emf because the field it is in does not change.' },

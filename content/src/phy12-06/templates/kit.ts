@@ -32,6 +32,13 @@ export function show(x: number, sig: number): { value: number; display: string; 
   return { value, display: text, tex: text };
 }
 
+/**
+ * The answer line of a working, in SI and then in the unit asked for: "$L = 0.120\,\text{H} = 120\,\text{mH}$". When the
+ * unit asked for is the SI unit the second half is left out, so the line never reads "1.20 H = 1.20 H".
+ */
+export const answerLine = (symbol: string, si: number, siUnit: string, value: number, unit: string) =>
+  `$${symbol} = ${show(si, 3).tex}\\,\\text{${siUnit}}${unit === siUnit ? '' : ` = ${show(value, 3).tex}\\,\\text{${unit}}`}$`;
+
 /** A tidy number for a prompt: up to `digits` decimals, trailing zeros dropped. */
 export const n = (x: number, digits = 3) => String(Number(x.toFixed(digits)));
 
@@ -130,7 +137,11 @@ export const near = (a: number, b: number, rel = 0.011) => Math.abs(a - b) <= re
  */
 export const agrees = (q: NumericQuestion, x: number, rel = 1e-8) => q.exact !== undefined && near(q.exact, x, rel) && q.answer === roundSig(q.exact, q.sigFigs ?? 3);
 
-/** Exam tags. CBSE-stage templates carry cbse12; entrance extras never do (content-plan §3.3). */
+/**
+ * Exam tags. CBSE-stage templates carry cbse12; entrance extras never do (content-plan §3.3). As in XII-3, easy and
+ * medium CBSE items are not tagged JEE Advanced, so its mocks draw only complex items (rulings-2-phy12-06 R2-09).
+ */
+export const CBSE: ExamTag[] = ['cbse12', 'jee-main', 'neet'];
 export const ALL: ExamTag[] = ['cbse12', 'jee-main', 'jee-adv', 'neet'];
 export const ENTRANCE: ExamTag[] = ['jee-main', 'jee-adv', 'neet'];
 export const ADV: ExamTag[] = ['jee-adv'];

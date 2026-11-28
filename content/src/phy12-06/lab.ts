@@ -3,9 +3,9 @@ import { CH } from './concepts';
 
 /**
  * The Discover lab for XII-6 on the `induction` model (adapted from Lumen's electromagnetic-induction concept@2f04f77
- * and re-checked against the 2026-27 reprint). The CBSE core is the coil in a field, the magnet and the coil, and the
- * solenoid with its second coil. The sliding rod (NCERT 6.6) is labelled Entrance; the eddy-current pendulum is not
- * in the reprint and is labelled Entrance; the generator (NCERT 6.8) is taught for CBSE in XII-7, so its view is
+ * and re-checked against the 2026-27 reprint). The CBSE core is the coil in a field, the magnet and the coil, the
+ * solenoid with its second coil, and the sliding rod (NCERT 6.6, rulings-2-phy12-06 R2-01). The eddy-current pendulum
+ * is not in the reprint and is labelled Entrance; the generator (NCERT 6.8) is taught for CBSE in XII-7, so its view is
  * labelled for JEE and NEET and points there. Watch, Predict and the CBSE challenges stay in the CBSE views.
  *
  * Stand-ins: the model reports a still magnet's emf, a resting rod's emf, current, force and powers, and the back and
@@ -176,7 +176,7 @@ const lab: LabSpec = {
     {
       id: 'motional',
       topic: 'motional-emf',
-      title: 'Motional emf (Entrance)',
+      title: 'Motional emf',
       words: 'emf = field × speed × length of rod',
       tokens: [{ kind: 'ref', id: 'motional' }, { kind: 'op', value: '=' }, { kind: 'ref', id: 'bField' }, { kind: 'op', value: '·' }, { kind: 'ref', id: 'vRod' }, { kind: 'op', value: '·' }, { kind: 'ref', id: 'lRod' }],
       reading: 'The loop’s area grows by l·v every second, so its flux grows by Bvl: that is the emf. Seen another way, the force qvB pushes the free charges along the rod.',
@@ -289,7 +289,7 @@ const lab: LabSpec = {
     { id: 'magnet', label: 'Magnet and coil', description: 'Faraday’s and Lenz’s laws', layers: ['magnet', 'graphs', 'labels'], graphs: [], equations: ['faraday', 'lenz'] },
     { id: 'self', label: 'Self-inductance', description: 'A solenoid, its back emf and its energy', layers: ['solenoid', 'labels'], graphs: [], equations: ['self-l', 'back-emf', 'inductor-energy'] },
     { id: 'mutual', label: 'Mutual inductance', description: 'A second coil round the solenoid', layers: ['solenoid', 'secondary', 'labels'], graphs: [], equations: ['mutual', 'mutual-emf'] },
-    { id: 'rod', label: 'Sliding rod (Entrance)', description: 'Motional emf, force and power: NCERT 6.6, tested in JEE and NEET', layers: ['rails', 'labels'], graphs: [], equations: ['motional', 'rod-force', 'rod-power'] },
+    { id: 'rod', label: 'Sliding rod', description: 'Motional emf, force and power (NCERT 6.6)', layers: ['rails', 'labels'], graphs: [], equations: ['motional', 'rod-force', 'rod-power'] },
     { id: 'eddy', label: 'Eddy currents (Entrance)', description: 'A metal plate braked by a magnet: JEE Main and NEET, not in the reprint', layers: ['pendulum', 'labels'], graphs: [], equations: ['eddy'] },
     { id: 'generator', label: 'AC generator (JEE, NEET)', description: 'A coil spinning in a field; for CBSE it is taught in Ch 7 (XII-7)', layers: ['generator', 'graphs', 'labels'], graphs: [], equations: ['generator', 'peak-emf'] },
   ],
@@ -387,13 +387,13 @@ const lab: LabSpec = {
       },
       {
         id: 'rod',
-        title: 'The sliding rod (Entrance)',
+        title: 'The sliding rod',
         body: 'ε = Bvl = {{motional}} V drives {{iRod}} A {{senseQ}} round the loop. The field pushes back on the rod with {{fRod}} N, so keeping it moving takes {{pPush}} W, exactly the {{pHeat}} W of heat in the resistor.',
         when: { type: 'compare', quantity: 'rodSense', op: 'neq', value: 0 },
       },
       {
         id: 'rod-still',
-        title: 'The sliding rod (Entrance)',
+        title: 'The sliding rod',
         body: 'The rod is at rest: the flux {{fluxRod}} Wb through the loop is not changing, so there is no emf, no current and no force.',
         when: { type: 'compare', quantity: 'rodSense', op: 'eq', value: 0 },
       },

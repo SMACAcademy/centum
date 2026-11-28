@@ -1,11 +1,13 @@
 import type { CommonError, McqQuestion, NumericQuestion } from '@centum/content-schema';
 import { emfFromFlux, motionalEmf } from '@centum/em-sim';
 import type { Template } from '@centum/generators';
-import { CALC, CHAPTER, ENTRANCE, NAMES, agrees, chosen, giveIn, mcq, n, numeric, readNumbers, show } from './kit';
+import { CBSE, CHAPTER, NAMES, agrees, chosen, giveIn, mcq, n, numeric, readNumbers, show } from './kit';
 import { VOLT_FACTOR, voltUnit } from './faraday';
 
 /**
- * Motional emf (concept `motional-emf`, NCERT 6.6, tagged for JEE and NEET: the CBSE 2026-27 list does not name it).
+ * Motional emf (concept `motional-emf`, NCERT 6.6). The CBSE 2026-27 list does not name it separately, but it is an
+ * induced emf in the reprint and board papers ask it, so every item here is CBSE as well as JEE and NEET
+ * (rulings-2-phy12-06 R2-01). The numbers work by hand: no calculator.
  * Verify uses @centum/em-sim motionalEmf (the flux change of the rails-and-rod circuit, never Blv), and emfFromFlux on
  * the swept or enclosed area for a rotating rod and a loop leaving a field.
  */
@@ -20,9 +22,9 @@ export const motionalEmfT: Template<NumericQuestion> = {
   conceptId: 'motional-emf',
   kind: 'numeric',
   difficulty: 'easy',
-  learningStage: 'entrance',
-  exams: ENTRANCE,
-  version: 1,
+  learningStage: 'foundation',
+  exams: CBSE,
+  version: 2,
   marks: 1,
   generate(rng) {
     if (rng.bool()) {
@@ -85,9 +87,9 @@ export const rodForce: Template<NumericQuestion> = {
   conceptId: 'motional-emf',
   kind: 'numeric',
   difficulty: 'medium',
-  learningStage: 'entrance',
-  exams: ENTRANCE,
-  version: 1,
+  learningStage: 'practice',
+  exams: CBSE,
+  version: 2,
   marks: 2,
   generate(rng) {
     const B = rng.pick([0.2, 0.4, 0.5, 0.8, 1]);
@@ -152,9 +154,9 @@ export const rodPolarity: Template<McqQuestion> = {
   conceptId: 'motional-emf',
   kind: 'mcq',
   difficulty: 'medium',
-  learningStage: 'entrance',
-  exams: ENTRANCE,
-  version: 1,
+  learningStage: 'practice',
+  exams: CBSE,
+  version: 2,
   marks: 1,
   generate(rng) {
     const field = rng.pick(['into', 'out of'] as const);
@@ -200,9 +202,9 @@ export const rotatingRod: Template<NumericQuestion> = {
   conceptId: 'motional-emf',
   kind: 'numeric',
   difficulty: 'medium',
-  learningStage: 'entrance',
-  exams: ENTRANCE,
-  version: 1,
+  learningStage: 'practice',
+  exams: CBSE,
+  version: 2,
   marks: 2,
   generate(rng) {
     const Lcm = rng.pick([20, 30, 40, 50, 60]);
@@ -217,7 +219,7 @@ export const rotatingRod: Template<NumericQuestion> = {
     const spin = revs ? `${nu} revolutions per second` : `an angular speed of ${w} rad/s`;
     return numeric({
       prompt: `A copper rod ${Lcm} cm long is pivoted at one end and turned at ${spin} about that end, in a plane perpendicular to a uniform magnetic field of ${n(B)} T. Find the emf between the ends of the rod.`,
-      conventions: [CALC, giveIn(unit)],
+      conventions: [giveIn(unit)],
       hints: ['Each piece dr of the rod moves at v = ωr, so it adds B ωr dr; the speeds range from 0 to ωL.', revs ? 'ω = 2πν.' : 'Or: the rod sweeps area ½L²ω each second.'],
       working: [
         ...(revs ? [{ title: 'Angular speed', text: `$\\omega = 2\\pi\\nu = 2\\pi\\times${nu} = ${show(w, 3).tex}\\,\\text{rad/s}$` }] : []),
@@ -261,11 +263,11 @@ export const loopExit: Template<NumericQuestion> = {
   chapterId: CHAPTER,
   conceptId: 'motional-emf',
   kind: 'numeric',
-  difficulty: 'complex',
-  learningStage: 'entrance',
-  exams: ENTRANCE,
-  version: 1,
-  marks: 3,
+  difficulty: 'medium',
+  learningStage: 'practice',
+  exams: CBSE,
+  version: 2,
+  marks: 2,
   generate(rng) {
     const [a, b] = rng.pick(LOOPS);
     const B = rng.pick([0.2, 0.4, 0.5, 0.6]);

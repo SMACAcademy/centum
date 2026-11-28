@@ -8,8 +8,9 @@ import * as chapter from './index';
 /**
  * The XII-6 floor (plan 2B Task 5 and Global Constraints). The shared checks in content.test.ts (pack rules, lab
  * integrity, the harness at 300 seeds, misconception ids, ladder tags) run on this chapter because it is staged;
- * these add what is particular to electromagnetic induction: the scope row (motional emf, eddy currents, LR circuits
- * and the generator never reach a CBSE level), the direction conventions, and the lab's stand-in readouts.
+ * these add what is particular to electromagnetic induction: the scope row (eddy currents, LR circuits and the generator
+ * never reach a CBSE level; motional emf is CBSE by rulings-2-phy12-06 R2-01), the direction conventions, and the lab's
+ * stand-in readouts.
  */
 const { pack, templates, marker } = chapter;
 const CH = 'phy12-06';
@@ -19,7 +20,7 @@ const build = (id: string, seed: number) => buildQuestion(templates.find((t) => 
 const concept = (id: string) => pack.concepts.find((c) => c.id === id)!;
 
 /** Concepts outside the CBSE 2026-27 lines for this chapter (content-plan §3.2 row 6; the generator is CBSE Ch 7). */
-const NOT_CBSE = ['motional-emf', 'eddy-currents', 'lr-circuits', 'ac-generator'];
+const NOT_CBSE = ['eddy-currents', 'lr-circuits', 'ac-generator'];
 
 describe('phy12-06 module', () => {
   it('exports its chunk marker', () => {
@@ -73,13 +74,16 @@ describe('phy12-06 generators', () => {
     expect(templates.filter((t) => t.exams.includes('cbse12')).length).toBeGreaterThanOrEqual(20);
   });
 
-  it('motional emf, eddy currents, LR circuits and the generator never carry cbse12, and are entrance stage', () => {
+  it('eddy currents, LR circuits and the generator never carry cbse12, and are entrance stage; motional emf is CBSE', () => {
     for (const t of templates.filter((x) => NOT_CBSE.includes(x.conceptId))) {
       expect(t.exams, t.id).not.toContain('cbse12');
       expect(t.learningStage, t.id).toBe('entrance');
     }
     for (const t of templates.filter((x) => x.learningStage === 'entrance')) expect(t.exams, t.id).not.toContain('cbse12');
     for (const t of templates.filter((x) => x.conceptId === 'lr-circuits')) expect(t.exams, t.id).toEqual(['jee-adv']);
+    const motional = templates.filter((x) => x.conceptId === 'motional-emf');
+    expect(motional.length).toBe(5);
+    for (const t of motional) expect(t.exams, t.id).toEqual(['cbse12', 'jee-main', 'neet']);
   });
 
   it('every Lenz question states its viewpoint and answers with fixed choices', () => {
@@ -132,7 +136,7 @@ describe('phy12-06 pack', () => {
     expect(concept('eddy-currents').exams).toEqual(['jee-main', 'neet']);
     expect(concept('lr-circuits').ncertSection).toBe('none');
     expect(concept('lr-circuits').exams).toEqual(['jee-adv']);
-    for (const id of ['induction-experiments', 'magnetic-flux', 'faraday-law', 'lenz-law', 'mutual-inductance', 'self-inductance', 'inductor-energy']) expect(concept(id).exams, id).toContain('cbse12');
+    for (const id of ['induction-experiments', 'magnetic-flux', 'faraday-law', 'lenz-law', 'motional-emf', 'mutual-inductance', 'self-inductance', 'inductor-energy']) expect(concept(id).exams, id).toContain('cbse12');
   });
 
   it('every concept’s lesson has an exam block', () => {
@@ -172,7 +176,7 @@ describe('phy12-06 pack', () => {
     expect(pack.ladder.find((l) => l.kind === 'checkpoint')!.passMark).toBe(0.8);
   });
 
-  it('no level but Entrance form can draw a motional-emf, eddy, LR or generator item (Review Focus 2)', () => {
+  it('no level but Entrance form can draw an eddy, LR or generator item (Review Focus 2)', () => {
     for (const level of pack.ladder.filter((l) => l.kind !== 'entrance' && l.count > 0)) {
       const handwrittenIds = level.source.handwrittenIds ?? [];
       for (const id of handwrittenIds) expect(NOT_CBSE, `${level.id} → ${id}`).not.toContain(pack.handwritten.find((q) => q.id === id)!.conceptId);
