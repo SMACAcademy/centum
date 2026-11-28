@@ -58,7 +58,7 @@ export const lensMakerF: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const shape = rng.pick(['biconvex', 'biconvex', 'biconcave', 'plano-convex', 'plano-concave'] as const);
@@ -84,7 +84,15 @@ export const lensMakerF: Template<NumericQuestion> = {
       unit: 'cm',
       unitChoices: ['cm', 'm'],
       errors: [
-        { value: 1 / ((GLASS - 1) * (1 / R1 + (Number.isFinite(R2) ? 1 / R2 : 0))), mistake: 'Gave R₂ the wrong sign', why: 'The second face of a biconvex lens has its centre of curvature against the light: R₂ < 0.', misconceptionId: 'lm-r2-sign' },
+        {
+          value: 1 / ((GLASS - 1) * (1 / R1 + (Number.isFinite(R2) ? 1 / R2 : 0))),
+          mistake: 'Gave R₂ the wrong sign',
+          why:
+            shape === 'biconcave'
+              ? 'The second face of a biconcave lens has its centre of curvature along the light, beyond the lens: R₂ > 0.'
+              : 'The second face of a biconvex lens has its centre of curvature against the light, on the side the light comes from: R₂ < 0.',
+          misconceptionId: 'lm-r2-sign',
+        },
         { value: 1 / (GLASS * K), mistake: 'Used n instead of n − 1', why: 'The bending depends on how much the glass differs from air: (n − 1).', misconceptionId: 'lm-no-minus-one' },
         { value: (GLASS - 1) * K, mistake: 'Gave 1/f as f', why: 'The formula gives 1/f; take the reciprocal.', misconceptionId: 'lm-reciprocal' },
       ],
