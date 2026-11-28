@@ -1,0 +1,51 @@
+import type { QuickSheet } from '@centum/content-schema';
+
+/** The one-page revision sheet for XII-1 (master prompt §7.6). k = 1/4πε₀ ≈ 9 × 10⁹ N m² C⁻² throughout. */
+export const quickSheet: QuickSheet = {
+  formulas: [
+    { id: 'quantisation', name: 'Quantisation (NCERT only)', tex: 'q = ne, \\quad e = 1.6\\times10^{-19}\\,\\text{C}', symbols: 'n a whole number', validity: 'Any charged body.', why: 'Charge moves as whole electrons.' },
+    { id: 'coulomb', name: 'Coulomb’s law', tex: 'F = \\dfrac{1}{4\\pi\\varepsilon_0}\\dfrac{|q_1q_2|}{r^2}, \\quad \\mathbf F_{21} = \\dfrac{kq_1q_2}{r^2}\\,\\hat{\\mathbf r}_{21}', symbols: 'k ≈ 9 × 10⁹ N m² C⁻², ε₀ = 8.854 × 10⁻¹² C² N⁻¹ m⁻²', validity: 'Point charges in vacuum (or air).', why: 'Measured; the basis of electrostatics.' },
+    { id: 'superposition', name: 'Superposition', tex: '\\mathbf F_1 = \\mathbf F_{12} + \\mathbf F_{13} + \\cdots, \\quad F = \\sqrt{F_1^2 + F_2^2 + 2F_1F_2\\cos\\theta}', symbols: 'θ between the two forces', validity: 'Any number of charges.', why: 'Each pair interacts independently.' },
+    { id: 'field', name: 'Electric field', tex: '\\mathbf E = \\dfrac{\\mathbf F}{q_0}, \\quad E = \\dfrac{k|q|}{r^2}, \\quad \\mathbf F = q\\mathbf E', symbols: 'N/C; away from +, towards −', validity: 'Small test charge.', why: 'Force per unit positive charge.' },
+    { id: 'flux', name: 'Electric flux', tex: '\\Phi = \\mathbf E\\cdot\\mathbf A = EA\\cos\\theta', symbols: 'θ from the normal; N m² C⁻¹', validity: 'Flat surface, uniform E.', why: 'Counts the field lines through the surface.' },
+    { id: 'dipole-moment', name: 'Dipole moment', tex: '\\mathbf p = q\\times2a, \\ \\text{from } {-q} \\text{ to } {+q}', symbols: 'C m', validity: 'Two equal and opposite charges.', why: 'The far field depends only on qa.' },
+    { id: 'dipole-axial', name: 'Dipole field on the axis', tex: 'E = \\dfrac{2kpr}{(r^2 - a^2)^2} \\approx \\dfrac{2kp}{r^3}', symbols: 'along p', validity: 'The approximation for r ≫ a.', why: 'The two fields subtract along one line.' },
+    { id: 'dipole-equatorial', name: 'Dipole field on the equatorial line', tex: 'E = \\dfrac{kp}{(r^2 + a^2)^{3/2}} \\approx \\dfrac{kp}{r^3}', symbols: 'opposite to p', validity: 'The approximation for r ≫ a.', why: 'The parts along OP cancel.' },
+    { id: 'torque', name: 'Torque on a dipole', tex: '\\boldsymbol\\tau = \\mathbf p\\times\\mathbf E, \\quad \\tau = pE\\sin\\theta', symbols: 'N m; net force 0', validity: 'Uniform field.', why: 'A couple of qE with arm 2a sin θ.' },
+    { id: 'densities', name: 'Charge densities', tex: '\\lambda = \\dfrac{\\Delta Q}{\\Delta l}, \\quad \\sigma = \\dfrac{\\Delta Q}{\\Delta S}, \\quad \\rho = \\dfrac{\\Delta Q}{\\Delta V}', symbols: 'C/m, C/m², C/m³', validity: 'Elements holding many electrons.', why: 'A smoothed average of the charge.' },
+    { id: 'gauss', name: 'Gauss’s theorem', tex: '\\oint\\mathbf E\\cdot d\\mathbf S = \\dfrac{q_{\\text{enc}}}{\\varepsilon_0}', symbols: 'q_enc with signs', validity: 'Any closed surface.', why: 'Rests on the inverse-square law.' },
+    { id: 'line', name: 'Long straight wire', tex: 'E = \\dfrac{\\lambda}{2\\pi\\varepsilon_0r} = \\dfrac{2k\\lambda}{r}', symbols: 'radial', validity: 'Far from the ends.', why: 'A coaxial Gaussian cylinder.' },
+    { id: 'sheet', name: 'Infinite plane sheet', tex: 'E = \\dfrac{\\sigma}{2\\varepsilon_0}', symbols: 'normal to the sheet', validity: 'Far from the edges.', why: 'A Gaussian cylinder through the sheet.' },
+    { id: 'shell', name: 'Thin spherical shell', tex: 'E = \\dfrac{kq}{r^2}\\ (r > R), \\qquad E = 0\\ (r < R)', symbols: 'r from the centre', validity: 'Charge spread evenly.', why: 'Concentric Gaussian spheres.' },
+    { id: 'ring', name: 'Ring on its axis (Entrance)', tex: 'E = \\dfrac{kQx}{(R^2 + x^2)^{3/2}}', symbols: 'greatest at x = R/√2', validity: 'Points on the axis.', why: 'Only the axial parts survive.' },
+  ],
+  derivations: [
+    { title: 'Electric field on the axis of a dipole', storyboardId: 'sb-dipole-axial' },
+    { title: 'Electric field on the equatorial line of a dipole', storyboardId: 'sb-dipole-equatorial' },
+    { title: 'Torque on a dipole in a uniform field', storyboardId: 'sb-dipole-torque' },
+    { title: 'Field of an infinitely long straight wire (Gauss)', storyboardId: 'sb-gauss-line' },
+    { title: 'Field of a uniformly charged infinite plane sheet (Gauss)', storyboardId: 'sb-gauss-sheet' },
+    { title: 'Field of a uniformly charged thin spherical shell, inside and outside (Gauss)', storyboardId: 'sb-gauss-shell' },
+  ],
+  diagrams: [
+    { title: 'Field lines', labels: ['radially out from +q', 'radially in to −q', 'dipole: from +q curving to −q', 'two like charges: a neutral point midway'] },
+    { title: 'Dipole: axial and equatorial points', labels: ['−q and +q, 2a apart', 'p from −q to +q', 'P on the axis at r, E along p', 'P on the bisector at r, E opposite to p'] },
+    { title: 'Dipole in a uniform field', labels: ['E to the right', 'p at θ to E', 'qE on +q along E', 'qE on −q against E', 'arm 2a sin θ'] },
+    { title: 'Gaussian surfaces', labels: ['coaxial cylinder round the wire', 'cylinder (or box) through the sheet', 'concentric spheres inside and outside the shell'] },
+    { title: 'E against r for a shell', labels: ['E = 0 up to R', 'kq/R² just outside', 'falls as 1/r² beyond'] },
+  ],
+  traps: [
+    'Convert µC to 10⁻⁶ C and cm to m before using k = 9 × 10⁹; say whether a question uses k or ε₀.',
+    'Coulomb’s law goes as 1/r²: doubling the distance quarters the force.',
+    'Add forces and fields as **vectors**: equal forces at 60° give √3 F, at 120° give F.',
+    'The field of a negative charge points **towards** it; a negative charge feels a force **against** E.',
+    'E does not depend on the test charge: E = F/q₀ stays the same if q₀ is doubled.',
+    'Field lines never cross and never form closed loops; they are not the paths of charges.',
+    'In Φ = EA cos θ, θ is measured from the **normal**, not from the surface.',
+    'p = q × 2a points from −q to +q; the axial field is along p and twice the equatorial field, which is opposite to p.',
+    'A dipole in a **uniform** field: zero net force, torque pE sin θ (sin, not cos), turning p towards E.',
+    'Gauss: count only the charge **inside**, with signs; the size and shape of the surface do not matter.',
+    'Line 2kλ/r (1/r), sheet σ/2ε₀ (no r), shell kq/r² outside and **0 inside**; r from the centre.',
+    'CBSE asks Gauss’s theorem as a statement plus the wire, the sheet and the shell; nothing beyond.',
+  ],
+};
