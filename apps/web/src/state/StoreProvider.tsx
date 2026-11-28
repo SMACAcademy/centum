@@ -3,7 +3,7 @@
 import { chapterPrefixFor, deriveProgress, type Progress } from '@centum/learning';
 import { DEFAULT_SETTINGS, UnknownLearnerError, openStore, type DeviceSettings, type Learner, type NewEvent, type Store, type StoredEvent } from '@centum/progress-store';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { applyTheme } from '@/ui/theme/themeScript';
+import { followDevice } from '@/ui/theme/themeScript';
 
 interface StoreState {
   store: Store | null;
@@ -90,9 +90,10 @@ export function StoreProvider({ children, open = openShared }: { children: React
     };
   }, [open, load]);
 
+  const { theme, motion } = state.settings;
   useEffect(() => {
-    if (state.ready) applyTheme(state.settings);
-  }, [state.ready, state.settings]);
+    if (state.ready) return followDevice({ theme, motion });
+  }, [state.ready, theme, motion]);
 
   const progress = useMemo(
     () => (state.active ? deriveProgress(state.events, Date.now(), { chapterPrefix: chapterPrefixFor(state.active) }) : null),
