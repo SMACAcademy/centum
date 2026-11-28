@@ -107,6 +107,7 @@ export const concepts: Concept[] = [
       { id: 'coherent-means-equal', text: 'Coherent simply means equally bright.' },
       { id: 'one-slit-fringes', text: 'With one slit covered the two-slit fringes remain, only fainter.' },
       { id: 'dark-not-zero', text: 'At a dark fringe of two equal coherent sources the intensity is I₀ rather than zero.' },
+      { id: 'incoherent-average', text: 'Averages the intensities of two incoherent sources, giving I₀, instead of adding them to 2I₀.' },
     ],
   },
   {

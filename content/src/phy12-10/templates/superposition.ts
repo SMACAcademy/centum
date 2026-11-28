@@ -316,7 +316,7 @@ const CASES: Case[] = [
     errors: [
       { value: FRINGES, mistake: 'Expected separate lamps of the same colour to interfere steadily', why: 'The same colour is not enough: each lamp changes its phase at random about every 10⁻¹⁰ s, so the pattern shifts too fast to see and the intensities add.', misconceptionId: 'incoherent-interfere', key: true },
       { value: FRINGES_2, mistake: 'Expected steady fringes and added the intensities at the bright ones', why: 'Separate lamps give no steady fringes at all: without a fixed phase difference the interference term averages to zero everywhere.', misconceptionId: 'incoherent-interfere' },
-      { value: EVEN_1, mistake: 'Averaged the two lamps’ intensities instead of adding them', why: 'Incoherent light adds by intensity: both lamps light the screen, so I₀ + I₀ = 2I₀.', misconceptionId: 'intensity-one-wave' },
+      { value: EVEN_1, mistake: 'Averaged the two lamps’ intensities instead of adding them', why: 'Incoherent light adds by intensity: both lamps light the screen, so I₀ + I₀ = 2I₀.', misconceptionId: 'incoherent-average' },
     ],
   },
   {
