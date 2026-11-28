@@ -75,7 +75,7 @@ export const handwritten: Question[] = [
     hints: ['What does the heating depend on: i or i²?'],
     working: [{ title: 'Judge each', text: 'Both are true. The current is negative half the time, so its mean is zero, but i² is positive throughout: R explains A.' }],
     explanation: 'This is why AC needs the rms value, the square root of the mean of i².',
-    errors: [{ value: 'C', mistake: 'Thought a zero average means no heating', why: 'Heating depends on i², whose average is i_m²/2.', misconceptionId: 'ac-average-zero-no-heat' }],
+    errors: [{ value: 'D', mistake: 'Thought the heating follows the average current, which is zero', why: 'Heating depends on i², whose average is i_m²/2, so both statements are true.', misconceptionId: 'ac-average-zero-no-heat' }],
   }),
   mcq(2, 'rms', 'foundation', {
     prompt: 'Which statement defines the rms value of an alternating current?',
@@ -120,7 +120,7 @@ export const handwritten: Question[] = [
     hints: ['What is the frequency of a steady current?'],
     working: [{ title: 'Judge each', text: 'Both are true. A steady current does not change, so there is no back emf: X_L = 0. An alternating current changes all the time: X_L = 2πfL. R explains A.' }],
     explanation: 'That is why a choke is used to block AC while letting DC through.',
-    errors: [{ value: 'C', mistake: 'Thought a coil opposes DC', why: 'An ideal coil has no resistance, and a steady current induces no emf.', misconceptionId: 'inductor-blocks-dc' }],
+    errors: [{ value: 'D', mistake: 'Thought a coil opposes DC', why: 'An ideal coil has no resistance, and a steady current induces no emf: X_L = 0 at f = 0, so both statements are true.', misconceptionId: 'inductor-blocks-dc' }],
   }),
   mcq(5, 'capacitor', 'foundation', {
     prompt: 'How does the reactance of a capacitor change as the frequency of the supply is increased?',
@@ -176,7 +176,7 @@ export const handwritten: Question[] = [
     explanation: 'Resonance needs both L and C; then Z = R.',
     errors: [
       { value: 'A', mistake: 'Thought an RC circuit can resonate', why: 'Nothing cancels the capacitive reactance.', misconceptionId: 'resonance-rl', key: true },
-      { value: 'C', mistake: 'Accepted R', why: 'At resonance the reactances cancel and Z = R.', misconceptionId: 'resonance-z-zero' },
+      { value: 'C', mistake: 'Accepted A', why: 'An RC circuit has no inductive reactance to cancel X_C, so it has no resonance at all; X_C = R only makes φ = 45°.', misconceptionId: 'resonance-rl' },
     ],
   }),
   mcq(9, 'resonance', 'foundation', {
@@ -204,7 +204,7 @@ export const handwritten: Question[] = [
     hints: ['P = VI cos φ.'],
     working: [{ title: 'Judge each', text: 'Both are true, and with φ = π/2, P = VI cos(π/2) = 0: R explains A.' }],
     explanation: 'The coil stores energy for a quarter cycle and returns it in the next.',
-    errors: [{ value: 'C', mistake: 'Thought a coil takes power', why: 'A pure coil has no resistance; P = VI cos 90° = 0.', misconceptionId: 'power-in-reactance' }],
+    errors: [{ value: 'D', mistake: 'Thought a coil takes power', why: 'A pure coil has no resistance; P = VI cos 90° = 0, so both statements are true.', misconceptionId: 'power-in-reactance' }],
   }),
   mcq(11, 'ac-power', 'practice', {
     prompt: 'An electric heater is labelled 2 kW, 230 V. What does the 2 kW refer to?',
@@ -249,7 +249,7 @@ export const handwritten: Question[] = [
     hints: ['P = VI cos φ: what must I be for fixed P and V?', 'The lines lose I²r.'],
     working: [{ title: 'Judge each', text: 'Both are true. I = P/(V cos φ) grows as cos φ falls, and the line loss I²r grows with it: R explains A.' }],
     explanation: 'Suppliers ask large users to keep their power factor near 1, often with capacitors across inductive loads.',
-    errors: [{ value: 'C', mistake: 'Thought the extra wattless current costs nothing', why: 'The wattless current still flows in the lines and heats them.', misconceptionId: 'wattless-no-line-loss' }],
+    errors: [{ value: 'D', mistake: 'Thought the wattless current costs nothing and the current is P/V whatever the power factor', why: 'I = P/(V cos φ) grows as cos φ falls, and that whole current, wattless part included, heats the lines.', misconceptionId: 'wattless-no-line-loss' }],
   }),
   mcq(14, 'generator', 'practice', {
     prompt: 'The coil of an AC generator is turned twice as fast. What happens to the peak emf and to the frequency of its output?',
@@ -285,7 +285,7 @@ export const handwritten: Question[] = [
     hints: ['A transformer works by mutual induction.'],
     working: [{ title: 'Judge each', text: 'Both are true. With no change of flux there is no induced emf in the secondary: R explains A.' }],
     explanation: 'A transformer needs an alternating (or changing) primary current.',
-    errors: [{ value: 'C', mistake: 'Thought a transformer works on DC', why: 'Induction needs a changing flux.', misconceptionId: 'transformer-dc' }],
+    errors: [{ value: 'D', mistake: 'Thought a transformer works on DC', why: 'Induction needs a changing flux, and a steady current gives none, so both statements are true.', misconceptionId: 'transformer-dc' }],
   }),
   mcq(17, 'transformer', 'foundation', {
     prompt: 'Why is the core of a transformer made of thin insulated sheets (laminated) rather than a solid block of iron?',
