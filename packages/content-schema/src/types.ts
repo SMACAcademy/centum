@@ -68,6 +68,23 @@ export type Figure = GraphFigure | CircuitFigure | OpticsFigure;
  * - `wheatstone`: the textbook bridge, R2 = AB, R4 = BC, R1 = AD, R3 = DC, galvanometer G from B to D, cell E.
  * - `metre-bridge`: gaps `left` and `right`, 100 cm wire with the balance point `l`, galvanometer G, cell E.
  * - `series`, `parallel`, `mixed` (R1 in series with R2 ∥ R3), each across a cell E.
+ *
+ * AC and meter scenes (plan 2B Task 3). No params. An AC source is a circle with a sine, an inductor a coil, a
+ * capacitor two equal plates, a galvanometer a circle with G. In these scenes a current arrow (`I`, `Ig`, `Is`,
+ * `Ip`) and a voltage span (`V` of `galvanometer-series`, `Vs` of `transformer`: a line with end ticks) are
+ * drawn only when labelled, so an unlabelled figure shows no reference direction; every element is always drawn.
+ * - `ac-r`, `ac-l`, `ac-c`: an AC source `V` (left) across one element (right): a resistor `R`, an inductor `L` or a
+ *   capacitor `C`. `I` is the current arrow, along the bottom wire toward the source.
+ * - `lcr-series`: the source `V` with `R`, `L` and `C` in series along the top, in that order (the `L` label prints
+ *   below the line, `R` and `C` above it); `I` as above.
+ * - `transformer`: an AC source `Vp` drives the primary coil; the secondary drives a load resistor `R`; the two
+ *   coils are drawn alike on an iron core (the drawing never shows which has more turns). `Np` and `Ns` print under
+ *   the primary and secondary coils, `Vs` is a span across the secondary, and `Ip` and `Is` are current arrows
+ *   along the top wire of each side, pointing right (from the source to the primary; from the secondary to R).
+ * - `galvanometer-shunt`: current `I` enters at node A, splits into the galvanometer `G` (upper branch, current
+ *   arrow `Ig`) and the shunt `S` (lower branch, current arrow `Is`), and leaves at node B.
+ * - `galvanometer-series`: between nodes A and B, the galvanometer `G` in series with a resistor `R`; `Ig` is the
+ *   current arrow above them, and `V` a span from A to B below them (the voltage across the pair).
  */
 export const CIRCUIT_SCENES = {
   'cell-load': ['E', 'r', 'R'],
@@ -80,6 +97,13 @@ export const CIRCUIT_SCENES = {
   series: ['R1', 'R2', 'R3', 'E'],
   parallel: ['R1', 'R2', 'R3', 'E'],
   mixed: ['R1', 'R2', 'R3', 'E'],
+  'ac-r': ['V', 'R', 'I'],
+  'ac-l': ['V', 'L', 'I'],
+  'ac-c': ['V', 'C', 'I'],
+  'lcr-series': ['V', 'R', 'L', 'C', 'I'],
+  transformer: ['Vp', 'Np', 'Ns', 'Vs', 'Ip', 'Is', 'R'],
+  'galvanometer-shunt': ['G', 'S', 'I', 'Ig', 'Is'],
+  'galvanometer-series': ['G', 'R', 'V', 'Ig'],
 } as const satisfies Record<string, readonly string[]>;
 export type CircuitScene = keyof typeof CIRCUIT_SCENES;
 

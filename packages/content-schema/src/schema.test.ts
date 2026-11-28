@@ -230,6 +230,15 @@ describe('labs, discover levels, lab blocks, storyboards, syllabus and circuit f
     expect(errorsOf(makePack({ handwritten: [q('wheatstone', { R9: '1 Ω' })] }))).toMatch(/no element R9/);
   });
 
+  it('knows the AC and meter scenes and their label keys (plan 2B Task 3)', () => {
+    const q = (scene: string, labels: Record<string, string>) => ({ ...mcq(1), figure: { type: 'circuit' as const, scene, params: {}, labels, ariaSummary: 'A circuit.' } });
+    expect(errorsOf(makePack({ handwritten: [q('lcr-series', { V: '220 V', R: '40 Ω', L: '0.5 H', C: '20 μF', I: 'i' })] }))).toBe('');
+    expect(errorsOf(makePack({ handwritten: [q('transformer', { Vp: '220 V', Np: '100', Ns: '2000', Vs: 'Vs', Ip: '10 A', Is: 'Is', R: 'load' })] }))).toBe('');
+    expect(errorsOf(makePack({ handwritten: [q('galvanometer-shunt', { G: '50 Ω', S: 'S', I: '2 A', Ig: '5 mA', Is: 'Is' })] }))).toBe('');
+    expect(errorsOf(makePack({ handwritten: [q('ac-l', { R: '10 Ω' })] }))).toMatch(/no element R/);
+    expect(errorsOf(makePack({ handwritten: [q('galvanometer-series', { S: '1 Ω' })] }))).toMatch(/no element S/);
+  });
+
   it('accepts an optics figure on a question (plan 2A Task 2)', () => {
     const q = { ...mcq(1), figure: { type: 'optics' as const, scene: 'concave-mirror', params: { u: -30, f: -10 }, labels: { object: 'O', F: 'F', u: '30 cm' }, ariaSummary: 'A concave mirror.' } };
     expect(errorsOf(makePack({ handwritten: [q] }))).toBe('');

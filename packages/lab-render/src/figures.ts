@@ -25,7 +25,17 @@ export type CircuitPart =
   /** A meter: a circle with its letter, such as G for a galvanometer. */
   | { kind: 'meter'; a: Pt; b: Pt; symbol: string; label?: FigureLabel }
   | { kind: 'arrow'; a: Pt; b: Pt; label?: FigureLabel }
-  | { kind: 'node'; at: Pt; name: string };
+  | { kind: 'node'; at: Pt; name: string }
+  /** An AC source: a circle with one cycle of a sine wave in it. */
+  | { kind: 'ac-source'; a: Pt; b: Pt; label?: FigureLabel }
+  /** An inductor or a transformer winding: `loops` humps along a → b, bulging to the left of a → b (side 1) or the right (−1). */
+  | { kind: 'inductor'; a: Pt; b: Pt; loops: number; side: 1 | -1; label?: FigureLabel }
+  /** A capacitor: two equal plates across the segment. */
+  | { kind: 'capacitor'; a: Pt; b: Pt; label?: FigureLabel }
+  /** A transformer's iron core: two parallel lines along a → b. */
+  | { kind: 'core'; a: Pt; b: Pt }
+  /** A voltage across two points: a line from a to b with a tick at each end. */
+  | { kind: 'span'; a: Pt; b: Pt; label?: FigureLabel };
 
 /** A part of a question diagram: a circuit part or an optics part (figures-optics.ts). */
 export type FigurePart = CircuitPart | OpticsPart;
@@ -61,6 +71,30 @@ type Builder = (label: Labeller, param: (key: string, fallback: number) => numbe
 
 const left = (x: number, y: number): Pt => [x - 12, y];
 const right = (x: number, y: number): Pt => [x + 12, y];
+
+/** An arrow or span that is drawn only when it is labelled (the AC and meter scenes): no reference without a name. */
+const ifLabelled = (kind: 'arrow' | 'span', label: FigureLabel | undefined, a: Pt, b: Pt): FigurePart[] => (label ? [{ kind, a, b, label }] : []);
+
+/**
+ * A source V at x = 80 driving `parts`, which run from the top-left corner (80, 50) round to (rx, 150); the bottom
+ * wire closes the loop, and the current arrow I runs along under it toward the source.
+ */
+const acLoop = (label: Labeller, rx: number, parts: FigurePart[]): FigurePart[] => {
+  const mid = (80 + rx) / 2;
+  return [
+    { kind: 'wire', points: [[80, 170], [80, 140]] },
+    { kind: 'ac-source', a: [80, 140], b: [80, 80], label: label('V', [60, 110], 'end') },
+    { kind: 'wire', points: [[80, 80], [80, 50]] },
+    ...parts,
+    { kind: 'wire', points: [[rx, 150], [rx, 170], [80, 170]] },
+    ...ifLabelled('arrow', label('I', [mid, 202]), [mid + 30, 186], [mid - 30, 186]),
+  ];
+};
+
+/** One element down the right side of an AC loop (ac-r, ac-l, ac-c), labelled to its right. */
+const acOne = (label: Labeller, element: FigurePart): FigurePart[] => acLoop(label, 240, [{ kind: 'wire', points: [[80, 50], [240, 50], [240, 70]] }, element]);
+const DOWN: [Pt, Pt] = [[240, 70], [240, 150]];
+const BESIDE: Pt = [258, 110];
 
 const SCENES: Record<string, Builder> = {
   'cell-load': (label) => [
@@ -233,5 +267,65 @@ const SCENES: Record<string, Builder> = {
     ]),
     { kind: 'node', at: [180, 160], name: 'Q' },
     { kind: 'wire', points: [[40, 160], [260, 160]] },
+  ],
+
+  // AC and meter scenes (plan 2B Task 3): current arrows and spans only when labelled.
+  'ac-r': (label) => acOne(label, { kind: 'resistor', a: DOWN[0], b: DOWN[1], label: label('R', BESIDE, 'start') }),
+  'ac-l': (label) => acOne(label, { kind: 'inductor', a: DOWN[0], b: DOWN[1], loops: 4, side: -1, label: label('L', BESIDE, 'start') }),
+  'ac-c': (label) => acOne(label, { kind: 'capacitor', a: DOWN[0], b: DOWN[1], label: label('C', BESIDE, 'start') }),
+
+  'lcr-series': (label) =>
+    acLoop(label, 280, [
+      { kind: 'wire', points: [[80, 50], [92, 50]] },
+      { kind: 'resistor', a: [92, 50], b: [142, 50], label: label('R', [117, 30]) },
+      { kind: 'wire', points: [[142, 50], [155, 50]] },
+      { kind: 'inductor', a: [155, 50], b: [205, 50], loops: 4, side: -1, label: label('L', [180, 72]) },
+      { kind: 'wire', points: [[205, 50], [227, 50]] },
+      { kind: 'capacitor', a: [227, 50], b: [253, 50], label: label('C', [240, 30]) },
+      { kind: 'wire', points: [[253, 50], [280, 50], [280, 150]] },
+    ]),
+
+  transformer: (label) => [
+    { kind: 'wire', points: [[60, 170], [60, 140]] },
+    { kind: 'ac-source', a: [60, 140], b: [60, 80], label: label('Vp', [40, 110], 'end') },
+    { kind: 'wire', points: [[60, 80], [60, 50], [130, 50], [130, 70]] },
+    { kind: 'inductor', a: [130, 70], b: [130, 150], loops: 4, side: -1, label: label('Np', [124, 192], 'end') },
+    { kind: 'wire', points: [[130, 150], [130, 170], [60, 170]] },
+    { kind: 'core', a: [155, 55], b: [155, 165] },
+    { kind: 'inductor', a: [180, 70], b: [180, 150], loops: 4, side: 1, label: label('Ns', [186, 192], 'start') },
+    { kind: 'wire', points: [[180, 70], [180, 50], [260, 50], [260, 70]] },
+    { kind: 'resistor', a: [260, 70], b: [260, 150], label: label('R', [272, 110], 'start') },
+    { kind: 'wire', points: [[260, 150], [260, 170], [180, 170], [180, 150]] },
+    ...ifLabelled('span', label('Vs', [202, 110], 'start'), [196, 74], [196, 146]),
+    ...ifLabelled('arrow', label('Ip', [95, 20]), [75, 34], [115, 34]),
+    ...ifLabelled('arrow', label('Is', [220, 20]), [195, 34], [245, 34]),
+  ],
+
+  'galvanometer-shunt': (label) => [
+    { kind: 'wire', points: [[16, 100], [80, 100]] },
+    { kind: 'wire', points: [[80, 100], [80, 60], [140, 60]] },
+    { kind: 'meter', a: [140, 60], b: [200, 60], symbol: 'G', label: label('G', [170, 88]) },
+    { kind: 'wire', points: [[200, 60], [260, 60], [260, 100]] },
+    { kind: 'wire', points: [[80, 100], [80, 140], [140, 140]] },
+    { kind: 'resistor', a: [140, 140], b: [200, 140], label: label('S', [170, 122]) },
+    { kind: 'wire', points: [[200, 140], [260, 140], [260, 100]] },
+    { kind: 'wire', points: [[260, 100], [304, 100]] },
+    { kind: 'node', at: [80, 100], name: 'A' },
+    { kind: 'node', at: [260, 100], name: 'B' },
+    ...ifLabelled('arrow', label('I', [42, 72]), [24, 86], [60, 86]),
+    ...ifLabelled('arrow', label('Ig', [170, 26]), [150, 40], [190, 40]),
+    ...ifLabelled('arrow', label('Is', [170, 174]), [150, 158], [190, 158]),
+  ],
+
+  'galvanometer-series': (label) => [
+    { kind: 'wire', points: [[40, 100], [80, 100]] },
+    { kind: 'meter', a: [80, 100], b: [130, 100], symbol: 'G', label: label('G', [105, 128]) },
+    { kind: 'wire', points: [[130, 100], [170, 100]] },
+    { kind: 'resistor', a: [170, 100], b: [240, 100], label: label('R', [205, 124]) },
+    { kind: 'wire', points: [[240, 100], [280, 100]] },
+    { kind: 'node', at: [40, 100], name: 'A' },
+    { kind: 'node', at: [280, 100], name: 'B' },
+    ...ifLabelled('arrow', label('Ig', [160, 58]), [130, 72], [190, 72]),
+    ...ifLabelled('span', label('V', [160, 166]), [40, 150], [280, 150]),
   ],
 };

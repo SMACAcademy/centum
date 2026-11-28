@@ -95,6 +95,75 @@ function Part({ part }: { part: FigurePart }) {
         </g>
       );
     }
+    case 'ac-source': {
+      // A circle at the middle of the segment with one cycle of a sine across it, and leads to each end.
+      const { len, ux, uy, mx, my } = along(part.a, part.b);
+      const r = Math.min(14, len / 2);
+      const sine: Pt[] = [];
+      for (let k = -6; k <= 6; k++) sine.push([mx + 1.5 * k, my - 5 * Math.sin((Math.PI * k) / 6)]);
+      return (
+        <g data-part="ac-source">
+          <polyline points={points([part.a, at(part.a, ux, uy, len / 2 - r)])} className="circuit-line" />
+          <polyline points={points([at(part.a, ux, uy, len / 2 + r), part.b])} className="circuit-line" />
+          <circle cx={mx} cy={my} r={r} className="circuit-meter" />
+          <polyline points={points(sine)} className="circuit-line circuit-sine" />
+          <Label label={part.label} />
+        </g>
+      );
+    }
+    case 'inductor': {
+      // Humps (half circles) along the middle of the segment, bulging to the side asked for.
+      const { len, ux, uy } = along(part.a, part.b);
+      const body = Math.min(48, len * 0.7);
+      const start = (len - body) / 2;
+      const r = body / part.loops / 2;
+      let d = `M ${part.a[0]} ${part.a[1]} L ${at(part.a, ux, uy, start).join(' ')}`;
+      for (let k = 1; k <= part.loops; k++) d += ` A ${r} ${r} 0 0 ${part.side === 1 ? 0 : 1} ${at(part.a, ux, uy, start + 2 * r * k).join(' ')}`;
+      return (
+        <g data-part="inductor">
+          <path d={`${d} L ${part.b[0]} ${part.b[1]}`} className="circuit-line" />
+          <Label label={part.label} />
+        </g>
+      );
+    }
+    case 'capacitor': {
+      // Two equal plates across the middle of the segment (a cell's are unequal).
+      const { len, ux, uy, px, py } = along(part.a, part.b);
+      const ends = [len / 2 - 4, len / 2 + 4].map((s) => at(part.a, ux, uy, s));
+      return (
+        <g data-part="capacitor">
+          <polyline points={points([part.a, ends[0]!])} className="circuit-line" />
+          <polyline points={points([ends[1]!, part.b])} className="circuit-line" />
+          {ends.map(([cx, cy], i) => (
+            <line key={i} x1={cx + px * 12} y1={cy + py * 12} x2={cx - px * 12} y2={cy - py * 12} className="circuit-plate" strokeWidth={2.5} />
+          ))}
+          <Label label={part.label} />
+        </g>
+      );
+    }
+    case 'core': {
+      const { px, py } = along(part.a, part.b);
+      return (
+        <g data-part="core">
+          {[3, -3].map((s) => (
+            <line key={s} x1={part.a[0] + px * s} y1={part.a[1] + py * s} x2={part.b[0] + px * s} y2={part.b[1] + py * s} className="circuit-line" />
+          ))}
+        </g>
+      );
+    }
+    case 'span': {
+      // A dimension line with a tick at each end: the voltage across two points.
+      const { px, py } = along(part.a, part.b);
+      const tick = (p: Pt): Pt[] => [[p[0] + px * 5, p[1] + py * 5], [p[0] - px * 5, p[1] - py * 5]];
+      return (
+        <g data-part="span">
+          <polyline points={points([part.a, part.b])} className="circuit-line circuit-span" />
+          <polyline points={points(tick(part.a))} className="circuit-line circuit-span" />
+          <polyline points={points(tick(part.b))} className="circuit-line circuit-span" />
+          <Label label={part.label} />
+        </g>
+      );
+    }
     case 'node':
       return (
         <g data-part="node">
@@ -113,7 +182,9 @@ function Part({ part }: { part: FigurePart }) {
 /**
  * A question or lesson circuit diagram, drawn as SVG from the lab renderer's plain-data figure (plan 1C Task 5). It
  * prints only the labels the figure gives and the node letters, never a computed value (Review Focus 3). Resistors
- * are zigzags, cells a long (+) and a short plate, meters a circle with their letter. The summary is the accessible
+ * are zigzags, cells a long (+) and a short plate, meters a circle with their letter; AC sources a circle with a
+ * sine, inductors and transformer windings a row of humps, capacitors two equal plates, a transformer core two
+ * parallel lines, and a voltage span a line with end ticks (plan 2B Task 3). The summary is the accessible
  * name; the printed labels are also listed for screen readers. A scene this build cannot draw (content newer than
  * the app, say) shows the summary and labels as plain text rather than breaking the question (backlog 1C).
  */
