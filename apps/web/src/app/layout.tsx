@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import { withBase } from '@/config/basePath';
 import { StoreProvider } from '@/state/StoreProvider';
 import { TestHooks } from '@/test/TestHooks';
 import { UpdateStrip } from '@/ui/pwa/UpdateStrip';
@@ -9,6 +10,9 @@ import './globals.css';
 export const metadata: Metadata = {
   title: 'Centum',
   description: 'Learn it, practise it, score a centum. Class 11 and 12 Physics, Chemistry, Maths and Biology.',
+  // Next does not add the base path to these (master prompt §8.2), so withBase does.
+  manifest: withBase('/manifest.webmanifest'),
+  icons: { apple: withBase('/icons/apple-touch-icon.png') },
 };
 
 export const viewport: Viewport = {

@@ -26,7 +26,8 @@
     "content:hash": "tsx scripts/content-hash.ts",
     "build:pages:test": "cross-env NEXT_PUBLIC_BASE_PATH=/centum-pcmb NEXT_PUBLIC_TEST_MODE=1 CENTUM_OUT_DIR=out-test pnpm build",
     "audit:originality": "tsx scripts/audit-originality.ts",
-    "coverage": "tsx scripts/coverage.ts"
+    "coverage": "tsx scripts/coverage.ts",
+    "icons": "node scripts/make-icons.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -37,6 +38,7 @@
     "@types/node": "^22.20.5",
     "cross-env": "^10.1.0",
     "eslint": "^9.39.5",
+    "sharp": "0.35.5",
     "tsx": "^4.23.15",
     "typescript": "5.9.3",
     "typescript-eslint": "^8.40.0",
