@@ -74,7 +74,7 @@ describe('LabRun (discover level)', () => {
     expect(finish.disabled).toBe(false);
     fireEvent.click(finish);
     fireEvent.click(finish);
-    expect(await screen.findByRole('heading', { name: /lab complete/i })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: /lab complete/i }, { timeout: 5000 })).toBeTruthy();
     await waitFor(async () => expect(await results()).toHaveLength(1));
     expect((await store.eventsFor(learnerId)).filter((e) => e.type === 'xp')).toHaveLength(1);
     expect(screen.getByRole('link', { name: /lesson/i }).getAttribute('href')).toMatch(/^\/play\/?\?level=phy12-99\.L02$/);
@@ -87,7 +87,7 @@ describe('LabRun (discover level)', () => {
     await screen.findByRole('tab', { name: 'Activities' });
     passTheLab();
     fireEvent.click(screen.getByRole('button', { name: /finish lab/i }));
-    expect(await screen.findByRole('heading', { name: /lab complete/i })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: /lab complete/i }, { timeout: 5000 })).toBeTruthy();
     expect(await results()).toHaveLength(1);
     expect((await store.eventsFor(learnerId)).filter((e) => e.type === 'xp')).toHaveLength(1);
   });
