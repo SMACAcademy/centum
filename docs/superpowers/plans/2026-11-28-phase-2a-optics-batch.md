@@ -221,3 +221,43 @@ Three examiner helpers, one per chapter, follow `docs/briefs/examiner-brief.md`.
 - XII-8, XII-9 and XII-10 are live and examined.
 - `release:check` passes, and the coverage check shows 0 missing lines for Ch 3, 8, 9 and 10.
 - The next batch is Magnetism, EMI and AC (XII-4 to XII-7, 17 marks), as Plan 2B. The Phase 2 practice modes (topic practice, Marathon, smart practice, daily mission and challenge) come as a separate plan once two batches are live, because they need several chapters to mix.
+
+## Outcome (2026-11-28)
+
+All 6 tasks are done on main. XII-8 Electromagnetic Waves, XII-9 Ray Optics and Optical Instruments, and XII-10 Wave
+Optics are examined and registered beside XII-3. Each examiner's verdict was "sound after corrections"; the rulings are
+in `docs/plans/rulings-2-phy12-0N.md`.
+
+**What shipped:**
+- **Labs:** the ray-optics and wave-optics labs, ported from Lumen and loaded lazily per lab. Two new Discover labs:
+  mirrors and lenses, and Young's double slit.
+- **Checks and figures:**
+  - `@centum/optics-sim`, which re-solves every mirror, lens, system, YDSE and single-slit answer by ray tracing or
+    path difference;
+  - `OpticsFigure`, which draws the image only when the question labels it, with harness rules against leaks.
+- **Chapters:** 32 concepts, 80 cards, 83 generators, 86 hand-written questions, 8 storyboards, quick sheets and
+  syllabus lines. Coverage shows 0 missing lines for Chapters 3, 8, 9 and 10.
+- **Hardening:**
+  - a structural test that no CBSE level can ever draw an entrance item;
+  - the test build packs staged chapters;
+  - lab readouts never show a stand-in zero ("at infinity", "no fringes", "none: total internal reflection").
+
+**Checks:**
+- 1,439 unit tests, including 134 examiner probes.
+- 135 browser tests on phone, tablet and laptop, including each new lab and offline play of each new chapter.
+- Chapter packs are 125–200 KB each, and the shell is 2.19 MB of 3 MB.
+- The originality audit and the coverage check are clean.
+
+**Final review:** 0 Critical, 1 Important and 5 Minor findings. The Important one (lab readouts showing placeholder
+zeros), the similar wave-lab readout and the flaky waits were fixed test-first.
+
+**Deferred minors:**
+- The harness compares a drawn image only with v, m and h′.
+- The browser tests open only each lab's default mode.
+- The prism figure throws for A ≥ 90° (caught, and unused).
+- The test build turns off the partial-loader guard wholesale.
+- Labs should get their own marker and budget instead of the 210 KB lazy budget.
+- One test still fails in about 1 run in 8 of the full suite.
+
+**Next:** the deploy (24-hour window, or the owner's override), then the move to `SMACAcademy/centum`, then Plan 2B,
+Magnetism, EMI and AC (XII-4 to XII-7).
