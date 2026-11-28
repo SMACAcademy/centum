@@ -11,7 +11,7 @@ import { templates } from './templates';
 /**
  * Examiner probes for XII-4 (rulings-2-phy12-04). Each probe reads the numbers and direction words a learner sees in
  * the printed prompt with its own parser (not the kit's readNumbers or wordAfter), and recomputes the answer by its
- * own route: closed-form formulas with the book's constants for sizes, and a cross product on the page axes the
+ * own route: closed-form formulas with the stated constants for sizes, and a cross product on the page axes the
  * prompt states (x to the right, y up the page, z out of it) for every direction. Seeds start after the report's 1–3,
  * and every branch a generator can take is forced to appear. The lab is run on the lorentz model itself.
  */
