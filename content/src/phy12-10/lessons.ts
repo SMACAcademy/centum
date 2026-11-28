@@ -376,7 +376,7 @@ export const lessons: ChapterPack['lessons'] = [
           { value: 'd', mistake: 'Thought a polaroid blocks unpolarised light', why: 'It passes the component along its axis.', misconceptionId: 'crossed-always-dark' },
         ],
       }, ['jee-main', 'jee-adv', 'neet']),
-      { type: 'exam', md: 'Entrance problems chain the steps: ½ at the first polaroid, then cos² of the angle between each pair of neighbouring axes. Only sound and other longitudinal waves cannot be polarised: polarisation shows light is transverse.' },
+      { type: 'exam', md: 'Entrance problems chain the steps: ½ at the first polaroid, then cos² of the angle between each pair of neighbouring axes. Longitudinal waves such as sound in air cannot be polarised, so polarisation shows that light is transverse.' },
     ],
   },
   {
