@@ -2,7 +2,8 @@
 
 import { AR_OPTIONS, type Question, type Response } from '@centum/content-schema/lite';
 import { makeRng } from '@centum/generators';
-import { useId, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { RadioGroup } from '@/ui/primitives/RadioGroup';
 import { RichText } from '@/ui/rich/RichText';
 
 /** The response a question starts with: nothing chosen, or (for ordering) a shuffled order that is never already right. */
@@ -29,29 +30,42 @@ interface Props {
 export function AnswerInput({ question: q, value, onChange, disabled, revealed }: Props) {
   const name = useId();
   const [, rerender] = useState(0);
+  // Ordering: the moved step keeps focus on the arrow that moved it, or on its other arrow once it reaches an end
+  // (backlog 1B). The buttons are found after the list re-renders in its new order.
+  const moveButtons = useRef(new Map<string, HTMLButtonElement | null>());
+  const refocus = useRef<{ id: string; dir: 'up' | 'down' } | null>(null);
+  useLayoutEffect(() => {
+    const want = refocus.current;
+    if (!want) return;
+    refocus.current = null;
+    const same = moveButtons.current.get(`${want.id}:${want.dir}`);
+    const other = moveButtons.current.get(`${want.id}:${want.dir === 'up' ? 'down' : 'up'}`);
+    (same && !same.disabled ? same : other)?.focus();
+  });
 
   if (q.kind === 'mcq' || q.kind === 'ar') {
     const options = q.kind === 'mcq' ? q.options.map((o) => ({ id: o.id, text: o.text, tag: o.id.toUpperCase() })) : (['A', 'B', 'C', 'D'] as const).map((id) => ({ id, text: AR_OPTIONS[id], tag: id }));
     const chosen = value && (value.kind === 'mcq' || value.kind === 'ar') ? value.option : null;
     return (
-      <div role="radiogroup" aria-label="Options" className="options">
-        {options.map((o) => (
-          <button
-            key={o.id}
-            type="button"
-            role="radio"
-            aria-checked={chosen === o.id}
-            disabled={disabled}
-            className={chosen === o.id ? 'option on' : 'option'}
-            onClick={() => onChange(q.kind === 'mcq' ? { kind: 'mcq', option: o.id as 'a' } : { kind: 'ar', option: o.id as 'A' })}
-          >
-            <span className="option-key" aria-hidden="true">
-              {o.tag}
-            </span>
-            <RichText text={o.text} />
-          </button>
-        ))}
-      </div>
+      <RadioGroup
+        label="Options"
+        className="options"
+        value={chosen}
+        disabled={disabled}
+        optionClassName={(on) => (on ? 'option on' : 'option')}
+        onChange={(id) => onChange(q.kind === 'mcq' ? { kind: 'mcq', option: id as 'a' } : { kind: 'ar', option: id as 'A' })}
+        options={options.map((o) => ({
+          id: o.id,
+          children: (
+            <>
+              <span className="option-key" aria-hidden="true">
+                {o.tag}
+              </span>
+              <RichText text={o.text} />
+            </>
+          ),
+        }))}
+      />
     );
   }
 
@@ -65,6 +79,7 @@ export function AnswerInput({ question: q, value, onChange, disabled, revealed }
           inputMode="decimal"
           autoComplete="off"
           aria-label="Your answer"
+          aria-describedby={!q.unitChoices && q.unit !== '1' ? `${name}-u` : undefined}
           value={current.text}
           disabled={disabled}
           onChange={(e) => onChange({ ...current, text: e.target.value })}
@@ -79,7 +94,11 @@ export function AnswerInput({ question: q, value, onChange, disabled, revealed }
             ))}
           </select>
         ) : (
-          q.unit !== '1' && <span className="numeric-unit">{q.unit}</span>
+          q.unit !== '1' && (
+            <span id={`${name}-u`} className="numeric-unit">
+              {q.unit}
+            </span>
+          )
         )}
       </div>
     );
@@ -91,6 +110,7 @@ export function AnswerInput({ question: q, value, onChange, disabled, revealed }
       const next = [...ids];
       const [item] = next.splice(from, 1);
       next.splice(to, 0, item!);
+      refocus.current = { id: item!, dir: to < from ? 'up' : 'down' };
       onChange({ kind: 'order', ids: next });
       rerender((n) => n + 1);
     };
@@ -100,10 +120,28 @@ export function AnswerInput({ question: q, value, onChange, disabled, revealed }
           <li key={id} className="order-item">
             <RichText text={q.items.find((x) => x.id === id)?.text ?? ''} />
             <span className="order-moves">
-              <button type="button" className="btn btn-ghost" disabled={disabled || i === 0} aria-label={`Move step ${i + 1} up`} onClick={() => move(i, i - 1)}>
+              <button
+                ref={(el) => {
+                  moveButtons.current.set(`${id}:up`, el);
+                }}
+                type="button"
+                className="btn btn-ghost"
+                disabled={disabled || i === 0}
+                aria-label={`Move step ${i + 1} up`}
+                onClick={() => move(i, i - 1)}
+              >
                 ↑
               </button>
-              <button type="button" className="btn btn-ghost" disabled={disabled || i === ids.length - 1} aria-label={`Move step ${i + 1} down`} onClick={() => move(i, i + 1)}>
+              <button
+                ref={(el) => {
+                  moveButtons.current.set(`${id}:down`, el);
+                }}
+                type="button"
+                className="btn btn-ghost"
+                disabled={disabled || i === ids.length - 1}
+                aria-label={`Move step ${i + 1} down`}
+                onClick={() => move(i, i + 1)}
+              >
                 ↓
               </button>
             </span>

@@ -1,0 +1,80 @@
+import { FIXTURE_CHAPTERS } from '@centum/content/fixtures';
+import type { ChapterPack, Question, Response } from '@centum/content-schema';
+import { buildQuestion, type Template } from '@centum/generators';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { useState } from 'react';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { AnswerInput, initialResponse } from './AnswerInput';
+
+let pack: ChapterPack;
+let templates: Template[];
+beforeAll(async () => {
+  ({ pack, templates } = await FIXTURE_CHAPTERS[0]!.load());
+});
+afterEach(cleanup);
+
+function Harness({ question, start }: { question: Question; start?: Response | null }) {
+  const [value, setValue] = useState<Response | null>(start === undefined ? initialResponse(question) : start);
+  return (
+    <>
+      <AnswerInput question={question} value={value} onChange={setValue} />
+      <output data-testid="value">{JSON.stringify(value)}</output>
+    </>
+  );
+}
+
+const value = () => JSON.parse(screen.getByTestId('value').textContent ?? 'null') as Response | null;
+const mcq = () => pack.handwritten.find((q) => q.id === 'hw:phy12-99:04')!;
+const order = () => pack.handwritten.find((q) => q.id === 'hw:phy12-99:02')!;
+
+describe('AnswerInput accessibility (backlog 1B)', () => {
+  it('MCQ options are one tab stop: the chosen option, or the first when none is chosen', () => {
+    render(<Harness question={mcq()} />);
+    const radios = screen.getAllByRole('radio');
+    expect(radios.map((r) => r.tabIndex)).toEqual([0, -1, -1, -1]);
+    fireEvent.click(radios[2]!);
+    expect(screen.getAllByRole('radio').map((r) => r.tabIndex)).toEqual([-1, -1, 0, -1]);
+  });
+
+  it('arrow keys move through the MCQ options, choosing each, and wrap at the ends', () => {
+    render(<Harness question={mcq()} />);
+    const radios = () => screen.getAllByRole('radio');
+    radios()[0]!.focus();
+    fireEvent.keyDown(radios()[0]!, { key: 'ArrowDown' });
+    expect(value()).toEqual({ kind: 'mcq', option: 'b' });
+    expect(document.activeElement).toBe(radios()[1]);
+    fireEvent.keyDown(radios()[1]!, { key: 'ArrowRight' });
+    expect(value()).toEqual({ kind: 'mcq', option: 'c' });
+    fireEvent.keyDown(radios()[2]!, { key: 'ArrowUp' });
+    fireEvent.keyDown(radios()[1]!, { key: 'ArrowLeft' });
+    expect(value()).toEqual({ kind: 'mcq', option: 'a' });
+    fireEvent.keyDown(radios()[0]!, { key: 'ArrowUp' });
+    expect(value()).toEqual({ kind: 'mcq', option: 'd' });
+    expect(document.activeElement).toBe(radios()[3]);
+    fireEvent.keyDown(radios()[3]!, { key: 'End' });
+    fireEvent.keyDown(radios()[3]!, { key: 'Home' });
+    expect(value()).toEqual({ kind: 'mcq', option: 'a' });
+  });
+
+  it('moving a step keeps focus on that step, on the other arrow once it reaches the end', () => {
+    render(<Harness question={order()} start={{ kind: 'order', ids: ['formula', 'substitute', 'answer'] }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Move step 1 down' }));
+    expect(value()).toEqual({ kind: 'order', ids: ['substitute', 'formula', 'answer'] });
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Move step 2 down' }));
+    expect(document.activeElement?.closest('li')?.textContent).toMatch(/Write/);
+    fireEvent.click(screen.getByRole('button', { name: 'Move step 2 down' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Move step 3 up' }));
+    expect(document.activeElement?.closest('li')?.textContent).toMatch(/Write/);
+    fireEvent.click(screen.getByRole('button', { name: 'Move step 3 up' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Move step 2 up' }));
+  });
+
+  it('links the numeric answer to its unit', () => {
+    const t = templates.find((x) => x.id === 'phy12-99.speed-numeric')!;
+    render(<Harness question={buildQuestion(t, 3).question} />);
+    const box = screen.getByRole('textbox', { name: /your answer/i });
+    const ids = (box.getAttribute('aria-describedby') ?? '').split(' ').filter(Boolean);
+    expect(ids.length).toBeGreaterThan(0);
+    expect(ids.map((id) => document.getElementById(id)?.textContent).join(' ')).toContain('m/s');
+  });
+});
