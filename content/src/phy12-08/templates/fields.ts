@@ -185,7 +185,7 @@ export const waveEquationBand: Template<McqQuestion> = {
   learningStage: 'board',
   exams: CBSE,
   version: 2,
-  marks: 2,
+  marks: 1,
   generate(rng) {
     const lambda = rng.pick(BAND_LAMBDAS);
     const B0 = rng.pick([1, 2, 3, 4, 5]);
@@ -286,8 +286,8 @@ export const fieldVector: Template<McqQuestion> = {
   difficulty: 'complex',
   learningStage: 'board',
   exams: CBSE,
-  version: 1,
-  marks: 2,
+  version: 2,
+  marks: 1,
   generate(rng) {
     const [k, e] = pickPair(rng);
     const E = rng.pick([3, 9, 12, 15, 30, 45, 60, 90]);
