@@ -277,3 +277,46 @@ A chapter whose verdict is not "sound" stays staged and is reported to the owner
 - `release:check` passes, and coverage shows 0 missing lines for Ch 3–10.
 - **Next:** Plan 2C, Electrostatics (XII-1 and XII-2, the rest of the 16-mark group), then Modern Physics (XII-11 to
   XII-13) and Semiconductors (XII-14). The Phase 2 practice modes come after 2C.
+
+## Outcome (2026-11-28)
+
+All 7 tasks are done on main. XII-4 Moving Charges and Magnetism, XII-5 Magnetism and Matter, XII-6 Electromagnetic
+Induction and XII-7 Alternating Current are examined and registered. Each examiner's verdict was "sound after
+corrections", with rulings in `docs/plans/rulings-2-phy12-0N.md`. Eight Class 12 chapters are now complete.
+
+**What shipped:**
+- **Labs and budgets:**
+  - labs have their own build marker and a 60 KB budget each, and the shared lazy budget is back to 100 KB;
+  - four labs ported from Lumen (`lorentz`, `magmatter`, `induction`, `accircuit`) became four Discover labs.
+- **Checks and figures:**
+  - `@centum/em-sim` re-solves every field, force, torque, meter, induction and AC answer numerically, never with the
+    generator's formula;
+  - seven new circuit scenes for AC circuits and meters.
+- **Chapters:** 46 concepts, 101 cards, 112 generators, 124 hand-written questions, 13 storyboards, quick sheets and
+  syllabus lines. Coverage shows 0 missing lines for Chapters 3–10.
+- **Fixed along the way:**
+  - lab explanations no longer double a unit (it was live in XII-9);
+  - entrance-only Q and an old-edition swing period are hidden unless a lab asks for them;
+  - a date-bound test and the content test timeout;
+  - an offline test race;
+  - the test build now accepts staged chapters again.
+- **Scope change by ruling:** motional emf is taught as CBSE (XII-6 R2-01), and content-plan row 6 is updated.
+
+**Checks:**
+- 2,120 unit tests, including 200 examiner probes.
+- 159 or more browser tests on phone, tablet and laptop, covering every Discover lab in every mode, each new lesson,
+  and offline play of each chapter and of a lab.
+- Chapter packs are 125–208 KB, labs 23–32 KB, and the shell is 2.33 MB of 3 MB.
+- The originality audit is clean.
+
+**Final review:** 0 Critical, 3 Important and 2 Minor findings. All three Important ones, plus one Minor in the same
+code, were fixed test-first.
+
+**Deferred minors:**
+- A lab whose marker is lost falls silently into the lazy budget.
+- XII-7's 1 Hz resonance window was kept by the examiner's ruling.
+
+**Next:**
+- the deploy (24-hour window or the owner's override);
+- Plan 2C: Electrostatics (XII-1 and XII-2), then Modern Physics (XII-11 to XII-13) and Semiconductors (XII-14);
+- then the Phase 2 practice modes.
