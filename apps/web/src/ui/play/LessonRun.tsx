@@ -20,8 +20,13 @@ import { QuestionView } from './QuestionView';
 function CheckBlock({ block }: { block: Extract<LessonBlock, { type: 'check' }> }) {
   const [draft, setDraft] = useState<Response | null>(() => initialResponse(block.question));
   const [result, setResult] = useState<ReturnType<typeof mark> | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+  // The Check button goes away, so focus moves to the verdict instead of dropping to the page (backlog 1B).
+  useEffect(() => {
+    if (result) box.current?.querySelector<HTMLElement>('[data-focus="verdict"]')?.focus();
+  }, [result]);
   return (
-    <div className="card check-block">
+    <div ref={box} className="card check-block">
       <p className="label">Quick check</p>
       <QuestionView question={block.question} />
       <AnswerInput question={block.question} value={draft} onChange={setDraft} disabled={Boolean(result)} revealed />
@@ -137,13 +142,30 @@ export function LessonRun({ pack, levelId }: { pack: ChapterPack; levelId: strin
   // One write at a time: a double click must not award the level twice (review).
   const saving = useRef(false);
   const step = steps[at];
+  // Keyboard and screen-reader users keep their place (WCAG 2.4.3, backlog 1B): Next and Back move focus to the new
+  // step's heading, and finishing moves it to the result.
+  const stepHead = useRef<HTMLHeadingElement>(null);
+  const doneHead = useRef<HTMLHeadingElement>(null);
+  const moved = useRef(false);
+  useEffect(() => {
+    if (moved.current) stepHead.current?.focus();
+  }, [at]);
+  useEffect(() => {
+    if (done) doneHead.current?.focus();
+  }, [done]);
+  const go = (to: number) => {
+    moved.current = true;
+    setAt(to);
+  };
 
   if (done) {
     const i = pack.ladder.findIndex((l) => l.id === levelId);
     const next = pack.ladder[i + 1];
     return (
       <section className="level-result">
-        <h2>Lesson complete</h2>
+        <h2 ref={doneHead} tabIndex={-1} data-focus="result">
+          Lesson complete
+        </h2>
         <p>The next level is open.</p>
         <div className="row-wrap">
           {next && (
@@ -167,16 +189,22 @@ export function LessonRun({ pack, levelId }: { pack: ChapterPack; levelId: strin
           {at + 1} / {steps.length}
         </span>
       </div>
-      <p className="label">{step.concept}</p>
+      <h2 ref={stepHead} className="label" tabIndex={-1} data-focus="step">
+        <span className="sr-only">
+          Step {at + 1} of {steps.length}
+          {step.concept ? ': ' : ''}
+        </span>
+        {step.concept}
+      </h2>
       <Block key={at} block={step.block} pack={pack} storyStep={deepLink && at === firstBoard ? Number(stepParam) - 1 : undefined} />
       <div className="row-wrap">
         {at > 0 && (
-          <Button variant="ghost" onClick={() => setAt(at - 1)}>
+          <Button variant="ghost" onClick={() => go(at - 1)}>
             Back
           </Button>
         )}
         {at + 1 < steps.length ? (
-          <Button variant="primary" onClick={() => setAt(at + 1)}>
+          <Button variant="primary" onClick={() => go(at + 1)}>
             Next
           </Button>
         ) : (

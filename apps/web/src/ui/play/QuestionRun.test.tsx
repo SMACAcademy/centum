@@ -31,10 +31,10 @@ function planWith(question: Question): SessionPlan {
   return { ...planSession(pack, templates, pack.ladder[4]!, learnerId, 1), questions: [question] };
 }
 
-function show(plan: SessionPlan) {
+function show(plan: SessionPlan, withTemplates: Template[] = templates) {
   render(
     <StoreProvider open={() => Promise.resolve(store)}>
-      <QuestionRun pack={pack} templates={templates} plan={plan} />
+      <QuestionRun pack={pack} templates={withTemplates} plan={plan} />
     </StoreProvider>,
   );
 }
@@ -105,5 +105,97 @@ describe('QuestionRun', () => {
     expect(screen.getByRole('status').textContent).toMatch(/not quite/i);
     fireEvent.click(screen.getByRole('button', { name: /next question/i }));
     await waitFor(() => expect(document.activeElement?.classList.contains('question-prompt')).toBe(true));
+  });
+
+  describe('Try a similar question (backlog 1B)', () => {
+    async function answerAndAskForSimilar(q: Question, withTemplates: Template[]) {
+      show(planWith(q), withTemplates);
+      fireEvent.change(await screen.findByRole('textbox', { name: /your answer/i }), { target: { value: q.kind === 'numeric' ? q.display : '' } });
+      fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
+      fireEvent.click(await screen.findByRole('button', { name: /try a similar question/i }));
+    }
+
+    it('a seed the template rejects is skipped for the next one', async () => {
+      const t = numericTemplate();
+      let first: number | undefined;
+      const picky: Template = {
+        ...t,
+        generate: (rng, ctx) => {
+          first ??= ctx.seed;
+          return ctx.seed === first ? null : t.generate(rng, ctx);
+        },
+      };
+      const q = buildQuestion(t, 3).question;
+      await answerAndAskForSimilar(q, templates.map((x) => (x.id === t.id ? picky : x)));
+      const similar = await screen.findByTestId('similar-question');
+      expect(similar.textContent).toMatch(/cyclist rides/i);
+    });
+
+    it('says so when no seed gives a similar question', async () => {
+      const t = numericTemplate();
+      const q = buildQuestion(t, 3).question;
+      await answerAndAskForSimilar(q, templates.map((x) => (x.id === t.id ? { ...t, generate: () => null } : x)));
+      expect(await screen.findByText(/no similar question this time/i)).toBeTruthy();
+      expect(screen.queryByTestId('similar-question')).toBeNull();
+    });
+
+    it('says when the similar question answer cannot be read', async () => {
+      const q = buildQuestion(numericTemplate(), 3).question;
+      await answerAndAskForSimilar(q, templates);
+      const similar = await screen.findByTestId('similar-question');
+      const box = similar.querySelector('input[type="text"]')!;
+      fireEvent.change(box, { target: { value: '3,6' } });
+      fireEvent.click(screen.getByRole('button', { name: /check this one/i }));
+      expect(similar.textContent).toMatch(/couldn.t read that number/i);
+    });
+  });
+
+  describe('the challenge countdown across a reload (backlog 1B)', () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+      Object.defineProperty(document, 'hidden', { value: false, configurable: true });
+      localStorage.clear();
+    });
+
+    const setHidden = (hidden: boolean) => {
+      Object.defineProperty(document, 'hidden', { value: hidden, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+
+    it('a reload continues the same countdown; the time the page was away does not count, as when hidden', async () => {
+      const t0 = 1_800_000_000_000;
+      let now = t0;
+      vi.spyOn(Date, 'now').mockImplementation(() => now);
+      const challenge = planSession(pack, templates, pack.ladder[5]!, learnerId, 1);
+      show(challenge);
+      expect((await screen.findByText(/^\d+s$/)).textContent).toBe('20s');
+      now = t0 + 5_000;
+      await waitFor(() => expect(document.querySelector('.countdown-value')?.textContent).toBe('15s'));
+      // Leaving or reloading the page hides it first.
+      setHidden(true);
+      cleanup();
+      now = t0 + 120_000;
+      setHidden(false);
+      show(challenge);
+      await screen.findByText(/^\d+s$/);
+      expect(document.querySelector('.countdown-value')?.textContent).toBe('15s');
+      now = t0 + 123_000;
+      await waitFor(() => expect(document.querySelector('.countdown-value')?.textContent).toBe('12s'));
+    });
+
+    it('leaving the run inside the app and coming back continues the countdown too', async () => {
+      const t0 = 1_800_000_000_000;
+      let now = t0;
+      vi.spyOn(Date, 'now').mockImplementation(() => now);
+      const challenge = planSession(pack, templates, pack.ladder[5]!, learnerId, 1);
+      show(challenge);
+      await screen.findByText('20s');
+      now = t0 + 8_000;
+      await waitFor(() => expect(document.querySelector('.countdown-value')?.textContent).toBe('12s'));
+      cleanup();
+      now = t0 + 60_000;
+      show(challenge);
+      expect((await screen.findByText(/^\d+s$/)).textContent).toBe('12s');
+    });
   });
 });

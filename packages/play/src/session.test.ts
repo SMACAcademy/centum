@@ -75,6 +75,15 @@ describe('session', () => {
     expect(s.attempts[0]?.result.correct).toBe(false);
   });
 
+  it('a resumed challenge continues its saved countdown instead of starting it again (backlog 1B)', () => {
+    const s = createSession(plan(6), true, 0, [], { timerRemainingMs: 7_500 });
+    expect(s.timer).toEqual({ remainingMs: 7_500, running: true, lastAt: 0 });
+    // Never more than the full time, never less than nothing.
+    expect(createSession(plan(6), true, 0, [], { timerRemainingMs: 99_000 }).timer?.remainingMs).toBe(20_000);
+    expect(createSession(plan(6), true, 0, [], { timerRemainingMs: -5 }).timer?.remainingMs).toBe(0);
+    expect(createSession(plan(6), false, 0, [], { timerRemainingMs: 7_500 }).timer).toBeNull();
+  });
+
   it('no countdown when the timer setting is off', () => {
     expect(createSession(plan(6), false, 0).timer).toBeNull();
   });
@@ -155,6 +164,8 @@ describe('events', () => {
       ['card_review', 'good'],
       ['xp', 2],
     ]);
+    const repeat = eventsForCardReview('c1', 'phy12-99', 'again', { step: 0, ease: 2.1, interval: 0, due: 9, lapses: 1 }, 'L', 6, { xp: false });
+    expect(repeat.map((e) => e.type)).toEqual(['card_review']);
   });
 });
 

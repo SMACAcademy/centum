@@ -38,7 +38,7 @@ export function ProfileGate() {
     <main className="gate">
       {!persistent && <NotSavingBanner />}
       <div className="gate-brand">
-        <Ring value={100} size={56} stroke={7} label="Centum" />
+        <Ring decorative value={100} size={56} stroke={7} />
         <div>
           <h1 className="gate-title">Centum</h1>
           <p className="soft">Learn it, practise it, score a centum.</p>

@@ -3,7 +3,7 @@
 import type { ChapterPack, MarkResult, Response } from '@centum/content-schema';
 import type { Template } from '@centum/generators';
 import { isUnlocked, planSession, resumePlan, type SessionPlan } from '@centum/learning';
-import { eventsForStart, type SessionAttempt } from '@centum/play';
+import type { SessionAttempt } from '@centum/play';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -22,7 +22,8 @@ export function PlayScreen() {
   const { active, events, progress, settings, write } = useStore();
   const { chapters, ready } = useChapters();
   const [loaded, setLoaded] = useState<Loaded>(null);
-  const [run, setRun] = useState<{ plan: SessionPlan; resume: SessionAttempt[] } | null>(null);
+  // `fresh`: a new try, whose session_started is written with its first answer, not on opening (backlog 1B).
+  const [run, setRun] = useState<{ plan: SessionPlan; resume: SessionAttempt[]; fresh: boolean } | null>(null);
   const [retry, setRetry] = useState(0);
   const planned = useRef('');
 
@@ -61,14 +62,15 @@ export function PlayScreen() {
               const p = e.payload as { questionId: string; response: Response; result: MarkResult; hintsUsed: number; ms: number };
               return { questionId: p.questionId, response: p.response, result: p.result, hintsUsed: p.hintsUsed, ms: p.ms, at: e.at };
             });
-          setRun({ plan: resumed.plan, resume });
+          setRun({ plan: resumed.plan, resume, fresh: false });
           return;
         }
         await write([{ type: 'session_abandoned', learnerId: active.id, at: Date.now(), payload: { sessionId: resumed.abandon } }]);
       }
       const tries = events.filter((e) => e.type === 'session_started' && (e.payload as { levelId?: string }).levelId === levelId).length;
-      const plan = planSession(pack, loaded.templates, level, active.id, tries + 1);
-      if (await write(eventsForStart(plan, active.id, Date.now()))) setRun({ plan, resume: [] });
+      // Nothing is written until the first answer: a level merely opened is not a try to resume. Opening it again
+      // plans the same try (the same seed), so the questions do not change either.
+      setRun({ plan: planSession(pack, loaded.templates, level, active.id, tries + 1), resume: [], fresh: true });
     })();
   }, [active, progress, pack, level, reading, unlocked, loaded, levelId, retry, events, write]);
 
@@ -129,6 +131,7 @@ export function PlayScreen() {
           templates={loaded.templates}
           plan={run.plan}
           resumeAttempts={run.resume}
+          startOnFirstAnswer={run.fresh}
           onRetry={() => {
             setRun(null);
             setRetry((r) => r + 1);

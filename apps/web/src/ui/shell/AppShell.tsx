@@ -39,7 +39,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </a>
       <aside className="sidebar" aria-label="Centum">
         <Link href="/home/" className="brand">
-          <Ring value={88} size={30} stroke={5} label="Centum" />
+          <Ring decorative value={88} size={30} stroke={5} />
           <span>Centum</span>
         </Link>
         <nav aria-label="Main">
@@ -69,7 +69,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="main-col">
         <header className="topbar">
           <Link href="/home/" className="brand brand-compact">
-            <Ring value={88} size={26} stroke={4} label="Centum" />
+            <Ring decorative value={88} size={26} stroke={4} />
             <span>Centum</span>
           </Link>
           <span className="topbar-spacer" />

@@ -1,9 +1,9 @@
 export { LEARNING_CONFIG } from './config';
 export { applyAttempt, decay, fading, masteryLabel, rankFor, type MasteryLabel } from './mastery';
 export { deriveMistakes, fixesMistake, mistakeKey, type Mistake } from './mistakes';
-export { chapterPrefixFor, dayKey, deriveProgress, type ConceptProgress, type LevelProgress, type OpenSession, type Progress } from './progress';
+export { chapterPrefixFor, dayKey, deriveProgress, levelsPassedPercent, type ConceptProgress, type LevelProgress, type OpenSession, type Progress } from './progress';
 export { dueCards, nextReview, type CardState } from './srs';
 export { addDays, deriveStreak, type DayActivity, type StreakState } from './streak';
-export { xpForAttempt } from './xp';
-export { isUnlocked, planSession, rebuildQuestions, resumePlan, type SessionPlan } from './ladder';
+export { cardXpDue, xpForAttempt } from './xp';
+export { isUnlocked, planSession, rebuildQuestions, resumePlan, similarQuestion, type SessionPlan } from './ladder';
 export { recommendNext, type NextStep } from './recommend';

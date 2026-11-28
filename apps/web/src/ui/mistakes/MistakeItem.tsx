@@ -7,6 +7,7 @@ import type { MissTag } from '@centum/progress-store';
 import { useStore } from '@/state/StoreProvider';
 import { Feedback } from '@/ui/play/Feedback';
 import { QuestionView } from '@/ui/play/QuestionView';
+import { RichText } from '@/ui/rich/RichText';
 
 /** The causes a learner can name for a miss (master prompt §7.5). */
 export const MISS_TAGS: [MissTag, string][] = [
@@ -32,7 +33,8 @@ function describe(response: unknown, q: Question): string {
     case 'numeric':
       return `${r.text}${r.unit ? ` ${r.unit}` : ''}`;
     case 'order':
-      return r.ids.join(' → ');
+      // The steps' own words in the order given, not their ids (backlog 1B).
+      return r.ids.map((id) => (q.kind === 'order' ? (q.items.find((i) => i.id === id)?.text ?? id) : id)).join(' → ');
     case 'long':
       return `${r.ticked.length} points ticked`;
     case 'timeout':
@@ -76,7 +78,7 @@ export function MistakeItem({ mistake, question, changed, removed }: { mistake: 
     <li className="card mistake">
       <QuestionView question={question} />
       <p>
-        <span className="label">Your answer</span> {describe(mistake.response, question)}
+        <span className="label">Your answer</span> <RichText text={describe(mistake.response, question)} />
       </p>
       <Feedback question={question} result={mark(question, mistake.response as Response)} />
       <div className="row-wrap" role="group" aria-label="What went wrong?">

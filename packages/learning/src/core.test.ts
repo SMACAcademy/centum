@@ -5,7 +5,7 @@ import { deriveMistakes } from './mistakes';
 import { chapterPrefixFor, deriveProgress } from './progress';
 import { nextReview } from './srs';
 import { addDays, deriveStreak } from './streak';
-import { xpForAttempt } from './xp';
+import { cardXpDue, xpForAttempt } from './xp';
 
 const DAY = 86_400_000;
 let uid = 0;
@@ -62,6 +62,31 @@ describe('srs', () => {
     expect(s.interval).toBe(3);
   });
 
+  it('a lapse followed by Good restarts small: 1 day, not 3 (backlog 1B)', () => {
+    const learnt = nextReview(nextReview(undefined, 'good', now), 'good', now + DAY);
+    expect(learnt.interval).toBe(3);
+    const lapsed = nextReview(learnt, 'again', learnt.due);
+    const relearnt = nextReview(lapsed, 'good', learnt.due);
+    expect(relearnt.interval).toBe(1);
+    expect(relearnt.step).toBe(0);
+  });
+
+  it('after a lapse of a mature card, the next pass lands on the stepped-back rung', () => {
+    let s = nextReview(undefined, 'good', now);
+    for (let i = 0; i < 4; i++) s = nextReview(s, 'good', s.due);
+    const relearnt = nextReview(nextReview(s, 'again', s.due), 'good', s.due);
+    expect(relearnt.step).toBe(2);
+  });
+
+  it('an early review of a card that is not due leaves its schedule as it was', () => {
+    const s = nextReview(nextReview(undefined, 'good', now), 'good', now + DAY);
+    expect(nextReview(s, 'good', s.due - DAY)).toEqual(s);
+    expect(nextReview(s, 'easy', s.due - DAY)).toEqual(s);
+    expect(nextReview(s, 'hard', s.due - 1)).toEqual(s);
+    // Forgetting is still a lapse, due or not.
+    expect(nextReview(s, 'again', s.due - DAY).interval).toBe(0);
+  });
+
   it('keeps ease inside [1.4, 2.8]', () => {
     let s = nextReview(undefined, 'easy', now);
     for (let i = 0; i < 20; i++) s = nextReview(s, 'easy', s.due);
@@ -99,6 +124,16 @@ describe('xp', () => {
     expect(xpForAttempt(true, 0, true)).toBe(15);
     expect(xpForAttempt(true, 1, false)).toBe(8);
     expect(xpForAttempt(false, 3, true)).toBe(0);
+  });
+
+  it('pays card XP once per card per day, so grading Again over and over earns nothing more (backlog 1B)', () => {
+    const at = Date.UTC(2026, 10, 28, 6);
+    const review = (cardId: string, when: number) => ev('card_review', when, { cardId, chapterId: 'phy12-99', grade: 'again' });
+    expect(cardXpDue([], 'c1', at, 'UTC')).toBe(true);
+    const log = [review('c1', at)];
+    expect(cardXpDue(log, 'c1', at + 60_000, 'UTC')).toBe(false);
+    expect(cardXpDue(log, 'c2', at + 60_000, 'UTC')).toBe(true);
+    expect(cardXpDue(log, 'c1', at + DAY, 'UTC')).toBe(true);
   });
 });
 

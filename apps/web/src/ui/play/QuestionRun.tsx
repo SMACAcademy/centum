@@ -1,13 +1,14 @@
 'use client';
 
-import type { ChapterPack, Question, Response } from '@centum/content-schema';
-import { buildQuestion, type Template } from '@centum/generators';
-import { fixesMistake, type SessionPlan } from '@centum/learning';
-import { createSession, eventsForAttempt, eventsForCompletion, reduce, summary, type SessionAction, type SessionAttempt, type SessionState } from '@centum/play';
+import type { ChapterPack, Response } from '@centum/content-schema';
+import type { Template } from '@centum/generators';
+import { fixesMistake, similarQuestion, type SessionPlan } from '@centum/learning';
+import { createSession, eventsForAttempt, eventsForCompletion, eventsForStart, reduce, summary, type SessionAction, type SessionAttempt, type SessionState } from '@centum/play';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { REMOVED_ELSEWHERE, useStore } from '@/state/StoreProvider';
 import { Button } from '@/ui/primitives/Button';
 import { AnswerInput, initialResponse } from './AnswerInput';
+import { clearClock, restoreClock, saveClock } from './challengeClock';
 import { Countdown } from './Countdown';
 import { Feedback, verdictText } from './Feedback';
 import { HintPanel } from './HintPanel';
@@ -24,20 +25,29 @@ interface Props {
   onRetry?(): void;
   /** A practice run (mistake review): attempts are written, but no level result and no level XP. */
   practice?: boolean;
+  /** A new try: its session_started is written in the same transaction as its first answer (backlog 1B). */
+  startOnFirstAnswer?: boolean;
 }
 
 /**
  * Plays a question level. The session is a pure reducer; every new attempt is written once, in one transaction, as
  * soon as it happens, so leaving at any moment loses nothing (master prompt §8.3; plan 1B Review Focus 2).
  */
-export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetry, practice = false }: Props) {
+export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetry, practice = false, startOnFirstAnswer = false }: Props) {
   const { active, settings, progress, events, write, notice } = useStore();
   const [startedAt] = useState(() => Date.now());
-  const [s, setS] = useState<SessionState>(() => createSession(plan, settings.challengeTimer, startedAt, resumeAttempts));
+  // A reload continues the countdown saved for this question instead of starting it again (backlog 1B).
+  const [s, setS] = useState<SessionState>(() =>
+    createSession(plan, settings.challengeTimer, startedAt, resumeAttempts, {
+      timerRemainingMs: restoreClock(plan.sessionId, Math.min(resumeAttempts.length, plan.questions.length), startedAt),
+    }),
+  );
   const q = s.plan.questions[s.index];
   const [draft, setDraft] = useState<Response | null>(() => (q ? initialResponse(q) : null));
   const [revealed, setRevealed] = useState(false);
   const [similarDraft, setSimilarDraft] = useState<Response | null>(null);
+  // "Try a similar question" found none for this question (every seed tried was rejected).
+  const [noSimilar, setNoSimilar] = useState<string | null>(null);
   // A run belongs to the profile it started with; if another tab switches profile, nothing more is written (review I3).
   const [owner, setOwner] = useState(() => active?.id ?? null);
   useEffect(() => {
@@ -47,6 +57,7 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
   const written = useRef(resumeAttempts.length);
   const region = useRef<HTMLElement>(null);
   const completed = useRef(false);
+  const unstarted = useRef(startOnFirstAnswer);
 
   const dispatch = useCallback((a: SessionAction) => setS((cur) => reduce(cur, a)), []);
 
@@ -60,7 +71,9 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
       const asked = s.plan.questions.find((x) => x.id === a.questionId);
       const fixes = fixesMistake(progress?.mistakes ?? [], { questionId: a.questionId, templateId: asked?.templateId ?? null }, s.plan.sessionId);
       const firstTry = !events.some((e) => e.type === 'attempt' && (e.payload as { questionId?: string }).questionId === a.questionId);
-      void write(eventsForAttempt(s, active.id, i, { fixesMistake: fixes, firstTry }));
+      const start = unstarted.current ? eventsForStart(s.plan, active.id, a.at) : [];
+      unstarted.current = false;
+      void write([...start, ...eventsForAttempt(s, active.id, i, { fixesMistake: fixes, firstTry })]);
     }
     if (s.phase === 'done' && !completed.current && !practice) {
       completed.current = true;
@@ -81,12 +94,41 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
     }
   }, [s.phase, s.index]);
 
+  // The challenge clock is saved on this device whenever it starts, pauses or resumes, and cleared at the end, so a
+  // reload continues it (backlog 1B). Between those moments it runs down predictably from the saved point.
+  const latest = useRef(s);
+  const savedAs = useRef('');
+  useEffect(() => {
+    latest.current = s;
+    const as = `${s.index}:${s.phase}:${String(s.timer?.running)}`;
+    if (savedAs.current === as) return;
+    savedAs.current = as;
+    if (s.phase === 'done') clearClock(s.plan.sessionId);
+    else if (s.phase === 'answering' && s.timer) saveClock(s.plan.sessionId, s.index, s.timer);
+  }, [s]);
+  // Leaving the run inside the app (no hidden page) pauses the clock too, as hiding the tab does.
+  useEffect(
+    () => () => {
+      const cur = latest.current;
+      const paused = reduce(cur, { type: 'pause', now: Date.now() });
+      if (paused.phase === 'answering' && paused.timer && cur.timer?.running) saveClock(paused.plan.sessionId, paused.index, paused.timer);
+      savedAs.current = '';
+    },
+    [],
+  );
+
   // The challenge clock ticks, and stops while the tab is hidden (master prompt §7.2).
   const hasTimer = s.timer !== null;
   useEffect(() => {
     if (!hasTimer) return;
     const tick = setInterval(() => dispatch({ type: 'tick', now: Date.now() }), 250);
-    const onVisibility = () => dispatch({ type: document.hidden ? 'pause' : 'resume', now: Date.now() });
+    const onVisibility = () => {
+      const action = { type: document.hidden ? 'pause' : 'resume', now: Date.now() } as const;
+      // Saved at once: leaving or reloading hides the page and may not leave time for another render.
+      const next = reduce(latest.current, action);
+      if (next.phase === 'answering' && next.timer) saveClock(next.plan.sessionId, next.index, next.timer);
+      dispatch(action);
+    };
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
       clearInterval(tick);
@@ -126,8 +168,9 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
   const similar = () => {
     const t = templates.find((x) => x.id === q.templateId);
     if (!t) return;
-    let other: Question = q;
-    for (let seed = (Date.now() % 1_000_000) + 1; other.id === q.id; seed++) other = buildQuestion(t, seed).question;
+    const other = similarQuestion(t, q.id, (Date.now() % 1_000_000) + 1);
+    if (!other) return setNoSimilar(q.id);
+    setNoSimilar(null);
     setSimilarDraft(initialResponse(other));
     dispatch({ type: 'try_similar', question: other, now: Date.now() });
   };
@@ -189,6 +232,11 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
               <p className="label">Similar question (not scored)</p>
               <QuestionView question={s.practice.question} />
               <AnswerInput question={s.practice.question} value={similarDraft} onChange={setSimilarDraft} disabled={Boolean(s.practice.result)} revealed />
+              {s.practice.unreadable !== undefined && (
+                <p className="field-error" role="alert">
+                  {s.practice.unreadable || UNREADABLE}
+                </p>
+              )}
               {s.practice.result ? (
                 <Feedback question={s.practice.question} result={s.practice.result} />
               ) : (
@@ -197,6 +245,11 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
                 </Button>
               )}
             </div>
+          )}
+          {noSimilar === q.id && !s.practice && (
+            <p className="soft" role="status">
+              No similar question this time.
+            </p>
           )}
           <div className="row-wrap">
             {q.templateId && (
