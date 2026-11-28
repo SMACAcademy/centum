@@ -17,4 +17,8 @@ export const LAB_MODELS: Record<string, () => Promise<LabModule>> = {
   dccircuit: () => import('./models/dccircuit').then((m) => m.dccircuitLab),
   rayoptics: () => import('./models/rayoptics').then((m) => m.rayopticsLab),
   waveoptics: () => import('./models/waveoptics').then((m) => m.waveopticsLab),
+  lorentz: () => import('./models/lorentz').then((m) => m.lorentzLab),
+  magmatter: () => import('./models/magmatter').then((m) => m.magmatterLab),
+  induction: () => import('./models/induction').then((m) => m.inductionLab),
+  accircuit: () => import('./models/accircuit').then((m) => m.accircuitLab),
 };
