@@ -5,7 +5,7 @@
 
 import type { ChoiceControl, RangeControl, Variable } from '@centum/lab';
 import { UNITS } from '@centum/units';
-import { type KeyboardEvent, useId, useState } from 'react';
+import { type KeyboardEvent, useId, useRef, useState } from 'react';
 import { displayDigits, displayUnitFor, formatControlValue, fromDisplay, toDisplay } from './format';
 import { useLab } from './lab-context';
 import { Panel } from './Panel';
@@ -154,13 +154,23 @@ function RangeVariable({ variable, control, prominent }: { variable: Variable; c
   );
 }
 
-function NumericInput({ label, value, digits, min, max, suffix, onCommit }: { label: string; value: number; digits: number; min: number; max: number; suffix: string; onCommit: (value: number) => void }) {
-  // Shows the live value unless the learner is typing; the draft is seeded on focus.
+export function NumericInput({ label, value, digits, min, max, suffix, onCommit }: { label: string; value: number; digits: number; min: number; max: number; suffix: string; onCommit: (value: number) => void }) {
+  // Shows the live value unless the learner is typing; the draft is seeded on focus. Blur commits only a draft the
+  // learner changed (tabbing through must not round a dragged value to the shown digits); Escape cancels. The refs
+  // are read by the blur that `.blur()` fires synchronously, before React has re-rendered with new state.
   const formatted = value.toFixed(digits);
   const [draft, setDraft] = useState(formatted);
   const [editing, setEditing] = useState(false);
+  const seeded = useRef(formatted);
+  const cancelled = useRef(false);
   const commit = () => {
     setEditing(false);
+    if (cancelled.current) {
+      cancelled.current = false;
+      setDraft(formatted);
+      return;
+    }
+    if (draft === seeded.current) return;
     const parsed = Number(draft);
     if (draft.trim() !== '' && Number.isFinite(parsed)) onCommit(Math.min(max, Math.max(min, parsed)));
     else setDraft(formatted);
@@ -173,6 +183,8 @@ function NumericInput({ label, value, digits, min, max, suffix, onCommit }: { la
         aria-label={label}
         value={editing ? draft : formatted}
         onFocus={() => {
+          cancelled.current = false;
+          seeded.current = formatted;
           setEditing(true);
           setDraft(formatted);
         }}
@@ -181,6 +193,7 @@ function NumericInput({ label, value, digits, min, max, suffix, onCommit }: { la
         onKeyDown={(e) => {
           if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
           if (e.key === 'Escape') {
+            cancelled.current = true;
             setDraft(formatted);
             setEditing(false);
             (e.target as HTMLInputElement).blur();
