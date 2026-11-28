@@ -1,0 +1,52 @@
+import type { QuickSheet } from '@centum/content-schema';
+
+/** The one-page revision sheet for XII-9 (master prompt §7.6). Every sign follows the Cartesian convention. */
+export const quickSheet: QuickSheet = {
+  formulas: [
+    { id: 'convention', name: 'Cartesian sign convention', tex: 'u < 0 \\text{ (real object)}, \\quad f_{\\text{concave mirror}} < 0, \\quad f_{\\text{convex lens}} > 0', symbols: 'Distances from the pole or optical centre; heights up positive', validity: 'Every mirror and lens formula below.', why: 'One formula then covers every case.' },
+    { id: 'mirror-focus', name: 'Focal length of a mirror', tex: 'f = \\dfrac{R}{2}', symbols: 'f, R in cm, signed', validity: 'Paraxial rays.', why: 'A parallel ray reflects at twice the angle the normal makes with the axis.' },
+    { id: 'mirror', name: 'Mirror equation', tex: '\\dfrac{1}{v} + \\dfrac{1}{u} = \\dfrac{1}{f}, \\quad m = -\\dfrac{v}{u}', symbols: 'v < 0: real image in front', validity: 'Spherical mirrors, paraxial rays.', why: 'Two pairs of similar triangles.' },
+    { id: 'snell', name: 'Snell’s law', tex: '\\dfrac{\\sin i}{\\sin r} = n_{21}, \\quad n_{12} = \\dfrac{1}{n_{21}}, \\quad n = \\dfrac{c}{v}', symbols: 'n has no unit', validity: 'Any boundary.', why: 'Light changes speed between media.' },
+    { id: 'depth', name: 'Apparent depth', tex: "d' = \\dfrac{d}{n}, \\quad \\text{rise} = d\\left(1 - \\dfrac{1}{n}\\right)", symbols: 'd real depth', validity: 'Viewed near the normal.', why: 'Rays bend away from the normal as they leave.' },
+    { id: 'critical', name: 'Critical angle', tex: '\\sin C = \\dfrac{1}{n}', symbols: 'Light leaving index n into air', validity: 'Denser to rarer only.', why: 'r reaches 90° at i = C.' },
+    { id: 'surface', name: 'Refraction at a spherical surface', tex: '\\dfrac{n_2}{v} - \\dfrac{n_1}{u} = \\dfrac{n_2 - n_1}{R}', symbols: 'n₁ where the light comes from', validity: 'Paraxial rays.', why: 'Snell’s law with small angles at the surface.' },
+    { id: 'lens', name: 'Thin lens formula', tex: '\\dfrac{1}{v} - \\dfrac{1}{u} = \\dfrac{1}{f}, \\quad m = \\dfrac{v}{u}', symbols: 'v > 0: real image beyond the lens', validity: 'Thin lenses, paraxial rays.', why: 'Two surfaces in turn.' },
+    { id: 'lens-maker', name: 'Lens maker’s formula', tex: '\\dfrac{1}{f} = \\left(\\dfrac{n_2}{n_1} - 1\\right)\\left(\\dfrac{1}{R_1} - \\dfrac{1}{R_2}\\right)', symbols: 'R₁ the face met first; biconvex R₁ > 0, R₂ < 0', validity: 'Thin lens in a medium n₁.', why: 'Add the equations of the two faces.' },
+    { id: 'power', name: 'Power', tex: 'P = \\dfrac{1}{f}', symbols: 'P in D, f in m', validity: 'Converging positive.', why: 'Shorter f bends light more.' },
+    { id: 'contact', name: 'Lenses in contact', tex: '\\dfrac{1}{f} = \\dfrac{1}{f_1} + \\dfrac{1}{f_2}, \\quad P = P_1 + P_2, \\quad m = m_1m_2', symbols: 'Signed f and P', validity: 'Thin lenses touching.', why: 'The image of one is the object of the next.' },
+    { id: 'prism', name: 'Prism', tex: 'r_1 + r_2 = A, \\quad \\delta = i + e - A', symbols: 'Angles in degrees', validity: 'Any ray that emerges.', why: 'Geometry of the faces and normals.' },
+    { id: 'prism-min', name: 'Minimum deviation', tex: 'n = \\dfrac{\\sin\\frac{A + D_m}{2}}{\\sin\\frac{A}{2}}, \\quad D_m = (n - 1)A \\text{ (thin)}', symbols: 'D_m least deviation', validity: 'i = e, r = A/2.', why: 'The symmetric ray.' },
+    { id: 'magnifier', name: 'Simple microscope', tex: 'm = 1 + \\dfrac{D}{f} \\text{ (image at } D), \\quad m = \\dfrac{D}{f} \\text{ (at } \\infty)', symbols: 'D = 25 cm', validity: 'Lens close to the eye.', why: 'The object can be held closer than D.' },
+    { id: 'microscope', name: 'Compound microscope', tex: 'm = \\dfrac{L}{f_o}\\cdot\\dfrac{D}{f_e}', symbols: 'L tube length between the inner foci', validity: 'Final image at infinity.', why: 'm = m_o m_e.' },
+    { id: 'telescope', name: 'Astronomical telescope', tex: 'm = \\dfrac{f_o}{f_e}, \\quad L = f_o + f_e', symbols: 'f_o long, f_e short', validity: 'Normal adjustment.', why: 'Ratio of the angles at the eye and at the objective.' },
+    { id: 'systems', name: 'Separated lenses (Entrance)', tex: 'u_2 = v_1 - d, \\quad f = \\dfrac{D^2 - d^2}{4D} \\text{ (displacement)}', symbols: 'd separation or shift', validity: 'Element by element.', why: 'Measure each object from its own lens.' },
+  ],
+  derivations: [
+    { title: 'Mirror equation from similar triangles', storyboardId: 'sb-mirror-equation' },
+    { title: 'Refraction at a spherical surface', storyboardId: 'sb-refraction-surface' },
+    { title: 'Lens maker’s formula from two refracting surfaces', storyboardId: 'sb-lens-maker' },
+    { title: 'Refractive index from minimum deviation', storyboardId: 'sb-prism-minimum' },
+  ],
+  diagrams: [
+    { title: 'Concave mirror, object beyond C', labels: ['P, F, C on the axis', 'ray parallel to the axis reflected through F', 'ray to P reflected at an equal angle', 'real, inverted image between F and C'] },
+    { title: 'Convex lens', labels: ['O, F₁, F₂, 2F₁, 2F₂', 'parallel ray through F₂', 'ray through O undeviated', 'image with arrows on every ray'] },
+    { title: 'Refraction through a prism', labels: ['angle A', 'i, r₁, r₂, e', 'deviation δ between incident and emergent rays', 'normals at both faces'] },
+    { title: 'Optical fibre', labels: ['core (higher n)', 'cladding (lower n)', 'ray totally reflected at the wall beyond C'] },
+    { title: 'Compound microscope', labels: ['objective and eyepiece', 'object just beyond F_o', 'real inverted image at F_e', 'final image at infinity'] },
+    { title: 'Astronomical telescope, normal adjustment', labels: ['parallel rays in at α', 'image at the common focus', 'parallel rays out at β', 'separation f_o + f_e'] },
+  ],
+  traps: [
+    'State the Cartesian sign convention and sign u and f before substituting: a real object has $u < 0$.',
+    'Concave mirror: $f < 0$; convex lens: $f > 0$. The same word does not mean the same sign.',
+    'Mirror: $m = -v/u$; lens: $m = v/u$. Do not swap them.',
+    'For a mirror a negative $v$ is a real image; for a lens a positive $v$ is a real image.',
+    'Use f in metres in $P = 1/f$: 25 cm is +4 D, not 0.04 D.',
+    'Lenses in contact add powers, not focal lengths.',
+    'In the lens maker’s formula a biconvex lens has $R_2 < 0$.',
+    'Total internal reflection needs denser to rarer and $i > C$; $\\sin C = 1/n$, never $n$.',
+    'Apparent depth is $d/n$ (shallower), and the rise is $d(1 - 1/n)$.',
+    'Minimum deviation: halve both angles, $\\sin[(A + D_m)/2]/\\sin(A/2)$.',
+    'Magnifier: $1 + D/f$ at the near point, $D/f$ at infinity.',
+    'Telescope $m = f_o/f_e$ (long over short); its length is $f_o + f_e$.',
+  ],
+};
