@@ -353,7 +353,7 @@ const lab: LabSpec = {
         quantity: 'plateVoltage',
         options: ['increase', 'decrease', 'same'],
         mode: 'capacitor',
-        given: { battery: 0 },
+        given: { area: 100, gap: 1, k: 1, voltage: 100, battery: 0 },
         explanation: 'It falls from 100 V to 20 V. The 8.85 nC has nowhere to go, and C is now five times bigger, so V = Q/C is a fifth.',
       },
       {
@@ -365,7 +365,7 @@ const lab: LabSpec = {
         quantity: 'plateCharge',
         options: ['increase', 'decrease', 'same'],
         mode: 'capacitor',
-        given: { battery: 1 },
+        given: { area: 100, gap: 1, voltage: 100, battery: 1 },
         explanation: 'It rises four times, from 8.85 nC to 35.4 nC: the battery holds V at 100 V while C rises from 88.5 pF to 354 pF.',
       },
       {
@@ -420,7 +420,7 @@ const lab: LabSpec = {
       {
         id: 'conductor',
         title: 'Inside the conductor (Entrance view)',
-        body: 'Is P inside the metal? {{inside}}. Inside, the free electrons have settled so that no field is left, and the potential is the same throughout: here {{potentialPlane}}, measured from the plane x = 0.',
+        body: 'Is P inside the metal? {{inside}}. Inside, the free electrons have settled so that no field is left, and the potential is the same throughout. At P it is {{potentialPlane}}, measured from the plane x = 0.',
         when: is('arrangement', 2),
       },
       {
@@ -473,7 +473,7 @@ const lab: LabSpec = {
         hint: 'With Q fixed, V = Q/(KC₀): K multiplies C and divides V.',
         success: 'K = 4: C becomes four times larger, so V = Q/C falls to a quarter.',
         controls: ['k'],
-        given: { battery: 0 },
+        given: { area: 100, gap: 1, k: 1, voltage: 100, battery: 0 },
         mode: 'capacitor',
       },
     ],
