@@ -726,7 +726,7 @@ export const energyDielectric: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const C0 = rng.pick([10, 20, 40, 50, 100, 200]);
@@ -737,7 +737,7 @@ export const energyDielectric: Template<NumericQuestion> = {
     const U = connected ? K * U0 : U0 / K;
     const { unit, scale } = energyUnit(U);
     return numeric({
-      prompt: `A ${C0} pF air-filled parallel-plate capacitor is charged by a ${V} V battery. ${connected ? 'With the battery still connected' : 'The battery is disconnected, and then'}, a slab of dielectric constant ${K} is slid in to fill the gap completely. What energy is stored in the capacitor now?`,
+      prompt: `A ${C0} pF air-filled parallel-plate capacitor is charged by a ${V} V battery. ${connected ? 'With the battery still connected, a' : 'The battery is then disconnected, and a'} slab of dielectric constant ${K} is slid in to fill the gap completely. What energy is stored in the capacitor now?`,
       conventions: [precision(3, unit)],
       hints: [connected ? 'The battery keeps V fixed; C becomes KC₀.' : 'With the battery gone, Q stays fixed; C becomes KC₀.', connected ? 'Use U = ½CV².' : 'Use U = Q²/2C.'],
       working: [
