@@ -78,7 +78,7 @@ describe('LabRun (discover level)', () => {
     await waitFor(async () => expect(await results()).toHaveLength(1));
     expect((await store.eventsFor(learnerId)).filter((e) => e.type === 'xp')).toHaveLength(1);
     expect(screen.getByRole('link', { name: /lesson/i }).getAttribute('href')).toMatch(/^\/play\/?\?level=phy12-99\.L02$/);
-  });
+  }, 20_000);
 
   it('finishing the lab again after a reload writes no second level_result', async () => {
     // An earlier visit passed the level (under its own session id); this mount is the reload.
@@ -90,7 +90,8 @@ describe('LabRun (discover level)', () => {
     expect(await screen.findByRole('heading', { name: /lab complete/i }, { timeout: 5000 })).toBeTruthy();
     expect(await results()).toHaveLength(1);
     expect((await store.eventsFor(learnerId)).filter((e) => e.type === 'xp')).toHaveLength(1);
-  });
+    // The wait above allows 5 s; the test's own limit must be longer, or a loaded machine fails it (plan 2C release check).
+  }, 20_000);
 });
 
 describe('lab blocks in a lesson', () => {
