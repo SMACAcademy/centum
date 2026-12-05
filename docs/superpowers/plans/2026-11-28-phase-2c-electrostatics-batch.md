@@ -201,3 +201,56 @@ corrections merged. The executor then runs `content:hash` and records each verdi
 - XII-1 and XII-2 are live and examined, and all of Unit groups I–III (Ch 1–10) is complete.
 - **Next:** Plan 2D, Modern Physics (XII-11 Dual Nature, XII-12 Atoms, XII-13 Nuclei) and Semiconductors (XII-14),
   then the Phase 2 practice modes.
+
+## Outcome (2026-12-05)
+
+All 6 tasks are done on main. XII-1 Electric Charges and Fields and XII-2 Electrostatic Potential and Capacitance are
+examined and registered. Each examiner's verdict was "sound after corrections", with rulings in
+`docs/plans/rulings-2-phy12-01.md` and `rulings-2-phy12-02.md`. Unit groups I–III (Class 12 Chapters 1–10) are
+complete.
+
+**What shipped:**
+- **Labs:** `efield` and `capacitor`, ported from Lumen, became the Discover labs `phy12-01.lab.fields` and
+  `phy12-02.lab.capacitors`, with `unavailable` rules for every stand-in readout.
+- **Checks and figures:**
+  - `@centum/em-sim` gains electrostatics and capacitors: point-charge superposition, rings, lines, sheets and shells
+    summed from point elements, Gauss flux by surface integral, dipole torque from Σ r × F, and capacitor networks by
+    a nodal solve. Each call states its constant (`'k'` or `'eps0'`, 0.13% apart).
+  - `ChargeFigure` (line, triangle, square, dipole) and four capacitor circuit scenes.
+- **Chapters:** 24 concepts, 55 cards, 61 generators, 71 hand-written questions, 15 storyboards, quick sheets and
+  syllabus lines. Coverage shows 0 missing lines for Chapters 1–10.
+- **Scope rulings:**
+  - the cube-face flux q/6ε₀ is a CBSE use of Gauss's statement (XII-1 R2-01);
+  - torque direction comes only from p × E with each prompt's axes (XII-1 R2-02);
+  - quantisation has no CBSE tag (XII-1 R2-07);
+  - E = −dV/dl stays CBSE, as the 2026-27 sample paper asks it (XII-2 R2-03);
+  - the capacitor-energy derivation is Entrance only (XII-2 R2-01).
+- **Fixed along the way:**
+  - the two authors guessed each other's concept ids; a content test now checks every `buildsOn` link;
+  - the Explain-card test covers staged chapters;
+  - a LabRun test race that stopped the first deploy attempt: the tests clicked Finish before the store was ready
+    (no active learner yet). The test store now opens late on purpose, and the tests wait for readiness.
+
+**Checks:**
+- 2,516 unit tests, including 107 examiner probes.
+- 183 browser tests on phone, tablet and laptop, covering both new labs in every mode, both lessons to their end, and
+  offline play of both chapters.
+- Chapter packs are 125–235 KB, labs 23–32 KB, and the shell is 2.36 MB of 3 MB.
+- The originality audit is clean (672 files).
+
+**Final review:** 0 Critical, 1 Important and 6 Minor findings. The Important one (a charge on the Gaussian sphere
+showed q_enc and Φ as fact) and one Minor graded up (the shift on leaving the plates held at 10 mm for a charge that
+hits a plate) were fixed test-first.
+
+**Deferred:**
+- the `plane-flux` verify restates Φ = EA cos θ until em-sim has open-surface flux;
+- the `electron-count` whole-number check always passes;
+- `line-field` says "radially outward" though the prompt gives λ unsigned;
+- the two chapters' template kits diverge (the XII-1 number reader misreads Unicode powers);
+- no standing test ties the lab models to em-sim;
+- platform asks: units µJ, J/m³, N m, C m and N m²/C; an em-sim shell potential; a lost lab marker going unnoticed;
+  a direct write of plate charge, so the capacitor lab's slab activities quote their own numbers whatever the
+  learner did first (XII-2 R2-09).
+
+**Next:** Plan 2D, Modern Physics (XII-11 Dual Nature, XII-12 Atoms, XII-13 Nuclei) and Semiconductors (XII-14), then
+the Phase 2 practice modes.
