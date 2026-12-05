@@ -32,11 +32,21 @@ afterEach(() => {
 const results = async () => (await store.eventsFor(learnerId)).filter((e) => e.type === 'level_result');
 
 function renderRun() {
+  // The store opens a moment after the lab draws, as on a slow device (and as a loaded test run once showed).
   return render(
-    <StoreProvider open={() => Promise.resolve(store)}>
+    <StoreProvider open={() => new Promise((resolve) => setTimeout(() => resolve(store), 50))}>
       <LabRun pack={pack} levelId="phy12-99.L01" />
     </StoreProvider>,
   );
+}
+
+/**
+ * The lab draws before the store is ready; until then there is no active learner (Finish stays disabled) and no
+ * reduced-motion setting (a prediction still animates). Readiness brings both at once and marks <html data-motion>.
+ */
+async function openRun() {
+  renderRun();
+  await waitFor(() => expect(document.documentElement.getAttribute('data-motion')).toBe('reduce'));
 }
 
 /** Every observe checkpoint, one prediction and one challenge: what the discover level asks for. */
@@ -56,7 +66,7 @@ function passTheLab() {
 
 describe('LabRun (discover level)', () => {
   it('opens the lab in Watch and says what is left before the level is passed', async () => {
-    renderRun();
+    await openRun();
     expect((await screen.findByRole('tab', { name: 'Watch' })).getAttribute('aria-selected')).toBe('true');
     const finish = screen.getByRole('button', { name: /finish lab/i }) as HTMLButtonElement;
     expect(finish.disabled).toBe(true);
@@ -67,7 +77,7 @@ describe('LabRun (discover level)', () => {
   });
 
   it('LabRun writes one level_result after the last activity even when Finish is clicked twice', async () => {
-    renderRun();
+    await openRun();
     await screen.findByRole('tab', { name: 'Activities' });
     passTheLab();
     const finish = screen.getByRole('button', { name: /finish lab/i }) as HTMLButtonElement;
@@ -83,7 +93,7 @@ describe('LabRun (discover level)', () => {
   it('finishing the lab again after a reload writes no second level_result', async () => {
     // An earlier visit passed the level (under its own session id); this mount is the reload.
     await store.appendEvents(eventsForReading('phy12-99.L01', pack.chapter.id, learnerId, 1, false));
-    renderRun();
+    await openRun();
     await screen.findByRole('tab', { name: 'Activities' });
     passTheLab();
     fireEvent.click(screen.getByRole('button', { name: /finish lab/i }));
