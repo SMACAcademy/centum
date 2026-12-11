@@ -2,6 +2,7 @@ import type { ChargeFigure, CircuitFigure, CommonError, ExamTag, McqQuestion, Nu
 import { fact } from '@centum/facts';
 import { mcqFromErrors, type Rng, type StaticKeys } from '@centum/generators';
 import { isRoundingBoundary, roundSig } from '@centum/units';
+import { readNumbers } from '../../kit/numbers';
 
 /**
  * Authoring kit for the XII-2 generators, after XII-4's and XII-7's (plan 2C Task 4): number display in the house
@@ -18,7 +19,6 @@ export const EPS0 = fact('eps0').value;
 export const E_CHARGE = fact('e').value;
 
 const SUPER: Record<string, string> = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
-const UNSUPER: Record<string, string> = Object.fromEntries(Object.entries(SUPER).map(([k, v]) => [v, k]));
 const superscript = (n: number) => String(n).split('').map((c) => SUPER[c] ?? c).join('');
 
 /** A value rounded to `sig` significant figures, as plain text (display) and as TeX. Powers of ten below 0.01 or from 10⁴. */
@@ -64,20 +64,8 @@ export const signed = (q: number, unit: string) => `${q < 0 ? '−' : '+'}${n(Ma
 /** The same in TeX working: `(+4\times10^{-9})`. */
 export const qTex = (q: number, power: number) => `(${q < 0 ? '-' : '+'}${n(Math.abs(q))}\\times10^{${power}})`;
 
-/**
- * Every number in printed text, in order: plain, decimal, signed (+, − or -), “a × 10ⁿ” with superscripts, and TeX
- * `a\times10^{b}`. TeX subscripts and powers, and unicode superscripts left over (cm², m²), are skipped.
- */
-export function readNumbers(text: string): number[] {
-  const marked = text
-    .replace(/(\d+(?:\.\d+)?)\s*×\s*10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, (_m, a: string, b: string) => ` ${Number(a) * 10 ** Number([...b].map((c) => UNSUPER[c] ?? c).join(''))} `)
-    .replace(/(\d+(?:\.\d+)?)\s*\\times\s*10\^\{(-?\d+)\}/g, (_m, a: string, b: string) => ` ${Number(a) * 10 ** Number(b)} `)
-    .replace(/_\{[^}]*\}|_\w/g, ' ')
-    .replace(/\^\{[^}]*\}|\^\w/g, ' ')
-    .replace(/−/g, '-')
-    .replace(/\+(?=\d)/g, '');
-  return [...marked.matchAll(/(?<![\w.])-?\d+(?:\.\d+)?(?:e[-+]?\d+)?/g)].map((m) => Number(m[0]));
-}
+/** Every number in printed text, read by the reader the XII-1 and XII-2 kits share (plan 2C follow-up 4). */
+export { readNumbers };
 
 export type NumericBody = Omit<NumericQuestion, StaticKeys>;
 

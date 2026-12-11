@@ -14,6 +14,7 @@ import {
   classifyChunks,
   PRECACHE_BUDGET_BYTES,
   registryChapterIds,
+  registryLabIds,
   unusedFontTwins,
 } from './build-sw.mjs';
 
@@ -388,5 +389,27 @@ describe('buildServiceWorker: lab chunks (plan 2B Task 1)', () => {
   it('fails when one lab is over the lab budget, naming it', async () => {
     await put('_next/static/chunks/lab-wave.js', labChunk('waveoptics', LAB_BUDGET_BYTES));
     await expect(buildServiceWorker(outDir)).rejects.toThrow(/waveoptics.*over the per-lab budget/);
+  });
+
+  it('fails, naming the lab, when a registered lab has no marker in the output (plan 2C follow-up 6)', async () => {
+    await expect(buildServiceWorker(outDir, { labIds: ['rayoptics', 'waveoptics'] })).resolves.toBeDefined();
+    await rm(join(outDir, 'sw.js'));
+    // The waveoptics chunk lost its marker (tree-shaken, or a module without `marker`): without the check it would
+    // simply be skipped, its code counted in the shell and its budget never applied.
+    await put('_next/static/chunks/lab-wave.js', '({model:{},renderer:{}})');
+    await expect(buildServiceWorker(outDir, { labIds: ['rayoptics', 'waveoptics'] })).rejects.toThrow(/waveoptics.*__labModule:waveoptics/s);
+    await expect(readFile(join(outDir, 'sw.js'))).rejects.toThrow();
+  });
+});
+
+describe('registryLabIds', () => {
+  it('reads the LAB_MODELS list of the real lab registry', async () => {
+    const ids = await registryLabIds(fileURLToPath(new URL('../apps/web/src/ui/lab/registry.ts', import.meta.url)));
+    expect(ids).toEqual(expect.arrayContaining(['dccircuit', 'rayoptics', 'waveoptics', 'lorentz', 'magmatter', 'induction', 'accircuit', 'efield', 'capacitor']));
+  });
+
+  it('fails when the file has no LAB_MODELS list', async () => {
+    await put('registry.ts', 'export const OTHER = {};\n');
+    await expect(registryLabIds(join(outDir, 'registry.ts'))).rejects.toThrow(/LAB_MODELS/);
   });
 });

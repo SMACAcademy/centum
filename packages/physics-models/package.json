@@ -12,6 +12,7 @@
   },
   "devDependencies": {
     "@centum/circuit-sim": "workspace:*",
+    "@centum/em-sim": "workspace:*",
     "@centum/generators": "workspace:*"
   }
 }

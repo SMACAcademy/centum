@@ -1,5 +1,5 @@
 import { fact } from '@centum/facts';
-import { add, cross, dot, finite, norm, positive, scale, sub, type Vec3 } from './vec';
+import { add, cross, dot, finite, norm, planeBasis, positive, scale, sub, type Vec3 } from './vec';
 
 /**
  * Electrostatics by numerical routes (plan 2C Task 2): superposition of point charges, and rings, lines, sheets and
@@ -297,6 +297,67 @@ export function gaussFlux<S extends keyof GaussSurfaces>(field: (p: Vec3) => Vec
     return flux;
   }
   throw new RangeError(`unknown surface ${String(surface)}: use sphere, cylinder or box`);
+}
+
+/**
+ * The flat open surfaces surfaceFlux integrates over. Each lies in the plane through `centre` (default the origin) at
+ * right angles to `normal`, the direction counted as positive flux (any non-zero length).
+ */
+export interface FlatSurfaces {
+  /**
+   * A rectangle `width` by `height`. The width runs along `along` projected into the plane (default: a direction
+   * em-sim picks), the height across it.
+   */
+  rectangle: { normal: Vec3; width: number; height: number; centre?: Vec3; along?: Vec3 };
+  /** A disc of the given radius. */
+  disc: { normal: Vec3; radius: number; centre?: Vec3 };
+}
+
+/**
+ * The flux ∫ E·n̂ dA of a field through a flat open surface (a rectangle or a disc), by composite Gauss–Legendre
+ * (`panels` per direction, default 24), n̂ being the unit vector along `normal`. For a uniform field it is EA cos θ,
+ * θ the angle between E and n̂; for any other field it is the surface integral itself. The field must be finite on
+ * the surface.
+ */
+export function surfaceFlux<S extends keyof FlatSurfaces>(field: (p: Vec3) => Vec3, surface: S, dims: FlatSurfaces[S] & { panels?: number }): number {
+  const panels = dims.panels ?? 24;
+  if (!Number.isInteger(panels) || panels < 1) throw new RangeError(`panels must be a whole number of at least 1 (got ${panels})`);
+  if (surface !== 'rectangle' && surface !== 'disc') throw new RangeError(`unknown surface ${String(surface)}: use rectangle or disc`);
+  dims.normal.forEach((x) => finite('a normal component', x));
+  const c = dims.centre ?? [0, 0, 0];
+  const basis = planeBasis(dims.normal);
+  const n = basis.n;
+  let [u, w] = [basis.u, basis.w];
+  if (surface === 'rectangle') {
+    const { width, height, along } = dims as FlatSurfaces['rectangle'];
+    positive('width', width);
+    positive('height', height);
+    if (along) {
+      const inPlane = sub(along, scale(n, dot(along, n)));
+      const size = norm(inPlane);
+      if (!(size > 1e-12 * norm(along))) throw new RangeError('along must not be parallel to the normal');
+      u = scale(inPlane, 1 / size);
+      w = cross(n, u);
+    }
+    let flux = 0;
+    for (const a of nodes(-width / 2, width / 2, panels)) {
+      for (const b of nodes(-height / 2, height / 2, panels)) {
+        flux += dot(field(add(c, add(scale(u, a.s), scale(w, b.s)))), n) * a.w * b.w;
+      }
+    }
+    return flux;
+  }
+  const { radius: R } = dims as FlatSurfaces['disc'];
+  positive('radius', R);
+  // dA = ρ dρ dφ.
+  let flux = 0;
+  for (const { s: rho, w: wr } of nodes(0, R, panels)) {
+    for (const { s: phi, w: wp } of nodes(0, 2 * Math.PI, panels)) {
+      const p = add(c, add(scale(u, rho * Math.cos(phi)), scale(w, rho * Math.sin(phi))));
+      flux += dot(field(p), n) * rho * wr * wp;
+    }
+  }
+  return flux;
 }
 
 /**

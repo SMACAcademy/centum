@@ -57,8 +57,10 @@ export const electronCount: Template<NumericQuestion> = {
   },
   verify: (q) => {
     const [charge] = readNumbers(q.prompt);
-    // q = ne read back: the count times e must give the charge.
-    return agrees(q, q.exact!) && Math.abs(q.exact! * E_CHARGE - Math.abs(charge!)) <= 1e-9 * Math.abs(charge!) && Number.isInteger(Math.round(q.exact!));
+    // The count from the printed charge, n = |q|/e; it must be the key and a whole number of electrons. The charge
+    // has three figures at most, so n to 12 figures is n itself, cleared of the division's float noise.
+    const count = Math.abs(charge!) / E_CHARGE;
+    return agrees(q, count) && Number.isInteger(Number(count.toPrecision(12)));
   },
 };
 

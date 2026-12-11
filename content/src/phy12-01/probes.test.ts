@@ -284,7 +284,7 @@ const NUMERIC: Record<string, (q: Question) => Expectation> = {
     return { x: (c! * 1e-9) / E0 / 6, constant: 'eps0' };
   },
   'line-field': (q) => {
-    const [lam, unit, r] = grab(q.prompt, /along it, (\d+) (µC|nC)\/m\. What is the size of its electric field at a point (\d+) cm from the wire/);
+    const [lam, unit, r] = grab(q.prompt, /along it, λ = [+−](\d+) (µC|nC)\/m\. What is the size of its electric field at a point (\d+) cm from the wire/);
     return { x: (2 * K9 * Number(lam) * (unit === 'nC' ? 1e-9 : 1e-6)) / (Number(r) / 100), constant: 'k' };
   },
   'sheet-charge': (q) => {
