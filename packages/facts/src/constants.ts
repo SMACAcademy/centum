@@ -5,7 +5,7 @@
  * appendix (2026-27 reprint). Re-check every session (docs/content-plan.md §1).
  */
 
-export type FactId = 'e' | 'c' | 'h' | 'eps0' | 'k' | 'mu0' | 'me' | 'mp' | 'NA' | 'u_MeV' | 'g' | 'n_cu' | 'D_near';
+export type FactId = 'e' | 'c' | 'h' | 'eps0' | 'k' | 'mu0' | 'me' | 'mp' | 'NA' | 'u_MeV' | 'g' | 'n_cu' | 'D_near' | 'u' | 'mp_u' | 'mn_u' | 'mH_u';
 
 export interface Fact {
   id: FactId;
@@ -22,6 +22,7 @@ export interface Fact {
 const SQP = 'CBSE Physics sample question paper 2026-27, constants list';
 const APPENDIX = 'NCERT Physics 2026-27 reprint, appendix and text';
 const CHECKED = '2026-11-27';
+const NUCLEI = 'NCERT Physics Part II 2026-27 reprint, chapter 13 (atomic masses)';
 
 export const FACTS: Record<FactId, Fact> = {
   e: { id: 'e', symbol: 'e', value: 1.6e-19, unit: 'C', tex: 'e = 1.6\\times10^{-19}\\,\\mathrm{C}', source: SQP, checked: CHECKED },
@@ -92,6 +93,26 @@ export const FACTS: Record<FactId, Fact> = {
     tex: 'D = 25\\,\\mathrm{cm}',
     source: 'NCERT Physics Part II 2026-27 reprint, chapter 9 (least distance of distinct vision, the near point of a normal eye)',
     checked: '2026-11-28',
+  },
+  u: {
+    id: 'u',
+    symbol: '1 u',
+    value: 1.660539e-27,
+    unit: 'kg',
+    tex: '1\\,\\mathrm{u} = 1.660539\\times10^{-27}\\,\\mathrm{kg}',
+    source: NUCLEI,
+    checked: '2026-12-11',
+  },
+  mp_u: { id: 'mp_u', symbol: 'mₚ', value: 1.00727, unit: 'u', tex: 'm_p = 1.00727\\,\\mathrm{u}', source: NUCLEI, checked: '2026-12-11' },
+  mn_u: { id: 'mn_u', symbol: 'mₙ', value: 1.008665, unit: 'u', tex: 'm_n = 1.008665\\,\\mathrm{u}', source: NUCLEI, checked: '2026-12-11' },
+  mH_u: {
+    id: 'mH_u',
+    symbol: 'm_H',
+    value: 1.007825,
+    unit: 'u',
+    tex: 'm_H = 1.007825\\,\\mathrm{u}',
+    source: `${NUCLEI} (hydrogen atom, used with atomic masses)`,
+    checked: '2026-12-11',
   },
 };
 

@@ -51,6 +51,11 @@ const PINNED: [FactId, number][] = [
   ['NA', 6.023e23],
   ['u_MeV', 931.5],
   ['g', 9.8],
+  // NCERT Physics Part II 2026-27 reprint, chapter 13 (atomic masses).
+  ['u', 1.660539e-27],
+  ['mp_u', 1.00727],
+  ['mn_u', 1.008665],
+  ['mH_u', 1.007825],
 ];
 
 describe('FACTS', () => {
