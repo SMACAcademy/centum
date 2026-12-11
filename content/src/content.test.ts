@@ -8,10 +8,14 @@ import {
   capacitorModel,
   dcCircuitModel,
   efieldModel,
+  hydrogenModel,
   inductionModel,
   lorentzModel,
   magMatterModel,
+  nucleusModel,
+  photoelectricModel,
   rayOpticsModel,
+  semiconductorModel,
   waveOpticsModel,
 } from '@centum/physics-models';
 import { buildQuestion, runHarness } from '@centum/generators';
@@ -38,6 +42,10 @@ const LAB_MODELS = {
   accircuit: acCircuitModel,
   efield: efieldModel,
   capacitor: capacitorModel,
+  photoelectric: photoelectricModel,
+  hydrogen: hydrogenModel,
+  nucleus: nucleusModel,
+  semiconductor: semiconductorModel,
 } as const;
 
 describe('real chapters (registered and staged)', () => {
