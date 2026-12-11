@@ -2,6 +2,7 @@ import type { ChargeFigure, CommonError, ExamTag, McqQuestion, NumericQuestion }
 import { fact } from '@centum/facts';
 import { mcqFromErrors, type Rng, type StaticKeys } from '@centum/generators';
 import { isRoundingBoundary, roundSig } from '@centum/units';
+import { readNumbers } from '../../kit/numbers';
 
 /**
  * Authoring kit for the XII-1 generators, copied from XII-7's (plan 2C Task 4) and kept to what electrostatics needs:
@@ -43,18 +44,11 @@ export function show(x: number, sig: number): { value: number; display: string; 
 /** A tidy number for a prompt: up to `digits` decimals, trailing zeros dropped. */
 export const n = (x: number, digits = 3) => String(Number(x.toFixed(digits)));
 
-/** A given value in TeX: a × 10^b for a mantissa and a power (prompts never use Unicode powers, which readNumbers skips). */
+/** A given value in TeX: a × 10^b for a mantissa and a power. */
 export const sci = (mantissa: number, power: number) => (power === 0 ? n(mantissa) : `${n(mantissa)}\\times10^{${power}}`);
 
-/** Every number in printed text, in order: plain, decimal, negative (− or -), and TeX `a\times10^{b}`. Subscripts and powers are skipped. */
-export function readNumbers(text: string): number[] {
-  const marked = text
-    .replace(/(\d+(?:\.\d+)?)\s*\\times\s*10\^\{(-?\d+)\}/g, (_m, a: string, b: string) => ` ${Number(a) * 10 ** Number(b)} `)
-    .replace(/_\{[^}]*\}|_\w/g, ' ')
-    .replace(/\^\{[^}]*\}|\^\w/g, ' ')
-    .replace(/−/g, '-');
-  return [...marked.matchAll(/(?<![\w.])-?\d+(?:\.\d+)?(?:e[-+]?\d+)?/g)].map((m) => Number(m[0]));
-}
+/** Every number in printed text, read by the reader the XII-1 and XII-2 kits share (plan 2C follow-up 4). */
+export { readNumbers };
 
 export type NumericBody = Omit<NumericQuestion, StaticKeys>;
 
