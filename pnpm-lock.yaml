@@ -147,6 +147,9 @@ importers:
       '@centum/generators':
         specifier: workspace:*
         version: link:../packages/generators
+      '@centum/modern-sim':
+        specifier: workspace:*
+        version: link:../packages/modern-sim
       '@centum/optics-sim':
         specifier: workspace:*
         version: link:../packages/optics-sim
@@ -240,6 +243,15 @@ importers:
       '@centum/content':
         specifier: workspace:*
         version: link:../../content
+
+  packages/modern-sim:
+    dependencies:
+      '@centum/circuit-sim':
+        specifier: workspace:*
+        version: link:../circuit-sim
+      '@centum/facts':
+        specifier: workspace:*
+        version: link:../facts
 
   packages/optics-sim: {}
 

@@ -17,6 +17,7 @@
     "@centum/circuit-sim": "workspace:*",
     "@centum/em-sim": "workspace:*",
     "@centum/facts": "workspace:*",
+    "@centum/modern-sim": "workspace:*",
     "@centum/optics-sim": "workspace:*",
     "@centum/units": "workspace:*"
   },
