@@ -48,6 +48,58 @@ describe('plane-flux: verify integrates E·dA through em-sim, not Φ = EA cos θ
   });
 });
 
+describe('line-field: the direction follows the sign of λ the prompt states (follow-up 3)', () => {
+  const K9 = 9e9;
+  const seeds = Array.from({ length: 200 }, (_, i) => i + 1);
+
+  it('the prompt states the sign of λ, both signs occur, and the answer step points outward for + and inward for −', () => {
+    const signs = new Set<string>();
+    for (const seed of seeds) {
+      const q = build('line-field', seed);
+      const m = /(positive|negative) charge spread evenly along it, λ = ([+−])(\d+) (µC|nC)\/m\./.exec(q.prompt);
+      expect(m, q.prompt).not.toBeNull();
+      const [, word, sign] = m!;
+      expect(word === 'positive', `${q.prompt}: the word and the sign agree`).toBe(sign === '+');
+      signs.add(sign!);
+      const answer = q.working.find((w) => w.title === 'Answer')!.text;
+      expect(answer, q.prompt).toMatch(sign === '+' ? /radially outward, away from the wire/ : /radially inward, towards the wire/);
+      expect(q.answer, 'the question asks for a size').toBeGreaterThan(0);
+    }
+    expect(signs).toEqual(new Set(['+', '−']));
+  });
+
+  it('verify checks the direction against em-sim: an answer step pointing the wrong way is rejected', () => {
+    const t = byId('line-field');
+    for (const seed of seeds.slice(0, 40)) {
+      const q = build('line-field', seed);
+      expect(t.verify!(q), q.prompt).toBe(true);
+      const flip = (text: string) => (text.includes('outward') ? text.replace('outward, away from', 'inward, towards') : text.replace('inward, towards', 'outward, away from'));
+      const flipped = { ...q, working: q.working.map((w) => (w.title === 'Answer' ? { ...w, text: flip(w.text) } : w)) };
+      expect(t.verify!(flipped), q.prompt).toBe(false);
+    }
+  });
+
+  it('every answer and wrong option is the exact result of its named mistake, worked from the printed prompt', () => {
+    for (const seed of seeds) {
+      const q = build('line-field', seed);
+      const [, , size, unit, r] = /λ = ([+−])(\d+) (µC|nC)\/m\. What is the size of its electric field at a point (\d+) cm from the wire/.exec(q.prompt) ?? [];
+      const lam = Number(size) * (unit === 'nC' ? 1e-9 : 1e-6);
+      const rm = Number(r) / 100;
+      const close = (a: number, b: number) => Math.abs(a - b) <= 1e-12 * Math.abs(b);
+      expect(close(q.exact!, (2 * K9 * lam) / rm), q.prompt).toBe(true);
+      const want: Record<string, number> = {
+        'Used kλ/r': (K9 * lam) / rm,
+        'Divided by r²': (2 * K9 * lam) / rm ** 2,
+        'Left r in centimetres': (2 * K9 * lam) / Number(r),
+      };
+      for (const e of q.errors) {
+        expect(want[e.mistake], `${q.prompt}: ${e.mistake}`).toBeDefined();
+        expect(close(e.value, want[e.mistake]!), `${q.prompt}: ${e.mistake}`).toBe(true);
+      }
+    }
+  });
+});
+
 describe('electron-count: the whole-number check can fail (follow-up 2)', () => {
   it('verify accepts every generated seed', () => {
     const t = byId('electron-count');
