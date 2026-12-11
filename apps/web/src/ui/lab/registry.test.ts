@@ -24,7 +24,7 @@ describe('LAB_MODELS', () => {
     const lab = await LAB_MODELS[id]!();
     expect(lab.model.id).toBe(id);
     expect(lab.renderer.id).toBe(id);
-  });
+  }, 30_000); // a lab module's first import is a cold transform, slow when the whole suite runs in parallel
 });
 
 describe('lab markers (plan 2B Task 1)', () => {
