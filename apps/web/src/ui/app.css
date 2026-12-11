@@ -1527,6 +1527,67 @@
     stroke: var(--ink-soft);
     stroke-width: 1;
   }
+  .circuit-diode {
+    fill: var(--ink);
+  }
+  .circuit-terminal {
+    fill: var(--surface);
+    stroke: var(--ink);
+    stroke-width: 1.5;
+  }
+
+  /* Energy-level diagrams and curve graphs (plan 2D): levels and axes in ink, transitions and curves in the primary colour. */
+  .levels-figure,
+  .curve-figure {
+    margin: 0;
+  }
+  .levels-svg,
+  .curve-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-width: 480px;
+  }
+  .levels-line {
+    stroke: var(--ink);
+    stroke-width: 2;
+  }
+  .levels-dashed,
+  .curve-dashed {
+    stroke-dasharray: 6 4;
+  }
+  .levels-arrow {
+    stroke: var(--primary);
+    stroke-width: 2;
+  }
+  .levels-head,
+  .curve-point {
+    fill: var(--primary);
+  }
+  .curve-axis {
+    stroke: var(--ink);
+    stroke-width: 1.5;
+  }
+  .curve-axis-head {
+    fill: var(--ink);
+  }
+  .curve-line {
+    fill: none;
+    stroke: var(--primary);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+  .curve-guide {
+    fill: none;
+    stroke: var(--ink-soft);
+    stroke-width: 1;
+    stroke-dasharray: 4 3;
+  }
+  .levels-text,
+  .curve-text {
+    fill: var(--ink);
+    font: 13px var(--font-text);
+  }
 
   /* Charge figures (plan 2C): point charges, field and force arrows, on the same tokens. Arrows are the primary colour. */
   .charge-figure {

@@ -52,7 +52,21 @@ const charges = z.strictObject({
   labels: z.record(z.string(), text),
   ariaSummary: text,
 });
-const figure = z.discriminatedUnion('type', [graph, circuit, optics, charges]);
+const levels = z.strictObject({
+  type: z.literal('levels'),
+  scene: text,
+  params: z.record(z.string(), z.number().finite()),
+  labels: z.record(z.string(), text),
+  ariaSummary: text,
+});
+const curve = z.strictObject({
+  type: z.literal('curve'),
+  scene: text,
+  params: z.record(z.string(), z.number().finite()),
+  labels: z.record(z.string(), text),
+  ariaSummary: text,
+});
+const figure = z.discriminatedUnion('type', [graph, circuit, optics, charges, levels, curve]);
 
 const error = <T extends z.ZodType>(value: T) =>
   z.strictObject({ value, mistake: text, why: text, misconceptionId: text, key: z.literal(true).optional() });

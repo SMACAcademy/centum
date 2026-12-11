@@ -7,4 +7,4 @@
 export * from './types';
 export { genId, handwrittenIdPattern, isChapterId, levelId, parseGenId } from './ids';
 export { parseRich, type RichSegment } from './rich';
-export { drawsImage, isSceneFigure, sceneProblems, type SceneFigure } from './scenes';
+export { BINDING_PEAK_A, curveParams, drawsImage, isSceneFigure, levelsOf, sceneProblems, type SceneFigure, type SceneProblem } from './scenes';

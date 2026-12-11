@@ -2,7 +2,7 @@ import { lineLab } from '@centum/lab/testing';
 import { describe, expect, it } from 'vitest';
 import { genId, isChapterId, levelId, parseGenId } from './ids';
 import { PACK_RULES, validatePack } from './schema';
-import { CHARGE_SCENES, OPTICS_SCENES, type ChapterPack, type Question } from './types';
+import { CHARGE_SCENES, CURVE_SCENES, LEVEL_SCENES, OPTICS_SCENES, type ChapterPack, type Question } from './types';
 
 const CH = 'phy12-03';
 
@@ -273,6 +273,50 @@ describe('labs, discover levels, lab blocks, storyboards, syllabus and circuit f
   it('every charge scene names its label keys once each', () => {
     for (const [scene, keys] of Object.entries(CHARGE_SCENES)) expect(new Set(keys).size, scene).toBe(keys.length);
     expect(Object.keys(CHARGE_SCENES).sort()).toEqual(['dipole', 'line', 'square', 'triangle']);
+  });
+
+  it('knows the diode scenes and their label keys (plan 2D Task 2)', () => {
+    const q = (scene: string, labels: Record<string, string>, params: Record<string, number> = {}) => ({ ...mcq(1), figure: { type: 'circuit' as const, scene, params, labels, ariaSummary: 'A diode circuit.' } });
+    expect(errorsOf(makePack({ handwritten: [q('diode-forward', { E: '5 V', D: 'D', R: '1 kΩ', I: 'I', VD: '0.7 V' })] }))).toBe('');
+    expect(errorsOf(makePack({ handwritten: [q('diode-reverse', { E: '5 V', R: '1 kΩ' })] }))).toBe('');
+    expect(errorsOf(makePack({ handwritten: [q('half-wave', { Vin: 'AC input', D: 'D', RL: 'R_L', Vout: 'Output', X: 'X', Y: 'Y' }, { reversed: 1 })] }))).toBe('');
+    expect(errorsOf(makePack({ handwritten: [q('full-wave', { A: 'A', B: 'B', CT: 'Centre tap', D1: 'D₁', D2: 'D₂', RL: 'R_L', X: 'X', Y: 'Y' })] }))).toBe('');
+    expect(errorsOf(makePack({ handwritten: [q('half-wave', { D2: 'D₂' })] }))).toMatch(/no element D2/);
+  });
+
+  it('accepts a levels figure, and rejects an unknown scene, a foreign key, or a transition it cannot draw (figure-params)', () => {
+    const q = (scene: string, labels: Record<string, string>, params: Record<string, number> = {}) => ({ ...mcq(1), figure: { type: 'levels' as const, scene, params, labels, ariaSummary: 'Energy levels.' } });
+    expect(errorsOf(makePack({ handwritten: [q('hydrogen', { n1: 'n = 1', E1: '−13.6 eV', n2: 'n = 2', t1: 'A' }, { levels: 4, t1from: 3, t1to: 2 })] }))).toBe('');
+    expect(errorsOf(makePack({ handwritten: [q('hydrogen', { ninf: 'n = ∞', t1: 'ionised' }, { t1from: 1, t1to: 0 })] }))).toBe('');
+    expect(errorsOf(makePack({ handwritten: [q('custom', { E1: '−10 eV', E2: '−4 eV', E3: '−1 eV', t1: 'λ₁' }, { y1: -10, y2: -4, y3: -1, t1from: 3, t1to: 1 })] }))).toBe('');
+    expect(errorsOf(makePack({ handwritten: [q('ghost', {})] }))).toMatch(/unknown levels scene/);
+    expect(errorsOf(makePack({ handwritten: [q('custom', { ninf: 'n = ∞' }, { y1: 0, y2: 1 })] }))).toMatch(/no label ninf/);
+    expect(errorsOf(makePack({ handwritten: [q('hydrogen', { t1: 'A' }, { t1from: 5, t1to: 2 })] }))).toMatch(/t1.*level 5/);
+    expect(errorsOf(makePack({ handwritten: [q('hydrogen', { t1: 'A' })] }))).toMatch(/t1from/);
+    expect(errorsOf(makePack({ handwritten: [q('hydrogen', { n5: 'n = 5' }, { levels: 4 })] }))).toMatch(/level 5 is not drawn/);
+    expect(errorsOf(makePack({ handwritten: [q('hydrogen', {}, { levels: 7 })] }))).toMatch(/levels/);
+    expect(errorsOf(makePack({ handwritten: [q('custom', {}, { y1: 0, y3: 1 })] }))).toMatch(/y2/);
+    expect(errorsOf(makePack({ handwritten: [q('custom', {}, { y1: 0, y2: 0 })] }))).toMatch(/different/);
+  });
+
+  it('accepts a curve figure, and rejects an unknown scene, a foreign key, or params it cannot draw', () => {
+    const q = (scene: string, labels: Record<string, string>, params: Record<string, number> = {}) => ({ ...mcq(1), figure: { type: 'curve' as const, scene, params, labels, ariaSummary: 'A graph.' } });
+    expect(errorsOf(makePack({ handwritten: [q('stopping-frequency', { x: 'ν', y: 'V₀', nu0: 'ν₀', nu0b: 'ν₀′', intercept: '−φ₀/e' }, { nu0: 5, nu0b: 7 })] }))).toBe('');
+    expect(errorsOf(makePack({ handwritten: [q('photocurrent-intensity', { V0: '−V₀', Isat1: 'I₁', Isat2: 'I₂' })] }))).toBe('');
+    expect(errorsOf(makePack({ handwritten: [q('binding-energy', { peak: 'Fe', p1: 'U' }, { A1: 238 })] }))).toBe('');
+    expect(errorsOf(makePack({ handwritten: [q('ghost', {})] }))).toMatch(/unknown curve scene/);
+    expect(errorsOf(makePack({ handwritten: [q('diode-iv', { V0: 'V' })] }))).toMatch(/no label V0/);
+    expect(errorsOf(makePack({ handwritten: [q('stopping-frequency', { curve2: 'metal B' })] }))).toMatch(/nu0b/);
+    expect(errorsOf(makePack({ handwritten: [q('binding-energy', { p1: 'U' })] }))).toMatch(/A1/);
+    expect(errorsOf(makePack({ handwritten: [q('nuclear-potential', {}, { r0: -1 })] }))).toMatch(/r0/);
+    expect(errorsOf(makePack({ handwritten: [q('diode-iv', {}, { Vk: 2, Vmax: 1 })] }))).toMatch(/Vmax/);
+    expect(errorsOf(makePack({ handwritten: [q('photocurrent-frequency', {}, { V01: 2, V02: 2 })] }))).toMatch(/V01/);
+  });
+
+  it('every level and curve scene names its label keys once each', () => {
+    for (const [scene, keys] of Object.entries({ ...LEVEL_SCENES, ...CURVE_SCENES })) expect(new Set(keys).size, scene).toBe(keys.length);
+    expect(Object.keys(LEVEL_SCENES).sort()).toEqual(['custom', 'hydrogen']);
+    expect(Object.keys(CURVE_SCENES).sort()).toEqual(['binding-energy', 'diode-iv', 'nuclear-potential', 'photocurrent-frequency', 'photocurrent-intensity', 'stopping-frequency']);
   });
 
   it('rejects a quick sheet with duplicate formula ids', () => {

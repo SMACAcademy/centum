@@ -351,6 +351,38 @@ describe('runHarness and charge figures (plan 2C Task 2)', () => {
   });
 });
 
+describe('runHarness and level and curve figures (plan 2D Task 2)', () => {
+  // The speed template with its answer read as an energy in eV, a frequency or a voltage, to test the reveal check.
+  const shown = (type: 'levels' | 'curve', scene: string, labels: (v: number) => Record<string, string>, params: Record<string, number> = {}, unit = 'eV', summary = 'A figure.') =>
+    speed((b) => ({ ...b, unit, figure: { type, scene, params, labels: labels(b.answer), ariaSummary: summary } as never }));
+
+  it('reports figure-scene, figure-label and figure-params for levels figures', () => {
+    expect(rules(shown('levels', 'helium', () => ({})))).toContain('figure-scene');
+    expect(rules(shown('levels', 'hydrogen', () => ({ n9: 'n = 9' })))).toContain('figure-label');
+    expect(rules(shown('levels', 'hydrogen', () => ({ t1: 'A' }), { t1from: 6, t1to: 1 }))).toContain('figure-params');
+    const fine = rules(shown('levels', 'hydrogen', () => ({ n1: 'n = 1', n3: 'n = 3', t1: 'A' }), { t1from: 3, t1to: 1 }));
+    for (const rule of ['figure-scene', 'figure-label', 'figure-params', 'figure-reveals-answer']) expect(fine).not.toContain(rule);
+  });
+
+  it('reports figure-scene, figure-label and figure-params for curve figures', () => {
+    expect(rules(shown('curve', 'compton', () => ({})))).toContain('figure-scene');
+    expect(rules(shown('curve', 'diode-iv', () => ({ nu0: 'ν₀' })))).toContain('figure-label');
+    expect(rules(shown('curve', 'stopping-frequency', () => ({ curve2: 'B' })))).toContain('figure-params');
+    const fine = rules(shown('curve', 'stopping-frequency', () => ({ x: 'ν', y: 'V₀', nu0: 'ν₀', slope: 'h/e' })));
+    for (const rule of ['figure-scene', 'figure-label', 'figure-params', 'figure-reveals-answer']) expect(fine).not.toContain(rule);
+  });
+
+  it('figure-reveals-answer: a level energy, a transition label or an intercept that prints the answer is refused', () => {
+    expect(rules(shown('levels', 'hydrogen', (v) => ({ E2: `−${v} eV` })))).toContain('figure-reveals-answer');
+    expect(rules(shown('levels', 'hydrogen', (v) => ({ t1: `${v * 1000} meV` }), { t1from: 2, t1to: 1 }))).toContain('figure-reveals-answer');
+    expect(rules(shown('curve', 'stopping-frequency', (v) => ({ intercept: `−${v} V` }), {}, 'V'))).toContain('figure-reveals-answer');
+    expect(rules(shown('curve', 'photocurrent-frequency', (v) => ({ V02: `${v}` }), {}, 'V'))).toContain('figure-reveals-answer');
+    expect(rules(shown('curve', 'binding-energy', () => ({ peak: 'A = 56' }), {}, 'MeV', 'BE per nucleon against A; the answer is hidden.'))).not.toContain('figure-reveals-answer');
+    const deep = speed((b) => ({ ...b, unit: 'MeV', figure: { type: 'curve', scene: 'nuclear-potential', params: {}, labels: {}, ariaSummary: `The well is ${b.answer} MeV deep.` } }));
+    expect(rules(deep)).toContain('figure-reveals-answer');
+  });
+});
+
 describe('runHarness and maths', () => {
   it('nested TeX braces inside $…$ are not placeholders, but {{name}} in prose is', () => {
     const tex = speed((b) => ({ ...b, working: [{ title: 'Substitute', text: String.raw`$v = \dfrac{100\,\text{m}}{5\,\text{s}}$` }] }));

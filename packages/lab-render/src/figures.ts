@@ -1,8 +1,12 @@
 import { CIRCUIT_SCENES, type CircuitFigure } from '@centum/content-schema/lite';
 import type { ChargePart } from './figures-charges';
+import type { CurvePart } from './figures-curve';
+import type { LevelPart } from './figures-levels';
 import type { OpticsPart } from './figures-optics';
 
 export { chargeFigure, type ChargePart } from './figures-charges';
+export { curveFigure, type CurvePart } from './figures-curve';
+export { levelsFigure, type LevelPart } from './figures-levels';
 export { opticsFigure, type OpticsPart } from './figures-optics';
 
 /**
@@ -44,13 +48,17 @@ export type CircuitPart =
   /** A transformer's iron core: two parallel lines along a → b. */
   | { kind: 'core'; a: Pt; b: Pt }
   /** A voltage across two points: a line from a to b with a tick at each end. */
-  | { kind: 'span'; a: Pt; b: Pt; label?: FigureLabel };
+  | { kind: 'span'; a: Pt; b: Pt; label?: FigureLabel }
+  /** A junction diode: a triangle pointing from its anode at a toward a bar at its cathode at b. */
+  | { kind: 'diode'; a: Pt; b: Pt; label?: FigureLabel }
+  /** A named terminal: a small open circle on a wire, drawn only when labelled. */
+  | { kind: 'terminal'; at: Pt; label: FigureLabel };
 
 /**
- * A part of a question diagram: a circuit part, an optics part (figures-optics.ts),
- * or a charge part (figures-charges.ts).
+ * A part of a question diagram: a circuit part, an optics part (figures-optics.ts), a charge part
+ * (figures-charges.ts), an energy-level part (figures-levels.ts) or a graph part (figures-curve.ts).
  */
-export type FigurePart = CircuitPart | OpticsPart | ChargePart;
+export type FigurePart = CircuitPart | OpticsPart | ChargePart | LevelPart | CurvePart;
 
 export interface FigureDrawing {
   width: number;
@@ -107,6 +115,37 @@ const acLoop = (label: Labeller, rx: number, parts: FigurePart[]): FigurePart[] 
 const acOne = (label: Labeller, element: FigurePart): FigurePart[] => acLoop(label, 240, [{ kind: 'wire', points: [[80, 50], [240, 50], [240, 70]] }, element]);
 const DOWN: [Pt, Pt] = [[240, 70], [240, 150]];
 const BESIDE: Pt = [258, 110];
+
+/** A diode from anode to cathode, or turned round when `reversed`. */
+const diode = (anode: Pt, cathode: Pt, reversed: boolean, label?: FigureLabel): FigurePart => ({ kind: 'diode', a: reversed ? cathode : anode, b: reversed ? anode : cathode, label });
+/** A terminal drawn only when labelled. */
+const terminal = (label: FigureLabel | undefined, at: Pt): FigurePart[] => (label ? [{ kind: 'terminal', at, label }] : []);
+/** An arrow from a to b, or b to a when `reversed`, drawn only when labelled. */
+const current = (label: FigureLabel | undefined, a: Pt, b: Pt, reversed: boolean) => ifLabelled('arrow', label, reversed ? b : a, reversed ? a : b);
+
+/** A cell (+ plate at the top) driving a diode in the top wire and a resistor down the right (diode-forward, diode-reverse). */
+const diodeLoop = (label: Labeller, forward: boolean): FigurePart[] => [
+  { kind: 'wire', points: [[60, 170], [60, 130]] },
+  { kind: 'cell', a: [60, 130], b: [60, 90], plusAtA: false, label: label('E', left(60, 110), 'end') },
+  { kind: 'wire', points: [[60, 90], [60, 50], [130, 50]] },
+  diode([130, 50], [190, 50], !forward, label('D', [160, 76])),
+  { kind: 'wire', points: [[190, 50], [260, 50], [260, 70]] },
+  { kind: 'resistor', a: [260, 70], b: [260, 150], label: label('R', right(260, 110), 'start') },
+  { kind: 'wire', points: [[260, 150], [260, 170], [60, 170]] },
+  // The cell drives current clockwise: back along the bottom wire toward it.
+  ...ifLabelled('arrow', label('I', [160, 200]), [190, 186], [130, 186]),
+  ...ifLabelled('span', label('VD', [160, 18]), [130, 32], [190, 32]),
+];
+
+/** An AC source Vin across a transformer's primary, with the iron core from y0 to y1 (half-wave, full-wave). */
+const primary = (label: Labeller, y0: number, y1: number): FigurePart[] => [
+  { kind: 'wire', points: [[30, 170], [30, 140]] },
+  { kind: 'ac-source', a: [30, 140], b: [30, 80], label: label('Vin', [34, 196]) },
+  { kind: 'wire', points: [[30, 80], [30, 50], [80, 50], [80, 70]] },
+  { kind: 'inductor', a: [80, 70], b: [80, 150], loops: 4, side: -1 },
+  { kind: 'wire', points: [[80, 150], [80, 170], [30, 170]] },
+  { kind: 'core', a: [100, y0], b: [100, y1] },
+];
 
 const SCENES: Record<string, Builder> = {
   'cell-load': (label) => [
@@ -403,4 +442,52 @@ const SCENES: Record<string, Builder> = {
     ...ifLabelled('arrow', label('Ig', [160, 58]), [130, 72], [190, 72]),
     ...ifLabelled('span', label('V', [160, 166]), [40, 150], [280, 150]),
   ],
+
+  // Diode scenes (plan 2D Task 2): a diode points from anode to cathode; arrows, spans and terminals only when labelled.
+  'diode-forward': (label) => diodeLoop(label, true),
+  'diode-reverse': (label) => diodeLoop(label, false),
+
+  'half-wave': (label, param) => {
+    const reversed = param('reversed', 0) !== 0;
+    return [
+      ...primary(label, 40, 180),
+      { kind: 'inductor', a: [120, 70], b: [120, 150], loops: 4, side: 1 },
+      { kind: 'wire', points: [[120, 70], [120, 50], [150, 50]] },
+      diode([150, 50], [200, 50], reversed, label('D', [175, 74])),
+      { kind: 'wire', points: [[200, 50], [250, 50], [250, 70]] },
+      { kind: 'resistor', a: [250, 70], b: [250, 150], label: label('RL', [262, 110], 'start') },
+      { kind: 'wire', points: [[250, 150], [250, 170], [120, 170], [120, 150]] },
+      ...terminal(label('X', [258, 38], 'start'), [250, 50]),
+      ...terminal(label('Y', [258, 184], 'start'), [250, 170]),
+      ...ifLabelled('span', label('Vout', [220, 110], 'end'), [228, 76], [228, 144]),
+      ...current(label('I', [225, 24]), [208, 36], [242, 36], reversed),
+    ];
+  },
+
+  'full-wave': (label, param) => {
+    const reversed = param('reversed', 0) !== 0;
+    return [
+      ...primary(label, 20, 200),
+      // The secondary in two halves, A (top) to the centre tap and the centre tap to B (bottom).
+      { kind: 'inductor', a: [120, 30], b: [120, 104], loops: 4, side: 1 },
+      { kind: 'wire', points: [[120, 104], [120, 116]] },
+      { kind: 'inductor', a: [120, 116], b: [120, 190], loops: 4, side: 1 },
+      { kind: 'wire', points: [[120, 30], [150, 30]] },
+      diode([150, 30], [200, 30], reversed, label('D1', [175, 12])),
+      { kind: 'wire', points: [[200, 30], [270, 30], [270, 190], [200, 190]] },
+      diode([150, 190], [200, 190], reversed, label('D2', [175, 210])),
+      { kind: 'wire', points: [[150, 190], [120, 190]] },
+      // The load from X (on the diodes' common side) back to Y on the centre tap.
+      { kind: 'wire', points: [[270, 110], [245, 110]] },
+      { kind: 'resistor', a: [245, 110], b: [185, 110], label: label('RL', [215, 94]) },
+      { kind: 'wire', points: [[185, 110], [120, 110]] },
+      ...terminal(label('A', [128, 16], 'start'), [120, 30]),
+      ...terminal(label('B', [128, 206], 'start'), [120, 190]),
+      ...terminal(label('CT', [128, 124], 'start'), [120, 110]),
+      ...terminal(label('X', [278, 110], 'start'), [270, 110]),
+      ...terminal(label('Y', [165, 96]), [165, 110]),
+      ...ifLabelled('span', label('Vout', [215, 140]), [185, 126], [245, 126]),
+      ...current(label('I', [215, 166]), [240, 154], [190, 154], reversed),
+    ];
+  },
 };

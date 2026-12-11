@@ -189,6 +189,31 @@ function Part({ part }: { part: FigurePart }) {
         </g>
       );
     }
+    case 'diode': {
+      // A filled triangle pointing from the anode (a) to a bar at the cathode (b), with leads to each end.
+      const { len, ux, uy, px, py } = along(part.a, part.b);
+      const body = Math.min(16, len * 0.5);
+      const start = (len - body) / 2;
+      const base = at(part.a, ux, uy, start);
+      const tip = at(part.a, ux, uy, start + body);
+      const half = 9;
+      return (
+        <g data-part="diode">
+          <polyline points={points([part.a, base])} className="circuit-line" />
+          <polyline points={points([tip, part.b])} className="circuit-line" />
+          <polygon points={points([[base[0] + px * half, base[1] + py * half], [base[0] - px * half, base[1] - py * half], tip])} className="circuit-diode" />
+          <line x1={tip[0] + px * half} y1={tip[1] + py * half} x2={tip[0] - px * half} y2={tip[1] - py * half} className="circuit-plate" strokeWidth={2.5} />
+          <Label label={part.label} />
+        </g>
+      );
+    }
+    case 'terminal':
+      return (
+        <g data-part="terminal">
+          <circle cx={part.at[0]} cy={part.at[1]} r={3.5} className="circuit-terminal" />
+          <Label label={part.label} />
+        </g>
+      );
     case 'node':
       return (
         <g data-part="node">
@@ -199,7 +224,7 @@ function Part({ part }: { part: FigurePart }) {
         </g>
       );
     default:
-      // An optics or charge part: circuit scenes never make one (OpticsFigure and ChargeFigure draw those).
+      // An optics, charge, level or graph part: circuit scenes never make one (their own figures draw those).
       return null;
   }
 }
@@ -210,7 +235,8 @@ function Part({ part }: { part: FigurePart }) {
  * are zigzags, cells a long (+) and a short plate, meters a circle with their letter; AC sources a circle with a
  * sine, inductors and transformer windings a row of humps, capacitors two equal plates, a transformer core two
  * parallel lines, and a voltage span a line with end ticks (plan 2B Task 3); a switch is a blade between two contacts
- * and a dielectric slab a shaded rectangle between a capacitor's plates (plan 2C Task 2). The summary is the accessible
+ * and a dielectric slab a shaded rectangle between a capacitor's plates (plan 2C Task 2); a diode is a filled triangle
+ * pointing from anode to a bar at the cathode, and a named terminal a small open circle (plan 2D Task 2). The summary is the accessible
  * name; the printed labels are also listed for screen readers. A scene this build cannot draw (content newer than
  * the app, say) shows the summary and labels as plain text rather than breaking the question (backlog 1C).
  */

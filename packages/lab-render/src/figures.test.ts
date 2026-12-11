@@ -102,6 +102,58 @@ describe('circuitFigure', () => {
     expect(cap.gap).toBeGreaterThan(Math.abs(slab.b[1] - slab.a[1]));
   });
 
+  // The diode scenes (plan 2D Task 2): a diode points from anode to cathode, the way conventional current can pass.
+  type DiodePart = { kind: 'diode'; a: readonly [number, number]; b: readonly [number, number] };
+  const diodes = (scene: string, params: Record<string, number> = {}, labels: Record<string, string> = {}) =>
+    circuitFigure(fig(scene, labels, params)).parts.filter((p) => p.kind === 'diode') as DiodePart[];
+
+  it.each([
+    ['diode-forward', {}, { diode: 1, cell: 1, resistor: 1, 'ac-source': 0 }],
+    ['diode-reverse', {}, { diode: 1, cell: 1, resistor: 1 }],
+    ['half-wave', {}, { diode: 1, resistor: 1, 'ac-source': 1, inductor: 2, core: 1 }],
+    ['full-wave', {}, { diode: 2, resistor: 1, 'ac-source': 1, inductor: 3, core: 1 }],
+  ] as [string, Record<string, number>, Record<string, number>][])('%s draws its parts, and nothing unlabelled is printed or drawn', (scene, params, counts) => {
+    const drawing = circuitFigure(fig(scene, {}, params));
+    for (const [kind, n] of Object.entries(counts)) expect(drawing.parts.filter((p) => p.kind === kind), kind).toHaveLength(n);
+    expect(figureTexts(drawing)).toEqual([]);
+    for (const kind of ['arrow', 'span', 'terminal']) expect(drawing.parts.filter((p) => p.kind === kind), kind).toHaveLength(0);
+  });
+
+  it('forward bias points the diode away from the + plate; reverse bias points it toward it', () => {
+    // The cell's + plate is at the top-left, so current leaves it along the top wire to the right.
+    const [f] = diodes('diode-forward');
+    const [r] = diodes('diode-reverse');
+    expect(f!.b[0]).toBeGreaterThan(f!.a[0]);
+    expect(r!.b[0]).toBeLessThan(r!.a[0]);
+  });
+
+  it('half-wave: the diode points toward the output terminal X; reversed turns it, and the current arrow, round', () => {
+    const labels = { X: 'X', I: 'I' };
+    const parts = circuitFigure(fig('half-wave', labels)).parts;
+    const x = (parts.find((p) => p.kind === 'terminal') as { at: readonly [number, number] }).at;
+    const [d] = diodes('half-wave');
+    expect(Math.hypot(d!.b[0] - x[0], d!.b[1] - x[1])).toBeLessThan(Math.hypot(d!.a[0] - x[0], d!.a[1] - x[1]));
+    const [back] = diodes('half-wave', { reversed: 1 });
+    expect(back!.a).toEqual(d!.b);
+    const arrow = (params: Record<string, number>) => circuitFigure(fig('half-wave', labels, params)).parts.find((p) => p.kind === 'arrow') as unknown as DiodePart;
+    expect(arrow({}).b[0]).toBeGreaterThan(arrow({}).a[0]);
+    expect(arrow({ reversed: 1 }).b[0]).toBeLessThan(arrow({ reversed: 1 }).a[0]);
+  });
+
+  it('full-wave: D1 from A (top) and D2 from B (bottom) both point toward X; three windings, the secondary centre-tapped', () => {
+    const parts = circuitFigure(fig('full-wave', { A: 'A', B: 'B', X: 'X', CT: 'CT' })).parts;
+    const at = (text: string) => (parts.find((p) => p.kind === 'terminal' && (p as { label: { text: string } }).label.text === text) as { at: readonly [number, number] }).at;
+    const [d1, d2] = diodes('full-wave');
+    const dist = (p: readonly [number, number], q: readonly [number, number]) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+    expect(dist(d1!.a, at('A'))).toBeLessThan(dist(d1!.b, at('A')));
+    expect(dist(d2!.a, at('B'))).toBeLessThan(dist(d2!.b, at('B')));
+    expect(at('A')[1]).toBeLessThan(at('CT')[1]);
+    expect(at('CT')[1]).toBeLessThan(at('B')[1]);
+    const [r1, r2] = diodes('full-wave', { reversed: 1 });
+    expect(r1!.a).toEqual(d1!.b);
+    expect(r2!.a).toEqual(d2!.b);
+  });
+
   it('throws on an unknown scene', () => {
     expect(() => circuitFigure(fig('ghost', {}))).toThrow(/unknown circuit scene/);
   });

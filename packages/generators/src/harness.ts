@@ -85,8 +85,9 @@ export function checkQuestion(q: Question, options: Partial<HarnessOptions> = {}
   checkOptions(q, opts.minOptionGap, add);
   if (q.kind === 'numeric') checkDisplay(q, add);
   if (isSceneFigure(q.figure)) {
-    // A circuit, optics or charge figure must name a scene the drawer has, with labels only on that scene's keys
-    // (backlog 1C). The schema checks this for hand-written questions; generated ones are only built at run time.
+    // A circuit, optics, charge, levels or curve figure must name a scene the drawer has, with labels only on that
+    // scene's keys (backlog 1C), and (levels and curves, plan 2D) params the drawer can draw (figure-params). The
+    // schema checks this for hand-written questions; generated ones are only built at run time.
     const problems = sceneProblems(q.figure);
     for (const p of problems) add(p.rule, p.detail);
     if (q.kind === 'numeric') checkFigureReveals(q, q.figure, add);
@@ -183,8 +184,8 @@ function numbersIn(text: string): { value: number; unit: string }[] {
 }
 
 /**
- * A circuit, optics or charge figure prints its labels and is announced by its summary (plan 1C Review Focus 3,
- * plan 2A Review Focus 2, plan 2C Task 2). Neither may show the answer: every number in every label and in the
+ * A circuit, optics, charge, levels or curve figure prints its labels and is announced by its summary (plan 1C Review
+ * Focus 3, plan 2A Review Focus 2, plans 2C and 2D Task 2). Neither may show the answer: every number in every label and in the
  * summary is checked, read in the answer's unit when its unit is the answer's with any SI prefix (500 mA against
  * 0.5 A), and as it stands when no unit follows it (nothing, or a word that is not a unit). A number in an unrelated
  * unit is a given value, not the answer. Sizes are compared, so a signed answer does not hide behind its sign.

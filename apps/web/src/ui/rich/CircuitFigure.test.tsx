@@ -99,6 +99,21 @@ describe('CircuitFigure', () => {
     expect([...second.querySelectorAll('svg text')].map((t) => t.textContent).sort()).toEqual(['K = 3', 'S']);
   });
 
+  it('draws diodes as a triangle and a bar, and terminals only when labelled (plan 2D)', () => {
+    const half: Figure = { type: 'circuit', scene: 'half-wave', params: {}, labels: { D: 'D', RL: 'R_L', X: 'X' }, ariaSummary: 'A half-wave rectifier.' };
+    const { container } = render(<CircuitFigure figure={half} />);
+    const diode = container.querySelector('[data-part="diode"]');
+    expect(diode?.querySelector('polygon')).toBeTruthy();
+    expect(diode?.querySelectorAll('line').length).toBeGreaterThanOrEqual(1);
+    expect(container.querySelectorAll('[data-part="terminal"]')).toHaveLength(1);
+    expect([...container.querySelectorAll('svg text')].map((t) => t.textContent).sort()).toEqual(['D', 'R_L', 'X']);
+    cleanup();
+    const full: Figure = { type: 'circuit', scene: 'full-wave', params: {}, labels: {}, ariaSummary: 'A centre-tap full-wave rectifier.' };
+    const second = render(<CircuitFigure figure={full} />).container;
+    expect(second.querySelectorAll('[data-part="diode"]')).toHaveLength(2);
+    expect(second.querySelectorAll('svg text')).toHaveLength(0);
+  });
+
   it('an unknown scene renders a plain fallback (the summary and labels) instead of throwing', () => {
     const ghost = { type: 'circuit', scene: 'ghost', params: {}, labels: { E: '6 V' }, ariaSummary: 'A cell drives a load.' } as unknown as Figure;
     const { container } = render(<CircuitFigure figure={ghost} />);
