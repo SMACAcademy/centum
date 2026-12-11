@@ -15,7 +15,7 @@ Section 3 says which piece comes from where:
 | Earlier build | Where it lives | What it proved |
 |---|---|---|
 | Accountancy Master (CBSE 11/12) | `E:\Learn2\workspace2\ai_gitarea\accountancy_engine` | ladder, generators, mock papers, written-answer trainer, 18 labs, mind maps, worksheets |
-| Lumen Interactive Science Engine | `E:\Learn2\workspace2\ai_gitarea\cl_physics_engine` | simulation models, renderers, graphs, Observe→Predict→Experiment→Explain→Challenge, worlds |
+| Lumen Interactive Science Engine | `E:\Learn2\workspace2\ai_gitarea\lumen` ([SMACAcademy/lumen](https://github.com/SMACAcademy/lumen); the earlier `cl_physics_engine` is archived; Centum's labs up to Plan 2C were ported from its last commit, 2f04f77) | simulation models, renderers, graphs, Observe→Predict→Experiment→Explain→Challenge, worlds |
 | QuantMaster | `E:\Learn2\workspace2\ai_gitarea\cl_quantmaster` | mastery engine, smart practice mix, exam-pattern mocks, figures-as-data, spreadsheet authoring |
 | Foundation Ladder (CA Foundation) | `E:\Learn3AI\Claude\CA_Foundation` | GitHub Pages deploy, readiness meter, negative-marking coach, originality audit, author/examiner pipeline |
 | AlgoVerse | `E:\Learn3AI\Claude\DSA_Algos` | step-player visualisations, pyramid map, misconception design, per-route static HTML |
