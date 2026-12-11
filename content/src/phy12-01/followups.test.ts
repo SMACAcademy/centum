@@ -47,3 +47,25 @@ describe('plane-flux: verify integrates E·dA through em-sim, not Φ = EA cos θ
     expect(tried).toBeGreaterThan(5);
   });
 });
+
+describe('electron-count: the whole-number check can fail (follow-up 2)', () => {
+  it('verify accepts every generated seed', () => {
+    const t = byId('electron-count');
+    for (const seed of SEEDS) expect(t.verify!(build('electron-count', seed))).toBe(true);
+  });
+
+  it('verify rejects a deliberately wrong candidate whose count is not a whole number, though its key matches its charge', () => {
+    const t = byId('electron-count');
+    const q = build('electron-count', 1);
+    // 2 × 10⁻¹⁹ C is 1.25 electrons' worth of charge: no body carries it. The candidate keeps q = ne exactly.
+    const prompt = q.prompt.replace(/\$-?[\d.]+\\times10\^\{-?\d+\}\$ C/, '$2\\times10^{-19}$ C');
+    expect(prompt).not.toBe(q.prompt);
+    expect(t.verify!({ ...q, prompt, exact: 1.25, answer: 1.25, display: '1.25' })).toBe(false);
+  });
+
+  it('verify rejects a candidate whose count does not match its charge', () => {
+    const t = byId('electron-count');
+    const q = build('electron-count', 2);
+    expect(t.verify!({ ...q, exact: q.exact! * 10, answer: q.answer * 10 })).toBe(false);
+  });
+});
