@@ -1,5 +1,5 @@
 import type { NumericQuestion } from '@centum/content-schema';
-import { fieldOfCharges, fieldOfLine, fieldOfSheet, fieldOfShell, gaussFlux, type PointCharge } from '@centum/em-sim';
+import { fieldOfCharges, fieldOfLine, fieldOfSheet, fieldOfShell, gaussFlux, surfaceFlux, type PointCharge, type Vec3 } from '@centum/em-sim';
 import type { Template } from '@centum/generators';
 import { CBSE, CHAPTER, EPS0, EPS0_NOTE, K, K_NOTE, NAMES, VACUUM, agrees, faceIntegral, n, near, numeric, precision, readNumbers, sci, show, signed } from './kit';
 
@@ -7,8 +7,9 @@ import { CBSE, CHAPTER, EPS0, EPS0_NOTE, K, K_NOTE, NAMES, VACUUM, agrees, faceI
  * Flux, Gauss's theorem and its three applications (concepts `flux`, `gauss-law`, `gauss-applications`,
  * `continuous`). CBSE asks Gauss's theorem as a statement and the fields of a long straight wire, an infinite plane
  * sheet and a thin spherical shell: nothing here goes further (Review Focus 2). `verify` integrates E·dA numerically
- * (em-sim's gaussFlux, or a face integral of em-sim's fieldOfCharges) and takes the line, sheet and shell fields
- * from em-sim's sums over point elements, with the constant each prompt states.
+ * (em-sim's gaussFlux for closed surfaces and surfaceFlux for a flat card, or a face integral of em-sim's
+ * fieldOfCharges) and takes the line, sheet and shell fields from em-sim's sums over point elements, with the
+ * constant each prompt states.
  */
 
 const UC = 1e-6;
@@ -61,10 +62,11 @@ export const planeFlux: Template<NumericQuestion> = {
   verify: (q) => {
     const [A, E, angle] = readNumbers(q.prompt);
     const theta = q.prompt.includes('plane of the card') ? 90 - angle! : angle!;
-    // A uniform field at θ to the card's normal (the card in the plane z = 0), integrated over the card's area.
-    const Ez = E! * Math.cos(theta * DEG);
-    const half = Math.sqrt(A! * 1e-4) / 2;
-    return agrees(q, faceIntegral(() => Ez, half, 1));
+    // The card is a square of the printed area in the plane z = 0, normal +z; the uniform field is a vector in the
+    // xz plane at θ to that normal. em-sim integrates E·n̂ dA over the card.
+    const field: Vec3 = [E! * Math.sin(theta * DEG), 0, E! * Math.cos(theta * DEG)];
+    const side = Math.sqrt(A! * 1e-4);
+    return agrees(q, surfaceFlux(() => field, 'rectangle', { normal: [0, 0, 1], width: side, height: side }));
   },
 };
 

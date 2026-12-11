@@ -23,7 +23,9 @@ export {
   fieldOfShell,
   gaussFlux,
   potentialOfCharges,
+  surfaceFlux,
   type CoulombConstant,
+  type FlatSurfaces,
   type GaussSurfaces,
   type PointCharge,
 } from './electrostatics';
