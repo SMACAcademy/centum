@@ -267,6 +267,9 @@ importers:
       '@centum/circuit-sim':
         specifier: workspace:*
         version: link:../circuit-sim
+      '@centum/em-sim':
+        specifier: workspace:*
+        version: link:../em-sim
       '@centum/generators':
         specifier: workspace:*
         version: link:../generators

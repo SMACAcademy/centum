@@ -10,6 +10,7 @@ import {
   fieldOfSheet,
   fieldOfShell,
   forceOnCharge,
+  surfaceFlux,
   gaussFlux,
   norm,
   potentialOfCharges,
@@ -184,6 +185,60 @@ describe('gaussFlux: a numerical surface integral of E·dA (Gauss’s theorem)',
   it('refuses a surface it does not know and sizes that are not positive', () => {
     expect(() => gaussFlux(() => [0, 0, 0], 'cone' as never, { radius: 1 } as never)).toThrow(RangeError);
     expect(() => gaussFlux(() => [0, 0, 0], 'sphere', { radius: 0 })).toThrow(RangeError);
+  });
+});
+
+describe('surfaceFlux: a numerical integral of E·dA over a flat open surface (plan 2C follow-up 1)', () => {
+  const q = 3e-9;
+  const E = (charges: PointCharge[]) => (p: Vec3) => fieldOfCharges(charges, p, { constant: 'eps0' });
+
+  it('a uniform field through a rectangle and a disc gives EA cos θ, θ measured from the normal', () => {
+    const field = 2000;
+    for (const deg of [0, 30, 60, 90, 120, 180]) {
+      const t = (deg * Math.PI) / 180;
+      // The field in the xz plane at θ to +z; the surfaces lie in z = 0 with normal +z.
+      const uniform = (): Vec3 => [field * Math.sin(t), 0, field * Math.cos(t)];
+      const rect = surfaceFlux(uniform, 'rectangle', { normal: [0, 0, 1], width: 0.05, height: 0.02 });
+      const disc = surfaceFlux(uniform, 'disc', { normal: [0, 0, 1], radius: 0.03 });
+      const want = (A: number) => field * A * Math.cos(t);
+      expect(Math.abs(rect - want(0.05 * 0.02))).toBeLessThan(1e-12 * field * 0.05 * 0.02);
+      expect(Math.abs(disc - want(Math.PI * 0.03 ** 2))).toBeLessThan(1e-12 * field * Math.PI * 0.03 ** 2);
+    }
+  });
+
+  it('a tilted normal: the flux is E·n̂ A, and turning the normal round flips its sign', () => {
+    const uniform = (): Vec3 => [300, -400, 1200];
+    const n: Vec3 = [1, 2, 2];
+    const A = 0.04 * 0.03;
+    const want = ((300 * 1 - 400 * 2 + 1200 * 2) / 3) * A;
+    expect(rel(surfaceFlux(uniform, 'rectangle', { normal: n, width: 0.04, height: 0.03, centre: [1, 2, 3] }), want)).toBeLessThan(1e-12);
+    expect(rel(surfaceFlux(uniform, 'rectangle', { normal: [-1, -2, -2], width: 0.04, height: 0.03 }), -want)).toBeLessThan(1e-12);
+  });
+
+  it('a non-uniform field: a field growing along x through a rectangle off the axis gives its value at the centre times A', () => {
+    // E = (0, 0, a·x): linear, so the integral over the rectangle is a·x_centre·A exactly; the width runs along `along`.
+    const a = 5e4;
+    const linear = (p: Vec3): Vec3 => [0, 0, a * p[0]];
+    const flux = surfaceFlux(linear, 'rectangle', { normal: [0, 0, 1], width: 0.2, height: 0.1, centre: [0.3, 0, 0], along: [1, 0, 0] });
+    expect(rel(flux, a * 0.3 * 0.2 * 0.1)).toBeLessThan(1e-12);
+  });
+
+  it('a non-uniform field: a point charge above a square face passes q/6ε0, and above a disc q(1 − cos α)/2ε0', () => {
+    const h = 0.05;
+    const square = surfaceFlux(E([{ q, at: [0, 0, 0] }]), 'rectangle', { normal: [0, 0, 1], width: 2 * h, height: 2 * h, centre: [0, 0, h] });
+    expect(rel(square, q / (6 * eps0))).toBeLessThan(1e-6);
+    const R = 0.12;
+    const disc = surfaceFlux(E([{ q: -q, at: [0.01, -0.02, -0.04] }]), 'disc', { normal: [0, 0, 1], radius: R, centre: [0.01, -0.02, 0] });
+    const cosAlpha = 0.04 / Math.hypot(0.04, R);
+    expect(rel(disc, (-q * (1 - cosAlpha)) / (2 * eps0))).toBeLessThan(1e-6);
+  });
+
+  it('refuses a surface it does not know, a zero normal and sizes that are not positive', () => {
+    expect(() => surfaceFlux(() => [0, 0, 0], 'triangle' as never, { normal: [0, 0, 1], radius: 1 } as never)).toThrow(RangeError);
+    expect(() => surfaceFlux(() => [0, 0, 0], 'disc', { normal: [0, 0, 0], radius: 1 })).toThrow(RangeError);
+    expect(() => surfaceFlux(() => [0, 0, 0], 'rectangle', { normal: [0, 0, 1], width: 0, height: 1 })).toThrow(RangeError);
+    expect(() => surfaceFlux(() => [0, 0, 0], 'disc', { normal: [0, 0, 1], radius: -1 })).toThrow(RangeError);
+    expect(() => surfaceFlux(() => [0, 0, 0], 'rectangle', { normal: [0, 0, 1], width: 1, height: 1, along: [0, 0, 2] })).toThrow(RangeError);
   });
 });
 

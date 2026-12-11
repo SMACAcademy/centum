@@ -276,6 +276,14 @@ export async function registryChapterIds(registryFile) {
   return [...list[1].matchAll(/\bid: '([^']+)'/g)].map((m) => m[1]);
 }
 
+/** The lab ids in the LAB_MODELS list of apps/web/src/ui/lab/registry.ts (the labs the app can load). */
+export async function registryLabIds(registryFile) {
+  const source = await readFile(registryFile, 'utf8');
+  const list = /export const LAB_MODELS: Record<string, [^\n]*\{([\s\S]*?)\n\};/.exec(source);
+  if (!list) throw new Error(`${registryFile} has no LAB_MODELS list.`);
+  return [...list[1].matchAll(/^\s*([a-z0-9-]+): /gm)].map((m) => m[1]);
+}
+
 /** The offline-packs.1.json text: code by its name in `chunkDir`, with each chapter's subject and size. */
 function packsListing(version, chapterFiles, subjects, sizes) {
   const chapters = Object.fromEntries(
@@ -297,6 +305,8 @@ export async function buildServiceWorker(outDir, opts = {}) {
     lazyShellBudgetBytes = LAZY_SHELL_BUDGET_BYTES,
     shellForbids = {},
     chapterIds,
+    // The labs the app registers (LAB_MODELS): each must have a chunk carrying its marker.
+    labIds,
     // The test-mode export (pnpm build:pages:test), where staged chapters have their own loader.
     testBuild = false,
     // The sub-path the site is served under ('' or '/name'); the worker puts it in front of every path.
@@ -320,6 +330,15 @@ export async function buildServiceWorker(outDir, opts = {}) {
     throw new Error(
       `Chapter(s) ${unmarked.sort().join(', ')} have no chunk of their own in the build: their module must export ` +
         `marker = '${CHAPTER_MARKER_PREFIX}<subject>:<id>' and be loaded only through content/src/registry.ts.`,
+    );
+  }
+  // A lab whose marker was lost would be skipped silently: its code counted in the shell, its budget never applied.
+  const unmarkedLabs = (labIds ?? []).filter((id) => !Object.hasOwn(labs, id));
+  if (unmarkedLabs.length > 0) {
+    throw new Error(
+      `Lab(s) ${unmarkedLabs.sort().join(', ')} have no chunk carrying their marker in the build: each lab module ` +
+        `(apps/web/src/ui/lab/models/<id>.ts) must return marker = '${LAB_MARKER_PREFIX}<id>' (${unmarkedLabs.map((id) => `${LAB_MARKER_PREFIX}${id}`).join(', ')}) ` +
+        'and be loaded only through apps/web/src/ui/lab/registry.ts.',
     );
   }
   const chapterFiles = new Set(Object.values(chapters).flat());
@@ -408,9 +427,10 @@ export async function buildServiceWorker(outDir, opts = {}) {
 /** Builds the worker for the export in `outDir` and prints the sizes against their budgets. */
 export async function buildServiceWorkerCli(outDir, env = process.env) {
   const chapterIds = await registryChapterIds(join(ROOT, 'content', 'src', 'registry.ts'));
+  const labIds = await registryLabIds(join(ROOT, 'apps', 'web', 'src', 'ui', 'lab', 'registry.ts'));
   const basePath = env.NEXT_PUBLIC_BASE_PATH ?? '';
   const testBuild = env.NEXT_PUBLIC_TEST_MODE === '1';
-  const result = await buildServiceWorker(outDir, { chapterIds, basePath, shellForbids: SHELL_FORBIDS, testBuild });
+  const result = await buildServiceWorker(outDir, { chapterIds, labIds, basePath, shellForbids: SHELL_FORBIDS, testBuild });
   const { version, files, totalBytes, lazyShellBytes, chapterBytes, labBytes, twins, fontTwins } = result;
   console.log(
     `Service worker ${version}${basePath ? ` under ${basePath}/` : ''}: ${files.length} files, ${totalBytes} bytes precached ` +
@@ -419,8 +439,8 @@ export async function buildServiceWorkerCli(outDir, env = process.env) {
   );
   const ids = Object.keys(chapterBytes);
   console.log(`Chapter packs: ${ids.length}${ids.length ? ` (${ids.map((id) => `${id}: ${chapterBytes[id]} bytes`).join(', ')}; budget ${CHAPTER_BUDGET_BYTES} each)` : ''}.`);
-  const labIds = Object.keys(labBytes);
-  console.log(`Labs: ${labIds.length}${labIds.length ? ` (${labIds.map((id) => `${id}: ${labBytes[id]} bytes`).join(', ')}; budget ${LAB_BUDGET_BYTES} each)` : ''}.`);
+  const builtLabs = Object.keys(labBytes);
+  console.log(`Labs: ${builtLabs.length}${builtLabs.length ? ` (${builtLabs.map((id) => `${id}: ${labBytes[id]} bytes`).join(', ')}; budget ${LAB_BUDGET_BYTES} each)` : ''}.`);
   return result;
 }
 

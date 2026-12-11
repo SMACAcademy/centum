@@ -7,3 +7,7 @@ export * from "./induction";
 export * from "./accircuit";
 export * from "./efield";
 export * from "./capacitor";
+export * from "./photoelectric";
+export * from "./hydrogen";
+export * from "./nucleus";
+export * from "./semiconductor";

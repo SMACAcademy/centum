@@ -12,7 +12,8 @@ Each chapter ships the Phase 2 base bank with its own Discover lab, is examined,
 https://smacacademy.github.io/centum/. With it, all 14 Class 12 Physics chapters are live.
 
 **Architecture:** Plan 2C's process, unchanged, with one difference in where the labs come from. The owner decided on
-2026-12-11 to merge Lumen into Centum (see `2026-12-11-lumen-merge.md`). The four labs are ported from the live
+2026-12-11 to keep Lumen and Centum as two separate apps: Lumen covers Class 6–12 discovery, and Centum covers
+Class 11–12 exam preparation. Centum uses Lumen's lab engine only. The four labs are ported from the live
 **SMACAcademy/lumen** at `2fe2ebc` (`E:\Learn2\workspace2\ai_gitarea\lumen`), not from the archived `cl_physics_engine`.
 - `photoelectric` (physics-engine) for XII-11;
 - `hydrogen` (chemistry-engine, the Bohr atom) for XII-12;
@@ -139,5 +140,5 @@ verdicts recorded.
 
 ## Exit
 
-All 14 Class 12 Physics chapters are live and examined. **Next:** the Phase 2 practice modes, then Class 11, with
-the Lumen merge's steps running alongside.
+All 14 Class 12 Physics chapters are live and examined. **Next:** the Phase 2 practice modes, then Class 11. A shared-engine plan (a pinned copy of Lumen's engine in place of
+Centum's hand-ported models) follows Plan 2D.

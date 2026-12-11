@@ -1,5 +1,5 @@
 import type { NumericQuestion } from '@centum/content-schema';
-import { fieldOfCharges, fieldOfLine, fieldOfSheet, fieldOfShell, gaussFlux, type PointCharge } from '@centum/em-sim';
+import { fieldOfCharges, fieldOfLine, fieldOfSheet, fieldOfShell, gaussFlux, surfaceFlux, type PointCharge, type Vec3 } from '@centum/em-sim';
 import type { Template } from '@centum/generators';
 import { CBSE, CHAPTER, EPS0, EPS0_NOTE, K, K_NOTE, NAMES, VACUUM, agrees, faceIntegral, n, near, numeric, precision, readNumbers, sci, show, signed } from './kit';
 
@@ -7,8 +7,9 @@ import { CBSE, CHAPTER, EPS0, EPS0_NOTE, K, K_NOTE, NAMES, VACUUM, agrees, faceI
  * Flux, Gauss's theorem and its three applications (concepts `flux`, `gauss-law`, `gauss-applications`,
  * `continuous`). CBSE asks Gauss's theorem as a statement and the fields of a long straight wire, an infinite plane
  * sheet and a thin spherical shell: nothing here goes further (Review Focus 2). `verify` integrates E·dA numerically
- * (em-sim's gaussFlux, or a face integral of em-sim's fieldOfCharges) and takes the line, sheet and shell fields
- * from em-sim's sums over point elements, with the constant each prompt states.
+ * (em-sim's gaussFlux for closed surfaces and surfaceFlux for a flat card, or a face integral of em-sim's
+ * fieldOfCharges) and takes the line, sheet and shell fields from em-sim's sums over point elements, with the
+ * constant each prompt states.
  */
 
 const UC = 1e-6;
@@ -61,10 +62,11 @@ export const planeFlux: Template<NumericQuestion> = {
   verify: (q) => {
     const [A, E, angle] = readNumbers(q.prompt);
     const theta = q.prompt.includes('plane of the card') ? 90 - angle! : angle!;
-    // A uniform field at θ to the card's normal (the card in the plane z = 0), integrated over the card's area.
-    const Ez = E! * Math.cos(theta * DEG);
-    const half = Math.sqrt(A! * 1e-4) / 2;
-    return agrees(q, faceIntegral(() => Ez, half, 1));
+    // The card is a square of the printed area in the plane z = 0, normal +z; the uniform field is a vector in the
+    // xz plane at θ to that normal. em-sim integrates E·n̂ dA over the card.
+    const field: Vec3 = [E! * Math.sin(theta * DEG), 0, E! * Math.cos(theta * DEG)];
+    const side = Math.sqrt(A! * 1e-4);
+    return agrees(q, surfaceFlux(() => field, 'rectangle', { normal: [0, 0, 1], width: side, height: side }));
   },
 };
 
@@ -170,24 +172,27 @@ export const lineField: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE,
-  version: 1,
+  // v2 (plan 2C follow-up 3): λ carries a sign in the prompt, and the direction in the answer follows it.
+  version: 2,
   marks: 1,
   generate(rng) {
     const lambda = rng.pick([1, 2, 3, 4, 5, 6]);
+    const s = rng.pick([1, -1]);
     const unit = rng.pick(['µC/m', 'nC/m'] as const);
     const r = rng.pick([2, 3, 5, 10, 20, 30]);
+    // The size of λ in C/m: the question asks for the size of E, so every number below is a size.
     const L = lambda * (unit === 'nC/m' ? NC : UC);
     const exact = (2 * K * L) / (r * CM);
     return numeric({
-      prompt: `A very long straight wire carries charge spread evenly along it, ${lambda} ${unit}. What is the size of its electric field at a point ${r} cm from the wire, far from its ends?`,
+      prompt: `A very long straight wire carries ${s > 0 ? 'positive' : 'negative'} charge spread evenly along it, λ = ${signed(s, `${lambda}`)} ${unit}. What is the size of its electric field at a point ${r} cm from the wire, far from its ends?`,
       conventions: [K_NOTE, VACUUM, precision(3)],
-      hints: ['Gauss’s theorem with a cylinder round the wire gives E = λ/(2πε₀r).', 'λ/(2πε₀r) = 2kλ/r.'],
+      hints: ['Gauss’s theorem with a cylinder round the wire gives E = |λ|/(2πε₀r).', '|λ|/(2πε₀r) = 2k|λ|/r.'],
       working: [
-        { title: 'Formula', text: '$E = \\dfrac{\\lambda}{2\\pi\\varepsilon_0 r} = \\dfrac{2k\\lambda}{r}$' },
+        { title: 'Formula', text: '$E = \\dfrac{|\\lambda|}{2\\pi\\varepsilon_0 r} = \\dfrac{2k|\\lambda|}{r}$' },
         { title: 'Substitute', text: `$E = \\dfrac{2\\times9\\times10^{9}\\times${lambda}\\times10^{${unit === 'nC/m' ? -9 : -6}}}{${n(r * CM)}}\\,\\text{N/C}$` },
-        { title: 'Answer', text: `$E = ${show(exact, 3).tex}\\,\\text{N/C}$, radially ${lambda > 0 ? 'outward' : 'inward'}` },
+        { title: 'Answer', text: `$E = ${show(exact, 3).tex}\\,\\text{N/C}$, radially ${s > 0 ? 'outward, away from the wire' : 'inward, towards the wire'}` },
       ],
-      explanation: 'A long line charge’s field falls as 1/r, more slowly than a point charge’s 1/r².',
+      explanation: 'A long line charge’s field falls as 1/r, more slowly than a point charge’s 1/r². It points away from a positively charged wire and towards a negatively charged one.',
       exact,
       sig: 3,
       unit: 'N/C',
@@ -201,7 +206,12 @@ export const lineField: Template<NumericQuestion> = {
   verify: (q) => {
     const [lambda, r] = readNumbers(q.prompt);
     const L = lambda! * (q.prompt.includes('nC/m') ? NC : UC);
-    return agrees(q, fieldOfLine({ lambda: L, d: r! * CM, constant: 'k' })[0]);
+    // em-sim's field at (d, 0, 0) is along +x for λ > 0 (outward) and −x for λ < 0 (inward): the direction the
+    // answer step names must be that sign, and the key its size.
+    const Ex = fieldOfLine({ lambda: L, d: r! * CM, constant: 'k' })[0];
+    const answer = q.working.find((w) => w.title === 'Answer')?.text ?? '';
+    const named = /radially outward/.test(answer) ? 1 : /radially inward/.test(answer) ? -1 : 0;
+    return named === Math.sign(Ex) && agrees(q, Math.abs(Ex));
   },
 };
 

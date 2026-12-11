@@ -28,3 +28,7 @@ export {
   capFieldLines,
   type CapacitorLayout,
 } from './capacitor/renderer';
+export { photoelectricRenderer, computePhotoelectricLayout, photoElectronPosition, type PhotoelectricLayout } from './photoelectric/renderer';
+export { hydrogenRenderer, computeHydrogenLayout, levelY, wavelengthX, wavelengthColor, SPECTRUM_NM, type HydrogenLayout } from './hydrogen/renderer';
+export { nucleusRenderer, computeNucleusLayout, nuclideName, scientific, type NucleusLayout } from './nucleus/renderer';
+export { semiconductorRenderer, computeSemiconductorLayout, semiPowerOfTen, semiWavelengthColour, type SemiconductorLayout } from './semiconductor/renderer';

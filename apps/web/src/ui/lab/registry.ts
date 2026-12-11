@@ -23,4 +23,8 @@ export const LAB_MODELS: Record<string, () => Promise<LabModule>> = {
   accircuit: () => import('./models/accircuit').then((m) => m.accircuitLab),
   efield: () => import('./models/efield').then((m) => m.efieldLab),
   capacitor: () => import('./models/capacitor').then((m) => m.capacitorLab),
+  photoelectric: () => import('./models/photoelectric').then((m) => m.photoelectricLab),
+  hydrogen: () => import('./models/hydrogen').then((m) => m.hydrogenLab),
+  nucleus: () => import('./models/nucleus').then((m) => m.nucleusLab),
+  semiconductor: () => import('./models/semiconductor').then((m) => m.semiconductorLab),
 };
