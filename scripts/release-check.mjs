@@ -35,7 +35,7 @@ function runStep(step) {
   const log = join(LOGS, `${step.name.replace(/[^a-z0-9]+/gi, '-')}.log`);
   const started = Date.now();
   return new Promise((done) => {
-    const child = spawn(step.cmd, step.args, { shell: process.platform === 'win32', env: { ...process.env, FORCE_COLOR: '0' } });
+    const child = spawn(step.cmd, step.args, { shell: process.platform === 'win32', env: { ...process.env, FORCE_COLOR: '0', NO_COLOR: '1' } });
     let text = '';
     child.stdout.on('data', (d) => (text += d));
     child.stderr.on('data', (d) => (text += d));

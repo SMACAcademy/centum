@@ -55,5 +55,5 @@ describe('HomePage subject rings (backlog 1B)', () => {
     const want = Math.round((100 * passed.length) / total);
     expect(await screen.findByRole('img', { name: `Physics progress: ${want} of 100` })).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Chemistry progress: 0 of 100' })).toBeTruthy();
-  });
+  }, 30_000); // loads every registered chapter: a cold import, slow when the release check runs beside content:check
 });

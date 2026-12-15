@@ -16,7 +16,7 @@ describe('landingStats', () => {
     expect(stats.levels).toEqual({ min: Math.min(...ladders), max: Math.max(...ladders) });
     // Every number on the page is something real: none is zero while Physics is live.
     for (const n of [stats.chapters, stats.concepts, stats.labs, stats.templates]) expect(n).toBeGreaterThan(0);
-  });
+  }, 30_000); // loads every registered chapter: a cold import, slow when the release check runs beside content:check
 
   it('splits the counts by subject, with every subject in the table, and names the first and last live chapter', async () => {
     const stats = await landingStats();
