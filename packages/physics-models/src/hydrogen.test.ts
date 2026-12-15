@@ -1,7 +1,7 @@
-// Ported from Lumen chemistry-engine@2fe2ebc (hydrogen.test.ts). Centum: hc and c come from @centum/facts, so the levels
-// are 1243.1/1239.8 of Lumen's (the ground state −13.63 eV) and E·λ is 1243.1 eV nm; the wavelengths, from R, are unchanged.
+// Ported from Lumen chemistry-engine@2fe2ebc (hydrogen.test.ts). Centum: the levels are the reprint's Eₙ = −13.6 Z²/n² eV
+// (rulings-2-phy12-12 R2-06) and c comes from @centum/facts; the wavelengths, from R, are unchanged, so E·λ is 1240.0 eV nm.
 import { describe, expect, it } from "vitest";
-import { CYCLE, JUMP_AT, hydrogenModel, levelEnergy, lineWavelength, normaliseLevels, REGION } from "./hydrogen";
+import { CYCLE, GROUND_STATE_EV, hydrogenModel, JUMP_AT, levelEnergy, lineWavelength, normaliseLevels, REGION } from "./hydrogen";
 
 const H = { species: "H" as const };
 const derive = (upper: number, lower: number, species: "H" | "He+" | "Li2+" = "H", t = 0) =>
@@ -9,16 +9,24 @@ const derive = (upper: number, lower: number, species: "H" | "He+" | "Li2+" = "H
 
 describe("the Bohr levels", () => {
   it("puts hydrogen's ground state at −13.6 eV, falling as 1/n²", () => {
-    expect(levelEnergy(1)).toBeCloseTo(-13.6, 1);
-    // Centum: with h, c and e from the facts, hcR = 1243.125 × 0.0109677 = 13.634 eV.
-    expect(levelEnergy(1)).toBeCloseTo(-13.634, 3);
+    // Centum: the reprint's stated −13.6/n² eV (Eq. 12.10), not hc·R from the rounded facts (−13.634 eV).
+    expect(GROUND_STATE_EV).toBe(13.6);
+    expect(levelEnergy(1)).toBe(-13.6);
     expect(levelEnergy(2) / levelEnergy(1)).toBeCloseTo(1 / 4, 12);
     expect(levelEnergy(3) / levelEnergy(1)).toBeCloseTo(1 / 9, 12);
   });
 
+  it("reads the reprint's level energies to 3 significant figures: −13.6, −3.40, −1.51 and −0.850 eV", () => {
+    expect([1, 2, 3, 4].map((n) => Number(levelEnergy(n).toPrecision(3)))).toEqual([-13.6, -3.4, -1.51, -0.85]);
+    expect(derive(3, 2).energyLower).toBeCloseTo(-3.4, 12);
+    expect(derive(2, 1).photonEnergy).toBeCloseTo(10.2, 12);
+    expect(derive(3, 1).photonEnergy).toBeCloseTo(12.0889, 4);
+    expect(derive(3, 2).ionisationEnergy).toBe(13.6);
+  });
+
   it("scales with Z²: He⁺ is bound four times as tightly", () => {
     expect(levelEnergy(1, 2) / levelEnergy(1, 1)).toBeCloseTo(4, 12);
-    expect(derive(3, 2, "Li2+").ionisationEnergy).toBeCloseTo(9 * 13.6, 0);
+    expect(derive(3, 2, "Li2+").ionisationEnergy).toBeCloseTo(9 * 13.6, 9);
   });
 
   it("gives orbit radii as 52.9 n²/Z pm", () => {
@@ -66,7 +74,8 @@ describe("the lines", () => {
 
   it("keeps energy, wavelength, frequency and wavenumber consistent", () => {
     const r = derive(5, 2);
-    expect(r.photonEnergy * r.wavelength).toBeCloseTo(1243.125, 3); // E = hc/λ, hc from the facts
+    // E = hc/λ with hc = 13.6 eV / R = 1240.0 eV nm: the levels are the stated 13.6 eV, the lines are from R.
+    expect(r.photonEnergy * r.wavelength).toBeCloseTo((13.6 * 1e7) / 109677, 6);
     expect(r.frequency * 1e12 * r.wavelength * 1e-9).toBeCloseTo(3e8, 0); // c = fλ, c from the facts
     expect(r.wavenumber * r.wavelength * 1e-7).toBeCloseTo(1, 9);
     expect(r.photonEnergy).toBeCloseTo(r.energyUpper - r.energyLower, 12);

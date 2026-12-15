@@ -163,8 +163,11 @@ Explain card must not show while its flag is set.
     `region`, `visible`;
   - the orbit: `radiusUpper`, `radiusLower`, `radiusRatio`, `speedLower`;
   - ionisation: `ionisationEnergy`.
-- **Precision:** the model's energies read −13.63, −3.41 and −1.52 eV. Set the energy readouts to three significant
-  figures so they match the reprint's −13.6, −3.40 and −1.51.
+- **Precision:** the model's levels are the reprint's Eₙ = −13.6Z²/n² eV (`GROUND_STATE_EV`; rulings-2-phy12-12 R2-06).
+  Set the energy readouts to three significant figures, and give the renderer the same in `visualization.options`
+  (`figures`, 3 by default), so both read −13.6, −3.40 and −1.51 eV as the reprint prints them.
+- **Series limit:** the spectrum strip marks the series limit unless `visualization.options.seriesLimit` is `false`. A
+  CBSE lab sets it to `false` (series limits are Entrance only; R2-07).
 - **CBSE use:** wavelength and series readouts may be shown as qualitative observations ("Balmer lines are visible")
   but are never checked as CBSE numericals.
 - **Layers:** `levels`, `series`, `transition`, `atom`, `spectrum` and `labels`.
