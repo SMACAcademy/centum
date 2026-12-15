@@ -1,6 +1,9 @@
 // Ported from Lumen simulation-renderer@2fe2ebc (hydrogen/renderer.ts). Centum: words are drawn only in the theme roles
 // with text contrast (Lumen wrote the series, the photon's energy and its wavelength in the light's own colour, which is
-// not readable as text for every wavelength); with reduced motion the emission is one still.
+// not readable as text for every wavelength); with reduced motion the emission is one still; energies and wavelengths
+// are printed to the lab spec's significant figures (option `figures`, 3 by default; Lumen printed 2 decimals, so
+// −13.63 and −3.41 eV), and the series-limit marker can be turned off (option `seriesLimit`), as the CBSE lab does
+// (rulings-2-phy12-12 R2-06, R2-07).
 /**
  * The Bohr atom, three ways at once: the energy levels with the jump drawn as
  * an arrow, the atom itself with the photon leaving it, and the spectrum strip
@@ -15,9 +18,9 @@
 import { levelEnergy, lineWavelength, MAX_LEVEL, SERIES_NAMES, VISIBLE_NM } from "@centum/physics-models";
 import type { Rect } from "../graph";
 import type { Results } from "@centum/lab";
-import { formatNumber } from "@centum/units";
+import { formatNumber, formatSignificant } from "@centum/units";
 import { arrow, clamp, label, num, segment } from "../shared/draw";
-import type { SimulationRenderer } from "../types";
+import type { RendererOptions, SimulationRenderer } from "../types";
 import type { LabTheme } from "../theme";
 
 export interface HydrogenLayout {
@@ -30,11 +33,28 @@ export interface HydrogenLayout {
   atom: Rect;
   /** The spectrum, 80 nm to 8 µm on a log scale. */
   spectrum: Rect;
+  /** Centum: significant figures for every energy and wavelength printed (the spec's `figures`, 3 by default). */
+  figures: number;
+  /** Centum: whether the spectrum marks the series limit (the spec's `seriesLimit`, on by default). */
+  seriesLimit: boolean;
 }
 
 export const SPECTRUM_NM: readonly [number, number] = [80, 8000];
 
-export function computeHydrogenLayout(width: number, showAtom = true, showSpectrum = true): HydrogenLayout {
+/**
+ * Centum: the renderer settings a lab spec may give in `visualization.options`.
+ * - `figures`: significant figures for the energies and wavelengths printed, a whole number from 1 to 6 (default 3,
+ *   so the reprint's −13.6, −3.40 and −1.51 eV read as it prints them). Anything else falls back to 3.
+ * - `seriesLimit`: `false` hides the dashed series-limit marker and its label (series limits are Entrance only).
+ */
+function readOptions(options: RendererOptions): { figures: number; seriesLimit: boolean } {
+  const f = options.figures;
+  const figures = typeof f === "number" && Number.isInteger(f) && f >= 1 && f <= 6 ? f : 3;
+  return { figures, seriesLimit: options.seriesLimit !== false };
+}
+
+export function computeHydrogenLayout(width: number, showAtom = true, showSpectrum = true, options: RendererOptions = {}): HydrogenLayout {
+  const settings = readOptions(options);
   const compact = width < 620;
   const pad = compact ? 6 : 14;
   const inner = Math.max(200, width - 2 * pad);
@@ -45,14 +65,14 @@ export function computeHydrogenLayout(width: number, showAtom = true, showSpectr
     const levels = { x: pad, y: pad, width: inner, height: levelsHeight };
     const atom = { x: pad, y: pad + levelsHeight + 8, width: inner, height: atomHeight };
     const spectrum = { x: pad + 8, y: atom.y + atomHeight + 14, width: inner - 16, height: spectrumHeight };
-    return { width, height: Math.ceil(spectrum.y + spectrumHeight + 22), compact, levels, atom, spectrum };
+    return { width, height: Math.ceil(spectrum.y + spectrumHeight + 22), compact, levels, atom, spectrum, ...settings };
   }
   const top = clamp(inner * 0.42, 280, 360);
   const levelsWidth = showAtom ? Math.round(inner * 0.58) : inner;
   const levels = { x: pad, y: pad, width: levelsWidth, height: top };
   const atom = { x: pad + levelsWidth + 16, y: pad, width: showAtom ? inner - levelsWidth - 16 : 0, height: showAtom ? top : 0 };
   const spectrum = { x: pad + 10, y: pad + top + 18, width: inner - 20, height: spectrumHeight };
-  return { width, height: Math.ceil(spectrum.y + spectrumHeight + 24), compact, levels, atom, spectrum };
+  return { width, height: Math.ceil(spectrum.y + spectrumHeight + 24), compact, levels, atom, spectrum, ...settings };
 }
 
 /** Where the diagram's plotting area sits inside its box: room for n on the left and energies on the right. */
@@ -109,15 +129,15 @@ export function wavelengthColor(nm: number, theme: LabTheme): string {
   return `rgb(${to255(r)}, ${to255(g)}, ${to255(b)})`;
 }
 
-function formatWavelength(nm: number): string {
-  return nm >= 1000 ? `${formatNumber(nm / 1000, 2)} µm` : `${formatNumber(nm, 1)} nm`;
+function formatWavelength(nm: number, figures: number): string {
+  return nm >= 1000 ? `${formatSignificant(nm / 1000, figures)} µm` : `${formatSignificant(nm, figures)} nm`;
 }
 
 const REGION_NAMES = ["ultraviolet", "visible", "infrared"] as const;
 
 export const hydrogenRenderer: SimulationRenderer<HydrogenLayout> = {
   id: "hydrogen",
-  layout: (width, _graphs, layers) => computeHydrogenLayout(width, layers.has("atom"), layers.has("spectrum")),
+  layout: (width, _graphs, layers, options) => computeHydrogenLayout(width, layers.has("atom"), layers.has("spectrum"), options),
 
   draw(ctx, layout, input) {
     const { theme, layers, highlight } = input;
@@ -161,7 +181,7 @@ export const hydrogenRenderer: SimulationRenderer<HydrogenLayout> = {
           const active = n === upper || n === lower;
           const energy = levelEnergy(n, Z);
           label(ctx, `n = ${n}`, area.left - 6, y, { color: active ? theme.text : theme.muted, font: active ? theme.fontStrong : theme.font, align: "right" });
-          label(ctx, `${formatNumber(energy, 2)} eV`, area.right + 6, y, { color: active ? theme.text : theme.muted, font: theme.font });
+          label(ctx, `${formatSignificant(energy, layout.figures)} eV`, area.right + 6, y, { color: active ? theme.text : theme.muted, font: theme.font });
         }
       }
     }
@@ -191,13 +211,13 @@ export const hydrogenRenderer: SimulationRenderer<HydrogenLayout> = {
       arrow(ctx, x, y1, x, y2, { color: photon, width: 4, head: 12, alpha: dim("transition") });
       if (has("labels")) {
         label(ctx, `${upper} → ${lower}`, x - 10, (y1 + y2) / 2, { color: theme.text, font: theme.fontStrong, align: "right", background: theme.background });
-        label(ctx, `${formatNumber(num(results.photonEnergy), 2)} eV`, x + 10, (y1 + y2) / 2, { color: theme.text, font: theme.fontStrong, background: theme.background });
+        label(ctx, `${formatSignificant(num(results.photonEnergy), layout.figures)} eV`, x + 10, (y1 + y2) / 2, { color: theme.text, font: theme.fontStrong, background: theme.background });
       }
     }
 
     if (has("labels")) {
       const series = SERIES_NAMES[lower] ?? "";
-      label(ctx, `${series} series · ${formatWavelength(wavelength)} · ${REGION_NAMES[num(results.region)] ?? ""}`, layout.levels.x + 4, layout.levels.y + 6, {
+      label(ctx, `${series} series · ${formatWavelength(wavelength, layout.figures)} · ${REGION_NAMES[num(results.region)] ?? ""}`, layout.levels.x + 4, layout.levels.y + 6, {
         color: theme.text,
         font: theme.fontStrong,
         baseline: "top",
@@ -305,17 +325,19 @@ export const hydrogenRenderer: SimulationRenderer<HydrogenLayout> = {
         segment(ctx, x, bandTop, x, bandTop + bandHeight);
       }
       const limitX = wavelengthX(layout, num(results.seriesLimit));
-      ctx.globalAlpha = 0.8 * dim("spectrum");
-      ctx.strokeStyle = theme.muted;
-      ctx.lineWidth = 1;
-      ctx.setLineDash([3, 3]);
-      segment(ctx, limitX, bandTop - 4, limitX, bandTop + bandHeight + 4);
-      ctx.setLineDash([]);
+      if (layout.seriesLimit) {
+        ctx.globalAlpha = 0.8 * dim("spectrum");
+        ctx.strokeStyle = theme.muted;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        segment(ctx, limitX, bandTop - 4, limitX, bandTop + bandHeight + 4);
+        ctx.setLineDash([]);
+      }
       ctx.restore();
 
       if (has("labels")) {
         const lineX = wavelengthX(layout, wavelength);
-        label(ctx, formatWavelength(wavelength), clamp(lineX, spectrum.x + 34, spectrum.x + spectrum.width - 34), spectrum.y + 4, {
+        label(ctx, formatWavelength(wavelength, layout.figures), clamp(lineX, spectrum.x + 34, spectrum.x + spectrum.width - 34), spectrum.y + 4, {
           color: theme.text,
           font: theme.fontStrong,
           align: "center",
@@ -329,7 +351,7 @@ export const hydrogenRenderer: SimulationRenderer<HydrogenLayout> = {
         const mid = (a: number, b: number) => (wavelengthX(layout, a) + wavelengthX(layout, b)) / 2;
         label(ctx, "UV", mid(SPECTRUM_NM[0], VISIBLE_NM[0]), bandTop + bandHeight / 2, { color: theme.muted, font: theme.font, align: "center" });
         label(ctx, "IR", mid(VISIBLE_NM[1], SPECTRUM_NM[1]), bandTop + bandHeight / 2, { color: theme.muted, font: theme.font, align: "center" });
-        label(ctx, "limit", limitX, bandTop + bandHeight + 16, { color: theme.muted, font: theme.font, align: "center", baseline: "top" });
+        if (layout.seriesLimit) label(ctx, "limit", limitX, bandTop + bandHeight + 16, { color: theme.muted, font: theme.font, align: "center", baseline: "top" });
       }
     }
   },

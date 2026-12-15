@@ -201,7 +201,7 @@ export const handwritten: Question[] = [
     hints: ['Two equations first, then eliminate v.'],
     working: [{ title: 'Order', text: 'Force balance, quantum condition, speed, radius, scaling.' }],
     explanation: 'The radius grows as n², and the speed falls as 1/n.',
-    errors: [{ value: 'radius', mistake: 'Wrote the radius before finding the speed', why: 'v must be eliminated using the two equations first.', misconceptionId: 'radius-proportional-n' }],
+    errors: [{ value: 'radius', mistake: 'Wrote the radius before finding the speed', why: 'v must be eliminated using the two equations first.', misconceptionId: 'radius-derivation-order' }],
   }),
   order(11, 'bohr-energy', 3, {
     prompt: 'Put the steps that give the energy of the electron in the nth orbit of a hydrogen atom in order.',
@@ -216,7 +216,7 @@ export const handwritten: Question[] = [
     hints: ['K, then U, then add, then bring in the radius.'],
     working: [{ title: 'Order', text: 'Kinetic, potential, total, substitute the radius, the number.' }],
     explanation: 'The total energy is negative and rises towards 0 as n grows.',
-    errors: [{ value: 'substitute', mistake: 'Substituted the radius before adding K and U', why: 'Write E in terms of r first, then bring in rₙ once.', misconceptionId: 'energy-positive' }],
+    errors: [{ value: 'substitute', mistake: 'Substituted the radius before adding K and U', why: 'Write E in terms of r first, then bring in rₙ once.', misconceptionId: 'energy-derivation-order' }],
   }),
   mcq(12, 'bohr-orbits', 'practice', {
     prompt: 'The speed of the electron in the ground state of a hydrogen atom is v. What is its speed in the orbit n = 3?',
@@ -379,12 +379,12 @@ export const handwritten: Question[] = [
     explanation: 'Larger orbits hold more wavelengths, and each wavelength is longer.',
     errors: [
       { value: 'b', mistake: 'Fitted one wavelength to the ground-state circumference for every orbit', why: 'The nth orbit holds n wavelengths round a circumference that grows as n².', misconceptionId: 'debroglie-one-wave', key: true },
-      { value: 'c', mistake: 'Took λ to grow like the radius', why: 'The circumference grows as n² but holds n wavelengths.', misconceptionId: 'debroglie-one-wave' },
-      { value: 'd', mistake: 'Took λ to fall with n', why: 'The electron is slower in higher orbits, so λ = h/mv is longer.', misconceptionId: 'debroglie-radius-not-circumference' },
+      { value: 'c', mistake: 'Fitted one wavelength into every orbit', why: 'Then λ = 2πrₙ would grow like the radius; but the circumference grows as n² and holds n wavelengths.', misconceptionId: 'debroglie-one-wave' },
+      { value: 'd', mistake: 'Used the ground-state radius for every orbit', why: 'Then λ = 2πr₁/n would fall with n; but the nth orbit has radius n²r₁, and the electron is slower there, so λ = h/mv is longer.', misconceptionId: 'debroglie-r1-every-orbit' },
     ],
   }),
   ar(23, 'bohr-limitations', {
-    assertion: 'Bohr’s model correctly predicts the frequencies of the lines of hydrogen but not those of helium.',
+    assertion: 'Bohr’s model gets hydrogen’s line frequencies right but fails for helium.',
     reason: 'Bohr’s model leaves out the forces that electrons exert on each other.',
     answer: 'A',
     hints: ['How many electrons does helium have?'],
@@ -392,7 +392,7 @@ export const handwritten: Question[] = [
     explanation: 'The model works for one electron round a nucleus.',
     errors: [{ value: 'B', mistake: 'Missed the link', why: 'Leaving out the electron–electron force is exactly why it fails for helium.', misconceptionId: 'bohr-helium' }],
   }),
-  mcq(24, 'bohr-postulates', 'foundation', {
+  mcq(24, 'bohr-orbits', 'foundation', {
     prompt: 'What is the angular momentum of the electron in the orbit n = 3 of a hydrogen atom, according to Bohr?',
     options: [
       { id: 'a', text: '3h/2π' },
@@ -405,9 +405,9 @@ export const handwritten: Question[] = [
     working: [{ title: 'Substitute', text: 'L = 3 × h/2π = 3h/2π.' }],
     explanation: 'Each orbit up adds one more quantum h/2π.',
     errors: [
-      { value: 'b', mistake: 'Left out 2π', why: 'The quantum of angular momentum is h/2π.', misconceptionId: 'any-orbit', key: true },
-      { value: 'c', mistake: 'Used n²', why: 'L ∝ n; n² is how the radius grows.', misconceptionId: 'any-orbit' },
-      { value: 'd', mistake: 'Gave every orbit the same L', why: 'L = nh/2π grows with n.', misconceptionId: 'quantised-energy-postulate' },
+      { value: 'b', mistake: 'Left out 2π', why: 'The quantum of angular momentum is h/2π.', misconceptionId: 'L-no-2pi', key: true },
+      { value: 'c', mistake: 'Used n²', why: 'L ∝ n; n² is how the radius grows.', misconceptionId: 'L-proportional-n2' },
+      { value: 'd', mistake: 'Gave every orbit the same L', why: 'L = nh/2π grows with n.', misconceptionId: 'L-same' },
     ],
   }),
   long(25, 'alpha-trajectory', 'medium', {

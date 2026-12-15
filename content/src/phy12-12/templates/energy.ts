@@ -50,7 +50,11 @@ export const levelEnergy: Template<NumericQuestion> = {
   },
 };
 
-const TOTALS = [13.6, 3.4, 1.51, 0.85, 0.544, 6.8, 2.5, 4.2] as const;
+/**
+ * Totals a hydrogen orbit really has, −13.6/n² eV for n = 2 to 6, to 3 figures (rulings-2-phy12-12 R2-10: −6.8, −2.5
+ * and −4.2 eV are no level of hydrogen, and −13.6 eV was the reprint's own exercise).
+ */
+const TOTALS = [3.4, 1.51, 0.85, 0.544, 0.378] as const;
 
 /** Kinetic or potential energy from the total energy of a Bohr orbit, through modern-sim's ratios K/E and U/E. */
 export const kineticPotential: Template<NumericQuestion> = {
@@ -61,7 +65,7 @@ export const kineticPotential: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const total = -rng.pick(TOTALS);
@@ -149,7 +153,7 @@ export const energyFromConstants: Template<NumericQuestion> = {
   difficulty: 'complex',
   learningStage: 'board',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 3,
   generate(rng) {
     const level = rng.pick([1, 2, 3] as const);

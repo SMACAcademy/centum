@@ -1,7 +1,9 @@
-// Ported from Lumen chemistry-engine@2fe2ebc (hydrogen.ts). Centum: hc and c come from h, c and e in @centum/facts
-// (house rules §7; Lumen used hc = 1239.84198 eV nm and c = 2.998 × 10⁸ m/s), so the ground state is −13.63 eV here
-// (Lumen −13.60 eV); the Rydberg constant, the Bohr radius and the ground-state speed are not facts and stay named
-// constants below; levels that are not finite numbers fall back to the starting jump. The model is otherwise unchanged.
+// Ported from Lumen chemistry-engine@2fe2ebc (hydrogen.ts). Centum: the level energies are the reprint's stated
+// Eₙ = −13.6 Z²/n² eV (rulings-2-phy12-12 R2-06; Lumen and the first port took hc·R, which with h, c and e from
+// @centum/facts gave −13.634 eV, so n = 2 read −3.41 eV against the reprint's −3.40); c comes from @centum/facts (house
+// rules §7; Lumen used 2.998 × 10⁸ m/s); the Rydberg constant, the Bohr radius and the ground-state speed are not facts
+// and stay named constants below; levels that are not finite numbers fall back to the starting jump. The model is
+// otherwise unchanged.
 import { fact } from "@centum/facts";
 import type { SimulationModel } from "@centum/lab";
 
@@ -42,8 +44,13 @@ export const SPECIES: Record<SpeciesId, Species> = {
  * check), so it stays a named constant here, as Lumen had it.
  */
 export const RYDBERG_CM = 109677;
-/** Planck's constant times the speed of light, in eV·nm, so E = HC / λ (from h, c and e in @centum/facts: 1243.1). */
-export const HC_EV_NM = (fact("h").value * fact("c").value) / fact("e").value / 1e-9;
+/**
+ * Hydrogen's ground-state energy, in eV, as the 2026-27 reprint states it: Eₙ = −13.6 Z²/n² eV. Centum (rulings-2-phy12-12
+ * R2-06): every level is built from this stated value, so the lab reads −13.6, −3.40 and −1.51 eV to 3 significant
+ * figures, as the reprint prints them. The lines still come from R (so H-α sits at its measured 656 nm), which makes
+ * E·λ = 13.6 eV / R = 1240.0 eV nm, within 0.3% of hc from the rounded facts.
+ */
+export const GROUND_STATE_EV = 13.6;
 /** The speed of light, m/s (from @centum/facts). */
 const LIGHT_SPEED = fact("c").value;
 /**
@@ -85,7 +92,7 @@ export type HydrogenResults = {
   Z: number;
   upper: number;
   lower: number;
-  /** Energies of the two levels, in eV: E_n = −13.6 Z²/n². */
+  /** Energies of the two levels, in eV: E_n = −13.6 Z²/n² (GROUND_STATE_EV). */
   energyUpper: number;
   energyLower: number;
   /** The photon's energy, in eV. */
@@ -122,9 +129,9 @@ export function speciesOf(params: HydrogenParams): Species {
   return SPECIES[params.species] ?? SPECIES.H;
 }
 
-/** Energy of level n, in eV. */
+/** Energy of level n, in eV: Eₙ = −13.6 Z²/n² (GROUND_STATE_EV). */
 export function levelEnergy(n: number, Z = 1): number {
-  return -((HC_EV_NM * RYDBERG_CM) / 1e7) * (Z * Z) / (n * n);
+  return (-GROUND_STATE_EV * (Z * Z)) / (n * n);
 }
 
 /** The wavenumber of the n₂ → n₁ line, in cm⁻¹. */

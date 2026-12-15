@@ -1,5 +1,6 @@
 // Ported from Lumen simulation-renderer@2fe2ebc (hydrogen.test.ts). Centum: words in theme roles with text contrast,
-// a still emission with reduced motion, and level energies from hc in @centum/facts (−13.63 eV, Lumen −13.60 eV).
+// a still emission with reduced motion, numbers to the lab spec's significant figures (3 by default: −13.6, −3.40 eV),
+// and a series-limit marker the spec can turn off (rulings-2-phy12-12 R2-06, R2-07).
 import { hydrogenModel, lineWavelength } from "@centum/physics-models";
 import { describe, expect, it } from "vitest";
 import { computeHydrogenLayout, hydrogenRenderer, levelY, SPECTRUM_NM, wavelengthColor, wavelengthX } from "./hydrogen/renderer";
@@ -66,19 +67,23 @@ describe("wavelengthColor", () => {
 describe("what the hydrogen renderer draws", () => {
   it("names the series, the wavelength and the region", () => {
     const texts = render().texts().join(" ");
-    expect(texts).toContain("Balmer series · 656.5 nm · visible");
+    expect(texts).toContain("Balmer series · 656 nm · visible");
     expect(texts).toContain("3 → 2");
     expect(texts).toContain("1.89 eV");
   });
 
-  it("labels every level with its own energy, scaled by Z²", () => {
-    // Centum: hc from the facts makes the ground state −13.63 eV and He⁺'s −54.54 eV (Lumen −13.60 and −54.39).
-    expect(render().texts()).toContain("−13.63 eV");
-    expect(render(results(3, 2, "He+")).texts()).toContain("−54.54 eV");
+  it("labels every level with its own energy, scaled by Z², to 3 significant figures as the reprint prints them", () => {
+    // Centum: the reprint's −13.6/n² eV, read to 3 figures: −13.6, −3.40, −1.51, −0.850 eV (not −13.63 and −3.41).
+    const texts = render().texts();
+    for (const e of ["−13.6 eV", "−3.40 eV", "−1.51 eV", "−0.850 eV", "−0.544 eV", "−0.378 eV"]) expect(texts).toContain(e);
+    expect(texts).not.toContain("−3.41 eV");
+    expect(render(results(3, 2, "He+")).texts()).toContain("−54.4 eV");
+    expect(render(results(2, 1)).texts()).toContain("10.2 eV");
+    expect(render(results(3, 1)).texts()).toContain("12.1 eV");
   });
 
   it("says when the light is ultraviolet or infrared, and switches to µm for long waves", () => {
-    expect(render(results(2, 1)).texts().join(" ")).toContain("Lyman series · 121.6 nm · ultraviolet");
+    expect(render(results(2, 1)).texts().join(" ")).toContain("Lyman series · 122 nm · ultraviolet");
     expect(render(results(4, 3)).texts().join(" ")).toContain("Paschen series · 1.88 µm · infrared");
   });
 
@@ -105,6 +110,34 @@ describe("what the hydrogen renderer draws", () => {
 
   it("draws nothing it was not asked for", () => {
     expect(render(results(3, 2), []).texts()).toEqual([]);
+  });
+});
+
+describe("Centum: the lab spec's options", () => {
+  const withOptions = (options: Record<string, number | string | boolean>) => hydrogenRenderer.layout(900, [], new Set(ALL), options);
+
+  it("prints energies and wavelengths to the significant figures the spec asks", () => {
+    const four = render(results(3, 2), ALL, withOptions({ figures: 4 })).texts();
+    expect(four).toContain("−13.60 eV");
+    expect(four).toContain("−3.400 eV");
+    expect(four).toContain("1.889 eV");
+    expect(four.join(" ")).toContain("Balmer series · 656.5 nm · visible");
+    // No option, or a nonsense one, gives 3 figures.
+    expect(withOptions({}).figures).toBe(3);
+    for (const bad of [0, 2.5, 9, "3", true]) expect(withOptions({ figures: bad }).figures, String(bad)).toBe(3);
+  });
+
+  it("draws the series limit unless the spec turns it off", () => {
+    expect(withOptions({}).seriesLimit).toBe(true);
+    const on = render(results(4, 2), ["spectrum", "labels"], withOptions({}));
+    expect(on.texts()).toContain("limit");
+    const off = render(results(4, 2), ["spectrum", "labels"], withOptions({ seriesLimit: false }));
+    expect(off.texts()).not.toContain("limit");
+    // Without the marker there is one dashed segment fewer: none at all on the strip.
+    expect(off.of("setLineDash").filter((c) => (c.args[0] as number[]).length > 0)).toHaveLength(0);
+    expect(on.of("setLineDash").filter((c) => (c.args[0] as number[]).length > 0).length).toBeGreaterThan(0);
+    // The lines themselves, and the line's wavelength, are still drawn.
+    expect(off.texts().join(" ")).toContain("486 nm");
   });
 });
 

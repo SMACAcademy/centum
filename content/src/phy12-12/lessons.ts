@@ -61,7 +61,7 @@ export const lessons: ChapterPack['lessons'] = [
       check(1, 'alpha-scattering', {
         prompt: 'In the Geiger–Marsden experiment, what did the alpha particles turned through more than 90° show?',
         options: [
-          { id: 'a', text: 'The positive charge and most of the mass of the atom are concentrated in a tiny centre' },
+          { id: 'a', text: 'All the positive charge and nearly all the mass sit in a tiny region at the centre' },
           { id: 'b', text: 'The positive charge is spread evenly through the whole atom' },
           { id: 'c', text: 'The electrons of the atom repel the alpha particles strongly' },
           { id: 'd', text: 'Most of the alpha particles bounce back from the foil' },
@@ -160,7 +160,7 @@ export const lessons: ChapterPack['lessons'] = [
         options: [
           { id: 'a', text: 'E = −K' },
           { id: 'b', text: 'E = K' },
-          { id: 'c', text: 'E = 2K' },
+          { id: 'c', text: 'E = 3K' },
           { id: 'd', text: 'E = −2K' },
         ],
         answer: 'a',
@@ -171,7 +171,7 @@ export const lessons: ChapterPack['lessons'] = [
         errors: [
           { value: 'b', mistake: 'Dropped the minus sign', why: 'The electron is bound, so E is negative.', misconceptionId: 'bound-energy-positive', key: true },
           { value: 'd', mistake: 'Gave U instead of E', why: 'U = −2K; adding K gives E = −K.', misconceptionId: 'ke-pe-equal' },
-          { value: 'c', mistake: 'Added the sizes of K and U', why: 'U is negative, so it is subtracted.', misconceptionId: 'bound-energy-positive' },
+          { value: 'c', mistake: 'Added the sizes of K and U', why: 'U = −2K is negative: K + U = K − 2K, not K + 2K = 3K.', misconceptionId: 'bound-energy-positive' },
         ],
       }),
       { type: 'exam', md: 'State the nuclear model in two lines (nucleus size about $10^{-15}$ m, atom about $10^{-10}$ m, mostly empty space). Derive $E = -e^2/(8\\pi\\varepsilon_0 r)$ from the force balance, and explain what its minus sign means.' },
@@ -516,7 +516,7 @@ export const lessons: ChapterPack['lessons'] = [
     blocks: [
       {
         type: 'text',
-        md: 'Bohr’s model, with its planet-like electron, predicts the frequencies of the light that hydrogen and other one-electron (hydrogenic) atoms emit and absorb. That success on so simple a basis is why it is still taught. But it is not the true picture of the atom, which needs quantum mechanics.',
+        md: 'Picture the electron circling like a planet, add Bohr’s three postulates, and out come the right frequencies for the light emitted and absorbed by hydrogen, and by any atom left with a single electron. That success on so simple a basis is why it is still taught. But it is not the true picture of the atom, which needs quantum mechanics.',
       },
       {
         type: 'table',

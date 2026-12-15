@@ -35,7 +35,7 @@ export const closestApproach: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 3,
   generate(rng) {
     const foil = rng.pick(FOILS);
@@ -146,7 +146,8 @@ export const closestApproachChange: Template<McqQuestion> = {
   },
 };
 
-const DISTANCES = [15, 20, 25, 30, 40, 45, 50, 60] as const;
+/** No 30 fm: on gold that is the reprint's own worked example run backwards (rulings-2-phy12-12 R2-11). */
+const DISTANCES = [15, 20, 25, 35, 40, 45, 50, 60] as const;
 
 /** The least energy an alpha particle needs to come within a stated distance of a nucleus. */
 export const alphaEnergy: Template<NumericQuestion> = {
@@ -157,7 +158,7 @@ export const alphaEnergy: Template<NumericQuestion> = {
   difficulty: 'complex',
   learningStage: 'board',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 3,
   generate(rng) {
     const foil = rng.pick(FOILS);

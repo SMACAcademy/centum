@@ -144,6 +144,7 @@ export const concepts: Concept[] = [
       { id: 'L-no-2pi', text: 'Takes the quantum of angular momentum as h (or h/π) instead of h/2π.' },
       { id: 'L-proportional-n2', text: 'Takes the angular momentum as proportional to n².' },
       { id: 'L-same', text: 'Takes the angular momentum to be the same in every orbit, or to fall with n.' },
+      { id: 'radius-derivation-order', text: 'Writes the radius of the nth orbit before eliminating the speed from the force balance and the quantum condition.' },
     ],
   },
   {
@@ -167,6 +168,7 @@ export const concepts: Concept[] = [
       { id: 'ionisation-negative', text: 'Gives the energy needed to free the electron as a negative number.' },
       { id: 'ionisation-from-ground', text: 'Mixes up the energy to free the electron from level n with the energy to raise it to n from the ground state.' },
       { id: 'excited-state-count', text: 'Calls the level n the nth excited state (it is the (n − 1)th).' },
+      { id: 'energy-derivation-order', text: 'Substitutes the orbit radius before writing the total energy as K + U in terms of r.' },
     ],
   },
   {

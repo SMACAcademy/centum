@@ -8,11 +8,11 @@ import { CH } from './concepts';
  * model's He⁺ and Li²⁺, its wavenumber and its series-limit readouts are left out (Entrance only), and the landing level
  * stops at n = 3, the three series the reprint’s figure names.
  *
- * Numbers: the model takes hcR from the rounded facts, so its ground state is −13.63 eV. Read to 3 significant figures
- * that is −13.6 eV, with −1.51 eV for n = 3, as the reprint prints them; n = 2 reads −3.41 eV against the reprint's
- * −3.40 eV, so no text here quotes the n = 2 energy beyond “about −3.4 eV”. No activity checks a wavelength or a
- * frequency as a number: line spectra are qualitative for CBSE. Every readout has a value for every jump the controls
- * allow, so no `unavailable` rule is needed.
+ * Numbers: the model's levels are the reprint's Eₙ = −13.6/n² eV, so the readouts and the diagram read −13.6, −3.40
+ * and −1.51 eV to 3 significant figures, as the reprint prints them; `visualization.options.figures` gives the renderer
+ * the readouts' figures (rulings-2-phy12-12 R2-06). No activity checks a wavelength or a frequency as a number: line
+ * spectra are qualitative for CBSE, and the spectrum strip draws no series-limit marker (`seriesLimit: false`, R2-07).
+ * Every readout has a value for every jump the controls allow, so no `unavailable` rule is needed.
  */
 
 type Variable = LabSpec['variables'][number];
@@ -43,7 +43,9 @@ const quantity = (id: string, symbol: string, name: string, meaning: string, uni
   ...extra,
 });
 
-const sig3: Quantity['format'] = { kind: 'sig', figures: 3 };
+/** Energies read to 3 significant figures, as the reprint prints them; the renderer is given the same figures. */
+const ENERGY_FIGURES = 3;
+const sig3: Quantity['format'] = { kind: 'sig', figures: ENERGY_FIGURES };
 const num = (digits: number): Quantity['format'] => ({ kind: 'number', digits });
 const is = (quantity: string, value: number): Condition => ({ type: 'compare', quantity, op: 'eq', value });
 
@@ -57,7 +59,7 @@ const atomLab: LabSpec = {
     level('lower', 'n₁', 'Landing level', 'The level the electron falls to. The jumps that land on one level form one series of lines.', 1, 3, 'tangent'),
   ],
   quantities: [
-    quantity('energyUpper', 'E₂', 'Energy of the starting level', 'The total energy of the electron in the starting level: about −13.6/n² eV.', 'eV', sig3, 'point', { headline: true, highlight: 'levels' }),
+    quantity('energyUpper', 'E₂', 'Energy of the starting level', 'The total energy of the electron in the starting level: −13.6/n² eV.', 'eV', sig3, 'point', { headline: true, highlight: 'levels' }),
     quantity('energyLower', 'E₁', 'Energy of the landing level', 'The total energy of the electron in the landing level.', 'eV', sig3, 'tangent', { headline: true, highlight: 'levels' }),
     quantity('photonEnergy', 'hν', 'Photon energy', 'The energy of the one photon the jump gives out: the difference between the two levels.', 'eV', sig3, 'sine', { headline: true, highlight: 'transition' }),
     quantity('wavelength', 'λ', 'Wavelength of the line', 'Where the photon’s line sits in the spectrum, in nanometres: a bigger jump gives a shorter wavelength.', 'nm', num(0), 'sine', { highlight: 'spectrum' }),
@@ -114,6 +116,8 @@ const atomLab: LabSpec = {
       { id: 'spectrum', label: 'Spectrum' },
       { id: 'labels', label: 'Numbers', optional: true },
     ],
+    // The renderer prints energies and wavelengths to the readouts' figures, and draws no series limit (Entrance only).
+    options: { figures: ENERGY_FIGURES, seriesLimit: false },
   },
   modes: [
     { id: 'levels', label: 'Energy levels', description: 'The level diagram and the jump between two levels', layers: ['levels', 'transition', 'series', 'labels'], graphs: [], equations: ['photon-energy', 'bohr-energy'] },

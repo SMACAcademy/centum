@@ -194,19 +194,26 @@ describe('phy12-12 lab phy12-12.lab.atom (Discover)', () => {
     expect(JSON.stringify(lab)).not.toMatch(/He⁺|Li²⁺|He\+|Li2\+/);
   });
 
-  it('reads the level and photon energies to 3 significant figures: −13.6 and −1.51 eV as the reprint prints them', () => {
-    for (const id of ['energyUpper', 'energyLower', 'photonEnergy', 'ionisationEnergy']) {
+  it('reads the level and photon energies to 3 significant figures: −13.6, −3.40 and −1.51 eV as the reprint prints them', () => {
+    for (const id of ['energyUpper', 'energyLower', 'photonEnergy', 'ionisationEnergy', 'ionisationFromLower']) {
       const q = lab.quantities.find((x) => x.result === id);
       expect(q, id).toBeDefined();
       expect(q!.format, id).toEqual({ kind: 'sig', figures: 3 });
     }
     expect(roundSig(results({ upper: 2, lower: 1 }).energyLower!, 3)).toBe(-13.6);
     expect(roundSig(results({ upper: 3, lower: 2 }).energyUpper!, 3)).toBe(-1.51);
-    // The model's n = 2 level is −3.4086 eV (hcR from the rounded facts), so 3 figures read −3.41, not the reprint's
-    // −3.40: an open point for the platform. The lab's text never quotes the n = 2 energy as a number.
-    expect(roundSig(results({ upper: 3, lower: 2 }).energyLower!, 3)).toBe(-3.41);
+    // rulings-2-phy12-12 R2-06: the model's levels are the reprint's −13.6/n² eV, so n = 2 reads −3.40 eV.
+    expect(roundSig(results({ upper: 3, lower: 2 }).energyLower!, 3)).toBe(-3.4);
+    expect(roundSig(results({ upper: 5, lower: 4 }).energyLower!, 3)).toBe(-0.85);
     expect(roundSig(results({ upper: 2, lower: 1 }).photonEnergy!, 3)).toBe(10.2);
     expect(roundSig(results({ upper: 3, lower: 1 }).photonEnergy!, 3)).toBe(12.1);
+    expect(roundSig(results({ upper: 3, lower: 2 }).ionisationEnergy!, 3)).toBe(13.6);
+  });
+
+  it('tells the renderer to print the energies to the readouts’ figures and to draw no series limit (R2-06, R2-07)', () => {
+    const energyFigures = new Set(lab.quantities.filter((q) => q.unit === 'eV').map((q) => (q.format.kind === 'sig' ? q.format.figures : -1)));
+    expect([...energyFigures]).toEqual([3]);
+    expect(lab.visualization.options).toEqual({ figures: 3, seriesLimit: false });
   });
 
   it('shows no series limit and no wavenumber, and no activity checks a wavelength or frequency as a number', () => {

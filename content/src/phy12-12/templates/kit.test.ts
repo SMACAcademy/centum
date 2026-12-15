@@ -1,7 +1,7 @@
 import { fact } from '@centum/facts';
 import { BOHR_PRECISE, bohrOrbit } from '@centum/modern-sim';
 import { describe, expect, it } from 'vitest';
-import { A0_STATED, E1_STATED, GIVEN, RH_STATED, V1_STATED, change, given, levelEV, readNumbers, sci, show, turningPoint } from './kit';
+import { A0_STATED, E1_STATED, GIVEN, RH_STATED, V1_STATED, change, given, levelEV, numeric, readNumbers, sci, show, turningPoint } from './kit';
 
 /** The authoring kit for XII-12 generators (plan 2D Task 4). */
 describe('show and sci', () => {
@@ -72,5 +72,22 @@ describe('change: a factor as an MCQ option', () => {
     expect(change(1)).toBe('It stays the same');
     expect(change(9.0000000001)).toBe('It becomes 9 times as large');
     expect(change(1 / 4)).toBe('It falls to 1/4 of its value');
+  });
+});
+
+describe('numeric: wrong values are told apart by their relative size (rulings-2-phy12-12 R2-08)', () => {
+  const base = { prompt: 'p', hints: ['h'], working: [{ title: 't', text: 'x' }], explanation: 'e', sig: 3, unit: 'm' };
+  const err = (value: number, mistake: string) => ({ value, mistake, why: 'w', misconceptionId: 'm' });
+
+  it('keeps two different wrong values that are both far below 10⁻⁹ (orbit radii, angular momenta, energies in J)', () => {
+    const q = numeric({ ...base, exact: 4.77e-10, errors: [err(1.59e-10, 'proportional to n'), err(5.89e-12, 'divided by n²')] });
+    expect(q!.errors.map((e) => e.mistake)).toEqual(['proportional to n', 'divided by n²']);
+    const L = numeric({ ...base, exact: 3.17e-34, errors: [err(1.989e-33, 'no 2π'), err(9.5e-34, 'n²'), err(6.33e-34, 'h/π')] });
+    expect(L!.errors.map((e) => e.mistake)).toEqual(['no 2π', 'n²', 'h/π']);
+  });
+
+  it('still drops a true repeat, and a wrong value within 2% of the answer', () => {
+    const q = numeric({ ...base, exact: 4.77e-10, errors: [err(1.59e-10, 'first'), err(1.59e-10 * (1 + 1e-12), 'repeat'), err(4.8e-10, 'too close')] });
+    expect(q!.errors.map((e) => e.mistake)).toEqual(['first']);
   });
 });

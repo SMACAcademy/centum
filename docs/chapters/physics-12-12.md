@@ -18,8 +18,9 @@ What the 2026-27 reprint no longer prints, and how the chapter handles it:
 - **Which level each series lands on.** Not stated in the text. The CBSE items say only which series is in the
   ultraviolet, visible or infrared; the landing levels are in the lab (as the model's labels) and in the Entrance
   lesson.
-- **The number of lines n(n − 1)/2.** Not in the text; it follows from hν = Eᵢ − E_f for every pair of levels. It is
-  tagged CBSE (see the open point in the author's report).
+- **The number of lines n(n − 1)/2.** Not in the text; it follows from hν = Eᵢ − E_f for every pair of levels, and the
+  reprint's own exercises ask which lines hydrogen gives after electron bombardment. It stays CBSE
+  (rulings-2-phy12-12 R2-01).
 
 ## Concepts
 
@@ -118,8 +119,9 @@ What the 2026-27 reprint no longer prints, and how the chapter handles it:
 
 - **Discover (`phy12-12.lab.atom`, `hydrogen` model):** hydrogen only. The learner chooses the starting level
   (n = 2 to 6) and the landing level (n = 1 to 3), and sees the level diagram with the jump, the orbits to scale and
-  the line in the spectrum. Level and photon energies read to 3 significant figures; the series and region are read
-  as names. The learner predicts what raising either level does to the photon energy and to a level's energy,
+  the line in the spectrum. Level and photon energies read to 3 significant figures (the model's levels are the
+  reprint's −13.6/n² eV, so −13.6, −3.40 and −1.51 eV; rulings-2-phy12-12 R2-06); the series and region are read as
+  names, and the spectrum strip marks no series limit (R2-07). The learner predicts what raising either level does to the photon energy and to a level's energy,
   records the level energies for n = 2 to 6 to find Eₙ = −13.6/n² eV, and finds the jump that gives 10.2 eV and the
   least energetic photon. No activity checks a wavelength as a number, and the model's He⁺, Li²⁺, wavenumber and
   series-limit readouts are not used.
