@@ -561,12 +561,12 @@ describe('phy12-14 probes: the Discover lab against the semiconductor model', ()
     expect(r[1]).toMatchObject({ bandGap: 5.4, solidClass: 2 });
     expect(r[2]).toMatchObject({ bandsOverlap: 1, solidClass: 0 });
     expect(r[3]!.semiType).toBe(1);
-    expect(r[3]!.nh).toBeLessThan(r[3]!.ni / 1e6);
+    expect(r[3]!.nh).toBeLessThan(r[3]!.ni! / 1e6);
     expect(r[4]!.semiType).toBe(2);
     expect(r[5]).toMatchObject({ barrier: 0.7, biasState: 0 });
     expect(r[6]!.effBarrier).toBeCloseTo(5.7, 9);
-    expect(r[6]!.depletion).toBeGreaterThan(r[5]!.depletion);
-    expect(Math.abs(r[6]!.currentMicro)).toBeLessThan(0.1);
+    expect(r[6]!.depletion).toBeGreaterThan(r[5]!.depletion!);
+    expect(Math.abs(r[6]!.currentMicro!)).toBeLessThan(0.1);
     expect(r[7]!.current).toBeCloseTo(11, 0);
     expect(r[8]).toMatchObject({ rippleFreq: 50 });
     expect(r[8]!.outPeak).toBeCloseTo(9.3, 9);
@@ -588,7 +588,7 @@ describe('phy12-14 probes: the Discover lab against the semiconductor model', ()
       const p = lab.activities.predict.find((x) => x.id === id)!;
       return derive({ ...(p.given as Record<string, string | number>), [p.variable]: value }).r;
     };
-    expect(at('more-donors', 4).nh / at('more-donors', 1).nh).toBeCloseTo(0.25, 6);
+    expect(at('more-donors', 4).nh! / at('more-donors', 1).nh!).toBeCloseTo(0.25, 6);
     expect(at('reverse-widens', 0).depletion).toBeCloseTo(0.095, 3);
     expect(at('reverse-widens', -5).depletion).toBeCloseTo(0.27, 2);
     expect(at('past-knee', 0.6).current).toBeCloseTo(1.1, 1);
@@ -603,7 +603,7 @@ describe('phy12-14 probes: the Discover lab against the semiconductor model', ()
     const goal = (id: string) => lab.activities.challenges.find((c) => c.id === id)!;
     const meets = (id: string, value: number) => {
       const c = goal(id);
-      return evaluateCondition(c.goal, { results: derive({ ...(c.given as Record<string, string | number>), [c.controls[0]!]: value }).r });
+      return evaluateCondition(c.goal, { results: derive({ ...(c.given as Record<string, string | number>), [c.controls![0]!]: value }).r });
     };
     expect(meets('p-type-holes', 2)).toBe(true);
     expect(meets('p-type-holes', 1.5)).toBe(false);
