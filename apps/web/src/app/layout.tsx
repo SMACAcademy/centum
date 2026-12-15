@@ -8,9 +8,16 @@ import { UpdateStrip } from '@/ui/pwa/UpdateStrip';
 import { themeScript } from '@/ui/theme/themeScript';
 import './globals.css';
 
+const DESCRIPTION = 'Learn it, practise it, score a centum. Class 11 and 12 Physics, Chemistry, Maths and Biology.';
+
 export const metadata: Metadata = {
   title: 'Centum',
-  description: 'Learn it, practise it, score a centum. Class 11 and 12 Physics, Chemistry, Maths and Biology.',
+  description: DESCRIPTION,
+  // Link previews need absolute URLs: Next joins this origin with the base path and the preview images it finds in
+  // app/ (opengraph-image.png and twitter-image.png, made by scripts/make-icons.mjs).
+  metadataBase: new URL('https://smacacademy.github.io'),
+  openGraph: { type: 'website', siteName: 'Centum', title: 'Centum', description: DESCRIPTION, locale: 'en_IN' },
+  twitter: { card: 'summary_large_image', title: 'Centum', description: DESCRIPTION },
   // Next does not add the base path to the manifest link (master prompt §8.2), so withBase does. The Apple icon is
   // app/apple-icon.png (a copy of public/icons/apple-touch-icon.png), which Next links with the base path itself.
   manifest: withBase('/manifest.webmanifest'),

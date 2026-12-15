@@ -46,3 +46,24 @@ for (const [name, svg, size] of targets) {
   await sharp(Buffer.from(svg), { density: 384 }).resize(size, size).png({ compressionLevel: 9, palette: true }).toFile(join(outDir, name));
   console.log(`apps/web/public/icons/${name} (${size} x ${size})`);
 }
+
+// The link-preview card (1200 x 630, the Open Graph size): the mark, the name and the tagline on the dark theme.
+// Next links app/opengraph-image.png and app/twitter-image.png with the base path (owner, 2026-12-15).
+const INK = '#e8ecf6';
+const INK_SOFT = '#9aa6c2';
+const FONT = "'Segoe UI', 'Helvetica Neue', Arial, sans-serif";
+const card = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="${BACKGROUND}"/>
+  <g transform="translate(80 135) scale(0.703)">${MARK}</g>
+  <text x="520" y="280" font-family="${FONT}" font-size="112" font-weight="700" fill="${INK}">Centum</text>
+  <text x="524" y="352" font-family="${FONT}" font-size="38" fill="${INK}">Learn it, practise it, score a centum.</text>
+  <text x="524" y="420" font-family="${FONT}" font-size="30" fill="${INK_SOFT}">Class 11 and 12 · CBSE · JEE · NEET</text>
+  <text x="524" y="466" font-family="${FONT}" font-size="30" fill="${INK_SOFT}">Free, works offline, no sign-up</text>
+  <rect x="524" y="512" width="96" height="8" rx="4" fill="${PRIMARY}"/>
+</svg>
+`;
+const appDir = join(root, 'apps', 'web', 'src', 'app');
+for (const name of ['opengraph-image.png', 'twitter-image.png']) {
+  await sharp(Buffer.from(card), { density: 144 }).resize(1200, 630).png({ compressionLevel: 9 }).toFile(join(appDir, name));
+  console.log(`apps/web/src/app/${name} (1200 x 630)`);
+}
