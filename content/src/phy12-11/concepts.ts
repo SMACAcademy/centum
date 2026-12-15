@@ -68,7 +68,7 @@ export const concepts: Concept[] = [
       { id: 'stopping-positive', text: 'The stopping potential is a positive (accelerating) potential on the collector.' },
       { id: 'all-same-energy', text: 'All photoelectrons leave the metal with the same kinetic energy.' },
       { id: 'stopping-forgot-e', text: 'Takes K_max in joules as the same number as V₀ in volts, leaving out the factor e.' },
-      { id: 'stopping-multiplied', text: 'Finds V₀ by multiplying K_max by e instead of dividing.' },
+      { id: 'stopping-multiplied', text: 'Multiplies by e where it should divide, or divides where it should multiply, between K_max in joules and V₀ in volts.' },
       { id: 'every-photon-ejects', text: 'Takes one electron for every photon when only a fraction of the photons free electrons.' },
       { id: 'micro-not-converted', text: 'Gives a current in amperes as if it were in microamperes.' },
       { id: 'mw-not-converted-current', text: 'Uses a power in milliwatts as if it were in watts.' },
@@ -96,7 +96,7 @@ export const concepts: Concept[] = [
     id: 'wave-theory-failure',
     title: 'Why the wave picture of light fails',
     oneLiner: 'Spreading energy continuously over the wavefront predicts that K_max grows with intensity, that any frequency works if the light is intense enough, and that emission waits hours for an electron to gather φ₀. All three contradict the observations.',
-    buildsOn: ['frequency-effect', 'phy12-08:em-energy'],
+    buildsOn: ['frequency-effect', 'phy12-08:field-amplitudes'],
     exams: ALL,
     depth: 'qualitative',
     ncertSection: '11.5',
@@ -146,6 +146,7 @@ export const concepts: Concept[] = [
       { id: 'line-through-origin', text: 'Treats V₀ as proportional to ν, as if the line passed through the origin.' },
       { id: 'intercept-sign', text: 'Reads the V₀-axis intercept as +φ₀/e, or as φ₀ in joules.' },
       { id: 'threshold-from-slope', text: 'Takes the threshold frequency as the slope or the V₀-intercept instead of where the line meets the ν axis.' },
+      { id: 'phi-from-reading', text: 'Finds φ₀ from one reading on the line (its V₀, or the slope times its ν) instead of from where the line meets the axes.' },
     ],
   },
   {
@@ -206,6 +207,7 @@ export const concepts: Concept[] = [
       { id: 'ratio-inverted', text: 'Turns the ratio of the wavelengths upside down.' },
       { id: 'lambda-grows-with-v', text: 'A larger accelerating potential gives a longer de Broglie wavelength.' },
       { id: 'photon-electron-same-energy', text: 'A photon and an electron of the same wavelength have the same energy.' },
+      { id: 'lambda-unit-slip', text: 'Gives a wavelength in metres when it is asked in nanometres.' },
     ],
   },
   {

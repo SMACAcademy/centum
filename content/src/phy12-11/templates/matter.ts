@@ -52,7 +52,17 @@ export const debroglieElectron: Template<NumericQuestion> = {
   },
 };
 
-const OBJECTS = ['ball', 'marble', 'pebble', 'toy car'] as const;
+/**
+ * Everyday objects, each with masses (g) and speeds (m/s) it really has (house rules §16; rulings-2-phy12-11 R2-09):
+ * no 400 g marble. No pair repeats the reprint's own examples (a 150 g ball at 30 m/s, a 60 g ball at 1 m/s).
+ */
+const OBJECTS = [
+  { name: 'cricket ball', grams: [156, 160], speeds: [20, 25, 35] },
+  { name: 'tennis ball', grams: [57, 58], speeds: [15, 30, 40] },
+  { name: 'marble', grams: [5, 10, 20], speeds: [2, 3, 4] },
+  { name: 'pebble', grams: [20, 50, 100], speeds: [5, 8, 12] },
+  { name: 'toy car', grams: [100, 250, 400], speeds: [1.5, 2, 3] },
+] as const;
 
 export const debroglieObject: Template<NumericQuestion> = {
   id: `${CHAPTER}.debroglie-object`,
@@ -62,15 +72,16 @@ export const debroglieObject: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
-    const grams = rng.pick([20, 50, 60, 100, 160, 250, 400] as const);
-    const v = rng.pick([4, 5, 8, 10, 12, 15, 25] as const);
+    const object = rng.pick(OBJECTS);
+    const grams: number = rng.pick(object.grams);
+    const v: number = rng.pick(object.speeds);
     const m = grams / 1000;
     const lambda = H / (m * v);
     return numeric({
-      prompt: `A ${rng.pick(OBJECTS)} of mass ${grams} g moves at ${v} m/s. What is its de Broglie wavelength, in m? ${given('h')}`,
+      prompt: `A ${object.name} of mass ${grams} g moves at ${v} m/s. What is its de Broglie wavelength, in m? ${given('h')}`,
       hints: ['λ = h/(mv), with m in kilograms.'],
       working: [
         { title: 'Mass', text: `$m = ${grams}\\,\\text{g} = ${n3(m)}\\,\\text{kg}$` },
@@ -207,7 +218,7 @@ export const debroglieKinetic: Template<NumericQuestion> = {
       errors: [
         { value: H / Math.sqrt(2 * ME * eV) / 1e-9, mistake: 'Used the energy in eV as joules', why: 'Multiply by 1.6 × 10⁻¹⁹ first.', misconceptionId: 'ev-as-joule-debroglie' },
         { value: H / Math.sqrt(ME * K) / 1e-9, mistake: 'Used p = √(mK)', why: 'K = p²/2m gives p = √(2mK).', misconceptionId: 'no-factor-two' },
-        { value: lambda * 1e-9, mistake: 'Gave λ in metres', why: 'The answer is asked in nm.', misconceptionId: 'ev-as-joule-debroglie' },
+        { value: lambda * 1e-9, mistake: 'Gave λ in metres', why: 'The answer is asked in nm: 1 m = 10⁹ nm.', misconceptionId: 'lambda-unit-slip' },
       ],
     });
   },
@@ -241,7 +252,7 @@ export const debroglieRatio: Template<NumericQuestion> = {
   difficulty: 'complex',
   learningStage: 'board',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 3,
   generate(rng) {
     const [a, b] = rng.pick(PAIRS);
@@ -266,7 +277,7 @@ export const debroglieRatio: Template<NumericQuestion> = {
       sig: 3,
       unit: '1',
       errors: [
-        { value: inside, mistake: 'Left out the square root', why: 'λ depends on 1/√(m) (and 1/√q through the same V).', misconceptionId: 'ratio-not-rooted' },
+        { value: inside, mistake: 'Left out the square root', why: sameV ? 'Through the same V, λ ∝ 1/√(mq): take the root of the ratio.' : 'At the same K, λ ∝ 1/√m: take the root of the mass ratio.', misconceptionId: 'ratio-not-rooted' },
         { value: 1 / ratio, mistake: 'Turned the ratio upside down', why: 'The lighter particle has the longer wavelength.', misconceptionId: 'ratio-inverted' },
         ...(sameV ? [{ value: Math.sqrt(B.m / A.m), mistake: 'Left out the charges', why: 'Through the same V, a particle of charge q gains qV of energy.', misconceptionId: 'charge-ignored' }] : []),
       ],

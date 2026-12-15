@@ -108,7 +108,8 @@ export const twoReadings: Template<NumericQuestion> = {
               ]
             : [
                 { value: slope * threshold * E, mistake: 'Gave φ₀ in joules', why: 'The question asks for eV: φ₀/e in volts is φ₀ in eV.', misconceptionId: 'intercept-sign' },
-                { value: (V2 / nu2) * nu1, mistake: 'Took the line through the origin', why: 'The line meets the ν axis at ν₀; find the slope from the change in V₀.', misconceptionId: 'line-through-origin' },
+                { value: slope * nu1, mistake: 'Multiplied the slope by the first reading’s frequency, not by ν₀', why: 'slope × ν₁ = hν₁/e is that light’s photon energy in eV; subtract V₁, or use slope × ν₀.', misconceptionId: 'phi-from-reading' },
+                { value: V1, mistake: 'Took a stopping potential as the work function', why: 'V₀ measures K_max, not φ₀: φ₀/e = slope × ν₁ − V₁.', misconceptionId: 'phi-from-reading' },
               ],
     });
   },
@@ -135,7 +136,7 @@ export const graphStopping: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const nu0 = rng.pick([4.4, 4.8, 5.2, 5.6, 6.0, 6.4] as const);
@@ -164,8 +165,8 @@ export const graphStopping: Template<NumericQuestion> = {
       unit: 'eV',
       errors: [
         { value: phi * E, mistake: 'Gave φ₀ in joules', why: 'The question asks for eV.', misconceptionId: 'intercept-sign' },
-        { value: V1, mistake: 'Read the stopping potential as the work function', why: 'φ₀/e is the intercept on the V₀ axis, not a reading on the line.', misconceptionId: 'threshold-from-slope' },
-        { value: slope * nu1 * 1e14, mistake: 'Took the line through the origin', why: 'The line starts at ν₀; use slope × ν₀.', misconceptionId: 'line-through-origin' },
+        { value: V1, mistake: 'Read the stopping potential as the work function', why: 'φ₀/e is the intercept on the V₀ axis, not a reading on the line.', misconceptionId: 'phi-from-reading' },
+        { value: slope * nu1 * 1e14, mistake: 'Multiplied the slope by the reading’s frequency, not by ν₀', why: 'slope × ν = hν/e is the photon energy at that reading; φ₀/e = slope × ν₀.', misconceptionId: 'phi-from-reading' },
       ],
     });
   },

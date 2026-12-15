@@ -93,7 +93,8 @@ export const stoppingFromKmax: Template<NumericQuestion> = {
   },
 };
 
-const STOPPING = [0.6, 0.9, 1.2, 1.5, 1.8, 2.2, 2.6, 3.4] as const;
+/** No 1.5 V: with it this item would be the reprint's own exercise, number for number (rulings-2-phy12-11 R2-10). */
+const STOPPING = [0.6, 0.9, 1.2, 1.8, 2.2, 2.6, 3.4] as const;
 
 export const kmaxFromStopping: Template<NumericQuestion> = {
   id: `${CHAPTER}.kmax-from-stopping`,
@@ -103,7 +104,7 @@ export const kmaxFromStopping: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const V0 = rng.pick(STOPPING);

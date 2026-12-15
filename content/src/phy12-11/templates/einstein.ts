@@ -441,7 +441,7 @@ export const speedRatioWorkFunction: Template<NumericQuestion> = {
   difficulty: 'complex',
   learningStage: 'entrance',
   exams: ENTRANCE_ALL,
-  version: 1,
+  version: 2,
   marks: 4,
   generate(rng) {
     const phi = rng.pick([1.5, 2.0, 2.5, 3.0] as const);
@@ -462,7 +462,9 @@ export const speedRatioWorkFunction: Template<NumericQuestion> = {
       exact: phi,
       sig: 3,
       unit: 'eV',
-      errors: [{ value: ratioWrong, mistake: 'Used the speed ratio as the energy ratio', why: 'K ∝ v², so square the speed ratio.', misconceptionId: 'speed-ratio-as-energy' }],
+      // The slip gives a work function of zero or less for some seeds: no learner would type that, so it is left out
+      // there (rulings-2-phy12-11 R2-08).
+      errors: ratioWrong > 0 ? [{ value: ratioWrong, mistake: 'Used the speed ratio as the energy ratio', why: 'K ∝ v², so square the speed ratio.', misconceptionId: 'speed-ratio-as-energy' }] : [],
     });
   },
   verify: (q) => {
