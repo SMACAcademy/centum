@@ -401,7 +401,7 @@ export const lessons: ChapterPack['lessons'] = [
         caption: 'Fusion in the Sun and in older stars',
         head: ['Stage', 'Where', 'What happens'],
         rows: [
-          ['Hydrogen burning', 'Core of the Sun now, about $1.5\\times10^7$ K', 'Four protons → helium-4 + 2 positrons + 2 neutrinos, 26.7 MeV'],
+          ['Hydrogen burning', 'Core of the Sun now, about $1.5\\times10^7$ K', 'Four hydrogen atoms → one helium-4 atom, by way of 2 positrons (which annihilate) and 2 neutrinos: 26.7 MeV in all'],
           ['Helium burning', 'Core of an old star, about $10^8$ K', 'Helium fuses to carbon'],
           ['Limit', 'Near the peak of the curve', 'No fusion beyond iron releases energy'],
         ],

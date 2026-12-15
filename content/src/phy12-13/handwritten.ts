@@ -414,7 +414,7 @@ export const handwritten: Question[] = [
     model: [
       { text: 'Fusion: two light nuclei join to form a heavier nucleus with a larger binding energy per nucleon, releasing energy.', marks: 1 },
       { text: 'The nuclei are positive and repel; only at very high temperatures (millions of K) are enough of them fast enough to come within range of the nuclear force.', marks: 1 },
-      { text: 'In the Sun’s core (about 1.5 × 10⁷ K) four protons are turned, through a chain of steps, into one helium-4 nucleus, releasing about 26.7 MeV.', marks: 1 },
+      { text: 'In the Sun’s core (about 1.5 × 10⁷ K) four protons are turned, through a chain of steps, into one helium-4 nucleus; counting the positrons that annihilate, about 26.7 MeV is released for every four hydrogen atoms.', marks: 1 },
     ],
   }),
   mcq(27, 'fusion', 'practice', {
