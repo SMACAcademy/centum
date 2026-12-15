@@ -57,7 +57,7 @@ export const photonEnergyWavelength: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const lambda = rng.pick(LAMBDAS);
@@ -97,7 +97,7 @@ export const photonMomentumTemplate: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const lambda = rng.pick(LAMBDAS);

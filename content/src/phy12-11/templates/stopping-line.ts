@@ -64,7 +64,7 @@ export const twoReadings: Template<NumericQuestion> = {
   difficulty: 'complex',
   learningStage: 'board',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 3,
   generate(rng) {
     const nu0 = rng.pick([4.5, 5.0, 5.5, 6.0, 7.0] as const) * 1e14;

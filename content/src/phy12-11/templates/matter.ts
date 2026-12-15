@@ -184,7 +184,7 @@ export const debroglieKinetic: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const eV = rng.pick(KE_EV);

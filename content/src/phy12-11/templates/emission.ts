@@ -21,7 +21,7 @@ export const electronVolt: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const V = rng.pick(VOLTAGES);
@@ -63,7 +63,7 @@ export const stoppingFromKmax: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const k = rng.pick(K_TENTHS);

@@ -1,6 +1,6 @@
 import { fact } from '@centum/facts';
 import { describe, expect, it } from 'vitest';
-import { GIVEN, change, given, readNumbers, sci, show, stopsAt } from './kit';
+import { GIVEN, change, given, numeric, readNumbers, sci, show, stopsAt } from './kit';
 
 /** The authoring kit for XII-11 generators (plan 2D Task 4). */
 describe('show', () => {
@@ -58,6 +58,21 @@ describe('change: a factor as an MCQ option', () => {
     expect(change(1 / 3)).toBe('It falls to 1/3 of its value');
     expect(change(Math.SQRT2)).toBe('It becomes 1.414 times as large');
     expect(change(1 / Math.SQRT2)).toBe('It falls to 1/1.414 of its value');
+  });
+});
+
+describe('numeric: wrong values are told apart by their relative size (rulings-2-phy12-11 R2-06)', () => {
+  const base = { prompt: 'p', hints: ['h'], working: [{ title: 't', text: 'x' }], explanation: 'e', sig: 3, unit: 'J' };
+  const err = (value: number, mistake: string) => ({ value, mistake, why: 'w', misconceptionId: 'm' });
+
+  it('keeps two different wrong values that are both far below 10⁻⁹', () => {
+    const q = numeric({ ...base, exact: 2.4e-16, errors: [err(4.8e-16, 'doubled'), err(1.2e-16, 'halved'), err(3.84e-35, 'times e')] });
+    expect(q!.errors.map((e) => e.mistake)).toEqual(['doubled', 'halved', 'times e']);
+  });
+
+  it('still drops a true repeat, and a wrong value within 2% of the answer', () => {
+    const q = numeric({ ...base, exact: 2.4e-16, errors: [err(4.8e-16, 'first'), err(4.8e-16 * (1 + 1e-12), 'repeat'), err(2.41e-16, 'too close')] });
+    expect(q!.errors.map((e) => e.mistake)).toEqual(['first']);
   });
 });
 
