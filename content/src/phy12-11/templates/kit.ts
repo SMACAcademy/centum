@@ -104,7 +104,9 @@ export function numeric(o: {
   const seen: number[] = [];
   const errors = o.errors.filter((e) => {
     if (!Number.isFinite(e.value) || Math.abs(e.value - o.exact) <= 0.02 * Math.abs(o.exact)) return false;
-    if (seen.some((v) => Math.abs(v - e.value) <= 1e-9 * Math.max(1, Math.abs(v)))) return false;
+    // Relative, never absolute: this chapter's values run from 10⁻³⁷ to 10²⁵, so a floor of 1 would make every value
+    // below 10⁻⁹ a repeat of every other (rulings-2-phy12-11 R2-06).
+    if (seen.some((v) => Math.abs(v - e.value) <= 1e-9 * Math.max(Math.abs(v), Math.abs(e.value)))) return false;
     seen.push(e.value);
     return true;
   });

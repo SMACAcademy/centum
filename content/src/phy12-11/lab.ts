@@ -9,7 +9,8 @@ import { CH } from './concepts';
  *
  * Flags: at `emits = 0` (below the threshold) kMax, stoppingPotential and vMax are stand-in zeros, and at
  * `noElectrons = 1` (below the threshold, or no light) `collected` is too; each has an `unavailable` rule, and no
- * Explain card shows while either flag is set. No prediction or challenge leans on how the model's saturation current
+ * Explain card that fills one of them shows while its flag is set. The photon card and “What this lab simplifies”
+ * fill no flagged readout and stay up below the threshold (rulings-2-phy12-11 R2-04). No prediction or challenge leans on how the model's saturation current
  * varies with wavelength at a fixed power (see “What this lab simplifies”).
  */
 
@@ -269,14 +270,14 @@ const photoelectricLab: LabSpec = {
         id: 'photon-card',
         title: 'Photons',
         body: 'Each photon carries {{photonEnergy}} and momentum {{photonMomentum}} × 10⁻²⁷ kg m/s. About {{photonFlux}} × 10¹⁵ of them arrive each second; brighter light means more of them, not bigger ones.',
-        when: emittingIn('photons'),
+        // No flagged readout: shown whenever the light is on, below the threshold too (rulings-2-phy12-11 R2-04).
+        when: { type: 'all', conditions: [{ type: 'mode', is: 'photons' }, { type: 'compare', quantity: 'power', op: 'gt', value: 0 }] },
       },
       { id: 'exam', title: 'In the exam', body: 'Write $K_{\\max} = h\\nu - \\phi_0$ and $eV_0 = K_{\\max}$, put both energies in eV, and give V₀ with its unit. Here V₀ = {{stoppingPotential}}.', when: emittingIn() },
       {
         id: 'simplified',
         title: 'What this lab simplifies',
-        body: 'The work functions are this lab’s round values; real surfaces vary. One electron is freed for every 100 photons at every wavelength, so at a fixed power in milliwatts a longer wavelength (more photons per watt) gives a slightly larger current. The reprint’s comparison is at the same intensity and shows one saturation current for all frequencies: rely on that, not on this lab, for that point. The electrons’ energies are spread evenly from 0 to K_max, so the current falls in a straight line to zero at −V₀.',
-        when: emittingIn(),
+        body: 'The work functions are this lab’s values; a real surface’s depends on how clean it is. One electron is freed for every 100 photons at every wavelength, so at a fixed power a longer wavelength (more photons in each joule) gives a larger saturation current. The reprint compares frequencies at the same intensity and draws one saturation current for them all: answer exam questions from that figure, not from this lab. Every freed electron reaches the collector once it is at 0 V or above, so the current here is already at saturation at 0 V; in a real photocell it is smaller at 0 V and levels off only at some positive potential. The electrons’ energies are spread evenly from 0 to K_max, so the current falls in a straight line to zero at −V₀.',
       },
     ],
     challenges: [
@@ -307,7 +308,7 @@ const photoelectricLab: LabSpec = {
   watch: [
     { narration: 'Light of 400 nm, 1 mW, falls on a caesium emitter in a vacuum tube; the collector is at 0 V.', set: { metal: 'cs', wavelength: 400, power: 1, collector: 0 }, mode: 'photocell' },
     { narration: 'Each photon brings about 3.1 eV, more than caesium’s 2.14 eV here, so electrons leave the plate at once and a current flows.', set: {} },
-    { narration: 'Make the collector positive: every freed electron is now collected, and the current stops rising. This is the saturation current.', set: { collector: 2 } },
+    { narration: 'Make the collector positive: every freed electron is collected, so the current is at its largest value, the saturation current. (In this lab it is already there at 0 V; in a real tube it climbs a little before levelling off.)', set: { collector: 2 } },
     { narration: 'Double the power: twice the photons a second, twice the current.', set: { power: 2 } },
     { narration: 'Now make the collector negative. The slow electrons are turned back first; at about −0.97 V even the fastest are stopped. That is the stopping potential, and eV₀ = K_max.', set: { collector: -0.97 } },
     { narration: 'Halve the power again: the current is smaller, but the stopping potential has not moved. Brighter light does not make faster electrons.', set: { power: 1, collector: 0 } },

@@ -216,18 +216,34 @@ describe('phy12-11 lab phy12-11.lab.photoelectric (Discover)', () => {
     expect(lab.quantities.some((q) => q.result === 'stoppingPotential')).toBe(true);
   });
 
-  it('no Explain card shows while a flag is set, in any mode', () => {
+  it('no Explain card that fills a flagged readout shows while that readout is unavailable, in any mode', () => {
     const flaggedStates = [
       ...['cs', 'k', 'na', 'ca', 'cu', 'pt'].map((m) => results({ wavelength: 740, power: 1 }, m as PhotoelectricParams['metal'])),
       results({ wavelength: 400, power: 0 }),
       results({ wavelength: 200, power: 0, collector: -1 }),
     ];
     for (const r of flaggedStates) expect(r.emits === 0 || r.noElectrons === 1).toBe(true);
+    const rules = new Map(lab.quantities.map((q) => [q.id, q.unavailable ?? []]));
     for (const card of lab.activities.explain) {
+      const filled = [...card.body.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]!);
       for (const mode of lab.modes.map((m) => m.id)) {
-        for (const r of flaggedStates) expect(shown(card.when, r, mode), `${card.id} in ${mode}`).toBe(false);
+        for (const r of flaggedStates) {
+          const blocked = filled.filter((id) => (rules.get(id) ?? []).some((u) => evaluateCondition(u.when, { results: r })));
+          if (blocked.length > 0) expect(shown(card.when, r, mode), `${card.id} in ${mode} fills ${blocked.join(', ')}`).toBe(false);
+        }
       }
     }
+  });
+
+  it('a card with no flagged readout is not hidden just because no electrons leave (rulings-2-phy12-11 R2-04)', () => {
+    const red = results({ wavelength: 700, power: 1 });
+    expect(red.emits).toBe(0);
+    const card = (id: string) => lab.activities.explain.find((c) => c.id === id)!;
+    // Photons below the threshold are still photons: the photon card shows in the photons view with the light on.
+    expect(shown(card('photon-card').when, red, 'photons')).toBe(true);
+    expect(shown(card('photon-card').when, results({ wavelength: 700, power: 0 }), 'photons')).toBe(false);
+    // What the lab simplifies is true in every state.
+    for (const mode of lab.modes.map((m) => m.id)) expect(shown(card('simplified').when, red, mode), mode).toBe(true);
   });
 
   it('teaches only CBSE concepts', () => {

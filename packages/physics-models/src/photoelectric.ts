@@ -24,7 +24,9 @@ import type { SimulationModel } from "@centum/lab";
  * a nickel crystal and found a strong scattered beam at 50°.
  *
  * Modelling choices (said in the concept text as well):
- * - Work functions are NCERT's table of work functions.
+ * - Work functions are typical measured values. Centum: the 2026-27 reprint no
+ *   longer prints a table (only caesium's 2.14 eV, in a worked example), so
+ *   the lab calls them its own values.
  * - One electron leaves for every 100 photons above the threshold (a quantum
  *   efficiency of 1%, a round model value); real metals vary with frequency.
  * - The emitted electrons' kinetic energies are spread evenly from 0 to
@@ -54,7 +56,7 @@ export const PHOTO_DG_VOLTAGE = 54;
 
 export type PhotoMetal = "cs" | "k" | "na" | "ca" | "cu" | "pt";
 export const PHOTO_METAL_ORDER: readonly PhotoMetal[] = ["cs", "k", "na", "ca", "cu", "pt"];
-/** Work functions, eV — NCERT's table of work functions. */
+/** Work functions, eV: typical measured values (the 2026-27 reprint prints only caesium's). */
 export const PHOTO_METALS: Record<PhotoMetal, { label: string; symbol: string; workFunction: number }> = {
   cs: { label: "Caesium", symbol: "Cs", workFunction: 2.14 },
   k: { label: "Potassium", symbol: "K", workFunction: 2.3 },

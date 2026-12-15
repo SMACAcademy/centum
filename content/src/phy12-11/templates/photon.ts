@@ -9,8 +9,10 @@ import { C, CBSE_ADV, CHAPTER, E, H, TEX, agrees, change, given, mcq, numeric, r
  * the last by bisection on hc/λ), from the numbers printed in the prompt.
  */
 
-const SOURCES = ['an LED', 'a filtered mercury lamp', 'a laser', 'a lamp behind a narrow-band filter'] as const;
-const FREQS = [4.5, 5.5, 6.0, 7.0, 7.5, 8.0, 9.0, 10, 12, 14] as const;
+/** Sources that can give one frequency anywhere from the red to the far ultraviolet (an LED or a mercury line cannot). */
+const SOURCES = ['a laser', 'a monochromatic source', 'a lamp behind a narrow-band filter'] as const;
+/** No 6.0 × 10¹⁴ Hz from a laser: that is the reprint's worked example (rulings-2-phy12-11 R2-10). */
+const FREQS = [4.5, 5.5, 6.5, 7.0, 7.5, 8.0, 9.0, 10, 12, 14] as const;
 const LAMBDAS = [250, 300, 400, 450, 480, 500, 550, 600, 650, 700] as const;
 
 export const photonEnergyFrequency: Template<NumericQuestion> = {
@@ -21,14 +23,14 @@ export const photonEnergyFrequency: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const k = rng.pick(FREQS);
     const nu = k * 1e14;
     const energy = H * nu;
     return numeric({
-      prompt: `Monochromatic light from ${rng.pick(SOURCES)} has frequency ${sci(nu, 1)} Hz. What is the energy of one photon of this light, in J? ${given('h')}`,
+      prompt: `The light from ${rng.pick(SOURCES)} has a single frequency, ${sci(nu, 1)} Hz. How much energy does each of its photons carry, in J? ${given('h')}`,
       hints: ['One photon carries E = hν.'],
       working: [
         { title: 'Formula', text: '$E = h\\nu$' },
@@ -57,7 +59,7 @@ export const photonEnergyWavelength: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const lambda = rng.pick(LAMBDAS);
@@ -97,7 +99,7 @@ export const photonMomentumTemplate: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const lambda = rng.pick(LAMBDAS);
@@ -224,7 +226,7 @@ export const photonChange: Template<McqQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const k = rng.pick([2, 3, 4] as const);
@@ -267,7 +269,7 @@ export const photonChange: Template<McqQuestion> = {
     return mcq(rng, {
       prompt: c.what,
       hints: [`Use ${law}.`],
-      working: [{ title: 'Ratio', text: `With ${law}, the ${what} changes by the factor ${c.factorText}.` }],
+      working: [{ title: 'Ratio', text: c.factor === 1 ? `With ${law}, the ${what} depends on λ only, so it stays the same.` : `With ${law}, the ${what} changes by the factor ${c.factorText}.` }],
       explanation: 'A photon’s energy and momentum depend only on its frequency (or wavelength); the intensity sets the number of photons.',
       correct: describe(c.factor),
       errors: wrong,

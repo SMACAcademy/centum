@@ -21,7 +21,7 @@ export const electronVolt: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const V = rng.pick(VOLTAGES);
@@ -63,7 +63,7 @@ export const stoppingFromKmax: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const k = rng.pick(K_TENTHS);
@@ -93,7 +93,8 @@ export const stoppingFromKmax: Template<NumericQuestion> = {
   },
 };
 
-const STOPPING = [0.6, 0.9, 1.2, 1.5, 1.8, 2.2, 2.6, 3.4] as const;
+/** No 1.5 V: with it this item would be the reprint's own exercise, number for number (rulings-2-phy12-11 R2-10). */
+const STOPPING = [0.6, 0.9, 1.2, 1.8, 2.2, 2.6, 3.4] as const;
 
 export const kmaxFromStopping: Template<NumericQuestion> = {
   id: `${CHAPTER}.kmax-from-stopping`,
@@ -103,7 +104,7 @@ export const kmaxFromStopping: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const V0 = rng.pick(STOPPING);
@@ -133,7 +134,8 @@ export const kmaxFromStopping: Template<NumericQuestion> = {
   },
 };
 
-const EFFICIENCY = [100, 200, 250, 500, 1000] as const;
+/** No 1000: one photon in 1000 makes “every photon frees one” and “mW taken as W” the same wrong number (R2-08). */
+const EFFICIENCY = [100, 200, 250, 500] as const;
 
 export const saturationCurrent: Template<NumericQuestion> = {
   id: `${CHAPTER}.saturation-current`,
@@ -143,7 +145,7 @@ export const saturationCurrent: Template<NumericQuestion> = {
   difficulty: 'complex',
   learningStage: 'board',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 3,
   generate(rng) {
     const P = rng.pick([1.0, 2.0, 2.5, 4.0, 5.0] as const);

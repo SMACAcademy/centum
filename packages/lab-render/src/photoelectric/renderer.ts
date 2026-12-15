@@ -242,7 +242,7 @@ function drawMillikan(ctx: CanvasRenderingContext2D, box: Box, results: Record<s
   const [zx, zy] = plane.toPx(nu0, 0);
   disc(ctx, zx, zy, 4, theme.cosine);
   // Centum: below the threshold no electron leaves, so there is no stopping potential to plot (the model's 0 is a stand-in).
-  if (num(results.emits) === 1) {
+  if (num(results.emits) === 1 && num(results.noElectrons) !== 1) {
     const [px, py] = plane.toPx(num(results.frequency), num(results.stoppingPotential));
     disc(ctx, px, py, 5, theme.angle);
   }
@@ -431,6 +431,8 @@ export const photoelectricRenderer: SimulationRenderer<PhotoelectricLayout> = {
     const energy = num(results.photonEnergy);
     if (has("cell")) {
       if (!emits) caption(`hν = ${fixed(energy)} eV < φ = ${fixed(metal.workFunction)} eV: no electrons`);
+      // Centum: with the light off no electron leaves, so K_max and V₀ are stand-ins (noElectrons = 1).
+      else if (num(results.noElectrons) === 1) caption("no light: no electrons leave the plate");
       else if (has("vnu")) caption(`ν = ${fixed(num(results.frequency), 0)} THz · V₀ = ${fixed(num(results.stoppingPotential))} V · h/e = ${fixed(num(results.hOverE))} × 10⁻¹⁵ V s`);
       else caption(`K_max = hν − φ = ${fixed(num(results.kMax))} eV · V₀ = ${fixed(num(results.stoppingPotential))} V`);
     } else if (has("beam")) {

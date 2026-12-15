@@ -391,7 +391,7 @@ export const thresholdFromSpeed: Template<NumericQuestion> = {
   difficulty: 'complex',
   learningStage: 'board',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 3,
   generate(rng) {
     const k = rng.pick([8.0, 9.0, 10, 12, 14] as const);
@@ -416,7 +416,8 @@ export const thresholdFromSpeed: Template<NumericQuestion> = {
       unit: 'Hz',
       errors: [
         { value: nu + K / H, mistake: 'Added K_max/h', why: 'hν₀ = hν − K_max: the threshold is below the frequency used.', misconceptionId: 'kmax-adds-phi' },
-        { value: nu - (ME * v * v) / H, mistake: 'Used mv² for the kinetic energy', why: 'K = ½mv².', misconceptionId: 'speed-no-half' },
+        // At the fastest speeds this slip gives a threshold of zero or less: left out there (R2-08).
+        ...(nu - (ME * v * v) / H > 0 ? [{ value: nu - (ME * v * v) / H, mistake: 'Used mv² for the kinetic energy', why: 'K = ½mv².', misconceptionId: 'speed-no-half' }] : []),
         { value: K / H, mistake: 'Took K_max/h as the threshold', why: 'K_max/h is the frequency above the threshold, ν − ν₀.', misconceptionId: 'kmax-is-photon-energy' },
       ],
     });
@@ -441,7 +442,7 @@ export const speedRatioWorkFunction: Template<NumericQuestion> = {
   difficulty: 'complex',
   learningStage: 'entrance',
   exams: ENTRANCE_ALL,
-  version: 1,
+  version: 2,
   marks: 4,
   generate(rng) {
     const phi = rng.pick([1.5, 2.0, 2.5, 3.0] as const);
@@ -462,7 +463,9 @@ export const speedRatioWorkFunction: Template<NumericQuestion> = {
       exact: phi,
       sig: 3,
       unit: 'eV',
-      errors: [{ value: ratioWrong, mistake: 'Used the speed ratio as the energy ratio', why: 'K ∝ v², so square the speed ratio.', misconceptionId: 'speed-ratio-as-energy' }],
+      // The slip gives a work function of zero or less for some seeds: no learner would type that, so it is left out
+      // there (rulings-2-phy12-11 R2-08).
+      errors: ratioWrong > 0 ? [{ value: ratioWrong, mistake: 'Used the speed ratio as the energy ratio', why: 'K ∝ v², so square the speed ratio.', misconceptionId: 'speed-ratio-as-energy' }] : [],
     });
   },
   verify: (q) => {

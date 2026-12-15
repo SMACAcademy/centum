@@ -32,6 +32,17 @@ describe("the photocell", () => {
     expect(texts).toContain("hν = 2.07 eV < φ = 2.14 eV: no electrons");
   });
 
+  it("gives no K_max or V₀ with the light off, where the model's values are stand-ins (noElectrons = 1)", () => {
+    const dark = results({ wavelength: 400, power: 0 });
+    expect(dark.noElectrons).toBe(1);
+    const texts = render(dark, [...PHOTOCELL, "labels"]).texts().join(" ");
+    expect(texts).not.toMatch(/K_max|V₀ =/);
+    expect(texts).toContain("no light: no electrons");
+    const millikan = render(dark, [...MILLIKAN, "labels"]).texts().join(" ");
+    expect(millikan).not.toMatch(/V₀ = 0\.97/);
+    expect(millikan).toContain("no light: no electrons");
+  });
+
   it("draws electrons only above the threshold, more for more light", () => {
     const arcs = (state: Partial<PhotoelectricState>) => render(results(state), PHOTOCELL).of("arc").length;
     const none = arcs({ wavelength: 600, power: 2 });

@@ -23,7 +23,7 @@ What the 2026-27 reprint no longer prints, and how the chapter handles it:
 | `photoelectric-observations` | Hertz's, Hallwachs' and Lenard's observations | `electron-emission` | all | full | 11.3 | 1–2 |
 | `photocurrent` | Experimental study: intensity, collector potential, saturation current and stopping potential | `photoelectric-observations`, XII-3 `current` | all | full | 11.4, 11.4.1, 11.4.2 | 1–3 |
 | `frequency-effect` | Frequency and the stopping potential; the threshold frequency; no time lag | `photocurrent` | all | full | 11.4.3 | 1–3 |
-| `wave-theory-failure` | Why the wave picture fails | `frequency-effect`, XII-8 `em-energy` | all | qualitative | 11.5 | 2–3 |
+| `wave-theory-failure` | Why the wave picture fails | `frequency-effect`, XII-8 `field-amplitudes` | all | qualitative | 11.5 | 2–3 |
 | `einstein-equation` | Einstein's photoelectric equation, threshold frequency and wavelength | `electron-emission`, `photocurrent`, `frequency-effect` | all | full | 11.6 | 1–3 |
 | `stopping-line` | The V₀–ν straight line: slope h/e, intercepts and Millikan's measurement of h | `einstein-equation` | all | derivation-required | 11.6 | 2–5 |
 | `photon` | The photon: E = hν, p = h/λ, its properties and photons per second | `einstein-equation`, XII-8 `em-wave-speed` | all | full | 11.7 | 1–3 |
