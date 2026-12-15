@@ -159,7 +159,7 @@ const semiconductorLab: LabSpec = {
     quantity('bias', 'V', 'Applied bias', 'The voltage across the diode, p side relative to n side.', 'V', num(2), 'tangent', { highlight: 'junction' }),
     { id: 'biasState', symbol: 'bias', name: 'Bias', meaning: 'Forward when the p side is the more positive, reverse when the n side is.', result: 'biasState', format: { kind: 'label', labels: { '-1': 'reverse', '0': 'unbiased', '1': 'forward' } }, color: 'neutral', highlight: 'junction' },
     quantity('effBarrier', 'V₀ − V', 'Barrier', 'The height of the barrier with the bias applied: V₀ − V (forward bias lowers it, reverse bias raises it). This lab takes V₀ as 0.7 V for silicon and 0.3 V for germanium.', 'V', num(2), 'tangent', { headline: true, highlight: 'junction', unavailable: [GONE] }),
-    quantity('depletion', 'W', 'Depletion layer', 'The width of the depletion layer.', 'um', num(2), 'cosine', { highlight: 'junction', unavailable: [GONE] }),
+    quantity('depletion', 'W', 'Depletion layer', 'The width of the depletion layer: about a tenth of a micrometre with no bias.', 'um', sig(2), 'cosine', { highlight: 'junction', unavailable: [GONE] }),
     quantity('current', 'I', 'Current', 'The diode current in milliamperes, as a milliammeter reads it.', 'mA', num(2), 'sine', { headline: true, highlight: 'curve', unavailable: [OVERLOAD] }),
     quantity('currentMicro', 'I (µA)', 'Current in µA', 'The same current in microamperes, as a microammeter reads the small reverse current.', 'uA', num(2), 'sine', { highlight: 'curve', unavailable: [OVERLOAD] }),
     quantity('cutIn', 'V_k', 'Cut-in voltage', 'The forward voltage at which the current reaches 10 mA in this lab: the knee of the curve.', 'V', num(2), 'reference', { highlight: 'curve' }),
@@ -264,7 +264,7 @@ const semiconductorLab: LabSpec = {
         options: ['increase', 'decrease', 'same'],
         mode: 'junction',
         given: { device: 'silicon' },
-        explanation: 'It widens, from about 0.43 µm to about 1.2 µm in this lab: the barrier rises from V₀ to V₀ + 5 V and more ions are uncovered.',
+        explanation: 'It widens, from about 0.095 µm to about 0.27 µm in this lab: the barrier rises from V₀ to V₀ + 5 V and more ions are uncovered.',
       },
       {
         id: 'past-knee',
@@ -354,7 +354,7 @@ const semiconductorLab: LabSpec = {
       {
         id: 'simplified',
         title: 'What this lab simplifies',
-        body: 'The barrier potential is taken as 0.7 V for silicon and 0.3 V for germanium; the cut-in voltages, where the current reaches 10 mA, come out near 0.71 V and 0.24 V. The depletion layer here is a few tenths of a micrometre, wider than the tenth of a micrometre often quoted, because this lab’s junction is lightly doped. Every conducting rectifier diode drops a fixed 0.7 V, the load is 1 kΩ, and the mains is 50 Hz.',
+        body: 'The barrier potential is taken as 0.7 V for silicon and 0.3 V for germanium. The cut-in voltage here is where the current reaches 10 mA: about 0.71 V for silicon and 0.24 V for germanium, against the reprint’s “about 0.7 V” and “about 0.2 V”; in the exam use the reprint’s values. The reverse current is about 0.01 µA for this silicon diode and 1 µA for this germanium one; the reprint gives microamperes as the size to expect, and real diodes vary. Every conducting rectifier diode drops a fixed 0.7 V, whichever diode is chosen in the I–V view, the load is 1 kΩ, and the input is the 50 Hz mains.',
       },
     ],
     challenges: [
@@ -386,7 +386,7 @@ const semiconductorLab: LabSpec = {
         prompt: 'With the full-wave rectifier, the filter on and a 10 V peak, choose a capacitor that brings the ripple below 0.2 V.',
         goal: { type: 'compare', quantity: 'ripple', op: 'lt', value: 0.2 },
         hint: 'The ripple falls roughly as 1/C.',
-        success: 'About 400 µF or more: the capacitor then holds the output near 9.3 V between pulses.',
+        success: 'About 440 µF or more: the capacitor then holds the output near 9.3 V between pulses.',
         controls: ['capacitance'],
         given: { rectifier: 'full', filter: 1, peak: 10 },
         mode: 'rectifier',
@@ -407,8 +407,8 @@ const semiconductorLab: LabSpec = {
   ],
   examForm: [
     { title: 'Formula', md: '$n_e\\,n_h = n_i^2$, with $n_e \\approx N_D$ for an n-type crystal' },
-    { title: 'Substitution', md: 'Silicon doped with 4 ppm of a pentavalent impurity: $N_D = 4\\times10^{-6}\\times5\\times10^{28} = 2\\times10^{23}\\ \\text{m}^{-3}$, so $n_h = \\dfrac{(1.5\\times10^{16})^2}{2\\times10^{23}}$' },
-    { title: 'Answer', md: '$n_h \\approx 1.1\\times10^{9}\\ \\text{m}^{-3}$: holes are the minority carriers' },
+    { title: 'Substitution', md: 'Germanium ($4.4\\times10^{28}$ atoms per m³, $n_i = 2.4\\times10^{19}\\ \\text{m}^{-3}$) doped with 2 ppm of a pentavalent impurity: $N_D = 2\\times10^{-6}\\times4.4\\times10^{28} = 8.8\\times10^{22}\\ \\text{m}^{-3}$, so $n_h = \\dfrac{(2.4\\times10^{19})^2}{8.8\\times10^{22}}$' },
+    { title: 'Answer', md: '$n_h \\approx 6.5\\times10^{15}\\ \\text{m}^{-3}$: holes are the minority carriers' },
   ],
 };
 
