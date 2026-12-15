@@ -61,9 +61,18 @@ describe("the junction view", () => {
   it("names the bias and gives the barrier and layer", () => {
     const t = words(results({ device: "silicon" }, { bias: 0.3 }), ["junction", "labels"]);
     expect(t).toContain("Silicon diode: forward bias");
-    expect(t).toContain("barrier 0.40 V · layer 0.32 µm");
+    // Centum (rulings-2-phy12-14 R2-02): the layer is about a tenth of a micrometre, so it reads to 0.001 µm.
+    expect(t).toContain("barrier 0.40 V · layer 0.072 µm");
     expect(words(results({}, { bias: -5 }), ["junction"])).toContain("reverse bias");
     expect(words(results({}, { bias: -5 }), ["junction"])).not.toContain("barrier 5.70");
+  });
+
+  it("draws the fixed ions of an unbiased junction: its tenth of a micrometre is a visible layer", () => {
+    for (const device of ["silicon", "germanium"] as const) {
+      const t = words(results({ device }, { bias: 0 }), ["junction"]);
+      expect(t, device).toContain("−");
+      expect(t, device).toContain("+");
+    }
   });
 });
 

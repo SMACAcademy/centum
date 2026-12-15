@@ -399,8 +399,9 @@ export const semiconductorRenderer: SimulationRenderer<SemiconductorLayout> = {
       box(ctx, left, top, w / 2, h, theme.secant, 0.18);
       box(ctx, mid, top, w / 2, h, theme.accent, 0.18);
       const depletion = r("depletion");
-      // 2 µm fills most of the bar; the Zener's thin layer still shows.
-      const half = Math.min(w * 0.44, Math.max(depletion > 0 ? 3 : 0, (depletion / 2) * (w * 0.42)));
+      // Centum: 0.5 µm fills most of the bar (Lumen 2 µm), since the layer is about a tenth of a micrometre unbiased and
+      // under 0.45 µm at −10 V; the Zener's thin layer still shows.
+      const half = Math.min(w * 0.44, Math.max(depletion > 0 ? 3 : 0, (depletion / 0.5) * (w * 0.42)));
       box(ctx, mid - half, top, 2 * half, h, theme.background, 0.85);
       ctx.save();
       ctx.strokeStyle = theme.axis;
@@ -457,7 +458,7 @@ export const semiconductorRenderer: SimulationRenderer<SemiconductorLayout> = {
         const amps = r("overload") === 1 ? "I beyond rating" : `I ${fixed(r("current"), 2)} mA`;
         if (r("barrierGone") === 1) caption(`no barrier left: V is past V₀ · ${amps}`);
         else {
-          caption(`barrier ${fixed(effective)} V · layer ${fixed(depletion)} µm · ${amps}`);
+          caption(`barrier ${fixed(effective)} V · layer ${fixed(depletion, 3)} µm · ${amps}`);
           label(ctx, `${fixed(effective)} V`, left + w - 4, gy + rise / 2 + 6, { color: theme.angle, font: theme.fontStrong, align: "right" });
         }
       } else caption("forward bias thins the layer; reverse widens it");

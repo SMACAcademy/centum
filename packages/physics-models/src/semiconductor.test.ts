@@ -65,7 +65,11 @@ describe("the p–n junction", () => {
 
   it("narrows the depletion layer in forward bias and widens it in reverse", () => {
     const w0 = derive({}, { bias: 0 }).depletion;
-    expect(w0).toBeCloseTo(0.426, 3);
+    // Centum (rulings-2-phy12-14 R2-02): each side doped to 2 × 10²³ m⁻³, so the unbiased layer is about a tenth of a
+    // micrometre in both diodes, the size the reprint gives (Lumen: 10²² m⁻³, 0.43 µm).
+    expect(w0).toBeCloseTo(0.0952, 4);
+    expect(derive({ device: "germanium" }, { bias: 0 }).depletion).toBeCloseTo(0.0729, 4);
+    expect(derive({}, { bias: -5 }).depletion).toBeCloseTo(0.272, 3);
     expect(derive({}, { bias: 0.4 }).depletion).toBeLessThan(w0);
     expect(derive({}, { bias: -5 }).depletion).toBeGreaterThan(w0);
     expect(derive({}, { bias: 0.75 }).depletion).toBe(0);

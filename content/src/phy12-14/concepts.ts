@@ -196,7 +196,7 @@ export const concepts: Concept[] = [
       { id: 'both-diodes-conduct', text: 'Thinks both diodes of the centre-tap circuit conduct together.' },
       { id: 'wrong-diode', text: 'Picks the diode on the negative end as the one that conducts.' },
       { id: 'load-current-reverses', text: 'Thinks the current through the load reverses from one half-cycle to the next, or follows it against the diodes.' },
-      { id: 'output-alternates', text: 'Thinks the full-wave output alternates in sign, or that turned-round diodes block both halves.' },
+      { id: 'output-alternates', text: 'Thinks the full-wave output alternates in sign, or that the two diodes between them block both halves.' },
       { id: 'fw-rms-as-peak', text: 'Uses the rms voltage where the peak is needed.' },
     ],
   },

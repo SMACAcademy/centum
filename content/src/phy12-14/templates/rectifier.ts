@@ -4,7 +4,7 @@ import { diodeCircuit, rectifier } from '@centum/modern-sim';
 import { CBSE_ADV, CHAPTER, IDEAL, IDEAL_ALL, SILICON, agrees, chosen, knee, mcq, n, numeric, readNumbers, show } from './kit';
 
 /**
- * Rectifiers (concepts `half-wave` and `full-wave`, reprint 14.8): the half-wave rectifier and the centre-tap
+ * Rectifiers (concepts `half-wave` and `full-wave`, reprint 14.7): the half-wave rectifier and the centre-tap
  * full-wave rectifier the syllabus draws. Every answer is re-solved by @centum/modern-sim: `rectifier` samples the
  * circuit over one cycle (its pulses, output frequency, peak output, which diode conducts in each half-cycle and the
  * output's sign), and `diodeCircuit` solves it at the instant of the input's peak for the reverse voltage on a
@@ -43,6 +43,8 @@ const fullWaveFigure = (reversed: boolean, labels: Record<string, string>, summa
 
 export const halfWaveFrequency: Template<NumericQuestion> = {
   ...meta('half-wave-frequency', 'half-wave', 'easy'),
+  // v2 (rulings-2-phy12-14 R2-09): the answer is shown as the whole number the convention asks for (was 60.0 Hz).
+  version: 2,
   kind: 'numeric',
   marks: 1,
   generate(rng) {
@@ -56,7 +58,7 @@ export const halfWaveFrequency: Template<NumericQuestion> = {
       ],
       explanation: 'A half-wave rectifier passes one half-cycle and blocks the other, so the pulses repeat once a cycle, at the input frequency.',
       exact: f,
-      sig: 3,
+      sig: String(f).length,
       conventions: ['Give the answer as a whole number.'],
       unit: 'Hz',
       errors: [
@@ -73,6 +75,8 @@ export const halfWaveFrequency: Template<NumericQuestion> = {
 
 export const fullWaveFrequency: Template<NumericQuestion> = {
   ...meta('full-wave-frequency', 'full-wave', 'easy'),
+  // v2 (rulings-2-phy12-14 R2-09): the answer is shown as the whole number the convention asks for (was 120.0 Hz).
+  version: 2,
   kind: 'numeric',
   marks: 1,
   generate(rng) {
@@ -86,7 +90,7 @@ export const fullWaveFrequency: Template<NumericQuestion> = {
       ],
       explanation: 'Full-wave rectification turns both half-cycles into pulses the same way, so the output ripples at twice the input frequency.',
       exact: 2 * f,
-      sig: 4,
+      sig: String(2 * f).length,
       conventions: ['Give the answer as a whole number.'],
       unit: 'Hz',
       errors: [
@@ -306,6 +310,9 @@ const POLARITY = {
 
 export const outputPolarity: Template<McqQuestion> = {
   ...meta('output-polarity', 'full-wave', 'medium'),
+  // v2 (rulings-2-phy12-14 R2-07): “turned-round diodes block everything” is offered as that only when they are turned
+  // round.
+  version: 2,
   kind: 'mcq',
   marks: 1,
   generate(rng) {
@@ -323,7 +330,9 @@ export const outputPolarity: Template<McqQuestion> = {
       errors: [
         { value: reversed ? POLARITY.x : POLARITY.y, mistake: 'Followed the current the wrong way', why: 'A conducting diode passes current from its p side to its n side, in the direction of its arrow.', key: true, misconceptionId: 'load-current-reverses' },
         { value: POLARITY.alternates, mistake: 'Let the output alternate', why: 'Each half-cycle has its own diode, and both send current the same way through the load.', misconceptionId: 'output-alternates' },
-        { value: POLARITY.none, mistake: 'Thought turned-round diodes block everything', why: 'In each half-cycle one of the two diodes is forward biased.', misconceptionId: 'output-alternates' },
+        reversed
+          ? { value: POLARITY.none, mistake: 'Thought turned-round diodes block everything', why: 'In each half-cycle one of the two diodes is forward biased.', misconceptionId: 'output-alternates' }
+          : { value: POLARITY.none, mistake: 'Thought the two diodes, joined n side to n side, block each other', why: 'They are not in series with each other: in each half-cycle one of them is forward biased and conducts.', misconceptionId: 'output-alternates' },
       ],
     });
   },

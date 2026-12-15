@@ -3,7 +3,8 @@
 // Boltzmann's constant is not a fact and stays a named constant. Flags name the stand-ins: bandsOverlap (the metal's
 // gap of 0), fewCarriers (diamond's 0 free electrons), barrierGone (the barrier and depletion layer read 0 once
 // forward bias passes V₀), noLight (the solar cell's efficiency with no light) and notActive (the transistor's gain
-// outside the active region). The model is otherwise unchanged.
+// outside the active region). The junction doping is 2 × 10²³ m⁻³ (Lumen 10²²), so the depletion layer is about a tenth
+// of a micrometre, as the reprint gives (rulings-2-phy12-14 R2-02). The model is otherwise unchanged.
 import { fact } from "@centum/facts";
 import type { SimulationModel } from "@centum/lab";
 
@@ -24,8 +25,10 @@ import type { SimulationModel } from "@centum/lab";
  * barrier potential V₀ (0.7 V silicon, 0.3 V germanium). Forward bias lowers
  * the barrier to V₀ − V and thins the layer; reverse bias raises and widens
  * it. The width is worked out from the textbook abrupt-junction result
- * W = √(2ε(V₀ − V)(1/N_A + 1/N_D)/e) with both sides doped to 10²² m⁻³ —
- * a model, and the formula itself is beyond NCERT.
+ * W = √(2ε(V₀ − V)(1/N_A + 1/N_D)/e) with both sides doped to 2 × 10²³ m⁻³
+ * (Centum; Lumen 10²² m⁻³, which gave 0.43 µm), so the unbiased layer is
+ * about a tenth of a micrometre (0.095 µm Si, 0.073 µm Ge), as the reprint
+ * says — a model, and the formula itself is beyond NCERT.
  *
  * The diode: modelled by Shockley's equation I = I₀(e^{V/ηV_T} − 1), with
  * η = 2, I₀ = 10 nA for silicon and η = 1, I₀ = 1 µA for germanium. The
@@ -119,9 +122,9 @@ export interface SemiDiode {
   doping: number;
 }
 export const SEMI_DIODES: Record<SemiDevice, SemiDiode> = {
-  silicon: { label: "Silicon diode", barrier: 0.7, eta: 2, i0: 1e-8, breakdown: 50, permittivity: 11.7, doping: 1e22 },
-  germanium: { label: "Germanium diode", barrier: 0.3, eta: 1, i0: 1e-6, breakdown: 50, permittivity: 16, doping: 1e22 },
-  zener: { label: "Zener diode (silicon)", barrier: 0.7, eta: 2, i0: 1e-8, breakdown: 6, permittivity: 11.7, doping: 1e24 },
+  silicon: { label: "Silicon diode", barrier: 0.7, eta: 2, i0: 1e-8, breakdown: 50, permittivity: 11.7, doping: 2e23 },
+  germanium: { label: "Germanium diode", barrier: 0.3, eta: 1, i0: 1e-6, breakdown: 50, permittivity: 16, doping: 2e23 },
+  zener: { label: "Zener diode (silicon)", barrier: 0.7, eta: 2, i0: 1e-8, breakdown: 6, permittivity: 11.7, doping: 2e25 },
 };
 /** Slope resistance past breakdown, Ω; the diode's current rating, A; the cut-in current, A. */
 export const SEMI_BREAKDOWN_SLOPE = 2;

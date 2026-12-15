@@ -344,7 +344,7 @@ export const handwritten: Question[] = [
     working: [{ title: 'Order', text: 'Circuit; D₁ when A is positive; D₂ when B is positive; the output.' }],
     explanation: 'The current through the load never reverses: that is what makes the output direct.',
     errors: [
-      { value: 'second', mistake: 'Gave D₂’s half-cycle first', why: 'Take the half-cycle in which A, joined to D₁, is positive first; either order of the halves is accepted if the diodes match.', misconceptionId: 'wrong-diode' },
+      { value: 'second', mistake: 'Gave half-cycle 2 before half-cycle 1', why: 'The half-cycles are numbered: half-cycle 1, with A positive and D₁ conducting, comes first. In a written answer you may describe either half first, so long as each names the diode that conducts in it.', misconceptionId: 'wrong-diode' },
       { value: 'output', mistake: 'Gave the output before the working', why: 'The output follows from both half-cycles.', misconceptionId: 'load-current-reverses' },
     ],
   }),

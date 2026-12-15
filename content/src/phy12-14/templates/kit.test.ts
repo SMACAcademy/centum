@@ -1,5 +1,30 @@
 import { describe, expect, it } from 'vitest';
-import { IDEAL, knee, n, readNumbers, show } from './kit';
+import { IDEAL, knee, n, numeric, readNumbers, show } from './kit';
+
+/** A numeric body with the given exact answer and wrong values, for the kit's filters. */
+const body = (exact: number, values: number[]) =>
+  numeric({
+    prompt: 'p',
+    hints: [],
+    working: [],
+    explanation: 'e',
+    exact,
+    sig: 3,
+    unit: 'A',
+    errors: values.map((value, i) => ({ value, mistake: `m${i}`, why: 'w', misconceptionId: 'x' })),
+  });
+
+/** rulings-2-phy12-14 R2-08, after XII-11's R2-06: the repeat check is relative, so tiny values are not all one value. */
+describe('numeric keeps every distinct wrong value, however small', () => {
+  it('keeps reverse currents in amperes that differ by a factor of ten', () => {
+    expect(body(2.4e-9, [1e-10, 1e-11, 2.4e-12])!.errors.map((e) => e.value)).toEqual([1e-10, 1e-11, 2.4e-12]);
+  });
+
+  it('still drops a true repeat, and a value within 2% of the answer', () => {
+    expect(body(5e-8, [1e-10, 1e-10 * (1 + 1e-12), 5.05e-8])!.errors.map((e) => e.value)).toEqual([1e-10]);
+    expect(body(4, [0, 0, 8])!.errors.map((e) => e.value)).toEqual([0, 8]);
+  });
+});
 
 /** The authoring kit for XII-14 generators (plan 2D Task 4). */
 describe('show', () => {

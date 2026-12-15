@@ -258,6 +258,8 @@ export const limitingResistor: Template<NumericQuestion> = {
 
 export const forwardDrop: Template<NumericQuestion> = {
   ...meta('forward-drop', 'diode-iv', 'medium'),
+  // v2 (rulings-2-phy12-14 R2-08): the “mA slip” gave a negative forward voltage of hundreds of volts; dropped.
+  version: 2,
   kind: 'numeric',
   marks: 2,
   generate(rng) {
@@ -283,7 +285,6 @@ export const forwardDrop: Template<NumericQuestion> = {
       errors: [
         { value: E - Vk, mistake: 'Gave the resistor’s voltage', why: 'IR is the voltage across the resistor; the diode has the rest of the emf.', key: true, misconceptionId: 'resistor-voltage-as-knee' },
         { value: E, mistake: 'Took the whole emf across the diode', why: 'The diode conducts, so the resistor carries current and takes IR.', misconceptionId: 'whole-emf-across-diode' },
-        { value: E - I * R, mistake: 'Left the current in milliamperes', why: 'Use I in amperes when multiplying by R in ohms.', misconceptionId: 'iv-ma-slip' },
       ],
     });
   },
@@ -396,6 +397,9 @@ export const twoDiodesSeries: Template<NumericQuestion> = {
 
 export const opposedDiodes: Template<McqQuestion> = {
   ...meta('opposed-diodes', 'diode-circuits', 'medium'),
+  // v2 (rulings-2-phy12-14 R2-07): no “double the current” option, which no mistake gives; two forward voltages is the
+  // series slip.
+  version: 2,
   kind: 'mcq',
   marks: 1,
   generate(rng) {
@@ -417,9 +421,8 @@ export const opposedDiodes: Template<McqQuestion> = {
         correct: amps(I),
         errors: [
           { value: '0 mA', mistake: 'Said the opposing diodes block each other', why: 'They are side by side, not in series: D₁ gives the current a path.', key: true, misconceptionId: 'parallel-blocks' },
-          { value: amps((2 * (E - SILICON.knee)) / R), mistake: 'Let both diodes carry the same current', why: 'D₂ is reverse biased and carries none; the resistor alone sets the current.', misconceptionId: 'both-parallel-conduct' },
           { value: amps(E / R), mistake: 'Left out D₁’s forward voltage', why: 'The conducting diode keeps 0.7 V across itself.', misconceptionId: 'forgot-knee' },
-          { value: amps((E - 2 * SILICON.knee) / R), mistake: 'Subtracted two forward voltages', why: 'Only one diode conducts, so only one forward voltage is in the loop.', misconceptionId: 'both-parallel-conduct' },
+          { value: amps((E - 2 * SILICON.knee) / R), mistake: 'Subtracted two forward voltages, as if the diodes were in series', why: 'They are side by side, and only D₁ conducts: one forward voltage is in the loop.', misconceptionId: 'one-drop-series' },
         ],
       },
       { correct: mA(I), of: lead },
@@ -443,6 +446,11 @@ export const opposedDiodes: Template<McqQuestion> = {
 
 export const parallelBranches: Template<NumericQuestion> = {
   ...meta('parallel-branches', 'diode-circuits', 'complex'),
+  // v2 (rulings-2-phy12-14 R2-01): Entrance. Two conducting branches whose diodes fix equal voltages on their resistors
+  // is a network beyond any loop the reprint or the CBSE papers work; JEE and NEET set it.
+  exams: ['jee-main', 'jee-adv', 'neet'],
+  learningStage: 'entrance',
+  version: 2,
   kind: 'numeric',
   marks: 3,
   generate(rng) {
@@ -512,6 +520,9 @@ const BIAS = {
 
 export const biasFromPotentials: Template<McqQuestion> = {
   ...meta('bias-from-potentials', 'diode-bias', 'medium'),
+  // v2 (rulings-2-phy12-14 R2-07): in reverse bias, “forward biased but not conducting” no longer repeats the key's
+  // “read the bias the wrong way round”, which leads to “forward biased, and it conducts”.
+  version: 2,
   kind: 'mcq',
   marks: 1,
   generate(rng) {
@@ -540,7 +551,7 @@ export const biasFromPotentials: Template<McqQuestion> = {
         : [
             { value: BIAS.forward, mistake: Vp > 0 || bothNegative ? 'Judged the bias by one potential alone' : 'Read the bias the wrong way round', why: 'The n side is at the higher potential, so the junction is reverse biased.', key: true, misconceptionId: 'bias-by-sign' },
             { value: BIAS.reverseOn, mistake: 'Let a reverse-biased diode conduct', why: 'Reverse bias raises the barrier; this model has no reverse current.', misconceptionId: 'bias-reverse-conducts' },
-            { value: BIAS.forwardOff, mistake: 'Read the bias the wrong way round', why: 'Forward bias needs the p side higher.', misconceptionId: 'bias-by-sign' },
+            { value: BIAS.forwardOff, mistake: 'Called it forward biased, then thought it too weakly biased to conduct', why: `The n side is ${Math.abs(Vp - Vn)} V higher: the junction is reverse biased, and that, not the size of the voltage, is why it does not conduct.`, misconceptionId: 'bias-by-sign' },
           ],
     });
   },

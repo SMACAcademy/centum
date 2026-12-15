@@ -22,6 +22,9 @@ const meta = (name: string) => ({
 
 export const averageOutput: Template<NumericQuestion> = {
   ...meta('average-output'),
+  // v2 (rulings-2-phy12-14 R2-07): the half-wave “rms” option was V_m/(2√2), the rms of nothing; it is now the input's
+  // rms V_m/√2, as in the full-wave branch.
+  version: 2,
   kind: 'numeric',
   marks: 2,
   generate(rng) {
@@ -49,7 +52,7 @@ export const averageOutput: Template<NumericQuestion> = {
         : [
             { value: (2 * Vm) / Math.PI, mistake: 'Used the full-wave result', why: 'Half the cycle gives no output, which halves the mean: V_m/π.', key: true, misconceptionId: 'average-half-full' },
             { value: Vm / 2, mistake: 'Took half the peak', why: 'A sine is not a triangle: the mean of a half-sine is 2/π of its peak.', misconceptionId: 'average-is-peak-half' },
-            { value: Vm / 2 / Math.SQRT2, mistake: 'Used an rms value', why: 'The dc value is the mean of the pulses, not an rms value.', misconceptionId: 'average-rms' },
+            { value: Vm / Math.SQRT2, mistake: 'Gave the rms value of the input', why: 'The dc value is the mean of the pulses, not an rms value.', misconceptionId: 'average-rms' },
           ],
     });
   },
