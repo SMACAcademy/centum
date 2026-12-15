@@ -223,6 +223,22 @@ describe('phy12-14 depth (modern-authoring, CBSE depth)', () => {
     expect(c.exams).toEqual(['jee-main', 'jee-adv']);
   });
 
+  it('the half-wave breakdown rating is CBSE (rulings-2-phy12-14 R2-06); the average output and the centre-tap PIV are Entrance; the chapter map and hand-written header say so', () => {
+    const tagOf = (name: string) => templates.find((t) => t.id === `${CH}.${name}`)!;
+    expect(tagOf('breakdown-rating')).toMatchObject({ conceptId: 'half-wave', learningStage: 'board', exams: ['cbse12', 'jee-main', 'jee-adv', 'neet'] });
+    for (const name of ['average-output', 'centre-tap-piv']) expect(tagOf(name), name).toMatchObject({ conceptId: 'rectifier-values', learningStage: 'entrance', exams: ['jee-main', 'jee-adv'] });
+    const map = readFileSync(fileURLToPath(new URL('../../../docs/chapters/physics-12-14.md', import.meta.url)), 'utf8');
+    const header = readFileSync(fileURLToPath(new URL('./handwritten.ts', import.meta.url)), 'utf8').split('*/')[0]!;
+    for (const [name, text] of [['chapter map', map], ['hand-written header', header]] as const) {
+      // Paragraphs (or table rows) that call peak inverse voltage Entrance must say it is the centre-tap one, so none
+      // makes the half-wave breakdown rating Entrance.
+      const blocks = text.split(/\n(?=\s*(?:-|\||\*\s*$|\d+\.))/);
+      for (const block of blocks.filter((b) => /peak inverse voltage|PIV/.test(b) && /Entrance|entrance/.test(b))) expect(block, name).toMatch(/centre-tap/);
+      expect(text, name).toMatch(/breakdown[- ]rating[^]*?CBSE|CBSE[^]*?breakdown[- ]rating/);
+    }
+    expect(map).toMatch(/`breakdown-rating`/);
+  });
+
   it('every item on an entrance concept, and every non-CBSE item, is entrance stage', () => {
     const items = [...templates, ...pack.handwritten];
     for (const t of items) {

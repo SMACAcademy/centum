@@ -12,8 +12,12 @@ These are plain curriculum facts (master prompt §5.2). The source text is not q
   which listed them as Entrance extras);
 - energy bands are **qualitative only**: no generator or calculation item is on them;
 - neither the diode current equation nor a depletion-width formula appears anywhere;
-- the average (dc) output and the peak inverse voltage of a rectifier are not in the reprint; they are an
-  **Entrance extra** (JEE Main, JEE Advanced).
+- the average (dc) output of a rectifier (V_m/π half-wave, 2V_m/π full-wave) and the peak inverse voltage of the
+  centre-tap rectifier (2V_m, the whole secondary) are not in the reprint; they are an **Entrance extra** (JEE Main,
+  JEE Advanced);
+- the half-wave breakdown-rating condition is **CBSE**: the reprint's rectifier section states that the diode's
+  reverse breakdown voltage must exceed the secondary's peak, which the blocking diode faces (template
+  `breakdown-rating`, concept `half-wave`, board stage; rulings-2-phy12-14 R2-06).
 
 Choices the chapter makes:
 - **Diode models.** Every question states its model: an ideal diode (no voltage when it conducts, no current when
@@ -41,7 +45,7 @@ Choices the chapter makes:
 | `half-wave` | The half-wave rectifier | `diode-bias`, XII-7 `alternating`, `transformer` | all | full | 14.7 | 2–3 |
 | `full-wave` | The centre-tap full-wave rectifier | `half-wave` | all | full | 14.7 | 3–5 |
 | `filter` | The capacitor filter | `full-wave`, XII-2 `capacitance` | all | qualitative | 14.7 | 1–2 |
-| `rectifier-values` | Average output and peak inverse voltage (Entrance) | `half-wave`, `full-wave` | jee-main, jee-adv | full | none | — |
+| `rectifier-values` | Average output and centre-tap peak inverse voltage (Entrance) | `half-wave`, `full-wave` | jee-main, jee-adv | full | none | — |
 
 **Misconceptions to target:**
 - semiconductors' resistance rises on warming, as a metal's does; only Si and Ge are semiconductors;
@@ -72,7 +76,8 @@ Choices the chapter makes:
 | $I = \dfrac{E - V_D}{R}$ | V_D = 0, ≈ 0.7 V (Si), ≈ 0.2 V (Ge) | diode forward biased | Kirchhoff's loop rule |
 | $f_{out} = f$ (half-wave), $2f$ (full-wave) | Hz | any rectifier | one or two conducting half-cycles a cycle |
 | $V_{out,peak} = V_m - V_D$ | Vₘ the voltage driving the conducting diode | no filter | the conducting diode keeps V_D |
-| (Entrance) $V_{dc} = V_m/\pi$, $2V_m/\pi$; PIV $V_m$, $2V_m$ | ideal diodes | no filter | the mean of a half-sine is 2Vₘ/π |
+| Breakdown voltage $> V_m$ (half-wave diode) | Vₘ the secondary's peak | ideal diode | the blocking diode takes the whole secondary voltage |
+| (Entrance) $V_{dc} = V_m/\pi$ (half-wave), $2V_m/\pi$ (full-wave); centre-tap PIV $2V_m$ | ideal diodes | no filter | the mean of a half-sine is 2Vₘ/π |
 
 ## Derivations the board expects
 
@@ -116,9 +121,9 @@ There is no algebraic derivation; the board asks for the working of the rectifie
 | Output frequency, interval between pulses, pulses in a time | numeric | foundation / practice |
 | Peak output and peak load current of half-wave and centre-tap rectifiers | numeric | foundation / board |
 | Which diode conducts, which way the load current goes, output polarity | mcq | foundation / practice |
-| Least reverse rating of a rectifier diode from a transformer | numeric | board |
+| Least reverse rating of a half-wave diode from a transformer (`breakdown-rating`, CBSE) | numeric | board |
 | Rectifiers in order; case study; filter | order / long | board |
-| Entrance: average output; peak inverse voltage | numeric / mcq / ar | entrance |
+| Entrance: average output; centre-tap peak inverse voltage | numeric / mcq / ar | entrance |
 
 ## Labs
 

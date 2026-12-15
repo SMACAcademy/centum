@@ -6,7 +6,9 @@ import { CH } from './concepts';
  * bands, carriers and the junction; both rectifiers worked in order (which diode conducts in each half-cycle, and the
  * output); a case study in the layout of the sample paper (a passage, three MCQ parts and one open part, 1 mark
  * each); and long answers in the CBSE layout with marks per point. Energy bands are qualitative only. The average
- * output and peak inverse voltage are entrance form and carry no cbse12. Original wording (ADR 0005).
+ * output and the centre-tap peak inverse voltage (2V_m) are entrance form and carry no cbse12. The half-wave
+ * breakdown-rating condition (the diode's reverse breakdown voltage above the secondary's peak) is CBSE, as the
+ * reprint's rectifier section states it (rulings-2-phy12-14 R2-06). Original wording (ADR 0005).
  */
 
 const CBSE: ExamTag[] = ['cbse12', 'jee-main', 'jee-adv', 'neet'];
