@@ -142,3 +142,26 @@ verdicts recorded.
 
 All 14 Class 12 Physics chapters are live and examined. **Next:** the Phase 2 practice modes, then Class 11. A shared-engine plan (a pinned copy of Lumen's engine in place of
 Centum's hand-ported models) follows Plan 2D.
+
+## Outcome (2026-12-15)
+
+- **Shipped to main (not yet deployed):** XII-11 Dual Nature, XII-12 Atoms, XII-13 Nuclei and XII-14 Semiconductor Electronics are registered, so all 14 Class 12 Physics chapters are in the app.
+  - Four labs: `photoelectric`, `hydrogen`, `nucleus` and `semiconductor`.
+  - The independent checker `@centum/modern-sim`, plus the `levels` and `curve` figure kinds and the diode circuit scenes.
+- **Examiners:** all four ruled ready after corrections (`docs/plans/rulings-2-phy12-11.md` to `-14.md`).
+  - The Bohr lab now reads the reprint's −13.6, −3.40 and −1.51 eV, and the CBSE lab hides the series limit.
+  - The harness pronoun rule reads prose only.
+  - The nucleus lab draws only the chosen reaction.
+  - The depletion layer is now about 0.1 µm.
+  - `parallel-branches` moved to Entrance.
+- **Platform fix:** the numeric() repeat filter's absolute 1e-9 floor dropped small wrong options in XII-1, 3 and 5–10. All eight kits now use `content/src/kit/repeats.ts` `sameValue`, and four templates now show the options they always named.
+- **Final review:** a fresh reviewer found nothing Critical. Five findings were fixed test-first, each failing before its fix:
+  - photocurrent graphs, with a new test that every curve and levels scene is used, and a figure on a long answer's model point;
+  - the breakdown-rating tag and wording;
+  - fission values taken from the drawn curve;
+  - Explain cards gated on their own view;
+  - dynamic-resistance points placed on the labelled currents.
+
+  Deferred minors and rulings are in the ledger.
+- **Numbers:** 403 templates pinned; syllabus coverage 14 chapters with 0 missing lines; 3275 unit tests; 207 browser tests before the fix pass; originality audit 0 findings; 13 labs, each within 60 KB.
+- **Next:** the shared-engine plan (a pinned Lumen engine; the parked branch at 5113e41), then the Phase 2 practice modes, Class 11 Physics, and after that Maths.
