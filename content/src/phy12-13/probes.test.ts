@@ -692,3 +692,16 @@ describe('phy12-13 probes: the Discover lab against the nucleus model', () => {
     expect(words).not.toMatch(/a peak near A = 60/);
   });
 });
+
+describe('hand-written item 15: stated values sit on the drawn curve (final review, after fission-estimate v3)', () => {
+  it('the parent (A = 232) and its equal fragments (A = 116) are bound at the curve’s values to 0.1 MeV', () => {
+    const q = pack.handwritten.find((h) => h.id === 'hw:phy12-13:15')!;
+    const parent = bindingPerNucleon(232).toFixed(1);
+    const fragment = bindingPerNucleon(116).toFixed(1);
+    expect(q.prompt).toContain(`232, bound at ${parent} MeV per nucleon`);
+    expect(q.prompt).toContain(`fragments bound at ${fragment} MeV per nucleon`);
+    const gain = Number(fragment) - Number(parent);
+    const total = Math.round(232 * gain);
+    expect(JSON.stringify(q)).toContain(`${total} MeV`);
+  });
+});

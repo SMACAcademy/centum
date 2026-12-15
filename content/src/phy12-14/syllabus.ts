@@ -16,5 +16,5 @@ export const syllabus: SyllabusLine[] = [
   { line: 'p-n junction', exams: CBSE, covers: ['pn-junction', LAB, L(1), L(2), L(9)] },
   { line: 'diode I-V characteristics in forward and reverse bias', exams: CBSE, covers: ['diode-bias', 'diode-iv', 'diode-circuits', LAB, L(1), L(2), L(5), L(7), L(8)] },
   { line: 'diode as a rectifier', exams: CBSE, covers: ['half-wave', 'full-wave', 'filter', 'sb-half-wave', 'sb-full-wave', LAB, L(1), L(2), L(5), L(7), L(8), L(9)] },
-  { line: 'Average output and peak inverse voltage of a rectifier (Entrance: JEE; not in the CBSE syllabus)', exams: ['jee-main', 'jee-adv'], covers: ['rectifier-values', L(2), L(10)] },
+  { line: 'Average output of a rectifier, and the centre-tap rectifier’s peak inverse voltage (Entrance: JEE; not in the CBSE syllabus)', exams: ['jee-main', 'jee-adv'], covers: ['rectifier-values', L(2), L(10)] },
 ];

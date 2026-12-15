@@ -271,16 +271,16 @@ export const handwritten: Question[] = [
     errors: [{ value: 'move', mistake: 'Moved towards the peak before describing the curve', why: 'The peak must be known before you can say the products are nearer it.', misconceptionId: 'light-split-releases' }],
   }),
   long(15, 'binding-curve', 'complex', {
-    prompt: 'Draw the curve of binding energy per nucleon against mass number and mark its main features. What does the flat middle part tell you about the nuclear force? Use the curve to explain why fission of heavy nuclei and fusion of light nuclei both release energy. Estimate the energy released when a nucleus of mass number 232, bound at 7.7 MeV per nucleon, splits into two equal fragments bound at 8.4 MeV per nucleon (neglect the free neutrons). (5 marks)',
+    prompt: 'Draw the curve of binding energy per nucleon against mass number and mark its main features. What does the flat middle part tell you about the nuclear force? Use the curve to explain why fission of heavy nuclei and fusion of light nuclei both release energy. Estimate the energy released when a nucleus of mass number 232, bound at 7.6 MeV per nucleon, splits into two equal fragments bound at 8.5 MeV per nucleon (neglect the free neutrons). (5 marks)',
     hints: ['Peak near A = 56; flat region; values at the ends.', 'Energy released = gain in binding energy.'],
-    working: [{ title: 'Estimate', text: 'Gain per nucleon 8.4 − 7.7 = 0.7 MeV; 232 × 0.7 ≈ 162 MeV.' }],
+    working: [{ title: 'Estimate', text: 'Gain per nucleon 8.5 − 7.6 = 0.9 MeV; 232 × 0.9 ≈ 209 MeV.' }],
     explanation: 'Close to the measured 200 MeV a fission, which the rough figures cannot pin down exactly.',
     model: [
       { text: 'Curve: E_bn (MeV) against A, rising steeply for light nuclei, nearly flat at about 8 MeV for 30 < A < 170, a peak of about 8.75 MeV near A = 56, falling to about 7.6 MeV at A = 238.', marks: 1 },
       { text: 'Flat middle: each nucleon is bound only by its near neighbours, so the nuclear force is short-ranged and saturates.', marks: 1 },
       { text: 'Fission: a heavy nucleus splits into middle-mass fragments with larger E_bn; the gain in binding energy is released.', marks: 1 },
       { text: 'Fusion: light nuclei join into a nucleus with larger E_bn, on the steep rising part; energy is released.', marks: 1 },
-      { text: 'Estimate: 232 × (8.4 − 7.7) ≈ 162 MeV per fission.', marks: 1 },
+      { text: 'Estimate: 232 × (8.5 − 7.6) ≈ 209 MeV per fission.', marks: 1 },
     ],
   }),
   mcq(16, 'nuclear-force', 'practice', {

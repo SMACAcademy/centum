@@ -217,8 +217,8 @@ export const concepts: Concept[] = [
   },
   {
     id: 'rectifier-values',
-    title: 'Entrance extra: average output and peak inverse voltage',
-    oneLiner: 'For ideal diodes the dc (average) output is V_m/π half-wave and 2V_m/π full-wave, where V_m is the output peak. The peak inverse voltage on a diode is V_m in the half-wave circuit and 2V_m (the whole secondary) in the centre-tap one. JEE only.',
+    title: 'Entrance extra: average output and the centre-tap peak inverse voltage',
+    oneLiner: 'For ideal diodes the dc (average) output is V_m/π half-wave and 2V_m/π full-wave, where V_m is the output peak. The peak inverse voltage on a diode is 2V_m (the whole secondary) in the centre-tap circuit. JEE only; the half-wave condition, a breakdown voltage above V_m, is in the CBSE text.',
     buildsOn: ['half-wave', 'full-wave'],
     exams: ['jee-main', 'jee-adv'],
     depth: 'full',

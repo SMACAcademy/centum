@@ -239,6 +239,15 @@ describe('phy12-14 depth (modern-authoring, CBSE depth)', () => {
     expect(map).toMatch(/`breakdown-rating`/);
   });
 
+  it('learner-facing texts that put peak inverse voltage under Entrance name the centre-tap one (final review, after R2-06)', () => {
+    const concept = chapter.pack.concepts.find((c) => c.id === 'rectifier-values')!;
+    const syllabus = chapter.pack.syllabus.filter((s) => /peak inverse voltage|PIV/.test(s.line));
+    for (const [name, text] of [['concept title', concept.title], ['concept summary', concept.oneLiner], ...syllabus.map((s) => ['syllabus line', s.line] as const)] as const) {
+      if (/peak inverse voltage|PIV/.test(text)) expect(text, name).toMatch(/centre-tap/);
+    }
+    expect(concept.oneLiner).toMatch(/half-wave[^.]*CBSE|CBSE[^.]*half-wave/);
+  });
+
   it('every item on an entrance concept, and every non-CBSE item, is entrance stage', () => {
     const items = [...templates, ...pack.handwritten];
     for (const t of items) {
