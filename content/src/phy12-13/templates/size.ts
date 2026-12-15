@@ -209,7 +209,7 @@ export const sizeChange: Template<McqQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const [small, large] = rng.pick([
@@ -236,9 +236,9 @@ export const sizeChange: Template<McqQuestion> = {
               { value: change(k ** 1.5), mistake: 'Took the radius as proportional to √A', why: 'The power is 1/3, not 1/2.', misconceptionId: 'radius-root-a' },
             ]
           : [
-              { value: change(k), mistake: 'Followed the radius', why: 'Volume goes as R³, so it grows as A.', misconceptionId: 'ratio-not-cube-rooted', key: true as const },
-              { value: change(k ** 2), mistake: 'Let the volume grow like R²', why: 'Volume goes as R³, which is proportional to A.', misconceptionId: 'radius-root-a' },
-              { value: change(1), mistake: 'Thought the volume is fixed', why: 'Each nucleon takes up about the same room, so V ∝ A.', misconceptionId: 'density-grows-a' },
+              { value: change(k), mistake: 'Followed the radius', why: 'Volume goes as R³, so it grows as A.', misconceptionId: 'volume-not-cubed', key: true as const },
+              { value: change(k ** 2), mistake: 'Let the volume grow like R²', why: 'Volume goes as R³, which is proportional to A.', misconceptionId: 'volume-not-cubed' },
+              { value: change(1), mistake: 'Thought the volume is fixed', why: 'Each nucleon takes up about the same room, so V ∝ A.', misconceptionId: 'r0-not-r' },
             ];
     const law = what === 'radius' ? 'R = R₀A^(1/3)' : what === 'volume' ? 'V = (4/3)πR₀³A' : 'ρ = Au/[(4/3)πR₀³A]';
     return mcq(rng, {

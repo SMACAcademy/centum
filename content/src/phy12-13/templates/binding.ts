@@ -38,7 +38,7 @@ export const massDefectTemplate: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const x = rng.pick(LIGHT);
@@ -72,7 +72,7 @@ export const bindingEnergyTemplate: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const x = rng.pick([...LIGHT, ...MIDDLE]);
@@ -107,7 +107,7 @@ export const bindingPerNucleon: Template<NumericQuestion> = {
   difficulty: 'complex',
   learningStage: 'board',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 3,
   generate(rng) {
     const x = rng.pick(ANY);
@@ -151,7 +151,7 @@ export const bindingNuclearMass: Template<NumericQuestion> = {
   difficulty: 'complex',
   learningStage: 'board',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 3,
   generate(rng) {
     const x = rng.pick(NUCLEAR);
@@ -193,7 +193,7 @@ export const bindingJoules: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const x = rng.pick(LIGHT);
@@ -215,7 +215,7 @@ export const bindingJoules: Template<NumericQuestion> = {
       errors: [
         { value: dm * C * C, mistake: 'Left the mass defect in u', why: 'E = mc² needs the mass in kilograms: multiply by 1.66 × 10⁻²⁷.', misconceptionId: 'kg-u-slip' },
         { value: kg * C, mistake: 'Used E = Δm c', why: 'c is squared.', misconceptionId: 'binding-mc' },
-        { value: dm * U_MEV, mistake: 'Gave the energy in MeV', why: 'The question asks for joules; E = Δm c² with Δm in kg gives joules.', misconceptionId: 'binding-no-conversion' },
+        { value: dm * U_MEV, mistake: 'Gave the energy in MeV', why: 'The question asks for joules; E = Δm c² with Δm in kg gives joules.', misconceptionId: 'binding-in-mev' },
       ],
     });
   },
@@ -235,7 +235,7 @@ export const mostStable: Template<McqQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const [best, biggest, perProton, light] = rng.pick(STABLE_SETS);
@@ -282,7 +282,7 @@ export const neutronSeparation: Template<NumericQuestion> = {
   difficulty: 'complex',
   learningStage: 'entrance',
   exams: ENTRANCE,
-  version: 1,
+  version: 2,
   marks: 4,
   generate(rng) {
     const [heavyName, lightName] = rng.pick(SEPARATION);
@@ -303,7 +303,7 @@ export const neutronSeparation: Template<NumericQuestion> = {
       sig: 3,
       unit: 'MeV',
       errors: [
-        { value: -S, mistake: 'Took the mass after minus the mass before the wrong way round', why: 'The pieces are heavier, so energy has to be put in: it is positive.', misconceptionId: 'defect-sign' },
+        { value: -S, mistake: 'Took the mass before minus the mass after', why: 'The pieces are heavier than the whole, so energy has to be put in: the energy needed is positive.', misconceptionId: 'defect-sign' },
         { value: dm, mistake: 'Stopped at the mass in u', why: 'Multiply by 931.5 MeV/u.', misconceptionId: 'binding-no-conversion' },
       ],
     });
