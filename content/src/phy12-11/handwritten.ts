@@ -396,21 +396,21 @@ export const handwritten: Question[] = [
     errors: [{ value: 'B', mistake: 'Missed the link', why: 'The momentum change per photon is what sets the force.', misconceptionId: 'reflect-no-double' }],
   }, JEE),
   mcq(25, 'einstein-equation', 'entrance', {
-    prompt: 'Photons of energy 4.0 eV fall on a metal and the fastest photoelectrons move at speed v. With photons of 7.0 eV, they move at 2v. What is the work function?',
+    prompt: 'Photons of energy 4.5 eV fall on a metal and the fastest photoelectrons move at speed v. With photons of 7.5 eV, they move at 2v. What is the work function?',
     options: [
-      { id: 'a', text: '3.0 eV' },
-      { id: 'b', text: '1.0 eV' },
-      { id: 'c', text: '2.0 eV' },
-      { id: 'd', text: '1.5 eV' },
+      { id: 'a', text: '3.5 eV' },
+      { id: 'b', text: '1.5 eV' },
+      { id: 'c', text: '3.0 eV' },
+      { id: 'd', text: '1.0 eV' },
     ],
     answer: 'a',
     hints: ['K ∝ v², so the second K is four times the first.'],
-    working: [{ title: 'Solve', text: '7.0 − φ₀ = 4(4.0 − φ₀) gives 3φ₀ = 9.0, φ₀ = 3.0 eV.' }],
+    working: [{ title: 'Solve', text: '7.5 − φ₀ = 4(4.5 − φ₀) gives 3φ₀ = 10.5, φ₀ = 3.5 eV. Check: K₁ = 1.0 eV, K₂ = 4.0 eV.' }],
     explanation: 'Square the speed ratio to get the energy ratio.',
     errors: [
-      { value: 'b', mistake: 'Used the speed ratio as the energy ratio', why: '7.0 − φ₀ = 2(4.0 − φ₀) uses K ∝ v; it should be v².', misconceptionId: 'speed-ratio-as-energy', key: true },
-      { value: 'c', mistake: 'Subtracted the photon energies', why: 'The difference of photon energies is the difference of K, not φ₀.', misconceptionId: 'kmax-is-photon-energy' },
-      { value: 'd', mistake: 'Halved the difference', why: 'Set up the energy equation with K₂ = 4K₁.', misconceptionId: 'speed-ratio-as-energy' },
+      { value: 'b', mistake: 'Used the speed ratio as the energy ratio', why: '7.5 − φ₀ = 2(4.5 − φ₀) uses K ∝ v; it should be v².', misconceptionId: 'speed-ratio-as-energy', key: true },
+      { value: 'c', mistake: 'Took the difference of the photon energies as φ₀', why: '7.5 − 4.5 = 3.0 eV is K₂ − K₁, the extra kinetic energy, not the work function.', misconceptionId: 'kmax-is-photon-energy' },
+      { value: 'd', mistake: 'Gave K_max for the 4.5 eV photons', why: 'K₁ = 1.0 eV is what is left after φ₀ is paid; the question asks for φ₀.', misconceptionId: 'kmax-is-photon-energy' },
     ],
   }, ENTRANCE),
   mcq(26, 'debroglie-energy', 'practice', {
@@ -456,6 +456,20 @@ export const handwritten: Question[] = [
       { value: 'b', mistake: 'Took λ to grow with speed', why: 'λ = h/(mv).', misconceptionId: 'faster-longer', key: true },
       { value: 'c', mistake: 'Squared the change', why: 'λ ∝ 1/v, not 1/v².', misconceptionId: 'debroglie-inverted' },
       { value: 'd', mistake: 'Thought λ is fixed for an electron', why: 'λ depends on the momentum.', misconceptionId: 'debroglie-inverted' },
+    ],
+  }),
+  // The 2026-27 sample paper asks this chapter only as a 4-mark case study (Q30). The schema has no case-study kind,
+  // so the form is a passage with four 1-mark parts, marked per part (rulings-2-phy12-11 R2-12).
+  long(29, 'stopping-line', 'medium', {
+    prompt: `Case study (4 marks). Harpreet lights the emitter of a photocell with light of one frequency at a time and finds the collector potential that just stops the current. With light of frequency 6.0 × 10¹⁴ Hz the stopping potential is 0.40 V; with 8.0 × 10¹⁴ Hz it is 1.20 V. Take ${GIVEN.e}. (i) What does the slope of the graph of stopping potential against frequency give, and what value of Planck’s constant do these readings give? (1) (ii) Find the threshold frequency of the emitter. (1) (iii) Find its work function in eV. (1) (iv) The 8.0 × 10¹⁴ Hz light is made twice as intense. What is the stopping potential now? Give a reason. (1)`,
+    hints: ['V₀ = (h/e)ν − φ₀/e: two readings give the slope.', 'The line meets V₀ = 0 at ν₀.'],
+    working: [{ title: 'Points', text: 'Slope and h, threshold, work function, the effect of intensity.' }],
+    explanation: 'Every part reads the same straight line: slope h/e, ν-intercept ν₀, and φ₀ = hν₀.',
+    model: [
+      { text: '(i) The slope is h/e = (1.20 − 0.40) V/(2.0 × 10¹⁴ Hz) = 4.0 × 10⁻¹⁵ V s, so h = e × slope = 6.4 × 10⁻³⁴ J s.', marks: 1 },
+      { text: '(ii) V₀ = 0 at ν₀ = 6.0 × 10¹⁴ − 0.40/(4.0 × 10⁻¹⁵) = 5.0 × 10¹⁴ Hz.', marks: 1 },
+      { text: '(iii) φ₀ = hν₀ = 6.4 × 10⁻³⁴ × 5.0 × 10¹⁴ J = 3.2 × 10⁻¹⁹ J = 2.0 eV.', marks: 1 },
+      { text: '(iv) Still 1.20 V: each electron gets its energy from one photon of the same frequency; more intensity only frees more electrons.', marks: 1 },
     ],
   }),
 ];

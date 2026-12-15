@@ -56,7 +56,7 @@ const ladder: LevelSpec[] = [
     source: { templateIds: t('kmax-from-light', 'stopping-potential', 'emission-check', 'max-speed', 'work-function-from-stopping', 'frequency-change', 'photon-rate', 'photon-wavelength', 'graph-stopping', 'debroglie-speed', 'debroglie-voltage', 'debroglie-kinetic') },
   },
   { id: `${CH}.L08`, kind: 'complex', title: 'Complex problems', count: 6, passMark: 0.6, source: { templateIds: t('saturation-current', 'wavelength-for-stopping', 'threshold-from-speed', 'two-readings', 'debroglie-ratio', 'photon-electron-energy') } },
-  { id: `${CH}.L09`, kind: 'board', title: 'Board form: derivations and long answers', count: 6, passMark: 0.6, source: { handwrittenIds: hw(4, 5, 6, 8, 9, 10, 11, 12, 16, 17, 18, 19, 20, 21, 22, 26, 27), stages: ['board'] } },
+  { id: `${CH}.L09`, kind: 'board', title: 'Board form: derivations and long answers', count: 6, passMark: 0.6, source: { handwrittenIds: hw(4, 5, 6, 8, 9, 10, 11, 12, 16, 17, 18, 19, 20, 21, 22, 26, 27, 29), stages: ['board'] } },
   {
     id: `${CH}.L10`,
     kind: 'entrance',
