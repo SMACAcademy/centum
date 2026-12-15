@@ -160,7 +160,7 @@ export const lessons: ChapterPack['lessons'] = [
         options: [
           { id: 'a', text: 'E = −K' },
           { id: 'b', text: 'E = K' },
-          { id: 'c', text: 'E = 2K' },
+          { id: 'c', text: 'E = 3K' },
           { id: 'd', text: 'E = −2K' },
         ],
         answer: 'a',
@@ -171,7 +171,7 @@ export const lessons: ChapterPack['lessons'] = [
         errors: [
           { value: 'b', mistake: 'Dropped the minus sign', why: 'The electron is bound, so E is negative.', misconceptionId: 'bound-energy-positive', key: true },
           { value: 'd', mistake: 'Gave U instead of E', why: 'U = −2K; adding K gives E = −K.', misconceptionId: 'ke-pe-equal' },
-          { value: 'c', mistake: 'Added the sizes of K and U', why: 'U is negative, so it is subtracted.', misconceptionId: 'bound-energy-positive' },
+          { value: 'c', mistake: 'Added the sizes of K and U', why: 'U = −2K is negative: K + U = K − 2K, not K + 2K = 3K.', misconceptionId: 'bound-energy-positive' },
         ],
       }),
       { type: 'exam', md: 'State the nuclear model in two lines (nucleus size about $10^{-15}$ m, atom about $10^{-10}$ m, mostly empty space). Derive $E = -e^2/(8\\pi\\varepsilon_0 r)$ from the force balance, and explain what its minus sign means.' },
