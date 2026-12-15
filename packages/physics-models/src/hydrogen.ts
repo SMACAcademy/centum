@@ -47,8 +47,8 @@ export const RYDBERG_CM = 109677;
 /**
  * Hydrogen's ground-state energy, in eV, as the 2026-27 reprint states it: Eₙ = −13.6 Z²/n² eV. Centum (rulings-2-phy12-12
  * R2-06): every level is built from this stated value, so the lab reads −13.6, −3.40 and −1.51 eV to 3 significant
- * figures, as the reprint prints them. The lines still come from R (so H-α sits at 656 nm, where the reprint's figure
- * has it), which makes E·λ = 13.6 eV / R = 1240.0 eV nm, within 0.3% of hc from the rounded facts.
+ * figures, as the reprint prints them. The lines still come from R (so H-α sits at its measured 656 nm), which makes
+ * E·λ = 13.6 eV / R = 1240.0 eV nm, within 0.3% of hc from the rounded facts.
  */
 export const GROUND_STATE_EV = 13.6;
 /** The speed of light, m/s (from @centum/facts). */
