@@ -1,4 +1,4 @@
-import { BINDING_PEAK_A, BINDING_TABLE, CURVE_SCENES, bindingPerNucleon, curveParams, sceneProblems, type CurveFigure } from '@centum/content-schema/lite';
+import { BINDING_PEAK_A, BINDING_TABLE, CURVE_SCENES, bindingPerNucleon, curveParams, diodeForwardCurrent, sceneProblems, type CurveFigure } from '@centum/content-schema/lite';
 import type { FigureDrawing, FigureLabel, Pt } from './figures';
 import type { OpticsPart } from './figures-optics';
 
@@ -156,7 +156,7 @@ const BUILDERS: Record<string, Builder> = {
     // Forward: a smooth knee (softplus of width s) that is a straight line of slope Imax/(Vmax − Vk) past it.
     const s = 0.03 * Vmax;
     const soft = (V: number) => s * Math.log1p(Math.exp((V - Vk) / s));
-    const I = (V: number) => (Imax * soft(V)) / soft(Vmax);
+    const I = (V: number) => diodeForwardCurrent(p, V);
     const parts: Part[] = axes(ctx, [ox, oy], PL, oy + 36, 'start');
     parts.push({ kind: 'curve', points: sample(I, 0, Vmax, 120, (V, i) => [sx(V), sy(i)]), dashed: false });
     // Reverse, on its own compressed scale: a small current settling just below the axis; no breakdown.

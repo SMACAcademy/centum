@@ -1,4 +1,4 @@
-import type { CircuitFigure, CurveFigure, LongQuestion, McqQuestion, NumericQuestion, OrderQuestion, Question } from '@centum/content-schema';
+import { curveParams, diodeForwardCurrent, sceneProblems, type CircuitFigure, type CurveFigure, type LongQuestion, type McqQuestion, type NumericQuestion, type OrderQuestion, type Question } from '@centum/content-schema';
 import { buildQuestion, type Template } from '@centum/generators';
 import { evaluateCondition } from '@centum/lab';
 import { semiconductorModel, type SemiconductorParams, type SemiconductorState } from '@centum/physics-models';
@@ -196,6 +196,27 @@ describe('phy12-14 probes: one diode in a loop', () => {
       expect(fig.labels.p1).toBe(`(${V1} V, ${I1} mA)`);
       expect(fig.labels.p2).toBe(`(${V2} V, ${I2} mA)`);
     }
+  });
+
+  it('dynamic-resistance: the marked points sit at the labelled currents, on the drawn curve (seeds 1–300)', () => {
+    let count = 0;
+    for (let seed = 1; seed <= 300; seed++) {
+      let q: Question;
+      try {
+        q = buildQuestion(byId('dynamic-resistance'), seed).question;
+      } catch {
+        continue;
+      }
+      count++;
+      const [I1, , I2] = nums(q.prompt);
+      const fig = q.figure as CurveFigure;
+      const p = curveParams(fig);
+      // The drawer marks p1 and p2 at (V, I(V)) on its curve: I(V) must be the labelled current.
+      expect(diodeForwardCurrent(p, p.V1!), `seed ${seed}: p1 ${fig.labels.p1}`).toBeCloseTo(I1!, 6);
+      expect(diodeForwardCurrent(p, p.V2!), `seed ${seed}: p2 ${fig.labels.p2}`).toBeCloseTo(I2!, 6);
+      expect(sceneProblems(fig), `seed ${seed}`).toEqual([]);
+    }
+    expect(count).toBeGreaterThanOrEqual(200);
   });
 });
 

@@ -1,4 +1,5 @@
 import type { CircuitFigure, CurveFigure, Difficulty, LearningStage, McqQuestion, NumericQuestion } from '@centum/content-schema';
+import { diodeForwardCurrent } from '@centum/content-schema/lite';
 import type { Template } from '@centum/generators';
 import { diodeCircuit, diodeSeries } from '@centum/modern-sim';
 import { roundSig } from '@centum/units';
@@ -295,8 +296,30 @@ export const forwardDrop: Template<NumericQuestion> = {
   },
 };
 
+/**
+ * The `diode-iv` figure's knee and end current that put its drawn curve through both labelled points (V1, I1) and
+ * (V2, I2), so the points it marks at (V, I(V)) sit at the labelled currents. The ratio I(V2)/I(V1) rises with the
+ * knee, so bisection finds it; the knee is not labelled, so it only shapes the curve.
+ */
+function curveThrough(V1: number, I1: number, V2: number, I2: number, Vmax: number): { Vk: number; Imax: number } {
+  const at = (Vk: number, V: number) => diodeForwardCurrent({ Vk, Vmax, Imax: 1 }, V);
+  let lo = 0;
+  // Past V2 the ratio still rises (to e^((V2 − V1)/width) on the exponential tail), so the bracket reaches beyond it.
+  let hi = V2 + 1;
+  for (let i = 0; i < 200; i++) {
+    const mid = (lo + hi) / 2;
+    if (at(mid, V2) / at(mid, V1) < I2 / I1) lo = mid;
+    else hi = mid;
+  }
+  const Vk = (lo + hi) / 2;
+  return { Vk, Imax: I1 / at(Vk, V1) };
+}
+
 export const dynamicResistance: Template<NumericQuestion> = {
   ...meta('dynamic-resistance', 'diode-iv', 'medium'),
+  // v2 (plan 2D final review): the figure's curve is drawn through the labelled points; near the knee they sat up to
+  // about 16% off their labelled currents.
+  version: 2,
   kind: 'numeric',
   marks: 2,
   generate(rng) {
@@ -308,10 +331,13 @@ export const dynamicResistance: Template<NumericQuestion> = {
     const V2 = Number((Vk + (r * I2) / 1000).toFixed(6));
     if ((V1 === 0.7 && I1 === 10) || (V2 === 0.8 && I2 === 20) || V2 > 1.2) return null;
     const Vmax = Number((V2 + 0.1).toFixed(3));
+    const fit = curveThrough(V1, I1, V2, I2, Vmax);
+    // Both points must lie past the drawn knee (at least its width, 0.03 Vmax), where the curve is nearly straight.
+    if (V1 - fit.Vk < 0.03 * Vmax) return null;
     const figure: CurveFigure = {
       type: 'curve',
       scene: 'diode-iv',
-      params: { Vk, Vmax, Imax: ((Vmax - Vk) * 1000) / r, V1, V2 },
+      params: { ...fit, Vmax, V1, V2 },
       labels: { x: 'V (V)', y: 'I (mA)', O: 'O', p1: `(${n(V1)} V, ${I1} mA)`, p2: `(${n(V2)} V, ${I2} mA)` },
       ariaSummary: 'The forward characteristic of a silicon diode: almost no current up to the knee, then a steep, nearly straight rise, with two marked points.',
     };

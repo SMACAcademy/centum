@@ -160,6 +160,18 @@ export function bindingPerNucleon(A: number): number {
   return BINDING_TABLE.at(-1)![1];
 }
 
+/**
+ * The `diode-iv` scene's forward curve: the current at forward voltage V (0 to Vmax) for its params (Vk, Vmax, Imax,
+ * as curveParams fills them in). A smooth knee of width 0.03 Vmax (a softplus) that is a straight line of slope
+ * Imax/(Vmax − Vk) past it, with I(Vmax) = Imax. The drawer and the questions that mark points on it share it.
+ */
+export function diodeForwardCurrent(p: Record<string, number>, V: number): number {
+  const { Vk, Vmax, Imax } = p as { Vk: number; Vmax: number; Imax: number };
+  const s = 0.03 * Vmax;
+  const soft = (x: number) => s * Math.log1p(Math.exp((x - Vk) / s));
+  return (Imax * soft(V)) / soft(Vmax);
+}
+
 /** A curve figure's params with the scene's defaults filled in (see CURVE_SCENES); the drawer and the checks share them. */
 export function curveParams(figure: CurveFigure): Record<string, number> {
   const p = figure.params;
