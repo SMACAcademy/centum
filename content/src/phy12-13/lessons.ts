@@ -6,8 +6,8 @@ import { CH } from './concepts';
  * (nuclear density, binding energy, energy from fission) as storyboards with marks on every step; the binding-energy
  * curve and the nucleon-pair potential-energy graph as figures. Radioactivity (13.6) and controlled fusion (13.7.3)
  * are taught for the entrance exams, with entrance-only checks. Original wording (ADR 0005); facts checked against the
- * 2026-27 reprint, whose wording, examples and figures are not used. Helium is set as `\text{H}\text{e}` in TeX and
- * written out in prose, because the harness reads the bare symbol as a pronoun.
+ * 2026-27 reprint, whose wording, examples and figures are not used. Helium is `\text{He}` in TeX like any symbol (the
+ * harness's pronoun rule reads prose only: examiner ruling R2-01).
  */
 
 const CBSE: ExamTag[] = ['cbse12', 'jee-main', 'jee-adv', 'neet'];
@@ -295,7 +295,7 @@ export const lessons: ChapterPack['lessons'] = [
       {
         type: 'example',
         title: 'Balancing a decay',
-        md: 'Polonium-210 gives out an α particle: $$^{210}_{84}\\text{Po} \\to\\ ^{206}_{82}\\text{Pb} +\\ ^{4}_{2}\\text{H}\\text{e}$$ Top numbers: $210 = 206 + 4$. Bottom numbers: $84 = 82 + 2$. Both balance.',
+        md: 'Polonium-210 gives out an α particle: $$^{210}_{84}\\text{Po} \\to\\ ^{206}_{82}\\text{Pb} +\\ ^{4}_{2}\\text{He}$$ Top numbers: $210 = 206 + 4$. Bottom numbers: $84 = 82 + 2$. Both balance.',
       },
       check(7, 'radioactivity', {
         prompt: 'Phosphorus-32 ($Z = 15$) undergoes β⁻ decay. What are Z and A of the product?',
@@ -315,7 +315,7 @@ export const lessons: ChapterPack['lessons'] = [
           { value: 'd', mistake: 'Treated it as α decay', why: 'That is the rule for an α particle, not an electron.', misconceptionId: 'alpha-a-minus-2' },
         ],
       }, NCERT_ONLY),
-      { type: 'exam', md: 'Entrance papers ask for the product of a decay or a chain of decays: balance the top numbers ($A$) and the bottom numbers ($Z$), with α = $^{4}_{2}\\text{H}\\text{e}$, β⁻ = $^{0}_{-1}\\text{e}$, β⁺ = $^{0}_{+1}\\text{e}$. The CBSE board does not examine this section in 2026-27.' },
+      { type: 'exam', md: 'Entrance papers ask for the product of a decay or a chain of decays: balance the top numbers ($A$) and the bottom numbers ($Z$), with α = $^{4}_{2}\\text{He}$, β⁻ = $^{0}_{-1}\\text{e}$, β⁺ = $^{0}_{+1}\\text{e}$. The CBSE board does not examine this section in 2026-27.' },
     ],
   },
   {
@@ -328,7 +328,7 @@ export const lessons: ChapterPack['lessons'] = [
       {
         type: 'example',
         title: 'Lithium-7 struck by a proton',
-        md: '$$^{7}_{3}\\text{Li} +\\ ^{1}_{1}\\text{H} \\to 2\\,^{4}_{2}\\text{H}\\text{e}$$ Atomic masses: lithium-7 7.016003 u, hydrogen-1 1.007825 u, helium-4 4.002603 u.\n\nBefore: $7.016003 + 1.007825 = 8.023828$ u. After: $2\\times4.002603 = 8.005206$ u.\n\n$Q = (8.023828 - 8.005206)\\times931.5 = 0.018622\\times931.5 = 17.35$ MeV, released as the kinetic energy of the two alpha particles.',
+        md: '$$^{7}_{3}\\text{Li} +\\ ^{1}_{1}\\text{H} \\to 2\\,^{4}_{2}\\text{He}$$ Atomic masses: lithium-7 7.016003 u, hydrogen-1 1.007825 u, helium-4 4.002603 u.\n\nBefore: $7.016003 + 1.007825 = 8.023828$ u. After: $2\\times4.002603 = 8.005206$ u.\n\n$Q = (8.023828 - 8.005206)\\times931.5 = 0.018622\\times931.5 = 17.35$ MeV, released as the kinetic energy of the two alpha particles.',
       },
       check(8, 'q-value', {
         prompt: 'In a nuclear reaction the products have more rest mass than the particles that went in. What follows?',

@@ -49,8 +49,9 @@ describe('the constants a prompt states', () => {
 });
 
 describe('nuclide notation', () => {
-  it('writes A and Z as TeX scripts, which readNumbers skips', () => {
+  it('writes A and Z as TeX scripts, which readNumbers skips; helium is \\text{He} like any symbol', () => {
     expect(nuc('U', 235, 92)).toBe('$^{235}_{92}\\text{U}$');
+    expect(nuc('He', 4, 2)).toBe('$^{4}_{2}\\text{He}$');
     expect(readNumbers(`A ${nuc('U', 235, 92)} nucleus of mass 235.04393 u`)).toEqual([235.04393]);
   });
 });

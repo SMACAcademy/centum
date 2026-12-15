@@ -9,7 +9,7 @@ import { GIVEN } from './templates/kit';
  * nucleon → why fission and fusion release energy); the nucleon-pair potential-energy graph; long answers in the CBSE
  * layout with marks per point. Radioactivity and controlled fusion are entrance form and carry no cbse12. Every prompt
  * that calculates from masses states 931.5 MeV/c² and the nucleon masses (GIVEN, built from @centum/facts). Original
- * wording (ADR 0005). Helium is set as `\text{H}\text{e}` in TeX and written out in prose (the harness's pronoun rule).
+ * wording (ADR 0005). Helium is `\text{He}` in TeX like any symbol (examiner ruling R2-01).
  */
 
 const CBSE: ExamTag[] = ['cbse12', 'jee-main', 'jee-adv', 'neet'];
@@ -74,7 +74,7 @@ const long = (k: number, conceptId: string, difficulty: Question['difficulty'], 
   ...q,
 });
 
-const He4 = '$^{4}_{2}\\text{H}\\text{e}$';
+const He4 = '$^{4}_{2}\\text{He}$';
 
 export const handwritten: Question[] = [
   mcq(1, 'composition', 'foundation', {
@@ -341,7 +341,7 @@ export const handwritten: Question[] = [
     ],
   }),
   long(20, 'q-value', 'medium', {
-    prompt: `Calculate the Q-value of the reaction $^{2}_{1}\\text{H} +\\ ^{3}_{2}\\text{H}\\text{e} \\to\\ ${He4.slice(1, -1)} +\\ ^{1}_{1}\\text{H}$ and say whether energy is released or absorbed. Atomic masses: deuterium 2.014102 u, helium-3 3.016029 u, helium-4 4.002603 u, hydrogen-1 1.007825 u. Take ${GIVEN.uMeV}. (3 marks)`,
+    prompt: `Calculate the Q-value of the reaction $^{2}_{1}\\text{H} +\\ ^{3}_{2}\\text{He} \\to\\ ${He4.slice(1, -1)} +\\ ^{1}_{1}\\text{H}$ and say whether energy is released or absorbed. Atomic masses: deuterium 2.014102 u, helium-3 3.016029 u, helium-4 4.002603 u, hydrogen-1 1.007825 u. Take ${GIVEN.uMeV}. (3 marks)`,
     hints: ['Add the masses on each side.', 'Q = (before − after) × 931.5 MeV.'],
     working: [{ title: 'Working', text: 'Before 5.030131 u, after 5.010428 u, difference 0.019703 u.' }],
     explanation: 'The products are lighter, so energy is released as their kinetic energy.',

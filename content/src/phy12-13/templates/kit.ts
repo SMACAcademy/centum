@@ -107,11 +107,10 @@ export function given(...ids: GivenId[]): string {
 }
 
 /**
- * A nuclide in TeX, mass number over atomic number: `$^{235}_{92}\text{U}$`. readNumbers skips TeX scripts. Helium
- * is set as `\text{H}\text{e}` so the harness's pronoun check (a whole-word “he”) does not read the symbol as a
- * pronoun; it renders the same.
+ * A nuclide in TeX, mass number over atomic number: `$^{235}_{92}\text{U}$`. readNumbers skips TeX scripts. Helium is
+ * `\text{He}` like any other symbol: the harness's pronoun rule reads prose only (examiner ruling R2-01).
  */
-export const nuc = (symbol: string, A: number, Z: number) => `$^{${A}}_{${Z}}${symbol === 'He' ? '\\text{H}\\text{e}' : `\\text{${symbol}}`}$`;
+export const nuc = (symbol: string, A: number, Z: number) => `$^{${A}}_{${Z}}\\text{${symbol}}$`;
 /** The free neutron, $^{1}_{0}\text{n}$. */
 export const NEUTRON = nuc('n', 1, 0);
 

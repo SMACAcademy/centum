@@ -2,8 +2,7 @@ import type { Card } from '@centum/content-schema';
 import { CH } from './concepts';
 
 /**
- * Recall cards for XII-13 (master prompt §7.5): formulas, laws, definitions and traps. Ids are permanent. Helium is
- * written out in words (the harness's pronoun check reads the bare symbol as a pronoun).
+ * Recall cards for XII-13 (master prompt §7.5): formulas, laws, definitions and traps. Ids are permanent.
  */
 const card = (k: number, c: Omit<Card, 'id'>): Card => ({ id: `${CH}.card${String(k).padStart(2, '0')}`, ...c });
 
