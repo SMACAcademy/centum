@@ -18,7 +18,7 @@ export const energyDensity: Template<NumericQuestion> = {
   difficulty: 'complex',
   learningStage: 'entrance',
   exams: ENTRANCE,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     if (rng.bool()) {

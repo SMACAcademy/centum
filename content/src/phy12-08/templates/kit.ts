@@ -2,6 +2,7 @@ import type { CommonError, ExamTag, McqQuestion, NumericQuestion } from '@centum
 import { fact } from '@centum/facts';
 import { mcqFromErrors, type Rng, type StaticKeys } from '@centum/generators';
 import { isRoundingBoundary, roundSig } from '@centum/units';
+import { sameValue } from '../../kit/repeats';
 
 /**
  * Authoring kit for the XII-8 generators, adapted from XII-3's (plan 2A Task 4): number display in the house style,
@@ -99,7 +100,7 @@ export function numeric(o: {
   const seen: number[] = [];
   const errors = o.errors.filter((e) => {
     if (!Number.isFinite(e.value) || Math.abs(e.value - o.exact) <= 0.02 * Math.abs(o.exact)) return false;
-    if (seen.some((v) => Math.abs(v - e.value) <= 1e-9 * Math.max(1, Math.abs(v)))) return false;
+    if (seen.some((v) => sameValue(v, e.value))) return false;
     seen.push(e.value);
     return true;
   });

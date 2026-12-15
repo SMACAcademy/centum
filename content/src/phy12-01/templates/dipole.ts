@@ -29,7 +29,7 @@ export const dipoleMoment: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const q = rng.pick([1, 2, 3, 4, 5, 8]);

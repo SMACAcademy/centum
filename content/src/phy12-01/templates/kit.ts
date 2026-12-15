@@ -3,6 +3,7 @@ import { fact } from '@centum/facts';
 import { mcqFromErrors, type Rng, type StaticKeys } from '@centum/generators';
 import { isRoundingBoundary, roundSig } from '@centum/units';
 import { readNumbers } from '../../kit/numbers';
+import { sameValue } from '../../kit/repeats';
 
 /**
  * Authoring kit for the XII-1 generators, copied from XII-7's (plan 2C Task 4) and kept to what electrostatics needs:
@@ -75,7 +76,7 @@ export function numeric(o: {
   const seen: number[] = [];
   const errors = o.errors.filter((e) => {
     if (!Number.isFinite(e.value) || Math.abs(e.value - o.exact) <= 0.02 * Math.abs(o.exact)) return false;
-    if (seen.some((v) => Math.abs(v - e.value) <= 1e-9 * Math.max(1, Math.abs(v)))) return false;
+    if (seen.some((v) => sameValue(v, e.value))) return false;
     seen.push(e.value);
     return true;
   });

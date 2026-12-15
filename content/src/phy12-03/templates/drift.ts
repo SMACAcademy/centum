@@ -17,7 +17,7 @@ export const driftSpeed: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE_ADV,
-  version: 2,
+  version: 3,
   marks: 2,
   generate(rng) {
     const I = rng.pick([1.36, 2.04, 2.72, 4.08]);

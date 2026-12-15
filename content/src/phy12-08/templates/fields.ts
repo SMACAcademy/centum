@@ -118,7 +118,7 @@ export const waveEquation: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const lambda = rng.pick(EQ_LAMBDAS);

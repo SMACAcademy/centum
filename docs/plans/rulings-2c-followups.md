@@ -82,3 +82,34 @@ deferred.
   chunk carrying its marker, and the marker it expected.
 - **Proof.** `scripts/build-sw.test.ts` › "fails, naming the lab, when a registered lab has no marker in the output"
   (it resolved before) and the two `registryLabIds` tests.
+
+## F-07 Wrong values below 10⁻⁹ were taken for repeats of each other (XII-1, XII-3, XII-5 to XII-10)
+
+Fixed 2026-12-15, test-first, after the XII-11 examiner found the same filter in that chapter's kit
+(rulings-2-phy12-11 R2-06).
+
+- **Wrong.** Each kit's `numeric()` drops a wrong value that repeats one already kept. The test was absolute,
+  |v − w| ≤ 10⁻⁹ × max(1, |v|), so any two wrong values below about 10⁻⁹ (C, C m, m, J/m³ and the like) counted as
+  repeats and the later one was dropped silently, leaving fewer named mistakes than the template lists. The kits of
+  XII-1, XII-3, XII-5, XII-6, XII-7, XII-8, XII-9 and XII-10 had it; XII-2 (a 2% relative test) and XII-4 (already
+  relative) did not.
+- **Changed.** `content/src/kit/repeats.ts` exports `sameValue`, the XII-11 rule: the same to 1 part in 10⁹ of the
+  larger value, relative only. The eight kits call it; nothing else in them changes. Every live template was sampled
+  over seeds 1–200 before and after with the same random stream (and seeds 1–2000 with both rules run side by side):
+  four templates change, and their versions rose.
+  - `phy12-01.dipole-moment` v2: with ±1 nC charges 1 cm apart, "Left the separation in centimetres" (q × d with d
+    in cm, 1 × 10⁻⁹ C m against the answer 1 × 10⁻¹¹) now appears; before, it was dropped as a repeat of "Used half
+    the separation".
+  - `phy12-03.drift-speed` v3: "Left the area in mm²" (I/(neA) with A in mm², the answer × 10⁻⁶, about 10⁻¹⁰ m/s)
+    now appears on every seed; before, it was always dropped as a repeat of "Left e out" (about 10⁻²³).
+  - `phy12-08.wave-equation` v2: for the X-ray wave (λ = 2.0 × 10⁻¹⁰ m), "Took λ = 1/k" (1/k, about
+    3.2 × 10⁻¹¹ m) now appears beside "Left out the 2" (1 × 10⁻¹⁰ m).
+  - `phy12-08.energy-density` v2: for E₀ = 10 V m⁻¹, "Counted only the electric field" (¼ε₀E₀², half the answer,
+    2.2 × 10⁻¹⁰ J/m³) now appears beside "Left out the ½ from averaging".
+  Each new option was checked: it is the exact result of its named mistake, positive, not the answer and not a
+  repeat of another option at the shown figures. No option needed correcting.
+- **Proof.** `content/src/phy12-NN/templates/kit.test.ts` for NN = 01, 03, 05, 06, 07, 08, 09 and 10 › "numeric:
+  wrong values are told apart by their relative size (rulings-2c follow-up F-07)" › "keeps every distinct wrong value
+  near 10⁻¹²" (each failed before, keeping only the first of three wrong values) and "still drops a true repeat, and
+  a wrong value within 2% of the answer"; `content/src/kit/repeats.test.ts` › "sameValue". `content/content-hash.json`
+  re-pins the four templates.

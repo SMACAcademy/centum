@@ -1,6 +1,6 @@
 import { fieldOfLoop } from '@centum/em-sim';
 import { describe, expect, it } from 'vitest';
-import { K, curvedFlux, dipoleByLoop, paramagnetRatio, readNumbers, show, surfaceFlux } from './kit';
+import { K, curvedFlux, dipoleByLoop, numeric, paramagnetRatio, readNumbers, show, surfaceFlux } from './kit';
 
 /** The XII-5 authoring kit's independent checks (verify only), against results worked out by hand. */
 describe('a tiny current loop as a dipole (Biot–Savart, verify only)', () => {
@@ -49,5 +49,20 @@ describe('show and readNumbers', () => {
     expect(show(1.256e-3, 3).display).toBe('1.26 × 10⁻³');
     expect(show(4.5e5, 2).display).toBe('4.5 × 10⁵');
     expect(readNumbers('A $2.0\\times10^{-6}$ m² bar has $m = 0.4$ A m² at −73 °C')).toEqual([2.0e-6, 0.4, -73]);
+  });
+});
+
+describe('numeric: wrong values are told apart by their relative size (rulings-2c follow-up F-07)', () => {
+  const base = { prompt: 'p', conventions: [], hints: ['h'], working: [{ title: 't', text: 'x' }], explanation: 'e', sig: 3, unit: 'J' };
+  const err = (value: number, mistake: string) => ({ value, mistake, why: 'w', misconceptionId: 'm' });
+
+  it('keeps every distinct wrong value near 10⁻¹² (energies in J)', () => {
+    const q = numeric({ ...base, exact: 1.77e-12, errors: [err(3.54e-12, 'doubled'), err(8.85e-13, 'halved'), err(1.77e-10, 'scaled')] });
+    expect(q!.errors.map((e) => e.mistake)).toEqual(['doubled', 'halved', 'scaled']);
+  });
+
+  it('still drops a true repeat, and a wrong value within 2% of the answer', () => {
+    const q = numeric({ ...base, exact: 1.77e-12, errors: [err(3.54e-12, 'first'), err(3.54e-12 * (1 + 1e-12), 'repeat'), err(1.78e-12, 'too close')] });
+    expect(q!.errors.map((e) => e.mistake)).toEqual(['first']);
   });
 });
