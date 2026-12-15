@@ -1,6 +1,6 @@
 import type { McqQuestion, NumericQuestion } from '@centum/content-schema';
 import type { Rng, Template } from '@centum/generators';
-import { massToEnergy, reactionQ, type Particle } from '@centum/modern-sim';
+import { massToEnergy, reactionQ, toJoules, type Particle } from '@centum/modern-sim';
 import { CBSE_ADV, CHAPTER, ENTRANCE_ALL, MEV_J, N, NA, NEUTRON, NEUTRON_PARTICLE, NUCLIDES, TEX, U, U_MEV, agrees, given, massFromPerNucleon, mcq, n, near, nuc, numeric, sciTex, show, valueAfter, type Nuclide } from './kit';
 
 /**
@@ -23,7 +23,7 @@ const particle = (name: string): Nuclide | typeof NEUTRON_PARTICLE => (name === 
 const tex = (name: string) => (name === 'n' ? NEUTRON : nuc(N(name).symbol, N(name).A, N(name).Z));
 const massOf = (side: Side) => side.reduce((s, x) => s + particle(x).mass, 0);
 
-/** “2 $^{4}_{2}\text{H}\text{e}$” for repeated particles. */
+/** “2 $^{4}_{2}\text{He}$” for repeated particles. */
 function sideText(side: Side): string {
   const counts = new Map<string, number>();
   for (const x of side) counts.set(x, (counts.get(x) ?? 0) + 1);
@@ -80,7 +80,7 @@ export const qValue: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const r = rng.pick(REACTIONS);
@@ -121,7 +121,7 @@ export const qSign: Template<McqQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const r = rng.pick(REACTIONS);
@@ -158,7 +158,7 @@ export const fissionQ: Template<NumericQuestion> = {
   difficulty: 'complex',
   learningStage: 'board',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 3,
   generate(rng) {
     const ask = rng.pick(FISSION_ASKS);
@@ -173,6 +173,7 @@ export const fissionQ: Template<NumericQuestion> = {
         : ask === 'J'
           ? 'How much energy does one such fission release, in J?'
           : 'How much energy does it release for each of the 236 nucleons that go in, in MeV?';
+    // The mass after with the three freed neutrons left out (the neutron going in is still counted).
     const noNeutrons = (before - massOf(['Ba-141', 'Kr-92'])) * U_MEV;
     return numeric({
       prompt: `A slow neutron splits a uranium nucleus in the reaction ${equation(FISSION)}. ${question} Atomic masses: ${massList(FISSION)}. ${given(...(ask === 'J' ? (['mn', 'uMeV', 'MeV'] as const) : (['mn', 'uMeV'] as const)))}`,
@@ -192,12 +193,12 @@ export const fissionQ: Template<NumericQuestion> = {
           ? [
               { value: dm, mistake: 'Stopped at the mass difference in u', why: 'Multiply by 931.5 MeV/u.', misconceptionId: 'fission-no-conversion' },
               { value: -Q, mistake: 'Took the mass after minus the mass before', why: 'The products are lighter: energy is released, so Q is positive.', misconceptionId: 'fission-mass-gained' },
-              { value: noNeutrons, mistake: 'Left the neutrons out of the mass sums', why: 'The neutron that goes in and the three that come out all count.', misconceptionId: 'fission-dropped-neutrons' },
+              { value: noNeutrons, mistake: 'Left out the three neutrons that come out', why: 'The freed neutrons are part of the mass after: add 3mₙ to the fragments.', misconceptionId: 'fission-dropped-neutrons' },
             ]
           : ask === 'J'
             ? [
                 { value: Q * E_EV, mistake: 'Used 1.6 × 10⁻¹⁹ J for 1 MeV', why: '1 eV = 1.6 × 10⁻¹⁹ J, so 1 MeV = 1.6 × 10⁻¹³ J.', misconceptionId: 'fission-mev-joule' },
-                { value: dm * MEV_J, mistake: 'Turned the mass difference in u straight into joules', why: 'First Q = Δm × 931.5 MeV, then into joules.', misconceptionId: 'fission-no-conversion' },
+                { value: dm * MEV_J, mistake: 'Left out the 931.5: took the mass difference in u as MeV', why: 'First Q = Δm × 931.5 MeV, then into joules.', misconceptionId: 'fission-no-conversion' },
               ]
             : [
                 { value: Q, mistake: 'Gave the energy per fission', why: 'Share Q over the 236 nucleons that go in.', misconceptionId: 'fission-per-fission-not-nucleon' },
@@ -233,7 +234,7 @@ export const fissionEstimate: Template<NumericQuestion> = {
   difficulty: 'complex',
   learningStage: 'board',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 3,
   generate(rng) {
     const p = rng.pick(PARENTS);
@@ -264,9 +265,9 @@ export const fissionEstimate: Template<NumericQuestion> = {
         ariaSummary: 'Binding energy per nucleon against mass number, rising to a peak and falling slowly; the parent nucleus is marked on the heavy end and the heavier fragment higher up the curve.',
       },
       errors: [
-        { value: (e1 + e2) / 2 - e0, mistake: 'Gave the gain per nucleon', why: 'Each of the bound nucleons gains; multiply by their number.', misconceptionId: 'fission-per-nucleon-only' },
+        { value: (e1 + e2) / 2 - e0, mistake: 'Gave the average gain per nucleon', why: 'Each of the bound nucleons gains; work out the total binding energies before and after.', misconceptionId: 'fission-per-nucleon-only' },
         { value: A1 * e1 + A2 * e2, mistake: 'Gave the fragments’ total binding energy', why: 'The energy released is the increase in binding: subtract the parent’s.', misconceptionId: 'fission-total-not-difference' },
-        { value: p.A * ((e1 + e2) / 2 - e0), mistake: `Counted all ${p.A} nucleons as bound in the fragments`, why: `The ${free} free neutrons have no binding energy.`, misconceptionId: 'fission-dropped-neutrons' },
+        { value: p.A * ((e1 + e2) / 2 - e0), mistake: `Multiplied the average gain per nucleon by all ${p.A} nucleons`, why: `Only the fragments’ nucleons are bound after: the ${free} free neutrons have no binding energy.`, misconceptionId: 'fission-dropped-neutrons' },
       ],
     });
   },
@@ -319,7 +320,7 @@ export const fusionEstimate: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const r = rng.pick(FUSIONS);
@@ -388,7 +389,7 @@ export const releasesEnergy: Template<McqQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const good = rng.pick(RELEASES);
@@ -433,7 +434,7 @@ export const fuelEnergy: Template<NumericQuestion> = {
   difficulty: 'complex',
   learningStage: 'board',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 3,
   generate(rng) {
     const m = rng.pick(FUEL_GRAMS);
@@ -448,7 +449,7 @@ export const fuelEnergy: Template<NumericQuestion> = {
         { title: 'Per fission', text: `$Q = ${Q}\\times${TEX.MeV}\\,\\text{J} = ${sciTex(Q * MEV_J, 2)}\\,\\text{J}$` },
         { title: 'Answer', text: `$E = NQ = ${show(E, 3).tex}\\,\\text{J}$` },
       ],
-      explanation: 'A few grams of uranium give as much energy as thousands of tonnes of coal: nuclear energies are MeV per atom, chemical ones a few eV.',
+      explanation: 'One gram of uranium-235 gives as much energy as several tonnes of coal:nuclear energies are MeV per atom, chemical ones a few eV.',
       exact: E,
       sig: 3,
       unit: 'J',
@@ -460,12 +461,17 @@ export const fuelEnergy: Template<NumericQuestion> = {
     });
   },
   verify: (q) => {
-    // The mass that disappears: Q/931.5 u per fission, in kg with the reprint's 1 u, turned into joules by E = mc² (SI).
     const Q = valueAfter(q.prompt, 'about ');
     const grams = valueAfter(q.prompt, 'released when ');
     const nuclei = (grams / valueAfter(q.prompt, ' as ')) * valueAfter(q.prompt, 'N_A = ');
+    // Exactly, with the stated 1 MeV = 1.6 × 10⁻¹³ J: modern-sim's eV-to-joule route (e = 1.6 × 10⁻¹⁹ C), and the
+    // prompt must state the joule value that route uses (examiner R2-07).
+    const exact = nuclei * toJoules(Q * 1e6);
+    if (Math.abs(valueAfter(q.prompt, '1 MeV = ') - toJoules(1e6)) > 1e-9 * toJoules(1e6)) return false;
+    // And as a check of the powers of ten, the mass that disappears (Q/931.5 u a fission, in kg) by E = mc² in SI
+    // units: 1 MeV is 1.602 × 10⁻¹³ J there, 0.14% above the stated value, hence 2 × 10⁻³.
     const lost = nuclei * (Q / U_MEV) * U;
-    return near(q.exact!, massToEnergy(lost).joules, 2e-3) && agrees(q, q.exact!, 0);
+    return agrees(q, exact, 1e-9) && near(q.exact!, massToEnergy(lost).joules, 2e-3);
   },
 };
 
@@ -491,7 +497,7 @@ export const decayProduct: Template<McqQuestion> = {
   difficulty: 'easy',
   learningStage: 'entrance',
   exams: ENTRANCE_ALL,
-  version: 1,
+  version: 2,
   marks: 4,
   generate(rng) {
     const d = rng.pick(DECAYS);
