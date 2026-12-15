@@ -61,7 +61,7 @@ export const lessons: ChapterPack['lessons'] = [
       check(1, 'alpha-scattering', {
         prompt: 'In the Geiger–Marsden experiment, what did the alpha particles turned through more than 90° show?',
         options: [
-          { id: 'a', text: 'The positive charge and most of the mass of the atom are concentrated in a tiny centre' },
+          { id: 'a', text: 'All the positive charge and nearly all the mass sit in a tiny region at the centre' },
           { id: 'b', text: 'The positive charge is spread evenly through the whole atom' },
           { id: 'c', text: 'The electrons of the atom repel the alpha particles strongly' },
           { id: 'd', text: 'Most of the alpha particles bounce back from the foil' },
@@ -516,7 +516,7 @@ export const lessons: ChapterPack['lessons'] = [
     blocks: [
       {
         type: 'text',
-        md: 'Bohr’s model, with its planet-like electron, predicts the frequencies of the light that hydrogen and other one-electron (hydrogenic) atoms emit and absorb. That success on so simple a basis is why it is still taught. But it is not the true picture of the atom, which needs quantum mechanics.',
+        md: 'Picture the electron circling like a planet, add Bohr’s three postulates, and out come the right frequencies for the light emitted and absorbed by hydrogen, and by any atom left with a single electron. That success on so simple a basis is why it is still taught. But it is not the true picture of the atom, which needs quantum mechanics.',
       },
       {
         type: 'table',

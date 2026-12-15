@@ -384,7 +384,7 @@ export const handwritten: Question[] = [
     ],
   }),
   ar(23, 'bohr-limitations', {
-    assertion: 'Bohr’s model correctly predicts the frequencies of the lines of hydrogen but not those of helium.',
+    assertion: 'Bohr’s model gets hydrogen’s line frequencies right but fails for helium.',
     reason: 'Bohr’s model leaves out the forces that electrons exert on each other.',
     answer: 'A',
     hints: ['How many electrons does helium have?'],
