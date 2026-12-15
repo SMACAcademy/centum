@@ -57,16 +57,16 @@ const ladder: LevelSpec[] = [
       templateIds: t('reverse-diode-voltage', 'limiting-resistor', 'forward-drop', 'dynamic-resistance', 'two-diodes-series', 'opposed-diodes', 'bias-from-potentials', 'pulse-interval', 'pulses-in-time', 'centre-tap-peak', 'conducting-diode', 'output-polarity'),
     },
   },
-  { id: `${CH}.L08`, kind: 'complex', title: 'Complex problems', count: 6, passMark: 0.6, source: { templateIds: t('parallel-branches', 'breakdown-rating', 'half-wave-load-current', 'centre-tap-load-current', 'two-diodes-series', 'dynamic-resistance') } },
+  { id: `${CH}.L08`, kind: 'complex', title: 'Complex problems', count: 6, passMark: 0.6, source: { templateIds: t('breakdown-rating', 'half-wave-load-current', 'centre-tap-load-current', 'two-diodes-series', 'dynamic-resistance') } },
   { id: `${CH}.L09`, kind: 'board', title: 'Board form: rectifiers in order and long answers', count: 6, passMark: 0.6, source: { handwrittenIds: hw(2, 5, 7, 8, 9, 10, 12, 14, 16, 17, 18, 19, 20, 21, 22, 23, 24, 26, 30, 31), stages: ['board'] } },
   {
     id: `${CH}.L10`,
     kind: 'entrance',
-    title: 'Entrance form (JEE)',
+    title: 'Entrance form (JEE, NEET)',
     count: 5,
     passMark: 0.6,
     optional: true,
-    source: { handwrittenIds: hw(27, 28), templateIds: t('average-output', 'centre-tap-piv') },
+    source: { handwrittenIds: hw(27, 28), templateIds: t('average-output', 'centre-tap-piv', 'parallel-branches') },
   },
   { id: `${CH}.L11`, kind: 'mixed', title: 'Mixed practice', count: 8, passMark: 0.7, source: { handwrittenIds: hw(11, 13, 15, 25, 29, 32), stages: ['practice', 'board'] } },
   { id: `${CH}.L12`, kind: 'challenge', title: 'Challenge (45 s a question)', count: 6, passMark: 0.6, timerSeconds: 45, source: { stages: ['practice', 'board'], difficulty: ['medium', 'complex'], kinds: ['numeric', 'mcq'] } },
@@ -76,7 +76,7 @@ const ladder: LevelSpec[] = [
     title: 'Mastery checkpoint',
     count: 8,
     passMark: 0.8,
-    source: { templateIds: t('series-knee', 'limiting-resistor', 'two-diodes-series', 'parallel-branches', 'half-wave-peak', 'centre-tap-peak', 'conducting-diode', 'breakdown-rating') },
+    source: { templateIds: t('series-knee', 'limiting-resistor', 'two-diodes-series', 'opposed-diodes', 'half-wave-peak', 'centre-tap-peak', 'conducting-diode', 'breakdown-rating') },
   },
 ];
 

@@ -19,8 +19,9 @@ Choices the chapter makes:
 - **Diode models.** Every question states its model: an ideal diode (no voltage when it conducts, no current when
   reverse biased), or a constant forward voltage once it conducts (about 0.7 V for silicon, 0.2 V for germanium, the
   reprint's cut-in values) and no reverse current. DC diode circuits are solved by deciding which diodes conduct and
-  then using Kirchhoff's rules; they are tagged CBSE as the application of the I–V line (see the open point in the
-  author's report).
+  then using Kirchhoff's rules. Circuits with one loop (one diode, two in series, or two side by side of which one
+  conducts) are CBSE, as the application of bias and the I–V line; two conducting diodes in parallel branches are an
+  Entrance extra (JEE, NEET) (rulings-2-phy12-14 R2-01).
 - **The full-wave rectifier** is the centre-tap circuit the reprint draws. The four-diode circuit, which the reprint
   only mentions, is not asked.
 - **No 50 Hz rectifier question.** Frequency items use other input frequencies.
@@ -109,7 +110,8 @@ There is no algebraic derivation; the board asks for the working of the rectifie
 | Junction formation, barrier and depletion layer; effect of bias | mcq / ar / long | practice / board |
 | Bias from the potentials of the two sides; reverse current | mcq / ar | practice / board |
 | Current, resistor voltage, diode voltage and limiting resistor in one-diode loops | numeric / mcq | foundation / practice |
-| Two diodes in series; opposite diodes side by side; parallel branches | numeric / mcq | practice / board |
+| Two diodes in series; opposite diodes side by side | numeric / mcq | practice / board |
+| Entrance: parallel branches with two conducting diodes | numeric | entrance |
 | Forward voltage from a measured current; dynamic resistance from two points of a graph | numeric | practice |
 | Output frequency, interval between pulses, pulses in a time | numeric | foundation / practice |
 | Peak output and peak load current of half-wave and centre-tap rectifiers | numeric | foundation / board |
