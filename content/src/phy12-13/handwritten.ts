@@ -9,7 +9,7 @@ import { GIVEN } from './templates/kit';
  * nucleon → why fission and fusion release energy); the nucleon-pair potential-energy graph; long answers in the CBSE
  * layout with marks per point. Radioactivity and controlled fusion are entrance form and carry no cbse12. Every prompt
  * that calculates from masses states 931.5 MeV/c² and the nucleon masses (GIVEN, built from @centum/facts). Original
- * wording (ADR 0005). Helium is set as `\text{H}\text{e}` in TeX and written out in prose (the harness's pronoun rule).
+ * wording (ADR 0005). Helium is `\text{He}` in TeX like any symbol (examiner ruling R2-01).
  */
 
 const CBSE: ExamTag[] = ['cbse12', 'jee-main', 'jee-adv', 'neet'];
@@ -74,7 +74,7 @@ const long = (k: number, conceptId: string, difficulty: Question['difficulty'], 
   ...q,
 });
 
-const He4 = '$^{4}_{2}\\text{H}\\text{e}$';
+const He4 = '$^{4}_{2}\\text{He}$';
 
 export const handwritten: Question[] = [
   mcq(1, 'composition', 'foundation', {
@@ -92,7 +92,7 @@ export const handwritten: Question[] = [
     errors: [
       { value: 'b', mistake: 'Called them isotopes', why: 'Isotopes share Z; these have Z = 6 and Z = 7.', misconceptionId: 'isotope-same-a' },
       { value: 'c', mistake: 'Called them isotones', why: 'Their neutron numbers are 8 and 7.', misconceptionId: 'isotone-same-a' },
-      { value: 'd', mistake: 'Thought Z can change without changing the element', why: 'Z fixes the element.', misconceptionId: 'z-is-nucleons' },
+      { value: 'd', mistake: 'Thought Z can change without changing the element', why: 'Z fixes the element.', misconceptionId: 'z-not-element' },
     ],
   }),
   ar(2, 'composition', {
@@ -144,9 +144,9 @@ export const handwritten: Question[] = [
     working: [{ title: 'Ratio', text: '2.3 × 10¹⁷ / 10³ ≈ 2 × 10¹⁴.' }],
     explanation: 'Ordinary matter is mostly empty space around tiny nuclei.',
     errors: [
-      { value: 'b', mistake: 'Used the ratio of sizes of atom and nucleus', why: 'Density goes as the cube of the size ratio: (10⁴)³ for the volume, not 10⁴.', misconceptionId: 'ratio-not-cube-rooted' },
-      { value: 'c', mistake: 'Gave the density itself as the ratio', why: 'Divide by the density of water, 10³ kg/m³.', misconceptionId: 'mass-u-not-kg' },
-      { value: 'd', mistake: 'Thought atoms are packed with nuclear matter', why: 'The nucleus is about 10⁴ times smaller than the atom.', misconceptionId: 'density-grows-a' },
+      { value: 'b', mistake: 'Used the ratio of sizes of atom and nucleus', why: 'Density goes as the cube of the size ratio: (10⁴)³ for the volume, not 10⁴.', misconceptionId: 'volume-not-cubed' },
+      { value: 'c', mistake: 'Gave the density itself as the ratio', why: 'Divide by the density of water, 10³ kg/m³.', misconceptionId: 'density-not-ratio' },
+      { value: 'd', mistake: 'Thought atoms are packed with nuclear matter', why: 'The nucleus is about 10⁴ times smaller than the atom.', misconceptionId: 'atom-mostly-nucleus' },
     ],
   }),
   order(6, 'nuclear-size', 2, {
@@ -341,7 +341,7 @@ export const handwritten: Question[] = [
     ],
   }),
   long(20, 'q-value', 'medium', {
-    prompt: `Calculate the Q-value of the reaction $^{2}_{1}\\text{H} +\\ ^{3}_{2}\\text{H}\\text{e} \\to\\ ${He4.slice(1, -1)} +\\ ^{1}_{1}\\text{H}$ and say whether energy is released or absorbed. Atomic masses: deuterium 2.014102 u, helium-3 3.016029 u, helium-4 4.002603 u, hydrogen-1 1.007825 u. Take ${GIVEN.uMeV}. (3 marks)`,
+    prompt: `Calculate the Q-value of the reaction $^{2}_{1}\\text{H} +\\ ^{3}_{2}\\text{He} \\to\\ ${He4.slice(1, -1)} +\\ ^{1}_{1}\\text{H}$ and say whether energy is released or absorbed. Atomic masses: deuterium 2.014102 u, helium-3 3.016029 u, helium-4 4.002603 u, hydrogen-1 1.007825 u. Take ${GIVEN.uMeV}. (3 marks)`,
     hints: ['Add the masses on each side.', 'Q = (before − after) × 931.5 MeV.'],
     working: [{ title: 'Working', text: 'Before 5.030131 u, after 5.010428 u, difference 0.019703 u.' }],
     explanation: 'The products are lighter, so energy is released as their kinetic energy.',
@@ -414,7 +414,7 @@ export const handwritten: Question[] = [
     model: [
       { text: 'Fusion: two light nuclei join to form a heavier nucleus with a larger binding energy per nucleon, releasing energy.', marks: 1 },
       { text: 'The nuclei are positive and repel; only at very high temperatures (millions of K) are enough of them fast enough to come within range of the nuclear force.', marks: 1 },
-      { text: 'In the Sun’s core (about 1.5 × 10⁷ K) four protons are turned, through a chain of steps, into one helium-4 nucleus, releasing about 26.7 MeV.', marks: 1 },
+      { text: 'In the Sun’s core (about 1.5 × 10⁷ K) four protons are turned, through a chain of steps, into one helium-4 nucleus; counting the positrons that annihilate, about 26.7 MeV is released for every four hydrogen atoms.', marks: 1 },
     ],
   }),
   mcq(27, 'fusion', 'practice', {
@@ -452,7 +452,7 @@ export const handwritten: Question[] = [
       working: [{ title: 'Balance', text: 'A: 238 − 4 = 234. Z: 92 − 2 + 2 = 92. Back to uranium, as an isotope.' }],
       explanation: 'One α and two β⁻ give an isotope of the parent.',
       errors: [
-        { value: 'b', mistake: 'Stopped after the α decay', why: 'Two β⁻ decays then raise Z by 2.', misconceptionId: 'beta-changes-a' },
+        { value: 'b', mistake: 'Stopped after the α decay', why: 'Two β⁻ decays then raise Z by 2.', misconceptionId: 'beta-no-change' },
         { value: 'c', mistake: 'Lowered A in β decay too', why: 'β decay leaves A unchanged.', misconceptionId: 'beta-changes-a' },
         { value: 'd', mistake: 'Lowered Z in β⁻ decay', why: 'β⁻ decay raises Z by 1.', misconceptionId: 'beta-lowers-z' },
       ],
@@ -490,8 +490,8 @@ export const handwritten: Question[] = [
       working: [{ title: 'Problem', text: 'The fuel must be a plasma near 10⁸ K, held by fields, for long enough.' }],
       explanation: 'Fusion fuels such as deuterium are plentiful; confinement is the problem.',
       errors: [
-        { value: 'b', mistake: 'Thought the fuel is rare', why: 'Deuterium is plentiful in sea water.', misconceptionId: 'reactor-container' },
-        { value: 'c', mistake: 'Confused fusion with fission', why: 'Fusion is not a neutron chain reaction.', misconceptionId: 'plasma-neutral-atoms' },
+        { value: 'b', mistake: 'Thought the fuel is rare', why: 'Deuterium is plentiful in sea water.', misconceptionId: 'fusion-fuel-rare' },
+        { value: 'c', mistake: 'Confused fusion with fission', why: 'Fusion is not a neutron chain reaction.', misconceptionId: 'fusion-chain-reaction' },
         { value: 'd', mistake: 'Thought fusion power is already in use', why: 'Reactors are still being developed.', misconceptionId: 'fusion-reactors-working' },
       ],
     },

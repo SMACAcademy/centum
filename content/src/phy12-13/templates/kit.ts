@@ -107,11 +107,10 @@ export function given(...ids: GivenId[]): string {
 }
 
 /**
- * A nuclide in TeX, mass number over atomic number: `$^{235}_{92}\text{U}$`. readNumbers skips TeX scripts. Helium
- * is set as `\text{H}\text{e}` so the harness's pronoun check (a whole-word “he”) does not read the symbol as a
- * pronoun; it renders the same.
+ * A nuclide in TeX, mass number over atomic number: `$^{235}_{92}\text{U}$`. readNumbers skips TeX scripts. Helium is
+ * `\text{He}` like any other symbol: the harness's pronoun rule reads prose only (examiner ruling R2-01).
  */
-export const nuc = (symbol: string, A: number, Z: number) => `$^{${A}}_{${Z}}${symbol === 'He' ? '\\text{H}\\text{e}' : `\\text{${symbol}}`}$`;
+export const nuc = (symbol: string, A: number, Z: number) => `$^{${A}}_{${Z}}\\text{${symbol}}$`;
 /** The free neutron, $^{1}_{0}\text{n}$. */
 export const NEUTRON = nuc('n', 1, 0);
 
@@ -207,7 +206,8 @@ export function numeric(o: {
   const seen: number[] = [];
   const errors = o.errors.filter((e) => {
     if (!Number.isFinite(e.value) || Math.abs(e.value - o.exact) <= 0.02 * Math.abs(o.exact)) return false;
-    if (seen.some((v) => Math.abs(v - e.value) <= 1e-9 * Math.max(1, Math.abs(v)))) return false;
+    // Relative only: an absolute floor would take every energy in J and mass in kg for a repeat (examiner R2-02).
+    if (seen.some((v) => Math.abs(v - e.value) <= 1e-9 * Math.max(Math.abs(v), Math.abs(e.value)))) return false;
     seen.push(e.value);
     return true;
   });

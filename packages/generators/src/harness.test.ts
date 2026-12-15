@@ -402,6 +402,21 @@ describe('review fixes: displays and hand-written questions', () => {
     expect(rules(speed())).not.toContain('display-parses');
   });
 
+  it('the pronoun rule reads prose only: helium as a nuclide or a symbol is not a pronoun (XII-13 examiner, R2-01)', async () => {
+    const { checkQuestion } = await import('./harness');
+    const q = buildQuestion(speed(), 4).question;
+    const pronoun = (prompt: string) => checkQuestion({ ...q, prompt }).some((i) => i.rule === 'text:pronoun');
+    // Symbols: in TeX maths, and in prose with a mass number, a charge or a hyphenated mass number.
+    expect(pronoun(String.raw`A $^{4}_{2}\text{He}$ nucleus is an α particle.`)).toBe(false);
+    expect(pronoun(String.raw`Find the Q-value of $^{2}_{1}\text{H} + ^{3}_{2}\text{He} \to ^{4}_{2}\text{He} + ^{1}_{1}\text{H}$.`)).toBe(false);
+    expect(pronoun('Two ⁴He nuclei, an He²⁺ ion and He-4 gas.')).toBe(false);
+    // Pronouns in prose are still found, next to maths or at the start of a sentence.
+    expect(pronoun('A cyclist rides fast. He stops.')).toBe(true);
+    expect(pronoun('He rides at $v = 5$ m/s.')).toBe(true);
+    expect(pronoun('The speed $v$ is what she measures.')).toBe(true);
+    expect(pronoun('Her speed is $5$ m/s.')).toBe(true);
+  });
+
   it('checkQuestion applies the question rules to a single hand-written question', async () => {
     const { checkQuestion } = await import('./harness');
     const q = buildQuestion(speed(), 4).question;

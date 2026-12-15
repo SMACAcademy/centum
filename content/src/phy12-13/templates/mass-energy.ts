@@ -10,17 +10,16 @@ import { C, CBSE_ADV, CHAPTER, TEX, U, U_MEV, agrees, given, n, numeric, readNum
  * 931.5 MeV/c², which it matches to 1 part in 10⁵.
  */
 
+/** Each mass with an everyday object that really has about that mass (house rules §16; examiner R2-05). */
 const MASSES = [
-  { text: '0.50 mg', kg: 0.5e-6 },
-  { text: '2.0 mg', kg: 2e-6 },
-  { text: '5.0 mg', kg: 5e-6 },
-  { text: '20 mg', kg: 20e-6 },
-  { text: '0.20 g', kg: 0.2e-3 },
-  { text: '2.5 g', kg: 2.5e-3 },
-  { text: '4.0 g', kg: 4e-3 },
-  { text: '10 g', kg: 10e-3 },
+  { text: '1.0 mg', kg: 1e-6, thing: 'a coarse grain of sand' },
+  { text: '4.0 mg', kg: 4e-6, thing: 'a small raindrop' },
+  { text: '50 mg', kg: 50e-6, thing: 'a drop of water from a dropper' },
+  { text: '0.30 g', kg: 0.3e-3, thing: 'a pinch of salt' },
+  { text: '0.50 g', kg: 0.5e-3, thing: 'a small paper clip' },
+  { text: '2.7 g', kg: 2.7e-3, thing: 'a table-tennis ball' },
+  { text: '5.0 g', kg: 5e-3, thing: 'a sheet of A4 paper' },
 ] as const;
-const THINGS = ['a grain of sand', 'a raindrop', 'a small paper clip', 'a drop of ink', 'a pinch of salt'] as const;
 
 export const massEnergyJoules: Template<NumericQuestion> = {
   id: `${CHAPTER}.mass-energy-joules`,
@@ -30,7 +29,7 @@ export const massEnergyJoules: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const m = rng.pick(MASSES);
@@ -38,7 +37,7 @@ export const massEnergyJoules: Template<NumericQuestion> = {
     // The slip: 10⁻³ for milligrams, or grams left as kilograms; either way the mass is 1000 times too large.
     const gramsAsKg = m.kg * 1e3;
     return numeric({
-      prompt: `Suppose a mass of ${m.text}, about that of ${rng.pick(THINGS)}, could be turned wholly into energy. How much energy would that be, in J? ${given('c')}`,
+      prompt: `Suppose a mass of ${m.text}, about that of ${m.thing}, could be turned wholly into energy. How much energy would that be, in J? ${given('c')}`,
       hints: ['E = mc², with m in kilograms.', m.text.endsWith(' mg') ? '1 mg = 10⁻⁶ kg.' : '1 g = 10⁻³ kg.'],
       working: [
         { title: 'Formula', text: '$E = mc^2$' },
@@ -67,7 +66,8 @@ const SOURCES = [
   { what: 'A nuclear power station gives out', P: 600e6, Ptext: '600 MW', time: 'each hour', seconds: 3600 },
   { what: 'A research reactor gives out', P: 30e6, Ptext: '30 MW', time: 'each day (24 hours)', seconds: 86400 },
   { what: 'The Sun radiates', P: 3.8e26, Ptext: '3.8 × 10²⁶ W', time: 'each second', seconds: 1 },
-  { what: 'A large solar farm turns sunlight into', P: 200e6, Ptext: '200 MW', time: 'each hour', seconds: 3600 },
+  // Not a solar farm: its energy comes from mass lost in the Sun, not from its own (examiner R2-05).
+  { what: 'A small modular reactor gives out', P: 300e6, Ptext: '300 MW', time: 'each hour', seconds: 3600 },
 ] as const;
 
 export const massFromPower: Template<NumericQuestion> = {
@@ -78,7 +78,7 @@ export const massFromPower: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const s = rng.pick(SOURCES);
@@ -112,12 +112,15 @@ export const massFromPower: Template<NumericQuestion> = {
   },
 };
 
-const DEFECTS = [0.0186, 0.0304, 0.0291, 0.00531, 0.0989, 0.186, 0.0256, 0.0242, 0.0048, 0.212] as const;
+/**
+ * Each setting with mass losses it really has (examiner R2-05): light-nucleus reactions and fusions a few to 25 MeV,
+ * a fission about 0.2 u, and the mass defects of light nuclei (helium-4 to carbon-12, from the kit's table).
+ */
 const DEFECT_SETTINGS = [
-  'In a nuclear reaction the products are',
-  'After a fusion reaction the particles are',
-  'The fragments of a fission, with the neutrons it frees, are',
-  'A nucleus is',
+  { lead: 'In a nuclear reaction the products are', defects: [0.0048, 0.00531, 0.0186, 0.0256] },
+  { lead: 'After a fusion reaction the particles are', defects: [0.0186, 0.0197, 0.024, 0.0256] },
+  { lead: 'The fragments of a fission, with the neutrons it frees, are', defects: [0.186, 0.198, 0.205, 0.212] },
+  { lead: 'A nucleus is', defects: [0.0304, 0.0421, 0.0624, 0.0818, 0.0989] },
 ] as const;
 
 export const defectToMev: Template<NumericQuestion> = {
@@ -128,15 +131,15 @@ export const defectToMev: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
-    const dm = rng.pick(DEFECTS);
     const setting = rng.pick(DEFECT_SETTINGS);
-    const tail = setting === 'A nucleus is' ? `lighter than its protons and neutrons apart by ${n(dm)} u. What energy does this mass difference stand for, in MeV?` : `lighter than what went in by ${n(dm)} u. How much energy is released, in MeV?`;
+    const dm = rng.pick(setting.defects);
+    const tail = setting.lead === 'A nucleus is' ? `lighter than its protons and neutrons apart by ${n(dm)} u. What energy does this mass difference stand for, in MeV?` : `lighter than what went in by ${n(dm)} u. How much energy is released, in MeV?`;
     const E = dm * U_MEV;
     return numeric({
-      prompt: `${setting} ${tail} ${given('uMeV')}`,
+      prompt: `${setting.lead} ${tail} ${given('uMeV')}`,
       hints: ['Each u of mass is 931.5 MeV of energy.'],
       working: [
         { title: 'Formula', text: '$E = \\Delta m\\times931.5\\ \\text{MeV/u}$' },

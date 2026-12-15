@@ -18,6 +18,11 @@ export interface HarnessIssue {
 
 const LEAK = /\bundefined\b|\bNaN\b|\[object /;
 const PRONOUN = /\b(he|she|him|his|hers|her|himself|herself)\b/i;
+/**
+ * The chemical symbol He in prose, written as a nuclide or an ion: a mass number before it (⁴He), or a charge or a
+ * hyphenated mass number after it (He²⁺, He-4). Case-sensitive, so the pronoun “He” at the start of a sentence stays.
+ */
+const HELIUM_SYMBOL = /(?<=[⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉])He\b|\bHe(?=-\d|[⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉⁺⁻])/g;
 
 export function runHarness(templates: Template[], options: Partial<HarnessOptions> = {}): { issues: HarnessIssue[]; rejectRate: Record<string, number> } {
   const opts = { ...HARNESS_DEFAULTS, ...options };
@@ -239,7 +244,8 @@ function checkText(q: Question, denylist: string[], maxPrompt: number, add: (rul
     if (/\bTODO\b/.test(s)) add('text:todo', s);
     if (/ {2}/.test(prose)) add('text:double-space', s);
     if (s !== s.trim()) add('text:edge-space', s);
-    if (PRONOUN.test(s)) add('text:pronoun', s);
+    // Pronouns are prose: maths (where \text{He} is helium) is skipped, and so is helium's symbol written as a nuclide.
+    if (PRONOUN.test(prose.replace(HELIUM_SYMBOL, '§'))) add('text:pronoun', s);
     for (const term of denylist) if (term && s.toLowerCase().includes(term.toLowerCase())) add('text:denylist', `contains a denylisted term`);
   }
   if (!q.prompt.trim()) add('text:empty', 'empty prompt');

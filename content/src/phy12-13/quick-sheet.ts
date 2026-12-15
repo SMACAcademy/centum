@@ -32,6 +32,6 @@ export const quickSheet: QuickSheet = {
     'Q = initial mass − final mass; count every neutron on both sides.',
     'Splitting a light nucleus or joining heavy ones absorbs energy.',
     'The nuclear force repels inside r₀ ≈ 0.8 fm; it is not always attractive.',
-    'Fission releases about 200 MeV per nucleus: about a million times a chemical reaction per atom.',
+    'Fission releases about 200 MeV per nucleus: tens of millions of times a chemical reaction per atom (a few eV).',
   ],
 };

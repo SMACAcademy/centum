@@ -37,6 +37,7 @@ export const concepts: Concept[] = [
       { id: 'electrons-in-nucleus', text: 'Thinks the nucleus contains electrons.' },
       { id: 'neutral-was-photon', text: 'Thinks the neutral radiation from beryllium could have been high-energy photons.' },
       { id: 'free-neutron-stable', text: 'Thinks a free neutron is stable, like a free proton.' },
+      { id: 'z-not-element', text: 'Thinks a nucleus can change its atomic number Z and stay the same element.' },
     ],
   },
   {
@@ -56,9 +57,12 @@ export const concepts: Concept[] = [
       { id: 'density-grows-a', text: 'Thinks heavier nuclei are denser.' },
       { id: 'density-falls-a', text: 'Thinks heavier nuclei are less dense.' },
       { id: 'volume-no-four-thirds', text: 'Writes the volume of a sphere as πR³, leaving out 4/3.' },
+      { id: 'volume-not-cubed', text: 'Scales the volume of a nucleus by the factor its radius changes, or by its square, instead of its cube (V ∝ R³ ∝ A).' },
       { id: 'fm-not-converted', text: 'Uses a length in femtometres as if it were in metres.' },
       { id: 'mass-u-not-kg', text: 'Uses a mass in u as if it were in kilograms.' },
       { id: 'r0-not-r', text: 'Uses R₀ for the radius, leaving out A^(1/3).' },
+      { id: 'density-not-ratio', text: 'Gives the nuclear density itself when its ratio to another density is asked.' },
+      { id: 'atom-mostly-nucleus', text: 'Thinks an atom is mostly nucleus, so ordinary matter is about as dense as nuclear matter.' },
     ],
   },
   {
@@ -77,6 +81,7 @@ export const concepts: Concept[] = [
       { id: 'chemical-no-mass-change', text: 'Thinks the mass of the products of a chemical reaction is exactly that of the reactants.' },
       { id: 'power-time-slip', text: 'Uses a time in hours (or a power in MW) without turning it into seconds (or watts).' },
       { id: 'missing-mass-elsewhere', text: 'Explains the missing mass of a nucleus by something other than the energy given out in binding, such as lost electrons or smaller nucleons.' },
+      { id: 'u-as-mev', text: 'Takes a mass in u as the same number of MeV, leaving out the 931.5.' },
     ],
   },
   {
@@ -98,10 +103,12 @@ export const concepts: Concept[] = [
       { id: 'binding-is-energy-held', text: 'Thinks the binding energy is energy stored in the nucleus, so a more tightly bound nucleus is heavier.' },
       { id: 'most-total-most-stable', text: 'Takes the nucleus with the largest total binding energy as the most stable.' },
       { id: 'kg-u-slip', text: 'Leaves the mass defect in u when E = mc² needs it in kilograms.' },
+      { id: 'binding-in-mev', text: 'Gives the binding energy in MeV (ΔM × 931.5) when it is asked in joules.' },
       { id: 'binding-divided', text: 'Divides the mass defect by 931.5 instead of multiplying.' },
       { id: 'binding-mc', text: 'Uses E = Δm c instead of Δm c².' },
       { id: 'gave-per-nucleon', text: 'Divides by A when the total binding energy is asked.' },
       { id: 'least-energy-most-stable', text: 'Takes the nucleus with the smallest binding energy as the hardest to break up.' },
+      { id: 'binding-electrons', text: 'Confuses the binding energy of the nucleus with the energy that holds the electrons in the atom.' },
     ],
   },
   {
@@ -119,6 +126,7 @@ export const concepts: Concept[] = [
       { id: 'light-split-releases', text: 'Thinks splitting a light nucleus releases energy.' },
       { id: 'heavy-fuse-releases', text: 'Thinks fusing heavy nuclei releases energy.' },
       { id: 'q-from-per-nucleon-only', text: 'Takes the change in binding energy per nucleon as the energy released, without multiplying by the nucleons.' },
+      { id: 'nucleons-destroyed', text: 'Thinks the energy of fission or fusion comes from nucleons being destroyed, rather than from their binding more tightly.' },
     ],
   },
   {
@@ -176,6 +184,8 @@ export const concepts: Concept[] = [
       { id: 'mole-slip', text: 'Counts nuclei in a sample without using the molar mass and Avogadro’s number correctly.' },
       { id: 'endothermic-releases', text: 'Thinks a reaction with Q < 0 releases energy.' },
       { id: 'q-divided', text: 'Divides the mass difference by 931.5 instead of multiplying.' },
+      { id: 'rest-mass-conserved', text: 'Thinks rest mass is conserved in a nuclear reaction, so one that changes it cannot happen.' },
+      { id: 'nucleons-fix-mass', text: 'Thinks the same number of nucleons means the same mass, so Q must be zero.' },
     ],
   },
   {
@@ -218,6 +228,7 @@ export const concepts: Concept[] = [
       { id: 'fusion-per-nucleon-only', text: 'Takes the difference of the binding energies per nucleon as the energy released, without multiplying by the nucleons.' },
       { id: 'fusion-total-not-difference', text: 'Takes the product’s total binding energy as the energy released, without subtracting the reactants’.' },
       { id: 'fusion-sign', text: 'Subtracts the product’s binding energy from the reactants’, giving a negative energy for a fusion that releases energy.' },
+      { id: 'heat-splits-nuclei', text: 'Thinks the high temperature of fusion is needed to break nuclei apart, rather than to bring them together.' },
     ],
   },
   {
@@ -232,6 +243,8 @@ export const concepts: Concept[] = [
       { id: 'reactor-container', text: 'Thinks the hot fuel can simply be held in a strong container.' },
       { id: 'fusion-reactors-working', text: 'Thinks fusion power stations already supply electricity.' },
       { id: 'plasma-neutral-atoms', text: 'Thinks the fuel at 10⁸ K is made of neutral atoms.' },
+      { id: 'fusion-chain-reaction', text: 'Thinks a fusion reactor runs on a neutron chain reaction, like a fission reactor.' },
+      { id: 'fusion-fuel-rare', text: 'Thinks fusion fuel is rare, when deuterium is plentiful in sea water.' },
     ],
   },
 ];

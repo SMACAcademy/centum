@@ -6,8 +6,8 @@ import { CH } from './concepts';
  * (nuclear density, binding energy, energy from fission) as storyboards with marks on every step; the binding-energy
  * curve and the nucleon-pair potential-energy graph as figures. Radioactivity (13.6) and controlled fusion (13.7.3)
  * are taught for the entrance exams, with entrance-only checks. Original wording (ADR 0005); facts checked against the
- * 2026-27 reprint, whose wording, examples and figures are not used. Helium is set as `\text{H}\text{e}` in TeX and
- * written out in prose, because the harness reads the bare symbol as a pronoun.
+ * 2026-27 reprint, whose wording, examples and figures are not used. Helium is `\text{He}` in TeX like any symbol (the
+ * harness's pronoun rule reads prose only: examiner ruling R2-01).
  */
 
 const CBSE: ExamTag[] = ['cbse12', 'jee-main', 'jee-adv', 'neet'];
@@ -162,7 +162,7 @@ export const lessons: ChapterPack['lessons'] = [
         working: [{ title: 'Energy', text: '$0.002\\times931.5 = 1.86$ MeV.' }],
         explanation: 'Lost mass reappears as energy.',
         errors: [
-          { value: 'b', mistake: 'Left out the 931.5', why: 'Each u is 931.5 MeV.', misconceptionId: 'mev-divided' },
+          { value: 'b', mistake: 'Left out the 931.5', why: 'Each u is 931.5 MeV.', misconceptionId: 'u-as-mev' },
           { value: 'c', mistake: 'Divided by 931.5', why: 'Multiply: 1 u = 931.5 MeV.', misconceptionId: 'mev-divided' },
           { value: 'd', mistake: 'Took rest mass to be conserved', why: 'Only total energy, rest-mass energy included, is conserved.', misconceptionId: 'mass-conserved-separately' },
         ],
@@ -204,7 +204,7 @@ export const lessons: ChapterPack['lessons'] = [
         explanation: 'The energy was given out when the nucleus formed; that is why the nucleus is lighter.',
         errors: [
           { value: 'b', mistake: 'Thought the nucleus holds the binding energy', why: 'It is energy the nucleus lacks, compared with its free parts.', misconceptionId: 'binding-is-energy-held' },
-          { value: 'c', mistake: 'Mixed it up with the electrons’ binding', why: 'Nuclear binding energy concerns the nucleons.', misconceptionId: 'binding-is-energy-held' },
+          { value: 'c', mistake: 'Mixed it up with the electrons’ binding', why: 'Nuclear binding energy concerns the nucleons.', misconceptionId: 'binding-electrons' },
           { value: 'd', mistake: 'Took the largest nucleus as the most tightly bound', why: 'Per nucleon, the peak is near A = 56.', misconceptionId: 'most-total-most-stable' },
         ],
       }),
@@ -243,7 +243,7 @@ export const lessons: ChapterPack['lessons'] = [
         working: [{ title: 'Curve', text: 'E_bn peaks in the middle, so moving from either end towards A ≈ 56 raises the binding of every nucleon.' }],
         explanation: 'The extra binding energy is released, and the products are lighter by E/c².',
         errors: [
-          { value: 'b', mistake: 'Thought nucleons are destroyed', why: 'The nucleon number is the same before and after.', misconceptionId: 'q-from-per-nucleon-only' },
+          { value: 'b', mistake: 'Thought nucleons are destroyed', why: 'The nucleon number is the same before and after.', misconceptionId: 'nucleons-destroyed' },
           { value: 'c', mistake: 'Read the curve the wrong way', why: 'Middle-mass nuclei are the most tightly bound.', misconceptionId: 'peak-at-uranium' },
           { value: 'd', mistake: 'Thought the curve rises forever', why: 'It peaks near A = 56 and then falls.', misconceptionId: 'curve-rises-forever' },
         ],
@@ -295,7 +295,7 @@ export const lessons: ChapterPack['lessons'] = [
       {
         type: 'example',
         title: 'Balancing a decay',
-        md: 'Polonium-210 gives out an α particle: $$^{210}_{84}\\text{Po} \\to\\ ^{206}_{82}\\text{Pb} +\\ ^{4}_{2}\\text{H}\\text{e}$$ Top numbers: $210 = 206 + 4$. Bottom numbers: $84 = 82 + 2$. Both balance.',
+        md: 'Polonium-210 gives out an α particle: $$^{210}_{84}\\text{Po} \\to\\ ^{206}_{82}\\text{Pb} +\\ ^{4}_{2}\\text{He}$$ Top numbers: $210 = 206 + 4$. Bottom numbers: $84 = 82 + 2$. Both balance.',
       },
       check(7, 'radioactivity', {
         prompt: 'Phosphorus-32 ($Z = 15$) undergoes β⁻ decay. What are Z and A of the product?',
@@ -315,7 +315,7 @@ export const lessons: ChapterPack['lessons'] = [
           { value: 'd', mistake: 'Treated it as α decay', why: 'That is the rule for an α particle, not an electron.', misconceptionId: 'alpha-a-minus-2' },
         ],
       }, NCERT_ONLY),
-      { type: 'exam', md: 'Entrance papers ask for the product of a decay or a chain of decays: balance the top numbers ($A$) and the bottom numbers ($Z$), with α = $^{4}_{2}\\text{H}\\text{e}$, β⁻ = $^{0}_{-1}\\text{e}$, β⁺ = $^{0}_{+1}\\text{e}$. The CBSE board does not examine this section in 2026-27.' },
+      { type: 'exam', md: 'Entrance papers ask for the product of a decay or a chain of decays: balance the top numbers ($A$) and the bottom numbers ($Z$), with α = $^{4}_{2}\\text{He}$, β⁻ = $^{0}_{-1}\\text{e}$, β⁺ = $^{0}_{+1}\\text{e}$. The CBSE board does not examine this section in 2026-27.' },
     ],
   },
   {
@@ -328,7 +328,7 @@ export const lessons: ChapterPack['lessons'] = [
       {
         type: 'example',
         title: 'Lithium-7 struck by a proton',
-        md: '$$^{7}_{3}\\text{Li} +\\ ^{1}_{1}\\text{H} \\to 2\\,^{4}_{2}\\text{H}\\text{e}$$ Atomic masses: lithium-7 7.016003 u, hydrogen-1 1.007825 u, helium-4 4.002603 u.\n\nBefore: $7.016003 + 1.007825 = 8.023828$ u. After: $2\\times4.002603 = 8.005206$ u.\n\n$Q = (8.023828 - 8.005206)\\times931.5 = 0.018622\\times931.5 = 17.35$ MeV, released as the kinetic energy of the two alpha particles.',
+        md: '$$^{7}_{3}\\text{Li} +\\ ^{1}_{1}\\text{H} \\to 2\\,^{4}_{2}\\text{He}$$ Atomic masses: lithium-7 7.016003 u, hydrogen-1 1.007825 u, helium-4 4.002603 u.\n\nBefore: $7.016003 + 1.007825 = 8.023828$ u. After: $2\\times4.002603 = 8.005206$ u.\n\n$Q = (8.023828 - 8.005206)\\times931.5 = 0.018622\\times931.5 = 17.35$ MeV, released as the kinetic energy of the two alpha particles.',
       },
       check(8, 'q-value', {
         prompt: 'In a nuclear reaction the products have more rest mass than the particles that went in. What follows?',
@@ -344,8 +344,8 @@ export const lessons: ChapterPack['lessons'] = [
         explanation: 'The incoming particles must bring at least |Q| of kinetic energy.',
         errors: [
           { value: 'b', mistake: 'Flipped the sign of Q', why: 'Energy is released only when mass is lost.', misconceptionId: 'endothermic-releases' },
-          { value: 'c', mistake: 'Took rest mass to be conserved', why: 'Energy, rest-mass energy included, is conserved; rest mass alone is not.', misconceptionId: 'reaction-atoms-conserved' },
-          { value: 'd', mistake: 'Confused nucleon number with mass', why: 'Same nucleons, different binding, different mass.', misconceptionId: 'q-sign-flipped' },
+          { value: 'c', mistake: 'Took rest mass to be conserved', why: 'Energy, rest-mass energy included, is conserved; rest mass alone is not.', misconceptionId: 'rest-mass-conserved' },
+          { value: 'd', mistake: 'Confused nucleon number with mass', why: 'Same nucleons, different binding, different mass.', misconceptionId: 'nucleons-fix-mass' },
         ],
       }),
       { type: 'exam', md: 'Write $Q = (\\Sigma m_i - \\Sigma m_f)\\times931.5$ MeV, add up each side carefully (count every neutron), and give the sign with a word: “energy released” or “energy absorbed”. Check that $A$ and $Z$ balance before you start.' },
@@ -401,7 +401,7 @@ export const lessons: ChapterPack['lessons'] = [
         caption: 'Fusion in the Sun and in older stars',
         head: ['Stage', 'Where', 'What happens'],
         rows: [
-          ['Hydrogen burning', 'Core of the Sun now, about $1.5\\times10^7$ K', 'Four protons → helium-4 + 2 positrons + 2 neutrinos, 26.7 MeV'],
+          ['Hydrogen burning', 'Core of the Sun now, about $1.5\\times10^7$ K', 'Four hydrogen atoms → one helium-4 atom, by way of 2 positrons (which annihilate) and 2 neutrinos: 26.7 MeV in all'],
           ['Helium burning', 'Core of an old star, about $10^8$ K', 'Helium fuses to carbon'],
           ['Limit', 'Near the peak of the curve', 'No fusion beyond iron releases energy'],
         ],
@@ -420,7 +420,7 @@ export const lessons: ChapterPack['lessons'] = [
         explanation: 'High temperature means high average kinetic energy, and a tail of faster nuclei.',
         errors: [
           { value: 'b', mistake: 'Called the nuclear force weak', why: 'It is very strong, but only at short range.', misconceptionId: 'fusion-easy' },
-          { value: 'c', mistake: 'Thought heat splits the nuclei', why: 'Heat gives the nuclei speed to meet, not to split.', misconceptionId: 'fusion-average-energy' },
+          { value: 'c', mistake: 'Thought heat splits the nuclei', why: 'Heat gives the nuclei speed to meet, not to split.', misconceptionId: 'heat-splits-nuclei' },
           { value: 'd', mistake: 'Called it chemical burning', why: 'Fusion is a nuclear change: MeV, not eV.', misconceptionId: 'sun-burns-chemically' },
         ],
       }),
@@ -452,7 +452,7 @@ export const lessons: ChapterPack['lessons'] = [
         explanation: 'A plasma is charged, which is why fields can hold it.',
         errors: [
           { value: 'b', mistake: 'Thought the fuel stays as neutral atoms', why: 'At that temperature the atoms are fully ionised.', misconceptionId: 'plasma-neutral-atoms' },
-          { value: 'c', mistake: 'Took fusion to be driven by neutrons', why: 'Fusion needs fast nuclei, not neutrons.', misconceptionId: 'reactor-container' },
+          { value: 'c', mistake: 'Took fusion to be driven by neutrons', why: 'Fusion needs fast nuclei, not neutrons.', misconceptionId: 'fusion-chain-reaction' },
           { value: 'd', mistake: 'Thought working fusion power stations exist', why: 'They are still being developed.', misconceptionId: 'fusion-reactors-working' },
         ],
       }, NCERT_ONLY),
