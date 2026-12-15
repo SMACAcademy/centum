@@ -214,13 +214,29 @@ describe('phy12-13 lab phy12-13.lab.nucleus (Discover)', () => {
     expect((q.unavailable ?? []).some((u) => evaluateCondition(u.when, { results: fine }))).toBe(false);
   });
 
-  it('no Explain card shows while curveRough is set, in any mode', () => {
+  it('no Explain card that fills a flagged readout shows while curveRough is set, in any mode', () => {
     const roughStates = [4, 6, 9].flatMap((A) => [1, 4, 56, 238].map((nuclide) => results({ curveA: A }, { nuclide })));
     for (const r of roughStates) expect(r.curveRough).toBe(1);
+    const rules = new Map(lab.quantities.map((q) => [q.id, q.unavailable ?? []]));
     for (const card of lab.activities.explain) {
+      const filled = [...card.body.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]!);
       for (const mode of lab.modes.map((m) => m.id)) {
-        for (const r of roughStates) expect(shown(card.when, r, mode), `${card.id} in ${mode}`).toBe(false);
+        for (const r of roughStates) {
+          const blocked = filled.filter((id) => (rules.get(id) ?? []).some((u) => evaluateCondition(u.when, { results: r })));
+          if (blocked.length > 0) expect(shown(card.when, r, mode), `${card.id} in ${mode} fills ${blocked.join(', ')}`).toBe(false);
+        }
       }
+    }
+  });
+
+  it('the size and binding Explain cards stay in their views with curveRough = 1 (curveA below 10 is the curve view’s control)', () => {
+    const card = (id: string) => lab.activities.explain.find((c) => c.id === id)!;
+    for (const nuclide of [1, 4, 56, 238]) {
+      const rough = results({ curveA: 6 }, { nuclide });
+      expect(rough.curveRough).toBe(1);
+      expect(shown(card('size-card').when, rough, 'size'), `size, nuclide ${nuclide}`).toBe(true);
+      expect(shown(card('binding-card').when, rough, 'binding'), `binding, nuclide ${nuclide}`).toBe(true);
+      expect(shown(card('curve-card').when, rough, 'curve'), `curve, nuclide ${nuclide}`).toBe(false);
     }
   });
 

@@ -12,7 +12,8 @@ import { CH } from './concepts';
  * flat-topped and highest near A = 61; every line here gives the reprint's peak, near A = 56 (R2-04).
  *
  * Flag: below A = 10 the model curve fails (curveRough = 1), so curvePerNucleon has an `unavailable` rule there and
- * every Explain card needs curveRough = 0.
+ * the curve view's Explain card, which fills it, needs curveRough = 0. The size and binding cards fill no flagged
+ * readout, so they are not gated on it (curveA is the curve view's control).
  */
 
 type Variable = LabSpec['variables'][number];
@@ -36,7 +37,9 @@ const num = (digits: number): Quantity['format'] => ({ kind: 'number', digits })
 const INT: Quantity['format'] = { kind: 'integer' };
 const is = (q: string, value: number): Condition => ({ type: 'compare', quantity: q, op: 'eq', value });
 const SMOOTH = is('curveRough', 0);
-const smoothIn = (mode: string): Condition => ({ type: 'all', conditions: [SMOOTH, { type: 'mode', is: mode }] });
+const inMode = (mode: string): Condition => ({ type: 'mode', is: mode });
+/** The curve view's card fills curvePerNucleon, which is unavailable while curveRough = 1. */
+const smoothIn = (mode: string): Condition => ({ type: 'all', conditions: [SMOOTH, inMode(mode)] });
 
 const nuclideOption = (value: number, label: string) => ({ value, label });
 
@@ -270,13 +273,13 @@ const nucleusLab: LabSpec = {
         id: 'size-card',
         title: 'Size and density',
         body: 'This nucleus has {{massNumber}} nucleons in a sphere of radius {{radius}}. Its density, {{density}} kg/m³, is the same for every nucleus, because its volume grows in step with its mass.',
-        when: smoothIn('size'),
+        when: inMode('size'),
       },
       {
         id: 'binding-card',
         title: 'Mass defect and binding',
         body: 'Its parts apart would weigh {{partsMass}}; the atom weighs {{atomicMass}}. The missing {{massDefect}} is the binding energy, {{bindingEnergy}}, or {{bindingPerNucleon}} for each nucleon.',
-        when: smoothIn('binding'),
+        when: inMode('binding'),
       },
       {
         id: 'curve-card',
