@@ -206,7 +206,8 @@ export function numeric(o: {
   const seen: number[] = [];
   const errors = o.errors.filter((e) => {
     if (!Number.isFinite(e.value) || Math.abs(e.value - o.exact) <= 0.02 * Math.abs(o.exact)) return false;
-    if (seen.some((v) => Math.abs(v - e.value) <= 1e-9 * Math.max(1, Math.abs(v)))) return false;
+    // Relative only: an absolute floor would take every energy in J and mass in kg for a repeat (examiner R2-02).
+    if (seen.some((v) => Math.abs(v - e.value) <= 1e-9 * Math.max(Math.abs(v), Math.abs(e.value)))) return false;
     seen.push(e.value);
     return true;
   });

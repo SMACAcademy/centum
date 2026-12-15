@@ -1,7 +1,7 @@
 import { fact } from '@centum/facts';
 import { bindingEnergy } from '@centum/modern-sim';
 import { describe, expect, it } from 'vitest';
-import { GIVEN, NUCLIDES, U_STATED, change, given, massFromPerNucleon, nuc, readNumbers, sci, show } from './kit';
+import { GIVEN, NUCLIDES, U_STATED, change, given, massFromPerNucleon, nuc, numeric, readNumbers, sci, show } from './kit';
 
 /** The authoring kit for XII-13 generators (plan 2D Task 4). */
 describe('show and sci', () => {
@@ -70,6 +70,36 @@ describe('massFromPerNucleon: an atomic mass built from a stated binding energy 
   it('gives back that binding energy per nucleon through the checker’s E = mc² route', () => {
     const mass = massFromPerNucleon(26, 56, 8.79);
     expect(bindingEnergy({ Z: 26, A: 56, mass }).perNucleonMeV).toBeCloseTo(8.79, 3);
+  });
+});
+
+describe('numeric: wrong values', () => {
+  const base = { prompt: 'p', hints: ['h'], working: [{ title: 't', text: 'x' }], explanation: 'e', sig: 3, unit: 'J' };
+
+  it('keeps distinct wrong values however small: energies in J and masses in kg are not repeats of each other (examiner R2-02)', () => {
+    // One fission in joules (2.77 × 10⁻¹¹ J) with two slips 1000 times apart, both far below 10⁻⁹.
+    const q = numeric({
+      ...base,
+      exact: 2.773e-11,
+      errors: [
+        { value: 2.773e-17, mistake: 'eV for MeV', why: 'w', misconceptionId: 'a' },
+        { value: 2.976e-14, mistake: 'u as MeV', why: 'w', misconceptionId: 'b' },
+      ],
+    })!;
+    expect(q.errors.map((e) => e.value)).toEqual([2.773e-17, 2.976e-14]);
+  });
+
+  it('still drops a true repeat and a value within 2% of the answer', () => {
+    const q = numeric({
+      ...base,
+      exact: 4.2e9,
+      errors: [
+        { value: 1.4e18, mistake: 'one', why: 'w', misconceptionId: 'a' },
+        { value: 1.4e18 * (1 + 1e-12), mistake: 'same', why: 'w', misconceptionId: 'b' },
+        { value: 4.21e9, mistake: 'close', why: 'w', misconceptionId: 'c' },
+      ],
+    })!;
+    expect(q.errors.map((e) => e.mistake)).toEqual(['one']);
   });
 });
 
