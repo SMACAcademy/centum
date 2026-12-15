@@ -130,7 +130,8 @@ export const emittedPhotonEnergy: Template<NumericQuestion> = {
   },
 };
 
-const GAPS = [1.5, 2.0, 2.3, 2.5, 3.0, 4.0] as const;
+/** No 2.3 eV: that gap is the reprint's own exercise (rulings-2-phy12-12 R2-11). */
+const GAPS = [1.5, 2.0, 2.5, 2.8, 3.0, 4.0] as const;
 const LOWER = [5.0, 6.2, 7.4, 8.0, 9.5] as const;
 
 /** The frequency of the photon from a jump between two stated levels of an atom (not hydrogen’s own lines). */
@@ -142,7 +143,7 @@ export const transitionFrequency: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const gap = rng.pick(GAPS);
@@ -222,7 +223,8 @@ export const lineCount: Template<NumericQuestion> = {
   },
 };
 
-const BEAMS = [12.2, 12.5, 12.9, 13.0, 13.1] as const;
+/** No 12.5 eV: that beam on room-temperature hydrogen is the reprint's own exercise (rulings-2-phy12-12 R2-11). */
+const BEAMS = [12.2, 12.3, 12.9, 13.0, 13.1] as const;
 
 /** Electrons of a stated energy excite ground-state hydrogen; how many lines can the gas then give? */
 export const electronImpact: Template<NumericQuestion> = {
@@ -233,7 +235,7 @@ export const electronImpact: Template<NumericQuestion> = {
   difficulty: 'complex',
   learningStage: 'board',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 3,
   generate(rng) {
     const beam = rng.pick(BEAMS);
@@ -245,7 +247,8 @@ export const electronImpact: Template<NumericQuestion> = {
       conventions: ['Give the number of lines as a whole number.'],
       hints: ['An atom can take up to the electron’s energy: find the highest n with 13.6(1 − 1/n²) eV within it.', 'Then count every pair of levels from 1 to that n.'],
       working: [
-        { title: 'Highest level', text: `$E_${top} - E_1 = ${show(E1_STATED * (1 - 1 / (top * top)), 3).tex}\\,\\text{eV} \\le ${beam.toFixed(1)}\\,\\text{eV} < E_${top + 1} - E_1 = ${show(E1_STATED * (1 - 1 / ((top + 1) * (top + 1))), 3).tex}\\,\\text{eV}$, so $n = ${top}$.` },
+        // Four figures, so the comparison reads true (13.06 ≤ 13.1, not 13.1 ≤ 13.1; rulings-2-phy12-12 R2-12).
+        { title: 'Highest level', text: `$E_${top} - E_1 = ${show(E1_STATED * (1 - 1 / (top * top)), 4).tex}\\,\\text{eV} \\le ${beam.toFixed(1)}\\,\\text{eV} < E_${top + 1} - E_1 = ${show(E1_STATED * (1 - 1 / ((top + 1) * (top + 1))), 4).tex}\\,\\text{eV}$, so $n = ${top}$.` },
         { title: 'Lines', text: `$\\dfrac{${top}(${top}-1)}{2} = ${count}$` },
       ],
       explanation: 'The electrons can give any part of their energy, but the atom only takes the exact gaps between its levels.',

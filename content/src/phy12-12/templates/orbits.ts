@@ -22,7 +22,7 @@ export const orbitRadius: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const level = rng.pick([2, 3, 4, 6] as const);
@@ -134,7 +134,7 @@ export const angularMomentum: Template<NumericQuestion> = {
   difficulty: 'easy',
   learningStage: 'foundation',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 1,
   generate(rng) {
     const level = rng.pick([1, 2, 3, 4, 5] as const);
@@ -153,7 +153,8 @@ export const angularMomentum: Template<NumericQuestion> = {
       unit: 'J s',
       errors: [
         { value: level * H, mistake: 'Left out the 2π', why: 'The quantum of angular momentum is h/2π, not h.', misconceptionId: 'L-no-2pi' },
-        { value: (level * level * H) / (2 * Math.PI), mistake: 'Used n² instead of n', why: 'L = nh/2π grows in equal steps of h/2π.', misconceptionId: 'L-proportional-n2' },
+        // At n = 2, n²h/2π and nh/π are the same number, so only the π slip is offered there (rulings-2-phy12-12 R2-08).
+        ...(level > 2 ? [{ value: (level * level * H) / (2 * Math.PI), mistake: 'Used n² instead of n', why: 'L = nh/2π grows in equal steps of h/2π.', misconceptionId: 'L-proportional-n2' }] : []),
         { value: (level * H) / Math.PI, mistake: 'Divided by π instead of 2π', why: 'The quantum is h/2π.', misconceptionId: 'L-no-2pi' },
       ],
     });
@@ -174,7 +175,7 @@ export const radiusFromConstants: Template<NumericQuestion> = {
   difficulty: 'complex',
   learningStage: 'board',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 3,
   generate(rng) {
     const level = rng.pick([1, 2, 3] as const);
@@ -315,7 +316,7 @@ export const orbitDeBroglie: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'practice',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 2,
   generate(rng) {
     const level = rng.pick([1, 2, 3, 4] as const);

@@ -106,7 +106,9 @@ export type NumericBody = Omit<NumericQuestion, StaticKeys>;
 
 /**
  * A numeric question. Rejects the seed (null) when the exact answer sits on a rounding boundary. Errors are matched
- * against what a student types, so any error within 2% of the answer is dropped (it could not be told apart).
+ * against what a student types, so any error within 2% of the answer is dropped (it could not be told apart), and a
+ * repeat of an earlier error, judged relative to its size (rulings-2-phy12-12 R2-08: an absolute floor of 10⁻⁹ made
+ * every wrong radius, angular momentum or energy in joules a repeat of the first), is dropped too.
  */
 export function numeric(o: {
   prompt: string;
@@ -126,7 +128,7 @@ export function numeric(o: {
   const seen: number[] = [];
   const errors = o.errors.filter((e) => {
     if (!Number.isFinite(e.value) || Math.abs(e.value - o.exact) <= 0.02 * Math.abs(o.exact)) return false;
-    if (seen.some((v) => Math.abs(v - e.value) <= 1e-9 * Math.max(1, Math.abs(v)))) return false;
+    if (seen.some((v) => Math.abs(v - e.value) <= 1e-9 * Math.max(Math.abs(v), Math.abs(e.value)))) return false;
     seen.push(e.value);
     return true;
   });

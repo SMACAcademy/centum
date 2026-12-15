@@ -120,7 +120,7 @@ export const hydrogenicIon: Template<NumericQuestion> = {
   difficulty: 'medium',
   learningStage: 'entrance',
   exams: ENTRANCE_ALL,
-  version: 1,
+  version: 2,
   marks: 4,
   generate(rng) {
     const ion = rng.pick(IONS);
