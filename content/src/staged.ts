@@ -6,4 +6,5 @@ import type { ChapterEntry } from './registry';
  */
 export const STAGED: ChapterEntry[] = [
   { id: 'phy12-11', subject: 'physics', classLevel: 'XII', number: 11, title: 'Dual Nature of Radiation and Matter', load: () => import('./phy12-11') },
+  { id: 'phy12-13', subject: 'physics', classLevel: 'XII', number: 13, title: 'Nuclei', load: () => import('./phy12-13') },
 ];
