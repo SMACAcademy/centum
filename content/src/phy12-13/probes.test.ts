@@ -1,4 +1,4 @@
-import type { McqQuestion, NumericQuestion, Question } from '@centum/content-schema';
+import { bindingPerNucleon, type McqQuestion, type NumericQuestion, type Question } from '@centum/content-schema';
 import { buildQuestion, type Template } from '@centum/generators';
 import { evaluateCondition } from '@centum/lab';
 import { NUC_NUCLIDE_ORDER, NUC_NUCLIDES, nucleusModel, type NucleusParams, type NucleusState } from '@centum/physics-models';
@@ -500,6 +500,25 @@ describe('phy12-13 probes: reactions', () => {
       expectError(q, 'Gave the average gain per nucleon', avgGain);
       expectError(q, 'Gave the fragments’ total binding energy', A1 * e1 + A2 * e2);
       expectError(q, `Multiplied the average gain per nucleon by all ${parent!.A} nucleons`, parent!.A * avgGain);
+    }
+  });
+
+  it('fission-estimate: every stated E_b/A is the drawn curve’s value at its A, to the printed 0.1 MeV, so the lighter fragment is the more tightly bound', () => {
+    for (let seed = 1; seed <= 300; seed++) {
+      const q = buildQuestion(byId('fission-estimate'), seed).question;
+      const [parent] = nuclides(q.prompt);
+      const [A1, A2] = [after(q.prompt, 'mass numbers '), after(q.prompt, ' and ')];
+      const stated: [number, number][] = [
+        [parent!.A, after(q.prompt, 'binding energy of ')],
+        [A1, after(q.prompt, 'binding energies of ')],
+        [A2, after(q.prompt, ' MeV and ')],
+      ];
+      // The figure draws the binding-energy curve and marks A1 and the parent on it.
+      expect(q.figure, q.prompt).toMatchObject({ type: 'curve', scene: 'binding-energy', params: { A1, A2: parent!.A } });
+      for (const [A, e] of stated) expect(Math.abs(e - bindingPerNucleon(A)), `A = ${A}: stated ${e}, curve ${bindingPerNucleon(A).toFixed(3)} (seed ${seed})`).toBeLessThanOrEqual(0.05 + 1e-9);
+      // The order matches the curve: on its falling side the lighter fragment A2 lies higher than the heavier A1.
+      expect(bindingPerNucleon(A2) > bindingPerNucleon(A1), `seed ${seed}`).toBe(true);
+      expect(stated[2]![1], `seed ${seed}: ${q.prompt}`).toBeGreaterThan(stated[1]![1]);
     }
   });
 

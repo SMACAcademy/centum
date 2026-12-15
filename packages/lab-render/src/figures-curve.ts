@@ -1,4 +1,4 @@
-import { BINDING_PEAK_A, CURVE_SCENES, curveParams, sceneProblems, type CurveFigure } from '@centum/content-schema/lite';
+import { BINDING_PEAK_A, BINDING_TABLE, CURVE_SCENES, bindingPerNucleon, curveParams, sceneProblems, type CurveFigure } from '@centum/content-schema/lite';
 import type { FigureDrawing, FigureLabel, Pt } from './figures';
 import type { OpticsPart } from './figures-optics';
 
@@ -109,7 +109,7 @@ const BUILDERS: Record<string, Builder> = {
     const xMax = p.xMax!;
     const { sx, sy, at } = frame(0, xMax, -0.4, 10);
     const table = BINDING_TABLE.filter(([A]) => A <= xMax);
-    const value = (A: number) => interpolate(BINDING_TABLE, A);
+    const value = bindingPerNucleon;
     const parts: Part[] = axes(ctx, at(0, 0), sx(0), sy(-0.4));
     parts.push({ kind: 'curve', points: table.map(([A, b]) => at(A, b)), dashed: false });
     const peak = at(BINDING_PEAK_A, value(BINDING_PEAK_A));
@@ -204,54 +204,6 @@ function photocurrent(ctx: Ctx, V0s: [number, number], sats: [number, number], v
     marked.add(vKeys[i]!).add(iKeys[i]!);
   });
   return parts;
-}
-
-/**
- * Binding energy per nucleon (MeV) against mass number for a run of stable nuclides, from standard mass tables,
- * rounded: ²H, ³He, ⁴He, ⁶Li, ⁷Li, ⁹Be, ¹¹B, ¹²C, ¹⁴N, ¹⁶O, ¹⁹F, ²⁰Ne, ²⁴Mg, ²⁸Si, ³²S, ⁴⁰Ca, ⁴⁸Ti, ⁵²Cr, ⁵⁶Fe, then
- * representative heavier nuclides to ²³⁸U. The largest value is at A = 56 (BINDING_PEAK_A).
- */
-const BINDING_TABLE: readonly (readonly [number, number])[] = [
-  [2, 1.11],
-  [3, 2.57],
-  [4, 7.07],
-  [6, 5.33],
-  [7, 5.61],
-  [9, 6.46],
-  [11, 6.93],
-  [12, 7.68],
-  [14, 7.48],
-  [16, 7.98],
-  [19, 7.78],
-  [20, 8.03],
-  [24, 8.26],
-  [28, 8.45],
-  [32, 8.49],
-  [40, 8.55],
-  [48, 8.72],
-  [52, 8.776],
-  [56, 8.79],
-  [64, 8.74],
-  [80, 8.71],
-  [100, 8.6],
-  [120, 8.5],
-  [140, 8.38],
-  [160, 8.21],
-  [180, 8.04],
-  [200, 7.91],
-  [208, 7.87],
-  [220, 7.71],
-  [238, 7.57],
-];
-
-/** The value of a piecewise-linear table at x (x within the table). */
-function interpolate(table: readonly (readonly [number, number])[], x: number): number {
-  for (let i = 1; i < table.length; i++) {
-    const [x1, y1] = table[i]!;
-    const [x0, y0] = table[i - 1]!;
-    if (x <= x1) return y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
-  }
-  return table.at(-1)![1];
 }
 
 export function curveFigure(figure: CurveFigure): FigureDrawing {

@@ -110,6 +110,56 @@ function levelParamProblems(figure: LevelsFigure): string[] {
 /** The binding-energy curve's peak, which the `peak` label marks. */
 export const BINDING_PEAK_A = 56;
 
+/**
+ * Binding energy per nucleon (MeV) against mass number for a run of stable nuclides, from standard mass tables,
+ * rounded: ²H, ³He, ⁴He, ⁶Li, ⁷Li, ⁹Be, ¹¹B, ¹²C, ¹⁴N, ¹⁶O, ¹⁹F, ²⁰Ne, ²⁴Mg, ²⁸Si, ³²S, ⁴⁰Ca, ⁴⁸Ti, ⁵²Cr, ⁵⁶Fe, then
+ * representative heavier nuclides to ²³⁸U. The largest value is at A = 56 (BINDING_PEAK_A). The `binding-energy`
+ * curve is drawn through these points, so a question that states a value on it takes the value from here
+ * (bindingPerNucleon).
+ */
+export const BINDING_TABLE: readonly (readonly [number, number])[] = [
+  [2, 1.11],
+  [3, 2.57],
+  [4, 7.07],
+  [6, 5.33],
+  [7, 5.61],
+  [9, 6.46],
+  [11, 6.93],
+  [12, 7.68],
+  [14, 7.48],
+  [16, 7.98],
+  [19, 7.78],
+  [20, 8.03],
+  [24, 8.26],
+  [28, 8.45],
+  [32, 8.49],
+  [40, 8.55],
+  [48, 8.72],
+  [52, 8.776],
+  [56, 8.79],
+  [64, 8.74],
+  [80, 8.71],
+  [100, 8.6],
+  [120, 8.5],
+  [140, 8.38],
+  [160, 8.21],
+  [180, 8.04],
+  [200, 7.91],
+  [208, 7.87],
+  [220, 7.71],
+  [238, 7.57],
+];
+
+/** The drawn binding-energy curve's value (MeV per nucleon) at mass number A: BINDING_TABLE joined by straight lines. */
+export function bindingPerNucleon(A: number): number {
+  for (let i = 1; i < BINDING_TABLE.length; i++) {
+    const [x1, y1] = BINDING_TABLE[i]!;
+    const [x0, y0] = BINDING_TABLE[i - 1]!;
+    if (A <= x1) return y0 + ((y1 - y0) * (A - x0)) / (x1 - x0);
+  }
+  return BINDING_TABLE.at(-1)![1];
+}
+
 /** A curve figure's params with the scene's defaults filled in (see CURVE_SCENES); the drawer and the checks share them. */
 export function curveParams(figure: CurveFigure): Record<string, number> {
   const p = figure.params;

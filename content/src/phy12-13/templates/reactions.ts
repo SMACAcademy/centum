@@ -1,4 +1,5 @@
 import type { McqQuestion, NumericQuestion } from '@centum/content-schema';
+import { bindingPerNucleon } from '@centum/content-schema/lite';
 import type { Rng, Template } from '@centum/generators';
 import { massToEnergy, reactionQ, toJoules, type Particle } from '@centum/modern-sim';
 import { CBSE_ADV, CHAPTER, ENTRANCE_ALL, MEV_J, N, NA, NEUTRON, NEUTRON_PARTICLE, NUCLIDES, TEX, U, U_MEV, agrees, given, massFromPerNucleon, mcq, n, near, nuc, numeric, sciTex, show, valueAfter, type Nuclide } from './kit';
@@ -218,13 +219,18 @@ export const fissionQ: Template<NumericQuestion> = {
 /** 1 eV in J (e), for the slip of using it as 1 MeV. */
 const E_EV = MEV_J / 1e6;
 
-/** Fissions estimated from binding energies per nucleon: parent [A, Z], and the per-nucleon values to choose from. */
+/**
+ * Fissions estimated from binding energies per nucleon. Every value the prompt states is the drawn binding-energy
+ * curve's value at that mass number (bindingPerNucleon), rounded to the 0.1 MeV it prints, so the numbers agree with
+ * the figure: the lighter fragment sits higher on the curve than the heavier one (v3, plan 2D final review).
+ */
 const PARENTS = [
-  { A: 236, Z: 92, symbol: 'U', per: [7.6, 7.5] },
-  { A: 238, Z: 92, symbol: 'U', per: [7.6, 7.5] },
-  { A: 232, Z: 90, symbol: 'Th', per: [7.6, 7.7] },
+  { A: 236, Z: 92, symbol: 'U' },
+  { A: 238, Z: 92, symbol: 'U' },
+  { A: 232, Z: 90, symbol: 'Th' },
 ] as const;
-const FRAGMENT_PER = [8.3, 8.4, 8.5, 8.6] as const;
+/** The curve's E_b/A at A, as printed (to 0.1 MeV). */
+const curvePer = (A: number) => Number(bindingPerNucleon(A).toFixed(1));
 
 export const fissionEstimate: Template<NumericQuestion> = {
   id: `${CHAPTER}.fission-estimate`,
@@ -234,16 +240,18 @@ export const fissionEstimate: Template<NumericQuestion> = {
   difficulty: 'complex',
   learningStage: 'board',
   exams: CBSE_ADV,
-  version: 2,
+  // v3: the stated E_b/A values come from the drawn curve (they were picked at random, the heavier fragment sometimes
+  // above the lighter, and Th-232 at 7.7 off the curve's 7.6).
+  version: 3,
   marks: 3,
   generate(rng) {
     const p = rng.pick(PARENTS);
-    const e0 = rng.pick(p.per);
+    const e0 = curvePer(p.A);
     const free = rng.pick([2, 3] as const);
     const A1 = rng.pick([134, 136, 138, 140, 142, 144] as const);
     const A2 = p.A - A1 - free;
-    const e1 = rng.pick(FRAGMENT_PER);
-    const e2 = rng.pick(FRAGMENT_PER);
+    const e1 = curvePer(A1);
+    const e2 = curvePer(A2);
     const Q = A1 * e1 + A2 * e2 - p.A * e0;
     return numeric({
       prompt: `A ${nuc(p.symbol, p.A, p.Z)} nucleus, with a binding energy of ${e0.toFixed(1)} MeV per nucleon, splits into fragments of mass numbers ${A1} and ${A2} and ${free} free neutrons. The fragments have binding energies of ${e1.toFixed(1)} MeV and ${e2.toFixed(1)} MeV per nucleon. Estimate the energy released, in MeV.`,
