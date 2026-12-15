@@ -54,3 +54,4 @@ docs/reports/
 
 # Test-mode export
 apps/web/out-test/
+.release-logs/

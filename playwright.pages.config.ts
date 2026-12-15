@@ -12,7 +12,7 @@ const ORIGIN = `http://localhost:${PORT}`;
 export default defineConfig({
   testDir: 'tests/e2e-pages',
   fullyParallel: true,
-  workers: 2,
+  workers: 4,
   timeout: 60_000,
   expect: { timeout: 10_000 },
   forbidOnly: Boolean(process.env.CI),

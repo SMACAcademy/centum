@@ -3,6 +3,7 @@
 //   node scripts/release.mjs          test, then deploy
 //   --dry     test only: nothing is pushed or deployed
 //   --again   deploy although one went out in the last 24 hours, or the same commit is already live
+//   --full    run the browser tests even when only chapter content or docs changed since the live commit
 //   --status  print what is waiting to go live, as JSON
 // A deploy happens only when the owner asks for it, once a day at most.
 // Ported from CA_Foundation scripts/release.mjs (npm → pnpm; the live check reads version.json).
@@ -55,11 +56,12 @@ if (!dry && !flag('--again')) {
   if (last && Date.now() - new Date(last.at).getTime() < DAY) stop(`A deploy already went out at ${last.at}. Once a day at most; for an urgent fix use --again.`);
   if (last?.sha === sha) stop(`${sha.slice(0, 7)} is already live. Nothing to deploy.`);
 }
-say(`Live: ${last?.sha.slice(0, 7) ?? 'nothing yet'} · this copy: ${sha.slice(0, 7)} · every test runs now`);
+say(`Live: ${last?.sha.slice(0, 7) ?? 'nothing yet'} · this copy: ${sha.slice(0, 7)} · the checks run now (scripts/release-check.mjs)`);
 
 // Test with exactly the dependencies the lockfile names, as the Pages build will install them.
 if (!run('pnpm', ['install', '--frozen-lockfile'])) stop('The lockfile does not match package.json. Run pnpm install, commit, and deploy again.');
-if (!run('pnpm', ['release:check'])) stop('A check failed. Nothing was pushed or deployed.');
+const checkArgs = ['scripts/release-check.mjs', ...(last ? ['--since', last.sha] : []), ...(flag('--full') ? ['--full'] : [])];
+if (!run('node', checkArgs)) stop('A check failed. Nothing was pushed or deployed.');
 if (out('git', 'rev-parse', 'HEAD') !== sha) stop('A new commit arrived during the tests. Run the deploy again, so the tests cover it.');
 if (dry) {
   console.log('\n✓ All passed (dry run: nothing was pushed or deployed).');
