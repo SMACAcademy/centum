@@ -44,7 +44,8 @@ test('restoring a non-Centum file shows the reason and changes nothing', async (
 test('at 320px width the page has no horizontal scroll', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await createProfile(page);
-  for (const path of APP_PAGES.slice(1)) {
+  // Every page, the landing included (it must fit a 360 px phone with room to spare).
+  for (const path of APP_PAGES) {
     await page.goto(path);
     await page.waitForLoadState('networkidle');
     const width = await page.evaluate(() => document.documentElement.scrollWidth);

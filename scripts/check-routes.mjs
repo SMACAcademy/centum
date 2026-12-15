@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { CSP_META_PREFIX, htmlFiles } from './add-csp.mjs';
 import { NOT_ROUTES } from './write-sitemap.mjs';
 
-/** Pages allowed to be titled just "Centum": the start page and the not-found pages. */
+/** Pages allowed to be titled just "Centum": the landing page (the root) and the not-found pages. */
 const PLAIN_TITLE_OK = new Set(['index.html', ...NOT_ROUTES]);
 
 /** The problems found, one line each; empty when every page is fine. */

@@ -16,6 +16,9 @@ import {
   registryChapterIds,
   registryLabIds,
   unusedFontTwins,
+  WORLD_BUDGET_BYTES,
+  WORLD_IDS,
+  WORLD_MARKER_PREFIX,
 } from './build-sw.mjs';
 
 /** Plan 1D Task 2. Ported from CA_Foundation tests/unit/pwa/build-sw.test.ts: topics are chapters, with no pages of their own. */
@@ -411,5 +414,65 @@ describe('registryLabIds', () => {
   it('fails when the file has no LAB_MODELS list', async () => {
     await put('registry.ts', 'export const OTHER = {};\n');
     await expect(registryLabIds(join(outDir, 'registry.ts'))).rejects.toThrow(/LAB_MODELS/);
+  });
+});
+
+/** The landing world's own chunk (the scene module carries its marker in the scene it returns). */
+const worldChunk = (pad = 0) => `({frame(){},marker:"${WORLD_MARKER_PREFIX}landing"})${' '.repeat(pad)}`;
+
+describe('buildServiceWorker: the landing world (three.js)', () => {
+  beforeEach(async () => {
+    // The landing page names its own chunk; that chunk loads the scene and three.js together with import().
+    await put('index.html', '<html><script src="/_next/static/chunks/landing.js"></script></html>');
+    await put('_next/static/chunks/landing.js', 'load(["static/chunks/three.js","static/chunks/world.js"])');
+    await put('_next/static/chunks/three.js', 'var REVISION="181";');
+    await put('_next/static/chunks/world.js', worldChunk());
+  });
+
+  it('leaves the world and the chunks only it loads out of the precache, the precache total and the lazy budget', async () => {
+    const { files, worlds, worldBytes, lazyShellBytes, totalBytes } = await buildServiceWorker(outDir, { lazyShellBudgetBytes: 14, worldIds: WORLD_IDS });
+    expect(files).not.toContain('/_next/static/chunks/three.js');
+    expect(files).not.toContain('/_next/static/chunks/world.js');
+    // The page's own chunk, which only asks for the world, stays in the shell.
+    expect(files).toContain('/_next/static/chunks/landing.js');
+    expect(worlds.landing).toEqual(['/_next/static/chunks/three.js', '/_next/static/chunks/world.js']);
+    expect(worldBytes.landing).toBeGreaterThan(0);
+    // Only the fixture's own app.js (14 bytes, named by no page) counts against the lazy budget.
+    expect(lazyShellBytes).toBe(14);
+    // A much bigger three.js changes nothing the device saves at install.
+    await put('_next/static/chunks/three.js', 'x'.repeat(PRECACHE_BUDGET_BYTES));
+    const big = await buildServiceWorker(outDir, { lazyShellBudgetBytes: 14, worldIds: WORLD_IDS, worldBudgetBytes: PRECACHE_BUDGET_BYTES * 2 });
+    expect(big.totalBytes).toBe(totalBytes);
+  });
+
+  it('holds the world to its own budget, naming it', async () => {
+    await put('_next/static/chunks/three.js', 'x'.repeat(WORLD_BUDGET_BYTES));
+    await expect(buildServiceWorker(outDir, { worldIds: WORLD_IDS })).rejects.toThrow(/landing.*over the 3D world budget/);
+    await expect(readFile(join(outDir, 'sw.js'))).rejects.toThrow();
+  });
+
+  it('fails when a page names the world’s chunk: three.js must be loaded with import(), never with the page', async () => {
+    await put('index.html', '<html><script src="/_next/static/chunks/landing.js"></script><script src="/_next/static/chunks/world.js"></script></html>');
+    await expect(buildServiceWorker(outDir, { worldIds: WORLD_IDS, lazyShellBudgetBytes: 1_000_000 })).rejects.toThrow(/landing.*__worldModule:landing/s);
+    await expect(readFile(join(outDir, 'sw.js'))).rejects.toThrow();
+  });
+
+  it('fails when the world’s marker is lost', async () => {
+    await put('_next/static/chunks/world.js', '({frame(){}})');
+    await expect(buildServiceWorker(outDir, { worldIds: WORLD_IDS, lazyShellBudgetBytes: 1_000_000 })).rejects.toThrow(/__worldModule:landing/);
+  });
+
+  it('keeps a chunk the app also loads in the shell, so a screen never loses code it needs offline', async () => {
+    await put('_next/static/chunks/app.js', 'load(["static/chunks/three.js"])');
+    const { files, worlds } = await buildServiceWorker(outDir, { worldIds: WORLD_IDS, lazyShellBudgetBytes: 1_000_000 });
+    expect(files).toContain('/_next/static/chunks/three.js');
+    expect(worlds.landing).toEqual(['/_next/static/chunks/world.js']);
+  });
+});
+
+describe('the landing scene module', () => {
+  it('carries the marker of every world the build expects', async () => {
+    const source = await readFile(fileURLToPath(new URL('../apps/web/src/ui/landing/scene.ts', import.meta.url)), 'utf8');
+    for (const id of WORLD_IDS) expect(source).toContain(`${WORLD_MARKER_PREFIX}${id}`);
   });
 });

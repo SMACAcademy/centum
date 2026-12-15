@@ -69,7 +69,7 @@ export function SettingsPage() {
       setDeleteError(`${active.nickname}'s profile could not be deleted just now. Nothing was removed. Reload the page and try again.`);
       return;
     }
-    router.replace('/');
+    router.replace('/start/');
   }
 
   return (
@@ -94,7 +94,7 @@ export function SettingsPage() {
               ))}
           </div>
         )}
-        <Button variant="ghost" onClick={() => void update({ activeLearnerId: null }).then(() => router.replace('/'))}>
+        <Button variant="ghost" onClick={() => void update({ activeLearnerId: null }).then(() => router.replace('/start/'))}>
           Add or change profile
         </Button>
       </Card>

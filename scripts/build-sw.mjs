@@ -43,6 +43,20 @@ export const LAB_MARKER_PREFIX = '__labModule:';
 /** The build fails when the code of any one lab is larger than this. */
 export const LAB_BUDGET_BYTES = 60_000;
 const LAB_MARKER = new RegExp(`${LAB_MARKER_PREFIX}([a-z0-9-]+)`, 'g');
+/**
+ * The landing page's 3D world (apps/web/src/ui/landing/scene.ts and three.js) is decoration, loaded with import()
+ * on the landing page only. Its scene module carries this prefix and the world's id in the scene it returns, so its
+ * chunks can be found: the one holding the marker that no page names, plus every chunk only its loaders fetch (three.js
+ * itself). Unlike labs, they are left out of the precache entirely, and out of its budget and the lazy-shell budget:
+ * without them (offline, or before the first visit) the landing shows its still gradient and the whole page. They are
+ * held to WORLD_BUDGET_BYTES instead.
+ */
+export const WORLD_MARKER_PREFIX = '__worldModule:';
+/** The worlds the app builds: each must have a chunk carrying its marker, or the build fails. */
+export const WORLD_IDS = ['landing'];
+/** The build fails when the code of a 3D world (its scene and three.js) is larger than this. */
+export const WORLD_BUDGET_BYTES = 700_000;
+const WORLD_MARKER = new RegExp(`${WORLD_MARKER_PREFIX}([a-z0-9-]+)`, 'g');
 
 export const OFFLINE_PACKS_FILE = 'offline-packs.1.json';
 /**
@@ -187,7 +201,8 @@ export function assertLoaderChunksPlaced(texts, otherText, chapterOf, chapters) 
  * Finds the script chunks that belong to chapters only. A chunk is a chapter's when it holds that chapter's marker
  * and no other's, and no file outside the chunk folder (a page, its payload or a build manifest) names it. A chunk
  * only chapters load belongs to each of them. Every other file is app shell. Returns
- * `{ chapters: { [id]: relPath[] }, subjects: { [id]: subjectId }, lazyChunks }`.
+ * `{ chapters: { [id]: relPath[] }, labs, worlds, subjects: { [id]: subjectId }, lazyChunks }`, with labs and 3D
+ * worlds found by their markers in the same way.
  *
  * Chapter code must be loaded only through the registry (content/src/registry.ts), whose loader names every
  * chapter. Throws when another chunk names only some of them: the split could no longer be trusted.
@@ -260,9 +275,29 @@ export async function classifyChunks(outDir, relPaths, { allowPartialLoaders = f
     for (const id of ids) labs[id].push(chunk);
   }
   for (const id of Object.keys(labs)) labs[id].sort();
+
+  // 3D worlds, found the same way: a chunk holding one world's marker that no page names, plus chunks only its
+  // loaders fetch (three.js). A chunk anything else names stays in the shell.
+  const inLabs = new Set(Object.values(labs).flat());
+  const worlds = {};
+  const worldOf = new Map();
+  for (const relPath of candidates) {
+    if (inChapters.has(relPath) || inLabs.has(relPath) || otherText.includes(loaderName(relPath))) continue;
+    const ids = new Set([...texts.get(relPath).matchAll(WORLD_MARKER)].map((m) => m[1]));
+    if (ids.size !== 1) continue;
+    const [id] = ids;
+    (worlds[id] ??= []).push(relPath);
+    worldOf.set(relPath, id);
+  }
+  for (const [chunk, ids] of chunksOnlyChaptersLoad(texts, otherText, worldOf)) {
+    if (inChapters.has(chunk) || inLabs.has(chunk)) continue;
+    for (const id of ids) worlds[id].push(chunk);
+  }
+  for (const id of Object.keys(worlds)) worlds[id].sort();
   return {
     chapters: Object.fromEntries(Object.entries(chapters).sort(([a], [b]) => (a < b ? -1 : 1))),
     labs: Object.fromEntries(Object.entries(labs).sort(([a], [b]) => (a < b ? -1 : 1))),
+    worlds: Object.fromEntries(Object.entries(worlds).sort(([a], [b]) => (a < b ? -1 : 1))),
     subjects,
     lazyChunks: candidates.filter((p) => !otherText.includes(loaderName(p))),
   };
@@ -307,6 +342,9 @@ export async function buildServiceWorker(outDir, opts = {}) {
     chapterIds,
     // The labs the app registers (LAB_MODELS): each must have a chunk carrying its marker.
     labIds,
+    // The 3D worlds the app builds (WORLD_IDS): each must have a chunk carrying its marker.
+    worldIds,
+    worldBudgetBytes = WORLD_BUDGET_BYTES,
     // The test-mode export (pnpm build:pages:test), where staged chapters have their own loader.
     testBuild = false,
     // The sub-path the site is served under ('' or '/name'); the worker puts it in front of every path.
@@ -323,7 +361,7 @@ export async function buildServiceWorker(outDir, opts = {}) {
   const twins = await payloadTwins(outDir, allPaths);
   const relPaths = allPaths.filter((p) => !twins.has(p));
 
-  const { chapters, labs, subjects, lazyChunks } = await classifyChunks(outDir, relPaths, { allowPartialLoaders: testBuild, registeredIds: chapterIds ?? [] });
+  const { chapters, labs, worlds, subjects, lazyChunks } = await classifyChunks(outDir, relPaths, { allowPartialLoaders: testBuild, registeredIds: chapterIds ?? [] });
   // A chapter whose marker was lost (tree-shaken, or a module without `marker`) would end up in the shell.
   const unmarked = (chapterIds ?? []).filter((id) => !Object.hasOwn(chapters, id));
   if (unmarked.length > 0) {
@@ -341,7 +379,17 @@ export async function buildServiceWorker(outDir, opts = {}) {
         'and be loaded only through apps/web/src/ui/lab/registry.ts.',
     );
   }
+  // A world whose chunk a page names (scene.ts imported statically) would put three.js in every visit's download.
+  const unmarkedWorlds = (worldIds ?? []).filter((id) => !Object.hasOwn(worlds, id));
+  if (unmarkedWorlds.length > 0) {
+    throw new Error(
+      `3D world(s) ${unmarkedWorlds.sort().join(', ')} have no lazily loaded chunk carrying their marker ` +
+        `(${unmarkedWorlds.map((id) => `${WORLD_MARKER_PREFIX}${id}`).join(', ')}): the scene module must return its marker and be ` +
+        'loaded only with import() from the landing page, never named by a page.',
+    );
+  }
   const chapterFiles = new Set(Object.values(chapters).flat());
+  const worldFiles = new Set(Object.values(worlds).flat());
 
   // The worker's own code is part of the version, so a change to it alone gets a new cache name. Chapter chunks
   // count too: the worker carries saved ones over to the new version's cache.
@@ -376,7 +424,9 @@ export async function buildServiceWorker(outDir, opts = {}) {
         'every device: split chapter code into fewer chunks or raise INDEX_BYTES_PER_CHAPTER on purpose.',
     );
   }
-  const shell = relPaths.filter((p) => !chapterFiles.has(p));
+  // The shell is what install saves: everything but chapter code (saved on first open or by download) and 3D worlds
+  // (decoration, never saved ahead).
+  const shell = relPaths.filter((p) => !chapterFiles.has(p) && !worldFiles.has(p));
   for (const relPath of shell.filter((p) => /\.(js|html|txt|css)$/.test(p))) {
     const text = await readFile(fileOf(outDir, relPath), 'utf8');
     for (const [marker, what] of Object.entries(shellForbids)) {
@@ -390,7 +440,13 @@ export async function buildServiceWorker(outDir, opts = {}) {
       throw new Error(`Lab ${id}'s code is ${bytes} bytes, over the per-lab budget of ${labBudgetBytes} bytes. Split the lab or raise LAB_BUDGET_BYTES on purpose.`);
     }
   }
-  const lazyInShell = lazyChunks.filter((p) => !chapterFiles.has(p) && !labFiles.has(p));
+  const worldBytes = Object.fromEntries(Object.entries(worlds).map(([id, list]) => [id, list.reduce((sum, p) => sum + sizes.get(p), 0)]));
+  for (const [id, bytes] of Object.entries(worldBytes)) {
+    if (bytes > worldBudgetBytes) {
+      throw new Error(`3D world ${id}'s code is ${bytes} bytes, over the 3D world budget of ${worldBudgetBytes} bytes. Trim the scene or raise WORLD_BUDGET_BYTES on purpose.`);
+    }
+  }
+  const lazyInShell = lazyChunks.filter((p) => !chapterFiles.has(p) && !labFiles.has(p) && !worldFiles.has(p));
   const lazyShellBytes = lazyInShell.reduce((sum, p) => sum + sizes.get(p), 0);
   if (lazyShellBytes > lazyShellBudgetBytes) {
     throw new Error(
@@ -421,7 +477,8 @@ export async function buildServiceWorker(outDir, opts = {}) {
   const chapterUrls = Object.fromEntries(Object.entries(chapters).map(([id, list]) => [id, list.map(urlPathOf)]));
   const chapterBytes = Object.fromEntries(Object.entries(chapters).map(([id, list]) => [id, list.reduce((sum, p) => sum + sizes.get(p), 0)]));
   const labUrls = Object.fromEntries(Object.entries(labs).map(([id, list]) => [id, list.map(urlPathOf)]));
-  return { version, files, totalBytes, lazyShellBytes, chapters: chapterUrls, chapterBytes, labs: labUrls, labBytes, subjects, twins: [...twins].sort(), fontTwins: [...fontTwins].sort() };
+  const worldUrls = Object.fromEntries(Object.entries(worlds).map(([id, list]) => [id, list.map(urlPathOf)]));
+  return { version, files, totalBytes, lazyShellBytes, chapters: chapterUrls, chapterBytes, labs: labUrls, labBytes, worlds: worldUrls, worldBytes, subjects, twins: [...twins].sort(), fontTwins: [...fontTwins].sort() };
 }
 
 /** Builds the worker for the export in `outDir` and prints the sizes against their budgets. */
@@ -430,8 +487,8 @@ export async function buildServiceWorkerCli(outDir, env = process.env) {
   const labIds = await registryLabIds(join(ROOT, 'apps', 'web', 'src', 'ui', 'lab', 'registry.ts'));
   const basePath = env.NEXT_PUBLIC_BASE_PATH ?? '';
   const testBuild = env.NEXT_PUBLIC_TEST_MODE === '1';
-  const result = await buildServiceWorker(outDir, { chapterIds, labIds, basePath, shellForbids: SHELL_FORBIDS, testBuild });
-  const { version, files, totalBytes, lazyShellBytes, chapterBytes, labBytes, twins, fontTwins } = result;
+  const result = await buildServiceWorker(outDir, { chapterIds, labIds, worldIds: WORLD_IDS, basePath, shellForbids: SHELL_FORBIDS, testBuild });
+  const { version, files, totalBytes, lazyShellBytes, chapterBytes, labBytes, worldBytes, twins, fontTwins } = result;
   console.log(
     `Service worker ${version}${basePath ? ` under ${basePath}/` : ''}: ${files.length} files, ${totalBytes} bytes precached ` +
       `(budget ${PRECACHE_BUDGET_BYTES}); ${lazyShellBytes} bytes of chunks no page names (limit ${LAZY_SHELL_BUDGET_BYTES}); ` +
@@ -440,6 +497,10 @@ export async function buildServiceWorkerCli(outDir, env = process.env) {
   const ids = Object.keys(chapterBytes);
   console.log(`Chapter packs: ${ids.length}${ids.length ? ` (${ids.map((id) => `${id}: ${chapterBytes[id]} bytes`).join(', ')}; budget ${CHAPTER_BUDGET_BYTES} each)` : ''}.`);
   const builtLabs = Object.keys(labBytes);
+  const builtWorlds = Object.keys(worldBytes);
+  console.log(
+    `3D worlds, not precached: ${builtWorlds.map((id) => `${id}: ${worldBytes[id]} bytes`).join(', ')} (budget ${WORLD_BUDGET_BYTES} each).`,
+  );
   console.log(`Labs: ${builtLabs.length}${builtLabs.length ? ` (${builtLabs.map((id) => `${id}: ${labBytes[id]} bytes`).join(', ')}; budget ${LAB_BUDGET_BYTES} each)` : ''}.`);
   return result;
 }

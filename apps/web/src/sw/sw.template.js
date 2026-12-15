@@ -9,6 +9,9 @@
  *   opened, or ahead of time when the page asks (a subject downloaded for offline use: the CACHE_URLS
  *   message, with the files listed in /offline-packs.1.json). Chapters have no pages of their own: a
  *   chapter opens at /learn/chapter/?id=<chapter>, which is a page of the shell.
+ * - The landing page's 3D world (its scene and three.js) is not part of the shell either: it is decoration, fetched
+ *   only when the landing opens and kept in this version's cache like any other file fetched then. Without it the
+ *   landing shows a still background (build-sw.mjs, WORLD_MARKER_PREFIX).
  * - A completed subject download is recorded in the cache (SUBJECTS_RECORD).
  * - Install also saves every file of the subjects older versions recorded as downloaded (failing the
  *   install when one cannot be saved, so the old version stays), copying unchanged code files from

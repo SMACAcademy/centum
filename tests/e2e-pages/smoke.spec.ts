@@ -3,9 +3,9 @@ import { expect, test } from '@playwright/test';
 import { collectFailures } from './failures';
 import { routesOf } from '../../scripts/write-sitemap.mjs';
 
-test('home loads under the base path with no failed requests', async ({ page }) => {
+test('the learner chooser loads under the base path with no failed requests', async ({ page }) => {
   const failures = collectFailures(page);
-  await page.goto('./');
+  await page.goto('./start/');
   await expect(page.getByRole('heading', { name: 'Centum' })).toBeVisible();
   await page.waitForLoadState('networkidle');
   expect(failures).toEqual([]);

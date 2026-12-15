@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 const CH = 'phy12-99';
 
 async function seed(page: Page, passed: string[] = []) {
-  await page.goto('./');
+  await page.goto('./start/');
   await page.waitForFunction(() => 'seedLearner' in ((window as unknown as { __centum?: object }).__centum ?? {}));
   await page.evaluate(
     ([levels, chapterId]) =>

@@ -6,7 +6,7 @@ import { expect, test, type Page } from '@playwright/test';
  * chapter is played offline after "Save Physics".
  */
 async function seed(page: Page, passed: string[] = []) {
-  await page.goto('./');
+  await page.goto('./start/');
   await page.waitForFunction(() => 'seedLearner' in ((window as unknown as { __centum?: object }).__centum ?? {}));
   await page.evaluate(
     (levels) =>

@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
  * chapter after "Save Physics", under the Pages base path. Plan 2C adds the electrostatics chapters (XII-1, XII-2).
  */
 async function seed(page: Page, passed: string[] = []) {
-  await page.goto('./');
+  await page.goto('./start/');
   await page.waitForFunction(() => 'seedLearner' in ((window as unknown as { __centum?: object }).__centum ?? {}));
   await page.evaluate(
     (levels) =>

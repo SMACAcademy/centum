@@ -6,7 +6,7 @@ for (const scheme of ['dark', 'light'] as const) {
   test(`axe finds no serious or critical violations (${scheme})`, async ({ browser }) => {
     const context = await browser.newContext({ colorScheme: scheme });
     const page = await context.newPage();
-    for (const path of ['./', './home/', './settings/']) {
+    for (const path of ['./', './start/', './home/', './settings/']) {
       if (path === './home/') await createProfile(page);
       else await page.goto(path);
       await page.waitForLoadState('networkidle');
@@ -19,7 +19,7 @@ for (const scheme of ['dark', 'light'] as const) {
 }
 
 test('the whole create-profile flow works with the keyboard only', async ({ page }) => {
-  await page.goto('./');
+  await page.goto('./start/');
   const nickname = page.getByLabel(/nickname/i);
   await expect(nickname).toBeVisible();
   for (let i = 0; i < 15 && !(await nickname.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Tab');

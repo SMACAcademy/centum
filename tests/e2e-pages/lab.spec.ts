@@ -5,7 +5,7 @@ const CH = 'phy12-03';
 const LAB = `./play/?level=${CH}.L01`;
 
 async function seed(page: Page, classLevel: 'XI' | 'XII' = 'XII') {
-  await page.goto('./');
+  await page.goto('./start/');
   await page.waitForFunction(() => 'seedLearner' in ((window as unknown as { __centum?: object }).__centum ?? {}));
   await page.evaluate((c) => (window as unknown as { __centum: { seedLearner(f: unknown): Promise<string> } }).__centum.seedLearner({ nickname: 'Asha', classLevel: c }), classLevel);
 }
