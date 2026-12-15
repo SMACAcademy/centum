@@ -433,7 +433,11 @@ export interface OrderQuestion extends QuestionBase {
 
 export interface LongQuestion extends QuestionBase {
   kind: 'long';
-  model: { text: RichText; marks: number }[];
+  /**
+   * The model answer, point by point. A point may carry the figure it asks the learner to draw (a sketch the
+   * question wants drawn), shown with the point once the model answer is revealed, never with the prompt.
+   */
+  model: { text: RichText; marks: number; figure?: Figure }[];
 }
 
 export type Question = McqQuestion | ArQuestion | NumericQuestion | OrderQuestion | LongQuestion;

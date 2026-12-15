@@ -78,3 +78,38 @@ describe('AnswerInput accessibility (backlog 1B)', () => {
     expect(ids.map((id) => document.getElementById(id)?.textContent).join(' ')).toContain('m/s');
   });
 });
+
+describe('AnswerInput long answers', () => {
+  const sketch: Question = {
+    id: 'hw:test:long',
+    templateId: null,
+    chapterId: 'phy12-99',
+    conceptId: 'c1',
+    kind: 'long',
+    difficulty: 'medium',
+    learningStage: 'board',
+    exams: ['cbse12'],
+    marks: 2,
+    prompt: 'Sketch the graph.',
+    conventions: [],
+    hints: [],
+    working: [],
+    explanation: '',
+    model: [
+      {
+        text: 'Sketch: two curves meeting the axis at the same point.',
+        marks: 1,
+        figure: { type: 'curve', scene: 'photocurrent-intensity', params: {}, labels: { V0: '−V₀' }, ariaSummary: 'Two photocurrent curves with one stopping potential.' },
+      },
+      { text: 'What it shows.', marks: 1 },
+    ],
+  };
+
+  it('draws a model point’s figure once the model answer is revealed, and not before', () => {
+    const { rerender } = render(<AnswerInput question={sketch} value={initialResponse(sketch)} onChange={() => {}} />);
+    expect(screen.queryByRole('img', { name: 'Two photocurrent curves with one stopping potential.' })).toBeNull();
+    rerender(<AnswerInput question={sketch} value={initialResponse(sketch)} onChange={() => {}} revealed />);
+    expect(screen.getByRole('img', { name: 'Two photocurrent curves with one stopping potential.' })).toBeTruthy();
+    expect(screen.getAllByRole('checkbox')).toHaveLength(2);
+  });
+});

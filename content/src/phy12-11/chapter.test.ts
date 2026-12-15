@@ -1,4 +1,4 @@
-import type { NumericQuestion, Question } from '@centum/content-schema';
+import { curveParams, type CurveFigure, type Figure, type NumericQuestion, type Question } from '@centum/content-schema';
 import { buildQuestion } from '@centum/generators';
 import { evaluateCondition, type Condition } from '@centum/lab';
 import { checkLab } from '@centum/lab/spec';
@@ -300,5 +300,60 @@ describe('phy12-11 depth (modern-authoring, CBSE depth)', () => {
     const covered = new Set(pack.syllabus.flatMap((s) => s.covers));
     for (const c of pack.concepts) expect(covered.has(c.id), c.id).toBe(true);
     for (const s of pack.syllabus.filter((x) => /Entrance/.test(x.line))) expect(s.exams, s.line).not.toContain('cbse12');
+  });
+});
+
+describe('phy12-11 graphs (plan 2D final review: the photocurrent graphs were drawn but never shown)', () => {
+  const curves = (figures: (Figure | undefined)[], scene: string) => figures.filter((f): f is CurveFigure => f?.type === 'curve' && f.scene === scene);
+  const lessonFigures = (conceptId: string) => pack.lessons.find((l) => l.conceptId === conceptId)!.blocks.flatMap((b) => (b.type === 'figure' ? [b.figure] : []));
+  const modelFigures = (k: number) => {
+    const q = pack.handwritten.find((x) => x.id === `hw:phy12-11:${String(k).padStart(2, '0')}`)!;
+    return q.kind === 'long' ? q.model.map((m) => m.figure) : [];
+  };
+  /** Two intensities: one −V₀ for both curves, the brighter (curve1) saturating higher. */
+  const intensityRight = (f: CurveFigure) => {
+    const p = curveParams(f);
+    expect(f.labels.V0).toBe('−V₀');
+    expect(p.Isat1!).toBeGreaterThan(p.Isat2!);
+    expect(f.labels.curve1).toMatch(/higher intensity/);
+    expect(f.labels.curve2).toMatch(/lower intensity/);
+  };
+  /** Two frequencies: one saturation current, the higher frequency (curve2) cut off at the larger |V₀|. */
+  const frequencyRight = (f: CurveFigure) => {
+    const p = curveParams(f);
+    expect(p.V02!).toBeGreaterThan(p.V01!);
+    expect(f.labels.Isat).toBeTruthy();
+    expect(f.labels.curve2).toMatch(/ν₂ > ν₁/);
+    expect(f.labels.curve1).toBe('ν₁');
+  };
+
+  it('the photocurrent lesson draws two intensities, and the frequency lesson two frequencies', () => {
+    const a = curves(lessonFigures('photocurrent'), 'photocurrent-intensity');
+    const b = curves(lessonFigures('frequency-effect'), 'photocurrent-frequency');
+    expect(a).toHaveLength(1);
+    expect(b).toHaveLength(1);
+    intensityRight(a[0]!);
+    frequencyRight(b[0]!);
+    expect(pack.lessons.find((l) => l.conceptId === 'frequency-effect')!.blocks.find((x) => x.type === 'exam')!.md).not.toMatch(/for three frequencies/);
+  });
+
+  it('item 19’s model answer draws both photocurrent graphs, each beside its sketch point', () => {
+    const figures = modelFigures(19);
+    const a = curves(figures, 'photocurrent-intensity');
+    const b = curves(figures, 'photocurrent-frequency');
+    expect(a).toHaveLength(1);
+    expect(b).toHaveLength(1);
+    intensityRight(a[0]!);
+    frequencyRight(b[0]!);
+  });
+
+  it('item 22’s model answer draws two parallel V₀–ν lines, the larger work function to the right', () => {
+    const [f, ...rest] = curves(modelFigures(22), 'stopping-frequency');
+    expect(rest).toEqual([]);
+    const p = curveParams(f!);
+    expect(p.nu0b!).toBeGreaterThan(p.nu0!);
+    expect(f!.labels).toMatchObject({ nu0: 'ν₀', nu0b: 'ν₀′' });
+    expect(f!.labels.curve1).toMatch(/smaller φ₀/);
+    expect(f!.labels.curve2).toMatch(/larger φ₀/);
   });
 });

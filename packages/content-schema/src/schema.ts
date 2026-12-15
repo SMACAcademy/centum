@@ -119,7 +119,7 @@ export const questionSchema = z.discriminatedUnion('kind', [
     answer: z.array(text).min(2),
     errors: z.array(error(text)),
   }),
-  z.strictObject({ ...base, kind: z.literal('long'), model: z.array(z.strictObject({ text, marks: z.number().positive() })).min(1) }),
+  z.strictObject({ ...base, kind: z.literal('long'), model: z.array(z.strictObject({ text, marks: z.number().positive(), figure: figure.optional() })).min(1) }),
 ]);
 
 const lessonBlock = z.discriminatedUnion('type', [

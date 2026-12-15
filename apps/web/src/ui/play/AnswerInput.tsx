@@ -2,8 +2,9 @@
 
 import { AR_OPTIONS, type Question, type Response } from '@centum/content-schema/lite';
 import { makeRng } from '@centum/generators';
-import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useId, useLayoutEffect, useRef, useState } from 'react';
 import { RadioGroup } from '@/ui/primitives/RadioGroup';
+import { FigureView } from '@/ui/rich/FigureView';
 import { RichText } from '@/ui/rich/RichText';
 
 /** The response a question starts with: nothing chosen, or (for ordering) a shuffled order that is never already right. */
@@ -158,18 +159,22 @@ export function AnswerInput({ question: q, value, onChange, disabled, revealed }
     <fieldset className="long-steps">
       <legend>Tick each point your answer made</legend>
       {q.model.map((step, i) => (
-        <label key={i} className="long-step">
-          <input
-            type="checkbox"
-            checked={ticked.includes(i)}
-            disabled={disabled}
-            onChange={(e) => onChange({ kind: 'long', ticked: e.target.checked ? [...ticked, i] : ticked.filter((t) => t !== i) })}
-          />
-          <RichText text={step.text} />
-          <span className="soft small">
-            {step.marks} {step.marks === 1 ? 'mark' : 'marks'}
-          </span>
-        </label>
+        <Fragment key={i}>
+          <label className="long-step">
+            <input
+              type="checkbox"
+              checked={ticked.includes(i)}
+              disabled={disabled}
+              onChange={(e) => onChange({ kind: 'long', ticked: e.target.checked ? [...ticked, i] : ticked.filter((t) => t !== i) })}
+            />
+            <RichText text={step.text} />
+            <span className="soft small">
+              {step.marks} {step.marks === 1 ? 'mark' : 'marks'}
+            </span>
+          </label>
+          {/* The sketch this point asks for, outside the label so tapping it does not tick the point. */}
+          {step.figure && <FigureView figure={step.figure} />}
+        </Fragment>
       ))}
     </fieldset>
   );

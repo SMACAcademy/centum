@@ -159,6 +159,20 @@ describe('validatePack', () => {
     expect(errorsOf(makePack({ handwritten: [mcq(1), long as unknown as Question] }))).toMatch(/marks/);
   });
 
+  it('accepts a figure on a long answer’s model step, and checks its scene like a prompt figure', () => {
+    const long = (figure: unknown) => {
+      const q = { ...mcq(2), kind: 'long', marks: 2, model: [{ text: 'Sketch', marks: 1, figure }, { text: 'b', marks: 1 }] } as Record<string, unknown>;
+      delete q.options;
+      delete q.answer;
+      delete q.errors;
+      return q as unknown as Question;
+    };
+    const curve = (scene: string, labels: Record<string, string>) => ({ type: 'curve', scene, params: {}, labels, ariaSummary: 'A graph.' });
+    expect(errorsOf(makePack({ handwritten: [mcq(1), long(curve('photocurrent-intensity', { V0: '−V₀' }))] }))).toBe('');
+    expect(errorsOf(makePack({ handwritten: [mcq(1), long(curve('photocurrent-intensity', { nu0: 'ν₀' }))] }))).toMatch(/no label nu0/);
+    expect(errorsOf(makePack({ handwritten: [mcq(1), long(curve('ghost', {}))] }))).toMatch(/unknown curve scene/);
+  });
+
   it('with relaxed rules accepts a 2-concept fixture', () => {
     const small = makePack({ concepts: [concept(1), concept(2)], cards: makePack().cards.slice(0, 3).map((c, i) => ({ ...c, conceptId: `c${(i % 2) + 1}` })) });
     small.lessons = small.lessons.slice(0, 2);

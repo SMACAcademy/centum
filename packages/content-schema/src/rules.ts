@@ -97,6 +97,9 @@ function checkQuestion(q: Question, conceptIds: Set<string>, chapterId: string, 
   if (q.kind === 'long') {
     const sum = q.model.reduce((s, step) => s + step.marks, 0);
     if (Math.abs(sum - q.marks) > 1e-9) say(`question ${q.id}: step marks add to ${sum}, but the question is worth ${q.marks} marks`);
+    q.model.forEach((step, i) => {
+      if (isSceneFigure(step.figure)) for (const problem of sceneProblems(step.figure)) say(`question ${q.id}, model point ${i + 1}: ${problem.detail}`);
+    });
   }
 }
 

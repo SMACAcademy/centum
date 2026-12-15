@@ -1,4 +1,4 @@
-import type { ChapterPack, ExamTag, McqQuestion } from '@centum/content-schema';
+import type { ChapterPack, ExamTag, Figure, McqQuestion } from '@centum/content-schema';
 import { CH } from './concepts';
 
 /**
@@ -23,6 +23,33 @@ const check = (k: number, conceptId: string, q: CheckBody, exams: ExamTag[] = ['
     ...q,
   },
 });
+
+/** Photocurrent against collector potential at one frequency, for two intensities. */
+export const PHOTOCURRENT_INTENSITY: Figure = {
+  type: 'curve',
+  scene: 'photocurrent-intensity',
+  params: { V0: 2, Isat1: 1, Isat2: 0.5 },
+  labels: { x: 'collector potential V', y: 'photocurrent i', O: 'O', V0: '−V₀', Isat1: 'i₁', Isat2: 'i₂', curve1: 'higher intensity', curve2: 'lower intensity' },
+  ariaSummary: 'Photocurrent against collector potential for two intensities of light of one frequency: both curves start from zero at the same −V₀ and rise to a steady saturation current, i₁ for the higher intensity and the smaller i₂ for the lower.',
+};
+
+/** Photocurrent against collector potential at one intensity, for two frequencies. */
+export const PHOTOCURRENT_FREQUENCY: Figure = {
+  type: 'curve',
+  scene: 'photocurrent-frequency',
+  params: { V01: 1.2, V02: 2.4, Isat: 1 },
+  labels: { x: 'collector potential V', y: 'photocurrent i', O: 'O', V01: '−V₀₁', V02: '−V₀₂', Isat: 'saturation current', curve1: 'ν₁', curve2: 'ν₂ > ν₁' },
+  ariaSummary: 'Photocurrent against collector potential for two frequencies of light at one intensity: both curves rise to the same saturation current, but the higher frequency ν₂ needs the larger retarding potential to stop it, so its curve starts further left, at −V₀₂, than the curve for ν₁ at −V₀₁.',
+};
+
+/** Stopping potential against frequency for two metals: parallel lines, the larger work function to the right. */
+export const STOPPING_TWO_METALS: Figure = {
+  type: 'curve',
+  scene: 'stopping-frequency',
+  params: { nu0: 5, nu0b: 7 },
+  labels: { x: 'ν', y: 'V₀', O: 'O', nu0: 'ν₀', nu0b: 'ν₀′', curve1: 'smaller φ₀', curve2: 'larger φ₀', intercept: '−φ₀/e' },
+  ariaSummary: 'Stopping potential against frequency for two metals: two parallel straight lines of slope h/e, meeting the frequency axis at the thresholds ν₀ and ν₀′; the line for the larger work function starts further right, at ν₀′. The first line, extended back, meets the V₀ axis at −φ₀/e.',
+};
 
 export const lessons: ChapterPack['lessons'] = [
   {
@@ -123,6 +150,7 @@ export const lessons: ChapterPack['lessons'] = [
           { title: 'Intensity again', md: 'For one frequency, curves at different intensities have different saturation currents but the **same** stopping potential: $K_{\\max}$ does not depend on the intensity.' },
         ],
       },
+      { type: 'figure', figure: PHOTOCURRENT_INTENSITY },
       {
         type: 'why',
         md: 'The electrons leave with a spread of kinetic energies, from zero up to $K_{\\max}$, because those deeper in the metal lose some energy on the way out. A small retarding potential stops the slow ones, so the current falls gradually as the collector is made more negative, reaching zero only when the fastest are stopped.',
@@ -156,6 +184,7 @@ export const lessons: ChapterPack['lessons'] = [
         type: 'text',
         md: 'Now keep the intensity fixed and change the frequency. The saturation current is the same for each frequency, but the stopping potential is **larger for higher frequencies**. Plotting $V_0$ against $\\nu$ for one metal gives a **straight line**. It meets the frequency axis at the **threshold frequency** $\\nu_0$: below $\\nu_0$ there is no emission at all, however intense the light or however long it shines.',
       },
+      { type: 'figure', figure: PHOTOCURRENT_FREQUENCY },
       {
         type: 'table',
         caption: 'The experimental facts in one place',
@@ -189,7 +218,7 @@ export const lessons: ChapterPack['lessons'] = [
           { value: 'd', mistake: 'Thought a dim threshold gives slow electrons', why: 'Below ν₀ no electrons leave at all.', misconceptionId: 'bright-enough-emits' },
         ],
       }),
-      { type: 'exam', md: 'Draw the photocurrent against collector potential for three frequencies at the same intensity: one saturation level, three cut-offs, the largest $V_0$ for the highest frequency. List the four observations: current ∝ intensity; $K_{\\max}$ depends on frequency not intensity; a threshold frequency; no time lag.' },
+      { type: 'exam', md: 'Draw the photocurrent against collector potential for two or three frequencies at the same intensity: one saturation level, a separate cut-off for each, the largest $V_0$ for the highest frequency. List the four observations: current ∝ intensity; $K_{\\max}$ depends on frequency not intensity; a threshold frequency; no time lag.' },
     ],
   },
   {

@@ -105,6 +105,10 @@ A figure prints only its labels. Params set positions and are never printed. Fig
 harness's `figure-reveals-answer` rule fails any label or summary that gives the answer away. The full reference is in
 `LEVEL_SCENES` and `CURVE_SCENES` in `packages/content-schema/src/types.ts`.
 
+A long answer that asks for a sketch can carry it on its model point (`model: [{ text, marks, figure }]`). It shows
+only once the model answer is revealed, never with the prompt. Every curve and levels scene must be used by some
+registered chapter (`content/src/scenes.test.ts`).
+
 ### `LevelsFigure` (`type: 'levels'`)
 - **Shared labels:** `n1`–`n6` name the levels (on the left), and `E1`–`E6` give their energies (on the right).
 - **Arrows** `t1`–`t4` are drawn only when labelled. Each runs from `tKfrom` to `tKto`; 0 means ∞.

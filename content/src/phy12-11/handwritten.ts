@@ -1,5 +1,6 @@
 import type { ArQuestion, ExamTag, LongQuestion, McqQuestion, OrderQuestion, Question } from '@centum/content-schema';
 import { CH } from './concepts';
+import { PHOTOCURRENT_FREQUENCY, PHOTOCURRENT_INTENSITY, STOPPING_TWO_METALS } from './lessons';
 import { GIVEN } from './templates/kit';
 
 /**
@@ -324,9 +325,9 @@ export const handwritten: Question[] = [
     working: [{ title: 'Points', text: 'Two labelled sketches and what each shows.' }],
     explanation: 'Label the axes, the saturation currents and the stopping potentials.',
     model: [
-      { text: '(a) Sketch: two curves with different saturation currents meeting the potential axis at the same −V₀.', marks: 1 },
+      { text: '(a) Sketch: two curves with different saturation currents meeting the potential axis at the same −V₀.', marks: 1, figure: PHOTOCURRENT_INTENSITY },
       { text: '(a) Saturation current ∝ intensity; stopping potential independent of intensity.', marks: 0.5 },
-      { text: '(b) Sketch: two curves with the same saturation current, the higher frequency cutting off at the larger −V₀.', marks: 1 },
+      { text: '(b) Sketch: two curves with the same saturation current, the higher frequency ν₂ cutting off at the larger |V₀| (−V₀₂).', marks: 1, figure: PHOTOCURRENT_FREQUENCY },
       { text: '(b) Stopping potential (so K_max) rises with frequency; saturation current depends only on intensity.', marks: 0.5 },
     ],
   }),
@@ -362,7 +363,7 @@ export const handwritten: Question[] = [
     working: [{ title: 'Points', text: 'Sketch, slope, threshold, work function.' }],
     explanation: 'The two lines must be drawn parallel.',
     model: [
-      { text: 'Sketch: two parallel straight lines meeting the ν axis at ν₀ and ν₀′, the larger work function to the right.', marks: 0.5 },
+      { text: 'Sketch: two parallel straight lines meeting the ν axis at ν₀ and ν₀′, the larger work function to the right.', marks: 0.5, figure: STOPPING_TWO_METALS },
       { text: 'Slope = h/e, the same for both, so h = e × slope.', marks: 0.5 },
       { text: 'Each line meets the ν axis at its threshold frequency ν₀.', marks: 0.5 },
       { text: 'Work function φ₀ = hν₀, or e times the size of the V₀-axis intercept.', marks: 0.5 },
