@@ -33,7 +33,8 @@ What the 2026-27 reprint no longer prints, and how the chapter handles it:
 
 **Misconceptions to target:**
 - 1 u is the mass of a hydrogen atom or a proton; A counts neutrons; isotopes share A;
-- R ∝ A or √A; a ratio of radii is the ratio of mass numbers; heavier nuclei are denser;
+- R ∝ A or √A; a ratio of radii is the ratio of mass numbers; the volume scaled like R, not R³; heavier nuclei are
+  denser;
 - c not squared in E = mc²; grams used as kilograms; dividing by 931.5;
 - rest mass is conserved in a reaction; chemical changes change no mass at all;
 - the mass defect taken as nucleus minus parts; mₚ used with atomic masses; per nucleon divided by Z;
@@ -94,7 +95,9 @@ What the 2026-27 reprint no longer prints, and how the chapter handles it:
 
 - **Discover (`phy12-13.lab.nucleus`, `nucleus` model):** thirteen nuclei from ¹H to ²³⁸U with their radius and
   density, the mass defect and binding energy, the binding-energy curve (real nuclei as dots, a smooth model curve
-  dashed) with a movable marker, and two reactions: the fission of ²³⁵U and hydrogen to helium in the Sun. The learner
+  dashed, its broad top near A = 56–62; exam answers use the reprint's peak near A = 56) with a movable marker, and two
+  reactions: the fission of ²³⁵U and hydrogen to helium in the Sun, whose arrows the curve's reactions layer draws (no
+  deuterium–tritium arrows; examiner ruling R2-03). The learner
   predicts what happens to density, radius and binding energy per nucleon from light to heavy nuclei, records radius
   and density against A to find R ∝ A^(1/3), and finds the top of the curve. Below A = 10 the model curve's reading
   shows "too rough to read", never a number. The model's decay, emission and chain-reaction views and its

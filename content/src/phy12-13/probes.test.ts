@@ -573,7 +573,7 @@ describe('phy12-13 probes: reactions', () => {
 });
 
 describe('phy12-13 probes: data', () => {
-  it('the kit’s atomic masses agree with the nucleus model’s for every nuclide both hold (R2-04)', () => {
+  it('the kit’s atomic masses agree with the nucleus model’s for every nuclide both hold (R2-09)', () => {
     let shared = 0;
     for (const A of NUC_NUCLIDE_ORDER) {
       const m = NUC_NUCLIDES[A]!;
