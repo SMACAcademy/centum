@@ -40,6 +40,8 @@ describe('releaseSteps', () => {
     const steps = releaseSteps({ quick: false }).flat();
     const e2e = steps.find((s) => s.name === 'browser tests')!;
     expect(e2e.args.join(' ')).toMatch(/--project=phone --project=laptop/);
+    // One retry, so a one-off flake does not block a deploy; release-check.mjs names every test that needed it.
+    expect(e2e.args).toContain('--retries=1');
     expect(steps.map((s) => s.name)).toContain('build:pages:test');
   });
 
