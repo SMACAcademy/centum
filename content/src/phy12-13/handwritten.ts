@@ -92,7 +92,7 @@ export const handwritten: Question[] = [
     errors: [
       { value: 'b', mistake: 'Called them isotopes', why: 'Isotopes share Z; these have Z = 6 and Z = 7.', misconceptionId: 'isotope-same-a' },
       { value: 'c', mistake: 'Called them isotones', why: 'Their neutron numbers are 8 and 7.', misconceptionId: 'isotone-same-a' },
-      { value: 'd', mistake: 'Thought Z can change without changing the element', why: 'Z fixes the element.', misconceptionId: 'z-is-nucleons' },
+      { value: 'd', mistake: 'Thought Z can change without changing the element', why: 'Z fixes the element.', misconceptionId: 'z-not-element' },
     ],
   }),
   ar(2, 'composition', {
@@ -144,9 +144,9 @@ export const handwritten: Question[] = [
     working: [{ title: 'Ratio', text: '2.3 × 10¹⁷ / 10³ ≈ 2 × 10¹⁴.' }],
     explanation: 'Ordinary matter is mostly empty space around tiny nuclei.',
     errors: [
-      { value: 'b', mistake: 'Used the ratio of sizes of atom and nucleus', why: 'Density goes as the cube of the size ratio: (10⁴)³ for the volume, not 10⁴.', misconceptionId: 'ratio-not-cube-rooted' },
-      { value: 'c', mistake: 'Gave the density itself as the ratio', why: 'Divide by the density of water, 10³ kg/m³.', misconceptionId: 'mass-u-not-kg' },
-      { value: 'd', mistake: 'Thought atoms are packed with nuclear matter', why: 'The nucleus is about 10⁴ times smaller than the atom.', misconceptionId: 'density-grows-a' },
+      { value: 'b', mistake: 'Used the ratio of sizes of atom and nucleus', why: 'Density goes as the cube of the size ratio: (10⁴)³ for the volume, not 10⁴.', misconceptionId: 'volume-not-cubed' },
+      { value: 'c', mistake: 'Gave the density itself as the ratio', why: 'Divide by the density of water, 10³ kg/m³.', misconceptionId: 'density-not-ratio' },
+      { value: 'd', mistake: 'Thought atoms are packed with nuclear matter', why: 'The nucleus is about 10⁴ times smaller than the atom.', misconceptionId: 'atom-mostly-nucleus' },
     ],
   }),
   order(6, 'nuclear-size', 2, {
@@ -452,7 +452,7 @@ export const handwritten: Question[] = [
       working: [{ title: 'Balance', text: 'A: 238 − 4 = 234. Z: 92 − 2 + 2 = 92. Back to uranium, as an isotope.' }],
       explanation: 'One α and two β⁻ give an isotope of the parent.',
       errors: [
-        { value: 'b', mistake: 'Stopped after the α decay', why: 'Two β⁻ decays then raise Z by 2.', misconceptionId: 'beta-changes-a' },
+        { value: 'b', mistake: 'Stopped after the α decay', why: 'Two β⁻ decays then raise Z by 2.', misconceptionId: 'beta-no-change' },
         { value: 'c', mistake: 'Lowered A in β decay too', why: 'β decay leaves A unchanged.', misconceptionId: 'beta-changes-a' },
         { value: 'd', mistake: 'Lowered Z in β⁻ decay', why: 'β⁻ decay raises Z by 1.', misconceptionId: 'beta-lowers-z' },
       ],
@@ -490,8 +490,8 @@ export const handwritten: Question[] = [
       working: [{ title: 'Problem', text: 'The fuel must be a plasma near 10⁸ K, held by fields, for long enough.' }],
       explanation: 'Fusion fuels such as deuterium are plentiful; confinement is the problem.',
       errors: [
-        { value: 'b', mistake: 'Thought the fuel is rare', why: 'Deuterium is plentiful in sea water.', misconceptionId: 'reactor-container' },
-        { value: 'c', mistake: 'Confused fusion with fission', why: 'Fusion is not a neutron chain reaction.', misconceptionId: 'plasma-neutral-atoms' },
+        { value: 'b', mistake: 'Thought the fuel is rare', why: 'Deuterium is plentiful in sea water.', misconceptionId: 'fusion-fuel-rare' },
+        { value: 'c', mistake: 'Confused fusion with fission', why: 'Fusion is not a neutron chain reaction.', misconceptionId: 'fusion-chain-reaction' },
         { value: 'd', mistake: 'Thought fusion power is already in use', why: 'Reactors are still being developed.', misconceptionId: 'fusion-reactors-working' },
       ],
     },
