@@ -28,7 +28,7 @@ function errorsOf(page: Page): string[] {
   return errors;
 }
 
-const LABS = ['phy12-01', 'phy12-02', 'phy12-03', 'phy12-04', 'phy12-05', 'phy12-06', 'phy12-07', 'phy12-09', 'phy12-10'];
+const LABS = ['phy12-01', 'phy12-02', 'phy12-03', 'phy12-04', 'phy12-05', 'phy12-06', 'phy12-07', 'phy12-09', 'phy12-10', 'phy12-11', 'phy12-12', 'phy12-13', 'phy12-14'];
 
 for (const chapter of LABS) {
   test(`${chapter}: the Discover lab draws every mode with live values and no errors`, async ({ page }) => {
@@ -51,7 +51,7 @@ for (const chapter of LABS) {
   });
 }
 
-const OFFLINE = ['phy12-01', 'phy12-02', 'phy12-04', 'phy12-05', 'phy12-06', 'phy12-07'];
+const OFFLINE = ['phy12-01', 'phy12-02', 'phy12-04', 'phy12-05', 'phy12-06', 'phy12-07', 'phy12-11', 'phy12-12', 'phy12-13', 'phy12-14'];
 
 test('after Save Physics, a practice level of each electrostatics, magnetism, EMI and AC chapter plays with no connection', async ({ page, context }) => {
   const reading = OFFLINE.flatMap((c) => [`${c}.L01`, `${c}.L02`, `${c}.L03`]);

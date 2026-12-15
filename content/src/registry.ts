@@ -27,4 +27,8 @@ export const CHAPTERS: ChapterEntry[] = [
   { id: 'phy12-08', subject: 'physics', classLevel: 'XII', number: 8, title: 'Electromagnetic Waves', load: () => import('./phy12-08') },
   { id: 'phy12-09', subject: 'physics', classLevel: 'XII', number: 9, title: 'Ray Optics and Optical Instruments', load: () => import('./phy12-09') },
   { id: 'phy12-10', subject: 'physics', classLevel: 'XII', number: 10, title: 'Wave Optics', load: () => import('./phy12-10') },
+  { id: 'phy12-11', subject: 'physics', classLevel: 'XII', number: 11, title: 'Dual Nature of Radiation and Matter', load: () => import('./phy12-11') },
+  { id: 'phy12-12', subject: 'physics', classLevel: 'XII', number: 12, title: 'Atoms', load: () => import('./phy12-12') },
+  { id: 'phy12-13', subject: 'physics', classLevel: 'XII', number: 13, title: 'Nuclei', load: () => import('./phy12-13') },
+  { id: 'phy12-14', subject: 'physics', classLevel: 'XII', number: 14, title: 'Semiconductor Electronics: Materials, Devices and Simple Circuits', load: () => import('./phy12-14') },
 ];
