@@ -311,7 +311,7 @@ const nucleusLab: LabSpec = {
     ],
   },
   watch: [
-    { narration: 'An oxygen-16 nucleus: 8 protons and 8 neutrons, about 3.0 fm across in radius.', set: { nuclide: 16 }, mode: 'size' },
+    { narration: 'An oxygen-16 nucleus: 8 protons and 8 neutrons, with a radius of about 3.0 fm.', set: { nuclide: 16 }, mode: 'size' },
     { narration: 'Uranium-238 has about 15 times the nucleons but only about 2.5 times the radius, 7.4 fm: R grows as the cube root of A.', set: { nuclide: 238 } },
     { narration: 'Its density is the same as oxygen’s: about 2.3 × 10¹⁷ kg/m³, some 10¹⁴ times that of water.', set: {} },
     { narration: 'Helium-4 weighs 0.0304 u less than two hydrogen atoms and two neutrons. That mass defect is 28.3 MeV of binding energy, 7.07 MeV for each nucleon.', set: { nuclide: 4 }, mode: 'binding' },
