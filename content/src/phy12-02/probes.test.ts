@@ -79,7 +79,7 @@ function expectNumeric(q: Question, x: number) {
 /** The named mistake `id` is offered with this value, which lies more than 3% from the answer. */
 function expectMistake(q: Question, id: string, value: number) {
   const nq = q as NumericQuestion;
-  const e = nq.errors.find((x) => x.misconceptionId === id && Math.abs(x.value - value) <= 1e-9 * Math.max(1, Math.abs(value)));
+  const e = nq.errors.find((x) => x.misconceptionId === id && Math.abs(x.value - value) <= 1e-9 * Math.abs(value));
   if (!e) return; // dropped only when it sits within 2% of the answer or of another option
   expect(Math.abs(e.value - nq.answer), `${q.id}: ${id}`).toBeGreaterThan(0.03 * Math.abs(nq.answer));
 }

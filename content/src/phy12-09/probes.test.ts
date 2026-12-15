@@ -44,7 +44,7 @@ const conv = (q: Question) => q.conventions.join(' ');
 /** A numeric question's exact value and shown answer agree with an independent value x, and no wrong option equals it. */
 function expectNumeric(q: Question, x: number) {
   const nq = q as NumericQuestion;
-  expect(Math.abs(nq.exact! - x), `${q.id}: exact ${nq.exact} vs ${x} | ${q.prompt}`).toBeLessThanOrEqual(1e-7 * Math.max(1, Math.abs(x)));
+  expect(Math.abs(nq.exact! - x), `${q.id}: exact ${nq.exact} vs ${x} | ${q.prompt}`).toBeLessThanOrEqual(1e-7 * Math.abs(x));
   expect(isRoundingBoundary(Number(x.toPrecision(12)), nq.sigFigs ?? 3), `${q.id}: answer on a rounding boundary`).toBe(false);
   expect(nq.answer, q.id).toBe(roundSig(x, nq.sigFigs ?? 3));
   for (const e of nq.errors) expect(Math.abs(e.value - x), `${q.id}: wrong option equals answer`).toBeGreaterThan(0.02 * Math.abs(x));
@@ -55,7 +55,7 @@ function expectMistakes(q: Question, named: Record<string, number>) {
   for (const e of (q as NumericQuestion).errors) {
     const want = named[e.mistake];
     expect(want, `${q.id}: unexpected mistake "${e.mistake}"`).toBeDefined();
-    expect(Math.abs(e.value - want!), `${q.id}: "${e.mistake}" gives ${want}, option shows ${e.value}`).toBeLessThanOrEqual(1e-9 * Math.max(1, Math.abs(want!)));
+    expect(Math.abs(e.value - want!), `${q.id}: "${e.mistake}" gives ${want}, option shows ${e.value}`).toBeLessThanOrEqual(1e-9 * Math.abs(want!));
   }
 }
 

@@ -47,7 +47,7 @@ const chosen = (q: Question) => {
 /** A numeric question's exact value and shown answer agree with an independent value x, and no wrong value is the answer. */
 function expectNumeric(q: Question, x: number) {
   const nq = q as NumericQuestion;
-  expect(Math.abs(nq.exact! - x), `${q.id}: exact ${nq.exact} vs ${x} | ${q.prompt}`).toBeLessThanOrEqual(1e-9 * Math.max(1, Math.abs(x)));
+  expect(Math.abs(nq.exact! - x), `${q.id}: exact ${nq.exact} vs ${x} | ${q.prompt}`).toBeLessThanOrEqual(1e-9 * Math.abs(x));
   expect(isRoundingBoundary(Number(x.toPrecision(12)), nq.sigFigs ?? 3), `${q.id}: answer on a rounding boundary`).toBe(false);
   expect(nq.answer, q.id).toBe(roundSig(x, nq.sigFigs ?? 3));
   for (const e of nq.errors) expect(Math.abs(e.value - x), `${q.id}: wrong option equals answer`).toBeGreaterThan(0.02 * Math.abs(x));
@@ -57,7 +57,7 @@ function expectNumeric(q: Question, x: number) {
 function expectError(q: Question, mistake: string, value: number) {
   const e = (q as NumericQuestion).errors.find((x) => x.mistake.startsWith(mistake));
   if (!e) return; // dropped by the kit for sitting within 2% of the answer
-  expect(Math.abs(e.value - value), `${q.id}: ${mistake}`).toBeLessThanOrEqual(1e-9 * Math.max(1, Math.abs(value)));
+  expect(Math.abs(e.value - value), `${q.id}: ${mistake}`).toBeLessThanOrEqual(1e-9 * Math.abs(value));
 }
 
 /** A YDSE set-up as printed: "the slits are d mm apart, the screen is D m away and the light has wavelength λ nm". */

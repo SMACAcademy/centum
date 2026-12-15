@@ -62,7 +62,7 @@ function inUnit(q: Question, si: number) {
 /** A numeric question's exact value and shown answer agree with an independent value x, in a sensible prefix. */
 function expectNumeric(q: Question, x: number) {
   const nq = q as NumericQuestion;
-  expect(Math.abs(nq.exact! - x), `${q.id}: exact ${nq.exact} vs ${x} | ${q.prompt}`).toBeLessThanOrEqual(1e-7 * Math.max(1, Math.abs(x)));
+  expect(Math.abs(nq.exact! - x), `${q.id}: exact ${nq.exact} vs ${x} | ${q.prompt}`).toBeLessThanOrEqual(1e-7 * Math.abs(x));
   expect(isRoundingBoundary(Number(x.toPrecision(12)), 3), `${q.id}: answer on a rounding boundary`).toBe(false);
   expect(nq.answer, q.id).toBe(roundSig(x, 3));
   expect(Math.abs(x) >= 0.01 && Math.abs(x) < 10000, `${q.id}: ${x} ${nq.unit} is an awkward prefix`).toBe(true);
@@ -74,7 +74,7 @@ function expectMistakes(q: Question, named: Record<string, number>) {
   for (const e of (q as NumericQuestion).errors) {
     const want = named[e.mistake];
     expect(want, `${q.id}: unexpected mistake "${e.mistake}"`).toBeDefined();
-    expect(Math.abs(e.value - want!), `${q.id}: "${e.mistake}" gives ${want}, option shows ${e.value}`).toBeLessThanOrEqual(1e-9 * Math.max(1, Math.abs(want!)));
+    expect(Math.abs(e.value - want!), `${q.id}: "${e.mistake}" gives ${want}, option shows ${e.value}`).toBeLessThanOrEqual(1e-9 * Math.abs(want!));
   }
 }
 
