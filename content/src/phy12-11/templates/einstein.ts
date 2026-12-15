@@ -391,7 +391,7 @@ export const thresholdFromSpeed: Template<NumericQuestion> = {
   difficulty: 'complex',
   learningStage: 'board',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 3,
   generate(rng) {
     const k = rng.pick([8.0, 9.0, 10, 12, 14] as const);
@@ -416,7 +416,8 @@ export const thresholdFromSpeed: Template<NumericQuestion> = {
       unit: 'Hz',
       errors: [
         { value: nu + K / H, mistake: 'Added K_max/h', why: 'hν₀ = hν − K_max: the threshold is below the frequency used.', misconceptionId: 'kmax-adds-phi' },
-        { value: nu - (ME * v * v) / H, mistake: 'Used mv² for the kinetic energy', why: 'K = ½mv².', misconceptionId: 'speed-no-half' },
+        // At the fastest speeds this slip gives a threshold of zero or less: left out there (R2-08).
+        ...(nu - (ME * v * v) / H > 0 ? [{ value: nu - (ME * v * v) / H, mistake: 'Used mv² for the kinetic energy', why: 'K = ½mv².', misconceptionId: 'speed-no-half' }] : []),
         { value: K / H, mistake: 'Took K_max/h as the threshold', why: 'K_max/h is the frequency above the threshold, ν − ν₀.', misconceptionId: 'kmax-is-photon-energy' },
       ],
     });

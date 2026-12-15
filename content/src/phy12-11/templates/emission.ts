@@ -134,7 +134,8 @@ export const kmaxFromStopping: Template<NumericQuestion> = {
   },
 };
 
-const EFFICIENCY = [100, 200, 250, 500, 1000] as const;
+/** No 1000: one photon in 1000 makes “every photon frees one” and “mW taken as W” the same wrong number (R2-08). */
+const EFFICIENCY = [100, 200, 250, 500] as const;
 
 export const saturationCurrent: Template<NumericQuestion> = {
   id: `${CHAPTER}.saturation-current`,
@@ -144,7 +145,7 @@ export const saturationCurrent: Template<NumericQuestion> = {
   difficulty: 'complex',
   learningStage: 'board',
   exams: CBSE_ADV,
-  version: 1,
+  version: 2,
   marks: 3,
   generate(rng) {
     const P = rng.pick([1.0, 2.0, 2.5, 4.0, 5.0] as const);
