@@ -117,6 +117,18 @@ describe("the binding-energy curve", () => {
     expect(render(results(), ["curve", "reactions"]).texts).toEqual(expect.arrayContaining(["fission", "fusion"]));
     expect(render(results(), ["curve"]).texts).not.toContain("fission");
   });
+
+  // Centum (XII-13 examiner, R2-03): the fusion arrows are the reaction the lab offers. The Sun's 4 ¹H → ⁴He (and the
+  // default, fission) climb from ¹H; the ²H + ³H arrows belong to the D–T reaction only, which the reprint does not use.
+  it("draws the fusion arrows of the Sun's hydrogen, and the D–T arrows only for the D–T reaction", () => {
+    const heads = (reaction: NucleusParams["reaction"]) => render(results({ reaction }), ["curve", "reactions"]).rec.of("closePath").length;
+    const none = render(results(), ["curve"]).rec.of("closePath").length;
+    // Two fission arrows (to ¹⁴¹Ba and ⁹²Kr) and one fusion arrow from ¹H.
+    expect(heads("sun") - none).toBe(3);
+    expect(heads("fission") - none).toBe(3);
+    // Two fission arrows and the two D–T arrows (from ²H and from ³H).
+    expect(heads("dt") - none).toBe(4);
+  });
 });
 
 describe("the decay", () => {

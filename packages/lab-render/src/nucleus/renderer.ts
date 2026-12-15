@@ -291,12 +291,17 @@ function drawCurve(ctx: CanvasRenderingContext2D, layout: NucleusLayout, results
       arrow(ctx, ux - 4, uy - 2, x + 6, y + 4, { color: theme.secant, width: 2, head: 7 });
     }
     label(ctx, "fission", (ux + point(141)[0]) / 2 + 8, uy + 16, { color: theme.secant, font: theme.fontStrong, align: "center" });
+    // Centum: the fusion arrows are the lab's fusion reaction. The Sun's 4 ¹H → ⁴He climbs from ¹H (also shown beside
+    // fission); ²H + ³H → ⁴He + n only when the D–T reaction is chosen, which the reprint does not use.
+    const dt = NUC_REACTION_ORDER[Math.round(num(results.reaction))] === "dt";
+    const sources = dt ? [2, 3] : [1];
     const [hx, hy] = point(4);
-    for (const A of [2, 3]) {
+    for (const A of sources) {
       const [x, y] = point(A);
       arrow(ctx, x, y - 4, hx, hy + 6, { color: theme.accent, width: 2, head: 7 });
     }
-    label(ctx, "fusion", point(3)[0] + 10, (hy + point(2)[1]) / 2 + 12, { color: theme.accent, font: theme.fontStrong });
+    const from = point(sources[sources.length - 1]!);
+    label(ctx, "fusion", from[0] + 10, (hy + point(sources[0]!)[1]) / 2 + 12, { color: theme.accent, font: theme.fontStrong });
   }
 
   const chosen = Math.round(num(results.massNumber, 56));
