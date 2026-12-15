@@ -287,16 +287,17 @@ describe('phy12-11 probes: the V₀–ν line', () => {
 
   it('graph-stopping: φ₀/e = slope × ν₀; the figure labels only ν₀ and never prints the answer', () => {
     for (const q of built('graph-stopping')) {
-      const [nu0, nu1, V1] = nums(q.prompt).map((x, i) => (i < 2 ? x * 1e14 : x)) as [number, number, number];
+      const [nu0, nu1, V1] = nums(q.prompt) as [number, number, number];
       const slope = V1 / (nu1 - nu0);
       const phi = slope * nu0;
       expectNumeric(q, phi);
       expectError(q, 'Read the stopping potential', V1);
       expectError(q, 'Multiplied the slope by the reading’s frequency', slope * nu1);
-      const fig = (q as NumericQuestion).figure!;
-      const words = JSON.stringify(fig.labels) + fig.ariaSummary;
+      const fig = (q as NumericQuestion).figure as { labels: Record<string, string>; ariaSummary: string };
+      expect(Number(fig.labels.nu0), q.id).toBeCloseTo(nu0 / 1e14, 9);
+      const words = Object.values(fig.labels).join(' ') + fig.ariaSummary;
       expect(words).not.toContain((q as NumericQuestion).display);
-      expect(Object.keys(fig.labels ?? {})).not.toContain('intercept');
+      expect(Object.keys(fig.labels)).not.toContain('intercept');
     }
   });
 });
@@ -492,9 +493,9 @@ describe('phy12-11 probes: hand-written items', () => {
     const q = hw(29);
     expect(q.marks).toBe(4);
     expect(q.exams).toContain('cbse12');
-    const slope = (1.2 - 0.4) / 2e14;
+    const slope = (1.6 - 0.8) / 2e14;
     expect(slope * E).toBeCloseTo(6.4e-34, 40);
-    const nu0 = 6e14 - 0.4 / slope;
+    const nu0 = 7e14 - 0.8 / slope;
     expect(nu0).toBeCloseTo(5e14, 0);
     expect((slope * E * nu0) / E).toBeCloseTo(2.0, 9);
   });
@@ -507,7 +508,7 @@ describe('phy12-11 probes: hand-written items', () => {
 
 describe('phy12-11 probes: the Discover lab against the photoelectric model', () => {
   const lab = pack.labs.find((l) => l.id === 'phy12-11.lab.photoelectric')!;
-  const derive = (set: Partial<PhotoelectricState>, metal: PhotoelectricParams['metal'] = 'cs') => {
+  const derive = (set: Partial<Record<keyof PhotoelectricState | 'frequency', number>>, metal: PhotoelectricParams['metal'] = 'cs') => {
     const p = { metal };
     let state = photoelectricModel.initialize(p);
     for (const [key, value] of Object.entries(set)) state = photoelectricModel.setVariable(state, key, value as number, p);

@@ -461,15 +461,15 @@ export const handwritten: Question[] = [
   // The 2026-27 sample paper asks this chapter only as a 4-mark case study (Q30). The schema has no case-study kind,
   // so the form is a passage with four 1-mark parts, marked per part (rulings-2-phy12-11 R2-12).
   long(29, 'stopping-line', 'medium', {
-    prompt: `Case study (4 marks). Harpreet lights the emitter of a photocell with light of one frequency at a time and finds the collector potential that just stops the current. With light of frequency 6.0 × 10¹⁴ Hz the stopping potential is 0.40 V; with 8.0 × 10¹⁴ Hz it is 1.20 V. Take ${GIVEN.e}. (i) What does the slope of the graph of stopping potential against frequency give, and what value of Planck’s constant do these readings give? (1) (ii) Find the threshold frequency of the emitter. (1) (iii) Find its work function in eV. (1) (iv) The 8.0 × 10¹⁴ Hz light is made twice as intense. What is the stopping potential now? Give a reason. (1)`,
+    prompt: `Case study (4 marks). Harpreet lights the emitter of a photocell with light of one frequency at a time and finds the collector potential that just stops the current. With light of frequency 7.0 × 10¹⁴ Hz the stopping potential is 0.80 V; with 9.0 × 10¹⁴ Hz it is 1.60 V. Take ${GIVEN.e}. (i) What does the slope of the graph of stopping potential against frequency give, and what value of Planck’s constant do these readings give? (1) (ii) Find the threshold frequency of the emitter. (1) (iii) Find its work function in eV. (1) (iv) The 9.0 × 10¹⁴ Hz light is made twice as intense. What is the stopping potential now? Give a reason. (1)`,
     hints: ['V₀ = (h/e)ν − φ₀/e: two readings give the slope.', 'The line meets V₀ = 0 at ν₀.'],
     working: [{ title: 'Points', text: 'Slope and h, threshold, work function, the effect of intensity.' }],
     explanation: 'Every part reads the same straight line: slope h/e, ν-intercept ν₀, and φ₀ = hν₀.',
     model: [
-      { text: '(i) The slope is h/e = (1.20 − 0.40) V/(2.0 × 10¹⁴ Hz) = 4.0 × 10⁻¹⁵ V s, so h = e × slope = 6.4 × 10⁻³⁴ J s.', marks: 1 },
-      { text: '(ii) V₀ = 0 at ν₀ = 6.0 × 10¹⁴ − 0.40/(4.0 × 10⁻¹⁵) = 5.0 × 10¹⁴ Hz.', marks: 1 },
+      { text: '(i) The slope is h/e = (1.60 − 0.80) V/(2.0 × 10¹⁴ Hz) = 4.0 × 10⁻¹⁵ V s, so h = e × slope = 6.4 × 10⁻³⁴ J s.', marks: 1 },
+      { text: '(ii) V₀ = 0 at ν₀ = 7.0 × 10¹⁴ − 0.80/(4.0 × 10⁻¹⁵) = 5.0 × 10¹⁴ Hz.', marks: 1 },
       { text: '(iii) φ₀ = hν₀ = 6.4 × 10⁻³⁴ × 5.0 × 10¹⁴ J = 3.2 × 10⁻¹⁹ J = 2.0 eV.', marks: 1 },
-      { text: '(iv) Still 1.20 V: each electron gets its energy from one photon of the same frequency; more intensity only frees more electrons.', marks: 1 },
+      { text: '(iv) Still 1.60 V: each electron gets its energy from one photon of the same frequency; more intensity only frees more electrons.', marks: 1 },
     ],
   }),
 ];
