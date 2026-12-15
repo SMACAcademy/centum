@@ -7,7 +7,9 @@ import { CH } from './concepts';
  * energy, the binding-energy curve, and the energy of fission and of fusion in the Sun. The model's decay, emission
  * and chain-reaction views are left out with their controls and readouts (radioactivity is NCERT-only in 2026-27),
  * and so is its deuterium–tritium reaction, which the reprint does not use; the `reaction` (Q picture) layer is left
- * out too, as the brief lists the layers this lab may use.
+ * out too, as the brief lists the layers this lab may use. The curve's `reactions` layer draws fission and the Sun's
+ * 4 ¹H → ⁴He (the D–T arrows only for the unoffered D–T reaction; examiner ruling R2-03). The dashed model curve is
+ * flat-topped and highest near A = 61; every line here gives the reprint's peak, near A = 56 (R2-04).
  *
  * Flag: below A = 10 the model curve fails (curveRough = 1), so curvePerNucleon has an `unavailable` rule there and
  * every Explain card needs curveRough = 0.
@@ -77,7 +79,7 @@ const nucleusLab: LabSpec = {
       name: 'Marker on the curve',
       meaning: 'A mass number on the binding-energy curve; the marker reads the model curve there.',
       binding: { kind: 'state', key: 'curveA' },
-      control: { type: 'range', unit: '1', min: 4, max: 240, step: 1, presets: [20, 60, 236] },
+      control: { type: 'range', unit: '1', min: 4, max: 240, step: 1, presets: [20, 56, 236] },
       group: 'primary',
       color: 'tangent',
     },
@@ -290,7 +292,7 @@ const nucleusLab: LabSpec = {
         prompt: 'Move the marker to the top of the model curve, where nucleons are held most tightly.',
         goal: is('atPeak', 1),
         hint: 'It is in the middle-mass range, not at the heavy end.',
-        success: 'Near A = 60: iron and nickel sit at the peak, so neither fission nor fusion can go further.',
+        success: 'The top is broad: this model is highest near A = 60, and the real nuclei are most tightly bound from iron-56 to nickel-62. For the exam, quote the reprint: about 8.75 MeV near A = 56. From the top, neither fission nor fusion can release energy.',
         controls: ['curveA'],
         given: { curveA: 200 },
         mode: 'curve',
@@ -313,9 +315,9 @@ const nucleusLab: LabSpec = {
     { narration: 'Uranium-238 has about 15 times the nucleons but only about 2.5 times the radius, 7.4 fm: R grows as the cube root of A.', set: { nuclide: 238 } },
     { narration: 'Its density is the same as oxygen’s: about 2.3 × 10¹⁷ kg/m³, some 10¹⁴ times that of water.', set: {} },
     { narration: 'Helium-4 weighs 0.0304 u less than two hydrogen atoms and two neutrons. That mass defect is 28.3 MeV of binding energy, 7.07 MeV for each nucleon.', set: { nuclide: 4 }, mode: 'binding' },
-    { narration: 'Iron-56: about 8.79 MeV per nucleon, the most tightly bound nucleus here.', set: { nuclide: 56 } },
+    { narration: 'Iron-56: about 8.79 MeV per nucleon, the most tightly bound nucleus in this lab (the reprint rounds the peak to about 8.75 MeV).', set: { nuclide: 56 } },
     { narration: 'Uranium-238 has far more binding energy in total, but only about 7.57 MeV per nucleon.', set: { nuclide: 238 } },
-    { narration: 'Plot binding energy per nucleon against A: a steep rise, a peak near A = 60, then a slow fall.', set: { curveA: 60 }, mode: 'curve' },
+    { narration: 'Plot binding energy per nucleon against A: a steep rise, a broad peak near A = 56, then a slow fall. The dots are real nuclei; the dashed line is a smooth model.', set: { curveA: 56 }, mode: 'curve' },
     { narration: 'Fission: uranium-235 splits into fragments higher on the curve. About 0.19 u is lost, releasing about 173 MeV at once.', set: { reaction: 'fission' } },
     { narration: 'Fusion in the Sun: four hydrogen atoms become one helium atom, releasing about 26.7 MeV, far more for each nucleon than fission.', set: { reaction: 'sun' } },
   ],
