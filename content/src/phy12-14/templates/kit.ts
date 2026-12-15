@@ -59,7 +59,8 @@ export type NumericBody = Omit<NumericQuestion, StaticKeys>;
 
 /**
  * A numeric question. Rejects the seed (null) when the exact answer sits on a rounding boundary. Errors are matched
- * against what a student types, so any error within 2% of the answer is dropped (it could not be told apart).
+ * against what a student types, so any error within 2% of the answer is dropped (it could not be told apart), and a
+ * value that repeats an earlier one (to 1 part in 10⁹) is dropped.
  */
 export function numeric(o: {
   prompt: string;
@@ -80,7 +81,9 @@ export function numeric(o: {
   const seen: number[] = [];
   const errors = o.errors.filter((e) => {
     if (!Number.isFinite(e.value) || Math.abs(e.value - o.exact) <= 0.02 * Math.abs(o.exact)) return false;
-    if (seen.some((v) => Math.abs(v - e.value) <= 1e-9 * Math.max(1, Math.abs(v)))) return false;
+    // Relative only (rulings-2-phy12-14 R2-08, after XII-11's R2-06): an absolute floor would make every wrong value
+    // below 10⁻⁹, such as a reverse current in amperes, a repeat of every other.
+    if (seen.some((v) => Math.abs(v - e.value) <= 1e-9 * Math.max(Math.abs(v), Math.abs(e.value)))) return false;
     seen.push(e.value);
     return true;
   });
