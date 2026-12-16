@@ -8,7 +8,7 @@ import { loadChapter, useChapters } from '@/content/chapters';
 import { useStore } from '@/state/StoreProvider';
 import { Button } from '@/ui/primitives/Button';
 import { RichText } from '@/ui/rich/RichText';
-import { DRILL_MS, MIN_DRILL_FORMULAS, drillEvent, drillQuestions, formulaCards, type DrillAnswer, type DrillQuestion } from './drill';
+import { DRILL_MS, MIN_DRILL_FORMULAS, drillEvent, drillQuestions, formulaCards, spokenText, type DrillAnswer, type DrillQuestion } from './drill';
 import { clockText, durationText, marksText, writeExamOnce, type WriteOutcome } from './examRoom';
 import './exam.css';
 import './exam-result.css';
@@ -174,7 +174,7 @@ export function FormulaDrill({ durationMs = DRILL_MS }: { durationMs?: number })
             </p>
           )}
           <div className="row-wrap">
-            {end.saved !== 'failed' && (
+            {(end.saved === 'written' || end.saved === 'already') && (
               <Link className="btn btn-secondary" href={`/exam/result/?id=${encodeURIComponent(end.examId)}`}>
                 See every formula
               </Link>
@@ -238,7 +238,15 @@ export function FormulaDrill({ durationMs = DRILL_MS }: { durationMs?: number })
         </h2>
         <div role="group" aria-label="Pick the formula" className="drill-options">
           {q.options.map((o) => (
-            <button key={`${q.card.id}-${o.id}`} type="button" className="option drill-option" data-card-id={o.cardId} onClick={() => choose(o.cardId)}>
+            <button
+              key={`${q.card.id}-${o.id}`}
+              type="button"
+              className="option drill-option"
+              // KaTeX's MathML gives a button no name, so the formula is also given in words.
+              aria-label={`${o.id.toUpperCase()}: ${spokenText(o.text)}`}
+              data-card-id={o.cardId}
+              onClick={() => choose(o.cardId)}
+            >
               <span className="option-key" aria-hidden="true">
                 {o.id.toUpperCase()}
               </span>

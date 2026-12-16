@@ -56,7 +56,8 @@ describe('FormulaDrill (Phase B W4 Task 4)', () => {
 
     for (let i = 0; i < total; i++) {
       expect(await screen.findByText(`Formula ${i + 1} of ${total}`)).toBeTruthy();
-      expect(within(screen.getByRole('group', { name: /pick the formula/i })).getAllByRole('button')).toHaveLength(4);
+      const options = within(screen.getByRole('group', { name: /pick the formula/i })).getAllByRole('button');
+      expect(options.map((b) => b.getAttribute('aria-label')?.slice(0, 3))).toEqual(['A: ', 'B: ', 'C: ', 'D: ']);
       // Focus is on the prompt, so a screen reader reads the new formula's name first.
       await waitFor(() => expect(document.activeElement?.getAttribute('data-focus')).toBe('drill-prompt'));
       answer(i !== 1);

@@ -1,6 +1,6 @@
 import type { Card } from '@centum/content-schema/lite';
 import { describe, expect, it } from 'vitest';
-import { DRILL_MS, drillEvent, drillQuestions, formulaCards } from './drill';
+import { DRILL_MS, drillEvent, drillQuestions, formulaCards, spokenText } from './drill';
 
 const card = (n: number, kind: Card['kind'] = 'formula', back = `$f_${n}$`): Card => ({ id: `phy12-99.c${n}`, conceptId: 'speed', kind, front: `Prompt ${n}`, back, example: '', usualMistake: '' });
 const five = [1, 2, 3, 4, 5].map((n) => card(n));
@@ -22,6 +22,15 @@ describe('the formula drill (Phase B W4 Task 4)', () => {
     expect(drillQuestions(five, 7)).toEqual(qs);
     const orders = new Set([1, 2, 3, 4, 5, 6].map((seed) => drillQuestions(five, seed).map((q) => q.card.id).join()));
     expect(orders.size).toBeGreaterThan(1);
+  });
+
+  it('reads a formula as words, for an option\'s accessible name', () => {
+    expect(spokenText('$v = \\dfrac{d}{t}$')).toBe('v = d over t');
+    expect(spokenText('$v_{\\text{average}} = \\dfrac{d_1 + d_2}{t_1 + t_2}$')).toBe('v sub average = d sub 1 + d sub 2 over t sub 1 + t sub 2');
+    expect(spokenText('$E = m c^2$, the **energy**')).toBe('E = m c to the power 2, the energy');
+    expect(spokenText('$F = \\dfrac{1}{4\\pi\\varepsilon_0}\\,\\dfrac{q_1 q_2}{r^2}$')).toBe('F = 1 over 4 pi varepsilon sub 0 q sub 1 q sub 2 over r to the power 2');
+    expect(spokenText('$\\lambda = \\sqrt{\\dfrac{h}{p}}$')).toBe('lambda = square root of h over p');
+    expect(spokenText('$P = I^2 R$ or $V \\times I$')).toBe('P = I to the power 2 R or V times I');
   });
 
   it('asks nothing with fewer than four formulas', () => {

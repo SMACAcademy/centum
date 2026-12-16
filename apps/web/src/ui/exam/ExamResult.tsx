@@ -359,14 +359,20 @@ export function ExamResult() {
   const { active, ready: storeReady, events } = useStore();
   const { chapters, ready } = useChapters();
   const mine = useMemo(() => chapters.filter((c) => c.classLevel === active?.classLevel && c.subject === active?.subject), [chapters, active]);
-  const loaded = useLoadedChapters(mine);
-  const failed = useChapterLoadFailures();
-  const loading = !ready || mine.some((c) => !loaded[c.id] && !failed.some((f) => f.id === c.id));
   const titles = useMemo(() => mine.map((c) => ({ id: c.id, title: c.title })), [mine]);
   const result = useMemo(
     () => events.find((e) => e.type === 'exam_result' && (e.payload as { examId?: unknown }).examId === examId)?.payload as ResultPayload | undefined,
     [events, examId],
   );
+  // Only the chapters this result needs are loaded: a drill's one chapter, or the chapters of a test's questions.
+  const needed = useMemo(() => {
+    if (!result) return [];
+    const ids = new Set(result.patternId.startsWith(DRILL_PREFIX) ? [result.patternId.slice(DRILL_PREFIX.length)] : result.rows.map((r) => r.chapterId));
+    return chapters.filter((c) => ids.has(c.id));
+  }, [chapters, result]);
+  const loaded = useLoadedChapters(needed);
+  const failed = useChapterLoadFailures();
+  const loading = !ready || needed.some((c) => !loaded[c.id] && !failed.some((f) => f.id === c.id));
 
   if (!active) return null;
   if (!storeReady) {

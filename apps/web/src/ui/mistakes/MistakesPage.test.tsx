@@ -1,3 +1,7 @@
+import { FIXTURE_CHAPTERS } from '@centum/content/fixtures';
+import type { NumericQuestion } from '@centum/content-schema/lite';
+import { numericAsMcq } from '@centum/exam';
+import { buildQuestion } from '@centum/generators';
 import { openStore, type Store } from '@centum/progress-store';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -65,6 +69,18 @@ describe('MistakesPage', () => {
     show();
     fireEvent.click(await screen.findByRole('button', { name: /misread/i }));
     await waitFor(async () => expect((await store.eventsFor(learnerId)).some((e) => e.type === 'mistake_tagged' && e.payload.tag === 'misread')).toBe(true));
+  });
+
+  it('a wrong answer to a numeric question shown as an MCQ in a test shows that MCQ, not "updated" (Phase B W4)', async () => {
+    const { templates } = await FIXTURE_CHAPTERS[0]!.load();
+    const numeric = templates.find((t) => t.id === 'phy12-99.speed-numeric')!;
+    const twin = [...Array(50).keys()].map((seed) => numericAsMcq(buildQuestion(numeric, seed + 1).question as NumericQuestion)).find((q) => q !== null)!;
+    const wrongOption = twin.options.find((o) => o.id !== twin.answer)!.id;
+    await store.appendEvents([wrong(twin.id, { kind: 'mcq', option: wrongOption })]);
+    show();
+    const shown = await screen.findByTestId('question');
+    expect(shown.getAttribute('data-question-id')).toBe(twin.id);
+    expect(screen.queryByText(/this question was updated/i)).toBeNull();
   });
 
   it('a mistake whose template version changed says the question was updated', async () => {

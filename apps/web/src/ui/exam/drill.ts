@@ -1,4 +1,4 @@
-import type { Card, ChapterPack, OptionId, RichText } from '@centum/content-schema/lite';
+import { parseRich, type Card, type ChapterPack, type OptionId, type RichSegment, type RichText } from '@centum/content-schema/lite';
 import { makeRng } from '@centum/generators';
 import type { EventPayloads } from '@centum/progress-store';
 
@@ -26,6 +26,95 @@ export function formulaCards(pack: Pick<ChapterPack, 'cards'>): Card[] {
     seen.add(c.back.trim());
     return true;
   });
+}
+
+/** TeX commands read as words; any other letter command is read by its name (\lambda as "lambda"). */
+const TEX_WORDS: Record<string, string> = {
+  times: 'times',
+  cdot: 'times',
+  approx: 'approximately',
+  propto: 'proportional to',
+  le: 'less than or equal to',
+  leq: 'less than or equal to',
+  ge: 'greater than or equal to',
+  geq: 'greater than or equal to',
+  ne: 'not equal to',
+  neq: 'not equal to',
+  infty: 'infinity',
+  to: 'to',
+  left: '',
+  right: '',
+  quad: '',
+  qquad: '',
+};
+const TEX_FRACTIONS = new Set(['frac', 'dfrac', 'tfrac']);
+const TEX_TEXT = new Set(['text', 'mathrm', 'mathbf', 'mathit', 'operatorname', 'ce']);
+
+/** The argument starting at `i`: a {group} with its braces matched, or one character or command. */
+function texArg(tex: string, i: number): [string, number] {
+  while (tex[i] === ' ') i++;
+  if (tex[i] === '{') {
+    let depth = 0;
+    for (let j = i; j < tex.length; j++) {
+      if (tex[j] === '{') depth++;
+      else if (tex[j] === '}' && --depth === 0) return [tex.slice(i + 1, j), j + 1];
+    }
+    return [tex.slice(i + 1), tex.length];
+  }
+  const command = /^\\[a-zA-Z]+/.exec(tex.slice(i));
+  if (command) return [command[0], i + command[0].length];
+  return [tex[i] ?? '', i + 1];
+}
+
+/** TeX read as plain words: "\dfrac{d}{t}" as "d over t", "v_1" as "v sub 1", "c^2" as "c to the power 2". */
+function speakTex(tex: string): string {
+  let out = '';
+  let i = 0;
+  while (i < tex.length) {
+    const c = tex[i]!;
+    if (c === '\\') {
+      const name = /^\\([a-zA-Z]+|.)/.exec(tex.slice(i))?.[1] ?? '';
+      i += name.length + 1;
+      if (TEX_FRACTIONS.has(name)) {
+        const [top, j] = texArg(tex, i);
+        const [bottom, k] = texArg(tex, j);
+        out += ` ${speakTex(top)} over ${speakTex(bottom)} `;
+        i = k;
+      } else if (TEX_TEXT.has(name)) {
+        const [text, j] = texArg(tex, i);
+        out += ` ${text} `;
+        i = j;
+      } else if (name === 'sqrt') {
+        const [inner, j] = texArg(tex, i);
+        out += ` square root of ${speakTex(inner)} `;
+        i = j;
+      } else if (name in TEX_WORDS) out += ` ${TEX_WORDS[name]} `;
+      else out += /^[a-zA-Z]+$/.test(name) ? ` ${name} ` : ' ';
+    } else if (c === '_' || c === '^') {
+      const [arg, j] = texArg(tex, i + 1);
+      out += c === '_' ? ` sub ${speakTex(arg)} ` : ` to the power ${speakTex(arg)} `;
+      i = j;
+    } else {
+      if (c !== '{' && c !== '}') out += c;
+      i++;
+    }
+  }
+  return out.replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Rich text as plain words, for a control whose only content is maths: KaTeX's MathML gives a button no accessible
+ * name, so a formula option is labelled with this instead.
+ */
+export function spokenText(text: RichText): string {
+  const inline = (segs: Exclude<RichSegment, { t: 'list' }>[]): string =>
+    segs.map((s) => (s.t === 'math' ? ` ${speakTex(s.tex)} ` : s.t === 'br' ? ' ' : s.v)).join('');
+  return parseRich(text)
+    .map((s) => (s.t === 'list' ? s.items.map(inline).join('; ') : inline([s])))
+    .join('')
+    .replace(/\s+/g, ' ')
+    .replace(/\s+([,.;:])/g, '$1')
+    .trim();
 }
 
 export interface DrillQuestion {

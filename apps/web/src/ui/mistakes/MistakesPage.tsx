@@ -1,6 +1,7 @@
 'use client';
 
 import type { ChapterPack, Question } from '@centum/content-schema';
+import { MCQ_SUFFIX, rebuildPaper } from '@centum/exam';
 import { SeedRejectedError, buildQuestion, type Template } from '@centum/generators';
 import { rebuildQuestions } from '@centum/learning';
 import { useMemo, useState } from 'react';
@@ -47,7 +48,9 @@ export function MistakesPage() {
   const items = open.map((m) => {
     const chapter = loaded[m.chapterId];
     if (!chapter) return { mistake: m, question: null as Question | null, changed: false, removed: false, ready: false };
-    const r = rebuildQuestions(chapter.pack, chapter.templates, [m.questionId]);
+    // A numeric question answered as its MCQ twin in a test rebuilds as that twin (Phase B W4).
+    const twin = m.questionId.endsWith(MCQ_SUFFIX) ? (rebuildPaper([chapter], [m.questionId])[0] ?? null) : undefined;
+    const r = twin === undefined ? rebuildQuestions(chapter.pack, chapter.templates, [m.questionId]) : { questions: twin ? [twin] : [], changed: twin ? [] : [m.questionId] };
     const templateGone = m.templateId !== null && !chapter.templates.some((t) => t.id === m.templateId);
     const removed = templateGone || (m.templateId === null && r.questions.length === 0);
     return { mistake: m, question: r.questions[0] ?? null, changed: r.changed.length > 0, removed, ready: true };
