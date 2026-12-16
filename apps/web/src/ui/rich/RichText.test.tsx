@@ -39,4 +39,25 @@ describe('RichText', () => {
     const { container } = render(<RichText text={'one\ntwo'} />);
     expect(container.querySelectorAll('br')).toHaveLength(1);
   });
+
+  it('renders consecutive "- " lines as one list of two items', () => {
+    const { container } = render(<RichText as="div" text={'Two kinds:\n- like charges **repel**;\n- unlike charges attract.'} />);
+    expect(container.querySelectorAll('ul')).toHaveLength(1);
+    const items = container.querySelectorAll('ul > li');
+    expect(items).toHaveLength(2);
+    expect(items[0]?.querySelector('strong')?.textContent).toBe('repel');
+    expect(container.textContent).not.toContain('- ');
+  });
+
+  it('keeps a "-" in the middle of a line as text', () => {
+    const { container } = render(<RichText text={'charge - q'} />);
+    expect(container.querySelector('ul')).toBeNull();
+    expect(container.textContent).toBe('charge - q');
+  });
+
+  it('puts a list in a block container even when asked for a paragraph (a <ul> cannot sit in a <p>)', () => {
+    const { container } = render(<RichText as="p" text={'- one\n- two'} />);
+    expect(container.querySelector('ul')).not.toBeNull();
+    expect(container.querySelector('p ul, span ul')).toBeNull();
+  });
 });
