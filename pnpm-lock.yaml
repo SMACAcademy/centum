@@ -213,15 +213,16 @@ importers:
       '@centum/generators':
         specifier: workspace:*
         version: link:../generators
-      '@centum/learning':
-        specifier: workspace:*
-        version: link:../learning
       '@centum/play':
         specifier: workspace:*
         version: link:../play
       '@centum/progress-store':
         specifier: workspace:*
         version: link:../progress-store
+    devDependencies:
+      '@centum/learning':
+        specifier: workspace:*
+        version: link:../learning
 
   packages/facts: {}
 

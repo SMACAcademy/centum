@@ -1,4 +1,5 @@
-import { CHAPTER_TEST_PREFIX, JEE_MAIN_PHYSICS, MULTI_MARKS, NEET_PHYSICS, TYPED_KINDS, chapterTestPattern, saveAttempt, type Attempt, type ExamEvent, type ExamPattern, type ExamQuestionKind, type SectionSpec } from '@centum/exam';
+import type { Question } from '@centum/content-schema/lite';
+import { CHAPTER_TEST_PREFIX, JEE_MAIN_PHYSICS, MULTI_MARKS, NEET_PHYSICS, TYPED_KINDS, chapterTestPattern, saveAttempt, type Attempt, type ExamEvent, type ExamPattern, type SectionSpec } from '@centum/exam';
 import type { NewEvent, Store, TargetProfile } from '@centum/progress-store';
 
 /**
@@ -63,10 +64,10 @@ export function markingLines(pattern: ExamPattern): string[] {
 }
 
 /** One question's marks under its section, shown beside it during a test. */
-export function questionMarks(section: SectionSpec, kind: string): string {
+export function questionMarks(section: SectionSpec, kind: Question['kind']): string {
   const { correct, wrong, typedWrong } = section.marks;
   if (kind === 'multi') return `${signed(correct)} exactly right, ${signed(MULTI_MARKS.perOption)} for each right option, ${signed(MULTI_MARKS.wrong)} if any wrong option is ticked`;
-  const lost = TYPED_KINDS.includes(kind as ExamQuestionKind) ? typedWrong : wrong;
+  const lost = TYPED_KINDS.includes(kind) ? typedWrong : wrong;
   return `${signed(correct)} right, ${lost === 0 ? 'nothing lost if wrong' : `${signed(lost)} wrong`}`;
 }
 

@@ -13,8 +13,10 @@
   "dependencies": {
     "@centum/content-schema": "workspace:*",
     "@centum/generators": "workspace:*",
-    "@centum/learning": "workspace:*",
     "@centum/play": "workspace:*",
     "@centum/progress-store": "workspace:*"
+  },
+  "devDependencies": {
+    "@centum/learning": "workspace:*"
   }
 }

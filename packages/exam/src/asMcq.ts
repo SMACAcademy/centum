@@ -110,7 +110,7 @@ export function numericAsMcq(q: NumericQuestion): McqQuestion | null {
     marks: q.marks,
     prompt: q.prompt,
     ...(q.figure ? { figure: q.figure } : {}),
-    ...caseOf(q),
+    ...(q.case ? { case: q.case } : {}),
     conventions: q.conventions,
     hints: q.hints,
     working: q.working,
@@ -119,10 +119,4 @@ export function numericAsMcq(q: NumericQuestion): McqQuestion | null {
     answer,
     errors,
   };
-}
-
-/** A case study the question belongs to (W2 adds `case` to every question), carried over to its twin. */
-function caseOf(q: NumericQuestion): Record<string, unknown> {
-  const c = (q as unknown as { case?: unknown }).case;
-  return c === undefined ? {} : { case: c };
 }

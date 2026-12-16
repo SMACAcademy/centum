@@ -12,7 +12,6 @@ export {
   paperMs,
   questionCount,
   type ExamPattern,
-  type ExamQuestionKind,
   type SectionSpec,
 } from './patterns';
 export { assemblePaper, examPool, type ExamItem } from './assemble';

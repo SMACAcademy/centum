@@ -5,16 +5,10 @@ import type { Question } from '@centum/content-schema/lite';
  * QuantMaster's src/mock/patterns.js). Phase B Rulings 5 and 6 set the marking and the time budget.
  */
 
-/**
- * Every kind an exam paper can hold. W2 adds integer, statements, match and multi to the schema; until it merges they
- * are named here as strings, and the engine treats them by `kind` alone.
- */
-export type ExamQuestionKind = Question['kind'] | 'integer' | 'statements' | 'match' | 'multi';
-
 export interface SectionSpec {
   label: string;
   count: number;
-  kinds: ExamQuestionKind[];
+  kinds: Question['kind'][];
   /** Numeric questions may appear here as their MCQ twins (Ruling 3); the section must also allow 'mcq'. */
   asMcq: boolean;
   /** Marks for a right answer, a wrong choice, and a wrong typed (integer or numeric) answer. Multi-correct follows MULTI_MARKS. */
@@ -33,10 +27,10 @@ export interface ExamPattern {
 export const MULTI_MARKS = { perOption: 1, wrong: -2 } as const;
 
 /** Kinds answered by typing. */
-export const TYPED_KINDS: readonly ExamQuestionKind[] = ['numeric', 'integer'];
+export const TYPED_KINDS: readonly Question['kind'][] = ['numeric', 'integer'];
 
 /** Kinds answered by picking one option. */
-export const CHOICE_KINDS: ExamQuestionKind[] = ['mcq', 'ar', 'statements', 'match'];
+export const CHOICE_KINDS: Question['kind'][] = ['mcq', 'ar', 'statements', 'match'];
 
 /** Kinds no exam paper holds: they are self-marked or need dragging (the pool leaves them out). */
 export const NON_EXAM_KINDS: readonly string[] = ['long', 'order'];

@@ -51,16 +51,15 @@ export function examPool(chapters: { pack: ChapterPack; templates: Template[] }[
   return out;
 }
 
-/** The case study a question belongs to (W2 adds `case` to every question), scoped to its chapter. */
+/** The case study a question belongs to, scoped to its chapter. */
 function caseKey(q: Question): string | null {
-  const id = (q as unknown as { case?: { id?: unknown } }).case?.id;
-  return typeof id === 'string' ? `${q.chapterId}|${id}` : null;
+  return q.case ? `${q.chapterId}|${q.case.id}` : null;
 }
 
 /** True when the section may hold this question: its kind, or an MCQ twin where the section takes them. */
 function fits(section: SectionSpec, q: Question): boolean {
   if (q.id.endsWith(MCQ_SUFFIX)) return section.asMcq && section.kinds.includes('mcq');
-  return (section.kinds as string[]).includes(q.kind);
+  return section.kinds.includes(q.kind);
 }
 
 /**
