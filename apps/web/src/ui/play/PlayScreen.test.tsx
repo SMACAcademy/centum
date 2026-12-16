@@ -60,7 +60,13 @@ describe('PlayScreen (backlog 1B)', () => {
     if (model) fireEvent.click(model);
     fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
     // A wrong first answer on an early level gets one more try (Phase A Ruling 4); the second answer is the one written.
-    if (screen.queryByTestId('retry')) fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
+    // Check stays off until the answer changes, so the retry picks another option (or types another number).
+    if (screen.queryByTestId('retry')) {
+      const other = screen.queryAllByRole('radio').find((r) => r.getAttribute('aria-checked') === 'false');
+      if (other) fireEvent.click(other);
+      else fireEvent.change(screen.getByRole('textbox', { name: /your answer/i }), { target: { value: '2' } });
+      fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
+    }
     await waitFor(async () => expect(await ofType('attempt')).toHaveLength(1));
     const started = await ofType('session_started');
     expect(started).toHaveLength(1);
