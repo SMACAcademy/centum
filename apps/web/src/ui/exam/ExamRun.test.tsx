@@ -4,6 +4,7 @@ import { chapterTestPattern, goTo, saveAttempt, setResponse, startAttempt, type 
 import { openStore, type Store } from '@centum/progress-store';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { clearChapterLoadFailures } from '@/content/chapters';
 import { StoreProvider } from '@/state/StoreProvider';
 import { savedKey } from './examRoom';
 import { ExamRun } from './ExamRun';
@@ -12,6 +13,12 @@ const replace = vi.fn();
 const push = vi.fn();
 vi.mock('next/navigation', () => ({ useRouter: () => ({ replace, push }), usePathname: () => '/exam/run/' }));
 vi.mock('@centum/content', () => ({ CHAPTERS: [] }));
+// The demo chapter's code can be made to fail to load, as it does offline when it was never saved on this device.
+const offline = vi.hoisted(() => ({ on: false }));
+vi.mock('@centum/content/fixtures', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@centum/content/fixtures')>();
+  return { ...real, FIXTURE_CHAPTERS: real.FIXTURE_CHAPTERS.map((c) => ({ ...c, load: () => (offline.on ? Promise.reject(new Error('offline')) : c.load()) })) };
+});
 vi.mock('@centum/content/staged', () => ({ STAGED: [] }));
 
 const pattern = chapterTestPattern('phy12-99', 'Demo chapter (test only)');
@@ -33,6 +40,8 @@ beforeEach(async () => {
 });
 afterEach(() => {
   cleanup();
+  offline.on = false;
+  clearChapterLoadFailures();
   vi.unstubAllEnvs();
   vi.useRealTimers();
   localStorage.clear();
@@ -56,7 +65,7 @@ function show() {
   );
 }
 
-const saved = () => JSON.parse(localStorage.getItem(savedKey(learnerId)) ?? 'null') as (Attempt & { items: { id: string }[] }) | null;
+const saved = () => JSON.parse(localStorage.getItem(savedKey(learnerId)) ?? 'null') as (Omit<Attempt, 'items'> & { items: { id: string }[] }) | null;
 const ofType = async (type: string) => (await store.eventsFor(learnerId)).filter((e) => e.type === type);
 const paletteButton = (n: number) => within(screen.getByRole('region', { name: 'Question palette' })).getByRole('button', { name: new RegExp(`^Question ${n},`) });
 
@@ -222,9 +231,40 @@ describe('ExamRun (Phase B W4 Task 2)', () => {
     await waitFor(() => expect(again.textContent).toBe('1 minute left.'), { timeout: 4000 });
   });
 
-  it('cannot resume a test whose question has gone, and offers a fresh one', async () => {
-    saveTest();
+  it('a question removed by a content update is left out: the rest go on, with their answers, and it says how many', async () => {
+    saveTest(60_000, (a) => setResponse(a, questions[0]!.id, { kind: 'mcq', option: 'b' }));
     const text = localStorage.getItem(savedKey(learnerId))!.replace(questions[1]!.id, 'hw:phy12-99:98');
+    localStorage.setItem(savedKey(learnerId), text);
+    show();
+    expect(await screen.findByText('1 question was removed from this test because the content was updated.')).toBeTruthy();
+    expect(screen.getByText('Question 1 of 2')).toBeTruthy();
+    expect(paletteButton(1).getAttribute('aria-label')).toBe('Question 1, answered, current');
+    await waitFor(() => expect(saved()?.items.map((i) => i.id)).toEqual([questions[0]!.id, questions[2]!.id]));
+
+    // It can still be submitted, out of the shorter maximum.
+    fireEvent.click(screen.getByRole('button', { name: 'Submit test' }));
+    fireEvent.click(within(await screen.findByRole('region', { name: 'Submit the test?' })).getByRole('button', { name: 'Submit now' }));
+    await waitFor(() => expect(replace).toHaveBeenCalled());
+    const [result] = await ofType('exam_result');
+    expect(result!.payload).toMatchObject({ score: 4, maxScore: 8 });
+  });
+
+  it('a chapter that could not load keeps the saved test, says so, and tries again', async () => {
+    const a = saveTest();
+    offline.on = true;
+    show();
+    expect(await screen.findByText("Couldn't load part of this test. Check your connection and try again.")).toBeTruthy();
+    expect(localStorage.getItem(savedKey(learnerId))).toBe(saveAttempt(a));
+    offline.on = false;
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('Question 1 of 3')).toBeTruthy();
+    expect(screen.queryByText(/removed/i)).toBeNull();
+  });
+
+  it('cannot resume a test whose every question has gone, and offers a fresh one', async () => {
+    saveTest();
+    let text = localStorage.getItem(savedKey(learnerId))!;
+    questions.forEach((q, i) => (text = text.replace(q.id, `hw:phy12-99:9${i}`)));
     localStorage.setItem(savedKey(learnerId), text);
     show();
     expect(await screen.findByText(/could not be resumed/i)).toBeTruthy();

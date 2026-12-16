@@ -5,7 +5,7 @@ import { analyseAttempt, counts, eventsForExam, expired, finishAttempt, goTo, lo
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { useChapterLoadFailures, useChapters, useLoadedChapters } from '@/content/chapters';
+import { forgetChapterLoadFailures, useChapterLoadFailures, useChapters, useLoadedChapters } from '@/content/chapters';
 import { REMOVED_ELSEWHERE, useStore } from '@/state/StoreProvider';
 import { AnswerInput } from '@/ui/play/AnswerInput';
 import { QuestionView } from '@/ui/play/QuestionView';
@@ -17,7 +17,7 @@ import { Palette } from './Palette';
 import './exam.css';
 import './exam-run.css';
 
-type Phase = 'loading' | 'none' | 'broken' | 'running' | 'confirm' | 'submitting' | 'failed';
+type Phase = 'loading' | 'none' | 'broken' | 'unavailable' | 'running' | 'confirm' | 'submitting' | 'failed';
 
 /** Polite announcements as the time runs down (plan W4 Task 2): each once, and never late for a moment already past. */
 const WARNINGS = [
@@ -34,6 +34,12 @@ const LOW_MS = 5 * 60_000;
  * saved so far. The result is written once per examId, however the submits race.
  */
 export function ExamRun() {
+  // "Try again" after a chapter failed to load mounts the run afresh, so its chapters load again.
+  const [tries, setTries] = useState(0);
+  return <Run key={tries} onRetry={() => setTries((n) => n + 1)} />;
+}
+
+function Run({ onRetry }: { onRetry(): void }) {
   const { active, ready: storeReady, store, write } = useStore();
   const router = useRouter();
   const { chapters, ready } = useChapters();
@@ -50,6 +56,8 @@ export function ExamRun() {
   const [now, setNow] = useState(() => Date.now());
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [announcement, setAnnouncement] = useState('');
+  // Questions left out of the saved test because the content was updated since it began.
+  const [removed, setRemoved] = useState(0);
   const latest = useRef<Attempt | null>(null);
   const submitting = useRef(false);
   const announced = useRef<Set<number> | null>(null);
@@ -67,14 +75,22 @@ export function ExamRun() {
     if (phase !== 'loading' || !storeReady || !active || loading) return;
     const text = readSaved(active.id);
     if (!text) return setPhase('none');
-    const saved = loadAttempt(text, Object.values(loaded));
-    if (!saved || !patternFor(saved.patternId, titles)) return setPhase('broken');
+    // A chapter that failed to load is not a change of content: the saved test is kept for another try.
+    const got = loadAttempt(
+      text,
+      Object.values(loaded),
+      mine.filter((c) => !loaded[c.id]).map((c) => c.id),
+    );
+    if (!got.ok && got.reason === 'unavailable') return setPhase('unavailable');
+    if (!got.ok || got.attempt.items.length === 0 || !patternFor(got.attempt.patternId, titles)) return setPhase('broken');
+    const saved = got.attempt;
+    setRemoved(got.removed);
     latest.current = saved;
     setOwner(active.id);
     setA(saved);
     setNow(Date.now());
     setPhase('running');
-  }, [phase, storeReady, active, loading, loaded, titles]);
+  }, [phase, storeReady, active, loading, loaded, titles, mine]);
 
   const update = useCallback((change: (cur: Attempt) => Attempt) => {
     setA((cur) => {
@@ -189,12 +205,33 @@ export function ExamRun() {
       </div>
     );
   }
+  if (phase === 'unavailable') {
+    return (
+      <div className="page-stack">
+        {roomHeading}
+        <section className="card">
+          <p className="field-error" role="alert">
+            Couldn&apos;t load part of this test. Check your connection and try again.
+          </p>
+          <Button
+            variant="primary"
+            onClick={() => {
+              forgetChapterLoadFailures(mine.map((c) => c.id));
+              onRetry();
+            }}
+          >
+            Try again
+          </Button>
+        </section>
+      </div>
+    );
+  }
   if (phase === 'broken' || !a || !pattern) {
     return (
       <div className="page-stack">
         {roomHeading}
         <section className="card">
-          <p>Your saved test could not be resumed: a question in it has changed or been removed since the test began.</p>
+          <p>Your saved test could not be resumed: its questions have changed or been removed since the test began.</p>
           <Button
             variant="primary"
             onClick={() => {
@@ -271,6 +308,11 @@ export function ExamRun() {
         </div>
       </header>
 
+      {removed > 0 && (
+        <p className="exam-note" role="status">
+          {removed === 1 ? '1 question was' : `${removed} questions were`} removed from this test because the content was updated.
+        </p>
+      )}
       <div className="exam-body">
         {phase === 'confirm' ? (
           <section className="card exam-submit" aria-labelledby={`${ids}-submit`}>

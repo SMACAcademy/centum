@@ -20,4 +20,4 @@ export { counts, expired, finishAttempt, goTo, isAnswered, paletteState, setResp
 export { advise, analyseAttempt, type Analysis, type AnalysisRow, type GroupScore, type RowStatus } from './analyse';
 export { eventsForExam, type ExamEvent } from './events';
 export { forPaper } from './forPaper';
-export { loadAttempt, rebuildPaper, saveAttempt } from './persist';
+export { loadAttempt, questionChapterId, rebuildPaper, saveAttempt, type LoadedAttempt } from './persist';
