@@ -36,6 +36,13 @@ describe('Feedback: the answer for each new kind (Phase B W2 Task 3)', () => {
     expect(screen.getByRole('heading', { name: /partly right: 1 of 3/i })).toBeTruthy();
   });
 
+  it('an exam question left blank reads "Not answered", and still gives the answer and the working (Phase B W4)', () => {
+    render(<Feedback question={hw(6)} result={wrong} unanswered />);
+    expect(screen.getByRole('heading', { name: 'Not answered' })).toBeTruthy();
+    expect(screen.queryByText(/not quite/i)).toBeNull();
+    expect(answerShown()).toBe('5 m/s');
+  });
+
   it('a multi-correct partial score reads as partly right', () => {
     expect(verdictText({ correct: false, score: 2, maxScore: 3 })).toBe('Partly right: 2 of 3');
   });

@@ -8,8 +8,11 @@ import { readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-/** The build fails when the app shell (everything the worker saves at install) is larger than this. */
-export const PRECACHE_BUDGET_BYTES = 3_000_000;
+/**
+ * The build fails when the app shell (everything the worker saves at install) is larger than this. Raised from 3.0 MB
+ * in Phase B W4: the exam room's four pages (home, test, result, drill) took the shell from about 2.95 MB to 3.2 MB.
+ */
+export const PRECACHE_BUDGET_BYTES = 3_400_000;
 /** The build fails when the code of any one chapter is larger than this. */
 export const CHAPTER_BUDGET_BYTES = 1_000_000;
 /** The build fails when the pack index costs more than this per chapter (it is precached on every device). */

@@ -26,15 +26,18 @@ function questionMeta(q: Question): string {
 
 /**
  * The question itself: one meta line, its case study (a box above the prompt, with the case's figure), the prompt
- * with maths, figure and the conventions it relies on.
+ * with maths, figure and the conventions it relies on. The exam room leaves out the meta line (`meta={false}`): its
+ * practice marks are not the paper's marks, which the exam screens show themselves.
  */
-export function QuestionView({ question: q }: { question: Question }) {
+export function QuestionView({ question: q, meta = true }: { question: Question; meta?: boolean }) {
   const caseTitle = useId();
   return (
     <div className="question" data-testid="question" data-question-id={q.id}>
-      <p className="question-meta soft small" data-testid="question-meta">
-        {questionMeta(q)}
-      </p>
+      {meta && (
+        <p className="question-meta soft small" data-testid="question-meta">
+          {questionMeta(q)}
+        </p>
+      )}
       {q.case && (
         <div className="case-study" role="group" aria-labelledby={caseTitle}>
           <p id={caseTitle} className="case-study-title">

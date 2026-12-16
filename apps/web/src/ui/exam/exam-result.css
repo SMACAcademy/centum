@@ -1,0 +1,186 @@
+/* The analysis after a test or drill (plan Phase B W4 Task 3). Unlayered, beside its component. */
+
+.result-glance-title {
+  font-size: 12px;
+  margin-bottom: 0;
+}
+.result-stats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 120px), 1fr));
+}
+.result-stat {
+  display: grid;
+  gap: 4px;
+  padding: 14px;
+  border-radius: var(--r-card);
+  background: var(--surface-2);
+  border-top: 3px solid var(--phy);
+  min-width: 0;
+}
+.result-stat p {
+  margin: 0;
+}
+.result-stat-value {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.result-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.result-table th,
+.result-table td {
+  padding: 8px 6px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.result-table thead th {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+.result-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+@media (max-width: 420px) {
+  .result-table thead th {
+    letter-spacing: 0;
+    font-size: 11px;
+  }
+  .result-table th,
+  .result-table td {
+    padding: 8px 3px;
+  }
+}
+
+/* Time per question: a bar each, the budget as a line across it, and the time in words beside it. */
+.time-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.time-row {
+  display: grid;
+  grid-template-columns: 7.5em minmax(0, 1fr);
+  grid-template-areas: 'label track' 'label text';
+  align-items: center;
+  gap: 2px 10px;
+  font-size: 14px;
+}
+.time-label {
+  grid-area: label;
+  font-weight: 600;
+}
+.time-track {
+  grid-area: track;
+  position: relative;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.time-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--primary);
+  border-radius: 999px;
+}
+.time-row.over .time-fill {
+  background: repeating-linear-gradient(135deg, var(--warn) 0 6px, color-mix(in oklab, var(--warn) 55%, var(--surface)) 6px 10px);
+}
+.time-budget {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background: var(--ink);
+}
+.time-text {
+  grid-area: text;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.time-row.over .time-text {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* The review of every question. */
+.review {
+  gap: 20px;
+}
+.review-item {
+  display: grid;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+.review-item > * {
+  min-width: 0;
+}
+.review-item:focus {
+  outline: none;
+}
+.review-item:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+}
+.review-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+}
+.review-correct .review-head {
+  color: var(--good);
+}
+.review-wrong .review-head {
+  color: var(--bad);
+}
+
+/* A drill's formulas, each with its result in words and a glyph. */
+.drill-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+.drill-item {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: var(--r-card);
+  background: var(--surface-2);
+  border-left: 4px solid var(--line);
+}
+.drill-correct {
+  border-left-color: var(--good);
+}
+.drill-wrong {
+  border-left-color: var(--bad);
+}
+.drill-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 13px;
+}

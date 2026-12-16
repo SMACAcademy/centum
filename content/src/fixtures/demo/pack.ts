@@ -92,6 +92,10 @@ export const pack: ChapterPack = {
     { id: `${CH}.card01`, conceptId: 'speed', kind: 'formula', front: 'Steady speed', back: '$v = \\dfrac{d}{t}$', example: '$100\\,\\text{m}$ in $10\\,\\text{s}$ is $10\\,\\text{m/s}$.', usualMistake: 'Dividing time by distance.' },
     { id: `${CH}.card02`, conceptId: 'speed', kind: 'rule', front: 'Slope of a distance–time graph', back: 'The speed.', example: 'A steeper line is a faster object.', usualMistake: 'Reading the height instead of the slope.' },
     { id: `${CH}.card03`, conceptId: 'average', kind: 'definition', front: 'Average speed', back: 'Total distance divided by total time.', example: '120 m in 9 s is about 13 m/s.', usualMistake: 'Averaging the two speeds.' },
+    // Three more formulas, so the demo chapter has a formula drill (Phase B W4: a drill needs four).
+    { id: `${CH}.card04`, conceptId: 'speed', kind: 'formula', front: 'Distance at a steady speed', back: '$d = v\\,t$', example: '$10\\,\\text{m/s}$ for $5\\,\\text{s}$ covers $50\\,\\text{m}$.', usualMistake: 'Dividing the speed by the time.' },
+    { id: `${CH}.card05`, conceptId: 'speed', kind: 'formula', front: 'Time at a steady speed', back: '$t = \\dfrac{d}{v}$', example: '$100\\,\\text{m}$ at $20\\,\\text{m/s}$ takes $5\\,\\text{s}$.', usualMistake: 'Multiplying the distance by the speed.' },
+    { id: `${CH}.card06`, conceptId: 'average', kind: 'formula', front: 'Average speed over two stages', back: '$v_{\\text{average}} = \\dfrac{d_1 + d_2}{t_1 + t_2}$', example: '$60\\,\\text{m}$ in $6\\,\\text{s}$, then $60\\,\\text{m}$ in $3\\,\\text{s}$: $120/9 \\approx 13\\,\\text{m/s}$.', usualMistake: 'Averaging the two speeds.' },
   ],
   handwritten: [
     {

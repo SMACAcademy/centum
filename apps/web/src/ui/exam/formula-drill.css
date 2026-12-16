@@ -1,0 +1,45 @@
+/* The formula drill (plan Phase B W4 Task 4): the prompt, four formulas to pick from, and the clock. Unlayered. */
+
+.drill-card {
+  gap: 14px;
+}
+.drill-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.drill-head p {
+  margin: 0;
+}
+.drill-prompt {
+  font-size: 22px;
+}
+.drill-prompt:focus,
+.drill-done:focus {
+  outline: none;
+}
+.drill-prompt:focus-visible,
+.drill-done:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+}
+.drill-options {
+  display: grid;
+  gap: 8px;
+}
+.drill-option {
+  width: 100%;
+  min-width: 0;
+}
+.drill-option > :not(.option-key) {
+  min-width: 0;
+  flex: 1;
+  overflow-x: auto;
+}
+@media (min-width: 700px) {
+  .drill-options {
+    grid-template-columns: 1fr 1fr;
+  }
+}

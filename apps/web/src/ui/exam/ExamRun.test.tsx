@@ -1,0 +1,232 @@
+import { FIXTURE_CHAPTERS } from '@centum/content/fixtures';
+import type { Question } from '@centum/content-schema/lite';
+import { chapterTestPattern, saveAttempt, setResponse, startAttempt, type Attempt } from '@centum/exam';
+import { openStore, type Store } from '@centum/progress-store';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { StoreProvider } from '@/state/StoreProvider';
+import { savedKey } from './examRoom';
+import { ExamRun } from './ExamRun';
+
+const replace = vi.fn();
+const push = vi.fn();
+vi.mock('next/navigation', () => ({ useRouter: () => ({ replace, push }), usePathname: () => '/exam/run/' }));
+vi.mock('@centum/content', () => ({ CHAPTERS: [] }));
+vi.mock('@centum/content/staged', () => ({ STAGED: [] }));
+
+const pattern = chapterTestPattern('phy12-99', 'Demo chapter (test only)');
+let questions: Question[];
+let store: Store;
+let learnerId: string;
+
+beforeAll(async () => {
+  const { pack } = await FIXTURE_CHAPTERS[0]!.load();
+  // An easy MCQ (answer b), a medium MCQ (answer a) and an easy integer (answer 5).
+  questions = ['04', '05', '06'].map((n) => pack.handwritten.find((q) => q.id === `hw:phy12-99:${n}`)!);
+});
+beforeEach(async () => {
+  vi.stubEnv('NEXT_PUBLIC_TEST_MODE', '1');
+  store = await openStore({ forceMemory: true });
+  const l = await store.createLearner({ nickname: 'Asha', classLevel: 'XII', subject: 'physics', target: 'board-jee', dailyGoalXp: 50, avatar: 0 });
+  learnerId = l.id;
+  await store.setSettings({ activeLearnerId: l.id });
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllEnvs();
+  vi.useRealTimers();
+  localStorage.clear();
+  replace.mockReset();
+  push.mockReset();
+  document.documentElement.removeAttribute('data-motion');
+});
+
+/** A test of the three questions, started `agoMs` ago, saved as the app saves it. */
+function saveTest(agoMs = 60_000, change: (a: Attempt) => Attempt = (a) => a): Attempt {
+  const a = change(startAttempt(pattern, questions.map((question) => ({ question, section: 'Questions' })), Date.now() - agoMs));
+  localStorage.setItem(savedKey(learnerId), saveAttempt(a));
+  return a;
+}
+
+function show() {
+  render(
+    <StoreProvider open={() => Promise.resolve(store)}>
+      <ExamRun />
+    </StoreProvider>,
+  );
+}
+
+const saved = () => JSON.parse(localStorage.getItem(savedKey(learnerId)) ?? 'null') as (Attempt & { items: { id: string }[] }) | null;
+const ofType = async (type: string) => (await store.eventsFor(learnerId)).filter((e) => e.type === type);
+const paletteButton = (n: number) => within(screen.getByRole('region', { name: 'Question palette' })).getByRole('button', { name: new RegExp(`^Question ${n},`) });
+
+describe('ExamRun (Phase B W4 Task 2)', () => {
+  it('resumes the saved test with its clock, and shows the question without hints or marking', async () => {
+    const a = saveTest(60_000);
+    show();
+    expect(await screen.findByRole('heading', { level: 1, name: pattern.title })).toBeTruthy();
+    expect(screen.getByText('Question 1 of 3')).toBeTruthy();
+    expect(screen.getByRole('region', { name: /question 1/i }).querySelector('[data-question-id]')?.getAttribute('data-question-id')).toBe(questions[0]!.id);
+    // The clock counts down from the saved deadline: about 3.6 min − 1 min are left, not the whole paper.
+    const clock = screen.getByRole('timer');
+    const [m, s] = clock.textContent!.match(/(\d+):(\d\d)/)!.slice(1).map(Number);
+    expect(m! * 60_000 + s! * 1000).toBeLessThanOrEqual(a.endsAt - Date.now() + 1000);
+    expect(m! * 60_000 + s! * 1000).toBeGreaterThan(a.endsAt - Date.now() - 5000);
+    expect(screen.queryByRole('button', { name: /hint/i })).toBeNull();
+    expect(screen.queryByText(/correct answer/i)).toBeNull();
+    expect(screen.queryByText(/XP/)).toBeNull();
+    expect(paletteButton(1).getAttribute('aria-label')).toBe('Question 1, not answered, current');
+    expect(paletteButton(2).getAttribute('aria-label')).toBe('Question 2, not visited');
+  });
+
+  it('saves every change on this device: answer, mark for review, clear, and moving on', async () => {
+    saveTest();
+    show();
+    await screen.findByText('Question 1 of 3');
+    fireEvent.click(screen.getByRole('radio', { name: /the speed/i }));
+    await waitFor(() => expect(saved()?.responses[questions[0]!.id]).toEqual({ kind: 'mcq', option: 'b' }));
+    expect(paletteButton(1).getAttribute('aria-label')).toBe('Question 1, answered, current');
+
+    const mark = screen.getByRole('button', { name: 'Mark for review' });
+    fireEvent.click(mark);
+    expect(mark.getAttribute('aria-pressed')).toBe('true');
+    await waitFor(() => expect(saved()?.marked).toEqual([questions[0]!.id]));
+    expect(paletteButton(1).getAttribute('aria-label')).toBe('Question 1, answered and marked for review, current');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear response' }));
+    await waitFor(() => expect(saved()?.responses).toEqual({}));
+    expect(paletteButton(1).getAttribute('aria-label')).toBe('Question 1, marked for review, current');
+    expect((screen.getByRole('radio', { name: /the speed/i }) as HTMLElement).getAttribute('aria-checked')).toBe('false');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save & next' }));
+    expect(await screen.findByText('Question 2 of 3')).toBeTruthy();
+    await waitFor(() => expect(saved()?.current).toBe(1));
+    expect(saved()?.visited).toEqual([questions[0]!.id, questions[1]!.id]);
+    // Focus goes to the new question, for keyboard and screen-reader users.
+    await waitFor(() => expect(document.activeElement?.classList.contains('question-prompt')).toBe(true));
+
+    fireEvent.click(paletteButton(3));
+    expect(await screen.findByText('Question 3 of 3')).toBeTruthy();
+    fireEvent.change(screen.getByRole('textbox', { name: /your answer/i }), { target: { value: '5' } });
+    await waitFor(() => expect(saved()?.responses[questions[2]!.id]).toEqual({ kind: 'integer', text: '5' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Previous' }));
+    expect(await screen.findByText('Question 2 of 3')).toBeTruthy();
+  });
+
+  it('opens the palette as a sheet from the toolbar, and choosing a question closes it', async () => {
+    saveTest();
+    show();
+    await screen.findByText('Question 1 of 3');
+    const toggle = screen.getByRole('button', { name: /question palette/i });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByRole('region', { name: 'Question palette' }).classList.contains('open')).toBe(true);
+    fireEvent.click(paletteButton(2));
+    expect(await screen.findByText('Question 2 of 3')).toBeTruthy();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('asks before submitting, with the counts, then writes one result however often Submit is pressed', async () => {
+    saveTest(60_000, (a) => setResponse(a, questions[0]!.id, { kind: 'mcq', option: 'a' }));
+    show();
+    await screen.findByText('Question 1 of 3');
+    fireEvent.click(screen.getByRole('button', { name: 'Submit test' }));
+    const confirm = await screen.findByRole('region', { name: 'Submit the test?' });
+    expect(within(confirm).getByText('Answered: 1')).toBeTruthy();
+    expect(within(confirm).getByText('Not answered: 0')).toBeTruthy();
+    expect(within(confirm).getByText('Marked for review: 0')).toBeTruthy();
+    expect(within(confirm).getByText('Not visited: 2')).toBeTruthy();
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Back to the test' }));
+    expect(await screen.findByText('Question 1 of 3')).toBeTruthy();
+    expect(await ofType('exam_result')).toHaveLength(0);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Submit test' }));
+    const now = within(await screen.findByRole('region', { name: 'Submit the test?' })).getByRole('button', { name: 'Submit now' });
+    fireEvent.click(now);
+    fireEvent.click(now);
+    await waitFor(() => expect(replace).toHaveBeenCalled());
+    const results = await ofType('exam_result');
+    expect(results).toHaveLength(1);
+    const examId = (results[0]!.payload as { examId: string }).examId;
+    expect(examId).toMatch(/^exam:chapter:phy12-99:\d+$/);
+    expect(replace).toHaveBeenCalledWith(`/exam/result/?id=${encodeURIComponent(examId)}`);
+    // One attempt, for the one answered question; it is wrong, so Mistakes will list it.
+    const attempts = await ofType('attempt');
+    expect(attempts).toHaveLength(1);
+    expect(attempts[0]!.payload).toMatchObject({ sessionId: examId, levelId: 'exam:chapter:phy12-99', questionId: questions[0]!.id, hintsUsed: 0 });
+    expect(await ofType('xp')).toHaveLength(0);
+    expect(localStorage.getItem(savedKey(learnerId))).toBeNull();
+  });
+
+  it('opened after the deadline, submits at once with the answers saved so far and no extra time', async () => {
+    const a = saveTest(10 * 60_000, (x) => setResponse(x, questions[0]!.id, { kind: 'mcq', option: 'b' }));
+    show();
+    await waitFor(() => expect(replace).toHaveBeenCalled());
+    const [result] = await ofType('exam_result');
+    expect(result!.payload).toMatchObject({ examId: a.id, finishedAt: a.endsAt, score: 4 });
+    expect(replace).toHaveBeenCalledWith(`/exam/result/?id=${encodeURIComponent(a.id)}&timeup=1`);
+    expect(localStorage.getItem(savedKey(learnerId))).toBeNull();
+  });
+
+  it('a result already in the store is not written again (another tab got there first)', async () => {
+    const a = saveTest(10 * 60_000);
+    await store.appendEvents([
+      { type: 'exam_result', learnerId, at: Date.now(), payload: { examId: a.id, patternId: pattern.id, title: pattern.title, startedAt: a.startedAt, finishedAt: a.endsAt, score: 0, maxScore: 12, budgetMs: 72_000, rows: [] } },
+    ]);
+    show();
+    await waitFor(() => expect(replace).toHaveBeenCalled());
+    expect(await ofType('exam_result')).toHaveLength(1);
+  });
+
+  it('submits by itself when the clock runs out while the test is open', async () => {
+    const a = saveTest(paperMsFor(3) - 1500);
+    show();
+    await screen.findByText('Question 1 of 3');
+    await waitFor(() => expect(replace).toHaveBeenCalledWith(`/exam/result/?id=${encodeURIComponent(a.id)}&timeup=1`), { timeout: 5000 });
+    expect(await ofType('exam_result')).toHaveLength(1);
+  });
+
+  it('says politely when 5 minutes are left, and when 1 minute is left', async () => {
+    const a = startAttempt(pattern, questions.map((question) => ({ question, section: 'Questions' })), Date.now());
+    localStorage.setItem(savedKey(learnerId), saveAttempt({ ...a, endsAt: Date.now() + 5 * 60_000 + 1200 }));
+    show();
+    await screen.findByText('Question 1 of 3');
+    const status = screen.getByTestId('exam-announce');
+    expect(status.getAttribute('aria-live')).toBe('polite');
+    expect(status.textContent).toBe('');
+    await waitFor(() => expect(status.textContent).toBe('5 minutes left.'), { timeout: 4000 });
+
+    cleanup();
+    localStorage.setItem(savedKey(learnerId), saveAttempt({ ...a, endsAt: Date.now() + 60_000 + 1200 }));
+    show();
+    await screen.findByText('Question 1 of 3');
+    const again = screen.getByTestId('exam-announce');
+    // Already under 5 minutes when opened: that moment has passed, so it is not announced late.
+    expect(again.textContent).toBe('');
+    await waitFor(() => expect(again.textContent).toBe('1 minute left.'), { timeout: 4000 });
+  });
+
+  it('cannot resume a test whose question has gone, and offers a fresh one', async () => {
+    saveTest();
+    const text = localStorage.getItem(savedKey(learnerId))!.replace(questions[1]!.id, 'hw:phy12-99:98');
+    localStorage.setItem(savedKey(learnerId), text);
+    show();
+    expect(await screen.findByText(/could not be resumed/i)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /choose a fresh test/i }));
+    expect(localStorage.getItem(savedKey(learnerId))).toBeNull();
+    expect(push).toHaveBeenCalledWith('/exam/');
+  });
+
+  it('with no test saved, says so and links to the exam room', async () => {
+    show();
+    expect(await screen.findByText(/no test in progress/i)).toBeTruthy();
+    expect(screen.getByRole('link', { name: /exam room/i }).getAttribute('href')).toMatch(/\/exam\/?$/);
+  });
+});
+
+/** The time a 3-question chapter test gets. */
+function paperMsFor(n: number) {
+  return Math.round(((pattern.minutes * 60_000) / 20) * n);
+}
+

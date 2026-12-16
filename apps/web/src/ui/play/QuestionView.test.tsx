@@ -34,6 +34,12 @@ describe('QuestionView meta line (Phase A W4 Task 4, done by W3)', () => {
     expect(screen.getByTestId('question-meta').textContent).toBe('Board · JEE Adv · NEET · CUET · 1 mark · Easy');
   });
 
+  it('leaves the meta line out in the exam room, whose marks are the paper\'s (Phase B W4)', () => {
+    render(<QuestionView question={sample} meta={false} />);
+    expect(screen.queryByTestId('question-meta')).toBeNull();
+    expect(screen.getByText('State the rule.')).toBeTruthy();
+  });
+
   it('has no chips in the prompt header', () => {
     render(<QuestionView question={sample} />);
     expect(screen.getByTestId('question').querySelectorAll('.chip')).toHaveLength(0);
