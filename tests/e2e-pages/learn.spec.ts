@@ -79,7 +79,7 @@ test('the daily goal ring fills after XP is earned', async ({ page }) => {
 });
 
 test('two tabs: a level passed in tab A moves the Next mark in tab B without a reload', async ({ page, context }) => {
-  await seed(page, [`${CH}.L02`]);
+  await seed(page, [`${CH}.L01`, `${CH}.L02`]);
   const tabB = await context.newPage();
   await tabB.goto(`./learn/chapter/?id=${CH}`);
   const row = (name: RegExp) => tabB.locator('li.lvl', { has: tabB.getByRole('link', { name }) });
@@ -106,6 +106,8 @@ test('the chapter page opens every level and offers a test-out', async ({ page }
   await page.goto(`./learn/chapter/?id=${CH}`);
   await expect(page.getByRole('link', { name: /challenge/i })).toBeVisible();
   await expect(page.getByText(/locked/i)).toHaveCount(0);
+  // The demo chapter has no checkpoint; a real one offers the test-out under its ladder.
+  await page.goto('./learn/chapter/?id=phy12-03');
   await expect(page.getByRole('link', { name: /test out: take the checkpoint/i })).toBeVisible();
   await page.goto('./settings/');
   await expect(page.getByLabel(/unlock all levels/i)).toHaveCount(0);
