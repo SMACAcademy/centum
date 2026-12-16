@@ -27,13 +27,24 @@ export function ScrollMath({ tex }: { tex: string }) {
     const el = box.current;
     if (!el) return;
     measure();
+    // KaTeX's fonts can arrive after the first measure and widen the formula without resizing its box.
+    let live = true;
+    void document.fonts?.ready.then(() => {
+      if (live) measure();
+    });
     if (typeof ResizeObserver === 'undefined') {
       window.addEventListener('resize', measure);
-      return () => window.removeEventListener('resize', measure);
+      return () => {
+        live = false;
+        window.removeEventListener('resize', measure);
+      };
     }
     const ro = new ResizeObserver(measure);
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => {
+      live = false;
+      ro.disconnect();
+    };
   }, [tex, measure]);
   return (
     <span

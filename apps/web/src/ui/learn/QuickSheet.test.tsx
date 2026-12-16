@@ -2,7 +2,7 @@ import type { ChapterPack } from '@centum/content-schema';
 import { FIXTURE_CHAPTERS } from '@centum/content/fixtures';
 import type { Progress } from '@centum/learning';
 import type { StoredEvent } from '@centum/progress-store';
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { fullMarksItems } from './fullMarks';
 import { QuickSheet } from './QuickSheet';
@@ -45,6 +45,23 @@ describe('QuickSheet wide formulas (Phase A, W4 Task 3)', () => {
       expect(box.querySelector('.katex')).not.toBeNull();
     }
     expect(container.querySelectorAll('.sheet-formula .math-display')).toHaveLength(pack.quickSheet.formulas.length);
+  });
+
+  it('measures again once the maths fonts have loaded, since wider glyphs can push a formula past its box', async () => {
+    let fontsLoaded!: () => void;
+    const ready = new Promise<void>((resolve) => (fontsLoaded = resolve));
+    Object.defineProperty(document, 'fonts', { value: { ready }, configurable: true });
+    const scroll = vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockReturnValue(200);
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(200);
+    try {
+      render(<QuickSheet pack={pack} />);
+      expect(screen.queryAllByRole('group', { name: /scrolls sideways/ })).toHaveLength(0);
+      scroll.mockReturnValue(800);
+      await act(async () => fontsLoaded());
+      expect(screen.getAllByRole('group', { name: 'formula, scrolls sideways' })).toHaveLength(pack.quickSheet.formulas.length);
+    } finally {
+      delete (document as { fonts?: unknown }).fonts;
+    }
   });
 
   it('a formula that fits is not a tab stop and shows no fade', () => {
