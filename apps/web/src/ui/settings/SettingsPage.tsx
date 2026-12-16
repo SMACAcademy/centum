@@ -1,6 +1,7 @@
 'use client';
 
 import type { DeviceSettings } from '@centum/progress-store';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useId, useState } from 'react';
 import { useSettings, useStore } from '@/state/StoreProvider';
@@ -84,6 +85,9 @@ export function SettingsPage() {
             {active.nickname} · Class {active.classLevel === 'XII' ? '12' : '11'} · Physics
           </p>
         )}
+        <Link className="btn btn-secondary settings-progress-link" href="/progress/">
+          Your progress
+        </Link>
         {learners.length > 1 && (
           <div className="row-wrap">
             {learners

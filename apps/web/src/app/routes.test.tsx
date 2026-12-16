@@ -5,8 +5,10 @@ import { StoreProvider } from '@/state/StoreProvider';
 import { Landing } from '@/ui/landing/Landing';
 import { landingStats } from '@/ui/landing/stats';
 import { ProfileGate } from '@/ui/learners/ProfileGate';
+import { ProgressPage } from '@/ui/progress/ProgressPage';
 import { AppShell } from '@/ui/shell/AppShell';
 import LandingPage from './page';
+import ProgressRoute, { metadata as progressMetadata } from './(app)/progress/page';
 import StartPage, { metadata as startMetadata } from './start/page';
 
 const replace = vi.fn();
@@ -27,6 +29,11 @@ describe('routes', () => {
   it('serves the learner chooser at /start/, with a title of its own', () => {
     expect(StartPage().type).toBe(ProfileGate);
     expect(startMetadata.title).toBe('Start · Centum');
+  });
+
+  it('serves the Progress page at /progress/, with a title of its own', () => {
+    expect(ProgressRoute().type).toBe(ProgressPage);
+    expect(progressMetadata.title).toBe('Progress · Centum');
   });
 
   it('sends a visitor with no active profile from an app page to the chooser, not to the landing', async () => {

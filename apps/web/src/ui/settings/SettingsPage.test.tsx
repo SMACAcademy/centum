@@ -34,3 +34,15 @@ describe('SettingsPage (Phase A Ruling 1: no locks)', () => {
     expect(screen.queryByText(/unlock all levels/i)).toBeNull();
   });
 });
+
+describe('SettingsPage links to Progress (Phase B W3)', () => {
+  it('has a "Your progress" link in the profile card', async () => {
+    render(
+      <StoreProvider open={() => Promise.resolve(store)}>
+        <SettingsPage />
+      </StoreProvider>,
+    );
+    expect(await screen.findByRole('heading', { name: 'Profile' })).toBeTruthy();
+    expect((await screen.findByRole('link', { name: 'Your progress' })).getAttribute('href')).toMatch(/\/progress\/?$/);
+  });
+});

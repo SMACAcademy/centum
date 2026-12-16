@@ -9,7 +9,7 @@ export async function createProfile(page: Page, nickname = 'Asha'): Promise<void
 }
 
 /** The site's pages, relative to the base path: the landing (the root), the chooser, then the app. */
-export const APP_PAGES = ['./', './start/', './home/', './learn/', './practice/', './exam/', './settings/'];
+export const APP_PAGES = ['./', './start/', './home/', './learn/', './practice/', './exam/', './progress/', './settings/'];
 
 /**
  * Checks the answer and moves on. On the early levels a wrong first answer gets one more try (plan Phase A,

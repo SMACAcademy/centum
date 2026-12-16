@@ -1,0 +1,173 @@
+/* The Progress page (plan Phase B W3): headline figures, then tables that turn into one card per row on a phone. */
+
+.progress-glance h2.label {
+  font-size: 12px;
+  margin-bottom: 0;
+}
+.progress-stats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 128px), 1fr));
+}
+.progress-stat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--r-card);
+  background: var(--surface-2);
+  border-top: 3px solid var(--phy);
+  min-width: 0;
+}
+.progress-stat > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.progress-stat-value {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 26px;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.progress-timing {
+  padding: 10px 12px;
+  border-radius: var(--r-card);
+  background: var(--surface-2);
+  border-left: 4px solid var(--primary);
+}
+
+.progress-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.progress-table th,
+.progress-table td {
+  padding: 10px 8px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+.progress-table thead th {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+.progress-table tbody th {
+  font-weight: 600;
+}
+.progress-table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.progress-table td[data-label='Answered'],
+.progress-table td[data-label='Accuracy'],
+.progress-table td[data-label='Marks'] {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.progress-tests a {
+  color: var(--ink);
+  text-decoration-color: var(--primary);
+  text-underline-offset: 3px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.mastery-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.mastery-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.mastery-chip::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line);
+}
+.mastery-mastered::before {
+  background: var(--good);
+}
+.mastery-proficient::before {
+  background: var(--primary);
+}
+.mastery-familiar::before {
+  background: var(--phy);
+}
+.mastery-learning::before {
+  background: var(--warn);
+}
+
+/* On a phone each row becomes a small card: the chapter or test as its heading, each figure with its column name. */
+@media (max-width: 600px) {
+  .progress-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .progress-table,
+  .progress-table tbody,
+  .progress-table tr,
+  .progress-table th,
+  .progress-table td {
+    display: block;
+  }
+  .progress-table tbody tr {
+    padding: 12px;
+    border-radius: var(--r-card);
+    background: var(--surface-2);
+  }
+  .progress-table tbody tr + tr {
+    margin-top: 10px;
+  }
+  .progress-table tbody tr > * {
+    border-bottom: 0;
+    padding: 4px 0;
+  }
+  .progress-table tbody td {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 12px;
+    white-space: normal;
+  }
+  .progress-table tbody td::before {
+    content: attr(data-label);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+  .mastery-chip {
+    background: var(--surface);
+  }
+}
