@@ -559,12 +559,6 @@
     gap: 12px;
     flex-wrap: wrap;
   }
-  .run-head progress {
-    flex: 1;
-    min-width: 120px;
-    height: 8px;
-    accent-color: var(--primary);
-  }
   .question-run,
   .lesson-run,
   .cards-run {
@@ -864,9 +858,6 @@
   .lvl.open .lvl-n {
     border-color: var(--primary);
     color: var(--primary);
-  }
-  .lvl.locked {
-    opacity: 0.75;
   }
   .lvl-body a {
     color: var(--ink);

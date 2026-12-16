@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { checkAndContinue } from './helpers';
 
 /** Plan 1C Task 13: the first real chapter, XII-3 Current Electricity, as a student meets it. */
 const CH = 'phy12-03';
@@ -46,8 +47,7 @@ test('an easy level plays end to end', async ({ page }) => {
       const unit = page.getByRole('combobox');
       if (await unit.isVisible()) await unit.selectOption({ index: 1 });
     } else await page.getByRole('radio').first().click();
-    await page.getByRole('button', { name: /check answer/i }).click();
-    await page.getByRole('button', { name: /next question|see result/i }).click();
+    await checkAndContinue(page);
   }
   await expect(page.getByRole('heading', { name: /passed|not passed|level complete|result/i }).first()).toBeVisible();
 });

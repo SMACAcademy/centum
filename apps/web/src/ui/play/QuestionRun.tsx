@@ -13,6 +13,7 @@ import { clearClock, restoreClock, saveClock } from './challengeClock';
 import { Countdown } from './Countdown';
 import { Feedback, verdictText } from './Feedback';
 import { HintPanel } from './HintPanel';
+import { ProgressBar } from '@/ui/primitives/ProgressBar';
 import { LevelResult } from './LevelResult';
 import { QuestionView } from './QuestionView';
 import './question-run.css';
@@ -201,7 +202,7 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
         </p>
       )}
       <div className="run-head">
-        <progress max={s.plan.questions.length} value={s.index} aria-label="Progress through the level" />
+        <ProgressBar value={s.index} max={s.plan.questions.length} label="Progress through the level" />
         <span className="soft small">
           {s.index + 1} / {s.plan.questions.length}
         </span>

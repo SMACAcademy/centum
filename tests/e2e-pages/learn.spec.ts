@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { checkAndContinue } from './helpers';
 
 const CH = 'phy12-99';
 
@@ -36,8 +37,7 @@ async function answer(page: Page, slope: 'right' | 'wrong') {
     const box = page.getByRole('textbox', { name: /your answer/i });
     if (await box.isVisible()) await box.fill('1');
   }
-  await page.getByRole('button', { name: /check answer/i }).click();
-  await page.getByRole('button', { name: /next question|see result/i }).click();
+  await checkAndContinue(page);
 }
 
 test('the Home continue card says why and opens the next level', async ({ page }) => {
@@ -78,11 +78,12 @@ test('the daily goal ring fills after XP is earned', async ({ page }) => {
   await expect(page.getByRole('img', { name: /today's xp towards your goal: [1-9]\d* of 100/i })).toBeVisible();
 });
 
-test("two tabs: a level passed in tab A unlocks the next level in tab B without a reload", async ({ page, context }) => {
+test('two tabs: a level passed in tab A moves the Next mark in tab B without a reload', async ({ page, context }) => {
   await seed(page, [`${CH}.L02`]);
   const tabB = await context.newPage();
   await tabB.goto(`./learn/chapter/?id=${CH}`);
-  await expect(tabB.getByText(/locked: pass “cards” first/i)).toBeVisible();
+  const row = (name: RegExp) => tabB.locator('li.lvl', { has: tabB.getByRole('link', { name }) });
+  await expect(row(/cards/i).locator('.lvl-tag')).toHaveText('Next');
 
   await page.goto(`./play/?level=${CH}.L03`);
   await expect(page.getByRole('button', { name: /show answer/i })).toBeVisible();
@@ -96,18 +97,16 @@ test("two tabs: a level passed in tab A unlocks the next level in tab B without 
     await page.getByRole('button', { name: /^good$/i }).click();
   }
   await expect(page.getByRole('heading', { name: /cards done/i })).toBeVisible();
-  await expect(tabB.getByRole('link', { name: /recognise/i })).toBeVisible();
+  await expect(row(/recognise/i).locator('.lvl-tag')).toHaveText('Next');
+  await expect(row(/cards/i).locator('.lvl-tag')).toHaveText('Done');
 });
 
-test('the chapter page shows locked levels with a reason, and unlock-all opens them', async ({ page }) => {
+test('the chapter page opens every level and offers a test-out', async ({ page }) => {
   await seed(page);
   await page.goto(`./learn/chapter/?id=${CH}`);
-  await expect(page.getByText(/locked: pass “cards” first/i)).toBeVisible();
-  await page.goto('./settings/');
-  const unlock = page.getByLabel(/unlock all levels/i);
-  await unlock.click();
-  await expect(unlock).toBeChecked();
-  await page.goto(`./learn/chapter/?id=${CH}`);
   await expect(page.getByRole('link', { name: /challenge/i })).toBeVisible();
-  await expect(page.getByText(/locked:/i)).toHaveCount(0);
+  await expect(page.getByText(/locked/i)).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /test out: take the checkpoint/i })).toBeVisible();
+  await page.goto('./settings/');
+  await expect(page.getByLabel(/unlock all levels/i)).toHaveCount(0);
 });

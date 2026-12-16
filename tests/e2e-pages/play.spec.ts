@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { checkAndContinue } from './helpers';
 import { collectFailures } from './failures';
 
 const CH = 'phy12-99';
@@ -30,8 +31,7 @@ async function answerAndContinue(page: Page) {
   if (await radio.isVisible()) await radio.click();
   const box = page.getByRole('textbox', { name: /your answer/i });
   if (await box.isVisible()) await box.fill('1');
-  await page.getByRole('button', { name: /check answer/i }).click();
-  await page.getByRole('button', { name: /next question|see result/i }).click();
+  await checkAndContinue(page);
 }
 
 test('the lesson level completes and opens the next level', async ({ page }) => {

@@ -20,9 +20,9 @@ const hw = (...ns: number[]) => ns.map((k) => `hw:${CH}:${String(k).padStart(2, 
 
 /**
  * XII-8 Electromagnetic Waves (plan 2A Task 4): the standard ladder without a Discover level, because the chapter has
- * a storyboard instead of a lab. The lesson and cards lead, and are always open (isUnlocked). Every level except
- * Entrance form draws only cbse12 items (content.test.ts); Entrance form is optional, so it never blocks the levels
- * after it. Staged until its examiner signs it off. Board form names `stages: ['board']` as well as its hand-written
+ * a storyboard instead of a lab. The lesson and cards lead; every level is open (Phase A: the ladder is a
+ * recommended order). Every level except Entrance form draws only cbse12 items (content.test.ts).
+ * Staged until its examiner signs it off. Board form names `stages: ['board']` as well as its hand-written
  * items: a source with no template filter matches every template, Entrance ones included, whenever the hand-written
  * list falls short of the count (rulings-2-phy12-08 R2-03).
  */

@@ -83,6 +83,15 @@ describe('QuestionRun', () => {
     await waitFor(async () => expect(await attempts()).toHaveLength(1));
   });
 
+  it('shows the styled progress bar, not the native <progress>, with the question number and the total', async () => {
+    const mcq = pack.handwritten.find((q) => q.id === 'hw:phy12-99:04')!;
+    show(planWith(mcq, 'medium'));
+    const bar = await screen.findByRole('progressbar', { name: /progress through the level/i });
+    expect(bar.getAttribute('aria-valuemax')).toBe('1');
+    expect(bar.getAttribute('aria-valuenow')).toBe('0');
+    expect(document.querySelector('progress')).toBeNull();
+  });
+
   it('an unreadable numeric answer asks again and writes nothing', async () => {
     show(planWith(buildQuestion(numericTemplate(), 3).question));
     fireEvent.change(await screen.findByRole('textbox', { name: /your answer/i }), { target: { value: '3,6' } });
