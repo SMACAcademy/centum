@@ -4,15 +4,16 @@ import type { LabSpec } from '@centum/lab';
 import { type ComponentType, useEffect, useState } from 'react';
 import type { ActivitySummary, LabTab } from './LabView';
 import { LAB_MODELS, type LabModule } from './registry';
+import type { ActivityRecord } from './savedProgress';
 
-type ViewProps = { spec: LabSpec; lab: LabModule; initialTab?: LabTab; initialMode?: string; onActivity?: (s: ActivitySummary) => void };
+type ViewProps = { spec: LabSpec; lab: LabModule; initialTab?: LabTab; initialMode?: string; onActivity?: (s: ActivitySummary) => void; restored?: ActivityRecord };
 type Loaded = { View: ComponentType<ViewProps>; lab: LabModule } | { error: string } | null;
 
 /**
  * Loads a lab on demand: the lab screen and its model and renderer come in their own chunks with `import()`, so pages
  * that never open a lab (Home among them) never download lab code (plan 1C §8.5).
  */
-export function LazyLab({ spec, initialTab, initialMode, onActivity }: Omit<ViewProps, 'lab'>) {
+export function LazyLab({ spec, initialTab, initialMode, onActivity, restored }: Omit<ViewProps, 'lab'>) {
   const [loaded, setLoaded] = useState<Loaded>(null);
   useEffect(() => {
     let live = true;
@@ -39,5 +40,5 @@ export function LazyLab({ spec, initialTab, initialMode, onActivity }: Omit<View
   }
   if ('error' in loaded) return <p role="alert">{loaded.error}</p>;
   const { View, lab } = loaded;
-  return <View spec={spec} lab={lab} initialTab={initialTab} initialMode={initialMode} onActivity={onActivity} />;
+  return <View spec={spec} lab={lab} initialTab={initialTab} initialMode={initialMode} onActivity={onActivity} restored={restored} />;
 }
