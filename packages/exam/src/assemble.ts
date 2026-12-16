@@ -1,6 +1,7 @@
 import type { ChapterPack, LearningStage, NumericQuestion, Question } from '@centum/content-schema/lite';
 import { SeedRejectedError, buildQuestion, makeRng, type Template } from '@centum/generators';
 import { MCQ_SUFFIX, baseQuestionId, numericAsMcq } from './asMcq';
+import { forPaper } from './forPaper';
 import { NON_EXAM_KINDS, type ExamPattern, type SectionSpec } from './patterns';
 
 /**
@@ -30,7 +31,7 @@ function seedFor(seed: number, templateId: string): number {
 export function examPool(chapters: { pack: ChapterPack; templates: Template[] }[], seed: number): Question[] {
   const out: Question[] = [];
   const add = (q: Question) => {
-    out.push(q);
+    out.push(forPaper(q));
     if (q.kind === 'numeric') {
       const twin = numericAsMcq(q as NumericQuestion);
       if (twin) out.push(twin);

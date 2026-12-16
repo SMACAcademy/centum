@@ -2,6 +2,7 @@ import { parseGenId, type ChapterPack, type NumericQuestion, type Question } fro
 import { SeedRejectedError, buildQuestion, type Template } from '@centum/generators';
 import { MCQ_SUFFIX, baseQuestionId, numericAsMcq } from './asMcq';
 import type { Attempt } from './attempt';
+import { forPaper } from './forPaper';
 
 /**
  * Saving a test in progress (Phase B Ruling 1: in localStorage on this device, never in the event log). Questions are
@@ -28,7 +29,7 @@ function rebuildOne(chapters: Chapters, id: string): Question | null {
     q = chapters.flatMap((c) => c.pack.handwritten).find((x) => x.id === base) ?? null;
   }
   if (!q || q.id !== base) return null;
-  if (id === base) return q;
+  if (id === base) return forPaper(q);
   return q.kind === 'numeric' && id === `${base}${MCQ_SUFFIX}` ? numericAsMcq(q as NumericQuestion) : null;
 }
 
