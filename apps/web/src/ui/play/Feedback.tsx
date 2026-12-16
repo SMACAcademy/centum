@@ -4,9 +4,7 @@ import type { MarkResult, Question } from '@centum/content-schema';
 import { AR_OPTIONS } from '@centum/content-schema/lite';
 import { Icon } from '@/ui/primitives/Icon';
 import { RichText } from '@/ui/rich/RichText';
-import './feedback.css';
 
-const marksText = (marks: number) => `${marks} ${marks === 1 ? 'mark' : 'marks'}`;
 
 function answerText(q: Question): string {
   switch (q.kind) {
@@ -46,25 +44,13 @@ export function Feedback({ question: q, result }: { question: Question; result: 
           <RichText as="p" text={result.feedback.why} />
         </div>
       )}
-      {!result.correct &&
-        (q.kind === 'long' ? (
-          <div>
-            <p className="label">Model answer</p>
-            {/* Each point with the marks it earns, as the board marking scheme gives them (Phase A Ruling 8). */}
-            <ol className="model-points">
-              {q.model.map((m, i) => (
-                <li key={i}>
-                  <RichText text={m.text} /> <span className="soft small">({marksText(m.marks)})</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        ) : (
-          <div>
-            <p className="label">Answer</p>
-            <RichText as="p" text={answerText(q)} />
-          </div>
-        ))}
+      {/* A board answer's model points, each with its marks, are already in the tick list above (review Important 7). */}
+      {!result.correct && q.kind !== 'long' && (
+        <div>
+          <p className="label">Answer</p>
+          <RichText as="p" text={answerText(q)} />
+        </div>
+      )}
       <ol className="working">
         {q.working.map((w, i) => (
           <li key={i}>

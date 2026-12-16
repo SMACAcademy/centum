@@ -85,6 +85,7 @@ describe('LabRun (discover level)', () => {
     fireEvent.click(finish);
     fireEvent.click(finish);
     expect(await screen.findByRole('heading', { name: /lab complete/i }, { timeout: 5000 })).toBeTruthy();
+    expect(screen.queryByText(/next level is open/i)).toBeNull();
     await waitFor(async () => expect(await results()).toHaveLength(1));
     expect((await store.eventsFor(learnerId)).filter((e) => e.type === 'xp')).toHaveLength(1);
     expect(screen.getByRole('link', { name: /lesson/i }).getAttribute('href')).toMatch(/^\/play\/?\?level=phy12-99\.L02$/);

@@ -30,7 +30,7 @@ function CheckBlock({ block }: { block: Extract<LessonBlock, { type: 'check' }> 
     <div ref={box} className="card check-block">
       <p className="label">Quick check</p>
       <QuestionView question={block.question} />
-      <AnswerInput question={block.question} value={draft} onChange={setDraft} disabled={Boolean(result)} revealed />
+      <AnswerInput question={block.question} value={draft} onChange={setDraft} disabled={Boolean(result)} revealed marked={Boolean(result)} />
       {result ? (
         <Feedback question={block.question} result={result} />
       ) : (
@@ -171,7 +171,7 @@ export function LessonRun({ pack, levelId }: { pack: ChapterPack; levelId: strin
         <h2 ref={doneHead} tabIndex={-1} data-focus="result">
           Lesson complete
         </h2>
-        <p>The next level is open.</p>
+        <p>{next ? 'Next in this chapter:' : 'That was the last level in this chapter.'}</p>
         <div className="row-wrap">
           {next && (
             <Link className="btn btn-primary" href={`/play/?level=${next.id}`}>

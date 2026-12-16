@@ -33,6 +33,8 @@ export interface SessionState {
   ask: string | null;
   /** The wrong first answer's result while the learner tries once more; null when there is no retry pending. */
   retry: MarkResult | null;
+  /** The wrong first answer itself, so sending it unchanged again does not use up the retry (review Important 2). */
+  retryResponse: Response | null;
   /** "Try a similar question": never scored, never written. `unreadable` holds what to ask when its answer could not be read. */
   practice?: { question: Question; result?: MarkResult; unreadable?: string };
 }
@@ -94,6 +96,7 @@ export function createSession(plan: SessionPlan, timerEnabled: boolean, now: num
     unreadable: false,
     ask: null,
     retry: null,
+    retryResponse: null,
   };
 }
 
@@ -103,7 +106,17 @@ function record(s: SessionState, response: Response, result: MarkResult, now: nu
   const retried = s.retry !== null;
   const attempt: SessionAttempt = { questionId: q.id, response, result, hintsUsed: (s.plan.hintsOpen ? 0 : s.hintsShown) + (retried ? 1 : 0), ms: now - s.questionStartedAt, at: now };
   if (retried) attempt.retried = true;
-  return { ...s, attempts: [...s.attempts, attempt], phase: 'feedback', unreadable: false, ask: null, retry: null, timer: s.timer ? { ...s.timer, running: false } : null };
+  return { ...s, attempts: [...s.attempts, attempt], phase: 'feedback', unreadable: false, ask: null, retry: null, retryResponse: null, timer: s.timer ? { ...s.timer, running: false } : null };
+}
+
+/** Key order does not matter: a response built by spreading an edited draft compares equal to the same answer. */
+function canonical(r: Response): string {
+  return JSON.stringify(r, Object.keys(r).sort());
+}
+
+/** True while a retry is pending and `response` is the wrong first answer unchanged. */
+export function sameAsRetry(s: SessionState, response: Response): boolean {
+  return s.retryResponse !== null && canonical(s.retryResponse) === canonical(response);
 }
 
 export function reduce(s: SessionState, a: SessionAction): SessionState {
@@ -111,10 +124,12 @@ export function reduce(s: SessionState, a: SessionAction): SessionState {
   switch (a.type) {
     case 'answer': {
       if (s.phase !== 'answering' || !q) return s;
+      // The same wrong answer sent again (a double tap, a held Enter) is not the second try.
+      if (sameAsRetry(s, a.response)) return s;
       const result = mark(q, a.response);
       if (result.unreadable) return { ...s, unreadable: true, ask: result.ask ?? null };
       // A wrong first answer on an early level is not recorded yet: the learner tries once more.
-      if (mayRetry(s, q, result)) return { ...s, retry: result, unreadable: false, ask: null };
+      if (mayRetry(s, q, result)) return { ...s, retry: result, retryResponse: a.response, unreadable: false, ask: null };
       return record(s, a.response, result, a.now);
     }
     case 'timeout':
@@ -125,7 +140,7 @@ export function reduce(s: SessionState, a: SessionAction): SessionState {
       if (s.phase !== 'feedback') return s;
       const index = s.index + 1;
       const done = index >= s.plan.questions.length;
-      const next: SessionState = { ...s, index, phase: done ? 'done' : 'answering', hintsShown: 0, retry: null, questionStartedAt: a.now, timer: done ? null : timerFor(s.plan, s.plan.questions[index], s.timerEnabled, a.now) };
+      const next: SessionState = { ...s, index, phase: done ? 'done' : 'answering', hintsShown: 0, retry: null, retryResponse: null, questionStartedAt: a.now, timer: done ? null : timerFor(s.plan, s.plan.questions[index], s.timerEnabled, a.now) };
       delete next.practice;
       return next;
     }

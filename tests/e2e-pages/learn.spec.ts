@@ -29,6 +29,8 @@ async function answer(page: Page, slope: 'right' | 'wrong') {
   const prompt = await page.locator('.question-prompt').first().innerText();
   if (/slope of the line/i.test(prompt)) {
     await page.getByRole('radio', { name: slope === 'right' ? /the speed/i : /the distance covered/i }).click();
+    // A wrong answer on an early level gets one more try; a second wrong choice keeps it a mistake, recorded as that choice's.
+    if (slope === 'wrong') return checkAndContinue(page, () => page.getByRole('radio', { name: /the acceleration/i }).click());
   } else {
     const model = page.getByRole('button', { name: /show the model answer/i });
     if (await model.isVisible()) await model.click();
@@ -54,7 +56,7 @@ test('a wrong answer appears in Mistakes and clears only after a correct answer 
   await page.goto(`./play/?level=${CH}.L04`);
   for (let i = 0; i < 4; i++) await answer(page, 'wrong');
   await page.goto('./practice/mistakes/');
-  await expect(page.getByText(/read the height of the line/i).first()).toBeVisible();
+  await expect(page.getByText(/confused with a velocity–time graph/i).first()).toBeVisible();
   const before = await page.getByText(/to clear ·/).innerText();
 
   await page.getByRole('button', { name: /review these mistakes/i }).click();
@@ -62,7 +64,7 @@ test('a wrong answer appears in Mistakes and clears only after a correct answer 
   for (let i = 0; i < count; i++) await answer(page, 'right');
   await expect(page.getByRole('heading', { name: /review done/i })).toBeVisible();
   await page.getByRole('button', { name: /back to mistakes/i }).click();
-  await expect(page.getByText(/read the height of the line/i)).toHaveCount(0);
+  await expect(page.getByText(/confused with a velocity–time graph/i)).toHaveCount(0);
   await expect(page.getByText(/[1-9]\d* cleared so far/)).toBeVisible();
 });
 

@@ -3,7 +3,7 @@
 import type { ChapterPack, Response } from '@centum/content-schema';
 import type { Template } from '@centum/generators';
 import { fixesMistake, similarQuestion, type SessionPlan } from '@centum/learning';
-import { createSession, eventsForAttempt, eventsForCompletion, eventsForStart, reduce, summary, type SessionAction, type SessionAttempt, type SessionState } from '@centum/play';
+import { createSession, eventsForAttempt, eventsForCompletion, eventsForStart, reduce, sameAsRetry, type SessionAction, type SessionAttempt, type SessionState, summary } from '@centum/play';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { REMOVED_ELSEWHERE, useStore } from '@/state/StoreProvider';
 import { Button } from '@/ui/primitives/Button';
@@ -194,7 +194,7 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
   return (
     <section ref={region} className="question-run" aria-label={`Question ${s.index + 1} of ${s.plan.questions.length}`}>
       <p className="sr-only" role="status" aria-live="polite">
-        {last ? verdictText(last.result) : s.retry ? TRY_AGAIN : ''}
+        {last ? verdictText(last.result) : s.retry ? [TRY_AGAIN, s.retry.feedback?.mistake].filter(Boolean).join(' ') : ''}
       </p>
       {notice && (
         <p className="field-error" role="alert">
@@ -202,14 +202,14 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
         </p>
       )}
       <div className="run-head">
-        <ProgressBar value={s.index} max={s.plan.questions.length} label="Progress through the level" />
+        <ProgressBar value={s.index} max={s.plan.questions.length} label="Progress through the level" valueText={`Question ${s.index + 1} of ${s.plan.questions.length}`} />
         <span className="soft small">
           {s.index + 1} / {s.plan.questions.length}
         </span>
         {s.timer && s.phase === 'answering' && <Countdown remainingMs={s.timer.remainingMs} />}
       </div>
       <QuestionView question={q} />
-      <AnswerInput question={q} value={draft} onChange={setDraft} disabled={s.phase !== 'answering'} revealed={revealed || s.phase !== 'answering'} marked={s.phase !== 'answering'} />
+      <AnswerInput question={q} value={last ? last.response : draft} onChange={setDraft} disabled={s.phase !== 'answering'} revealed={revealed || s.phase !== 'answering'} marked={s.phase !== 'answering'} />
       {s.unreadable && (
         <p className="field-error" role="alert">
           {s.ask ?? UNREADABLE}
@@ -238,7 +238,7 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
                 Show the model answer
               </Button>
             ) : (
-              <Button variant="primary" disabled={!draft} onClick={() => draft && dispatch({ type: 'answer', response: draft, now: Date.now() })}>
+              <Button variant="primary" disabled={!draft || sameAsRetry(s, draft)} onClick={() => draft && dispatch({ type: 'answer', response: draft, now: Date.now() })}>
                 Check answer
               </Button>
             )}

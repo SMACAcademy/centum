@@ -43,6 +43,9 @@ describe('LessonRun', () => {
     fireEvent.click(finish);
     fireEvent.click(finish);
     expect(await screen.findByRole('heading', { name: /lesson complete/i })).toBeTruthy();
+    // Every level is open now (Phase A Ruling 1), so the result names what comes next instead (review 11).
+    expect(screen.queryByText(/next level is open/i)).toBeNull();
+    expect(screen.getByText(/next in this chapter/i)).toBeTruthy();
     await waitFor(async () => expect((await store.eventsFor(learnerId)).filter((e) => e.type === 'level_result')).toHaveLength(1));
     expect((await store.eventsFor(learnerId)).filter((e) => e.type === 'xp')).toHaveLength(1);
   });
@@ -98,6 +101,15 @@ describe('LessonRun', () => {
       fireEvent.click(await screen.findByRole('radio', { name: /the speed/i }));
       fireEvent.click(screen.getByRole('button', { name: /^check$/i }));
       await waitFor(() => expect(document.activeElement?.getAttribute('data-focus')).toBe('verdict'));
+    });
+
+    it('a checked quick check marks the learner’s answer and the correct one, in words (review Important 3)', async () => {
+      const mcq = pack.handwritten.find((q) => q.id === 'hw:phy12-99:04')!;
+      showLesson({ ...pack, lessons: [{ ...pack.lessons[0]!, blocks: [{ type: 'check', question: mcq }] }] });
+      fireEvent.click(await screen.findByRole('radio', { name: /the distance covered/i }));
+      fireEvent.click(screen.getByRole('button', { name: /^check$/i }));
+      expect(await screen.findByRole('radio', { name: /the distance covered.*your answer/i })).toBeTruthy();
+      expect(screen.getByRole('radio', { name: /the speed.*correct answer/i })).toBeTruthy();
     });
   });
 

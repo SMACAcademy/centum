@@ -83,7 +83,7 @@ export function LabRun({ pack, levelId }: { pack: ChapterPack; levelId: string }
     return (
       <section className="level-result">
         <h2>Lab complete</h2>
-        <p>The next level is open.</p>
+        <p>{next ? 'Next in this chapter:' : 'That was the last level in this chapter.'}</p>
         <div className="row-wrap">
           {next && (
             <Link className="btn btn-primary" href={`/play/?level=${next.id}`}>

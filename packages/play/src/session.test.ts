@@ -5,7 +5,7 @@ import { planSession } from '@centum/learning';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { advanceCards, startCardsRun } from './cards';
 import { eventsForAttempt, eventsForCardReview, eventsForCompletion, eventsForReading, eventsForStart } from './events';
-import { createSession, reduce, starsFor, summary } from './session';
+import { createSession, reduce, sameAsRetry, starsFor, summary } from './session';
 
 let pack: Awaited<ReturnType<(typeof FIXTURE_CHAPTERS)[number]['load']>>['pack'];
 let templates: Template[];
@@ -228,6 +228,16 @@ describe('one more try on early levels (Phase A W3 Task 2, Ruling 4)', () => {
     expect(s.attempts[0]?.result.correct).toBe(false);
   });
 
+  it('sending the same wrong answer again does not use up the retry (a double tap or a held Enter; review Important 2)', () => {
+    let s = createSession(single(slope()), false, 0);
+    s = reduce(s, { type: 'answer', response: wrongSlope, now: 1 });
+    const again = reduce(s, { type: 'answer', response: { ...wrongSlope }, now: 2 });
+    expect(again.phase).toBe('answering');
+    expect(again.attempts).toHaveLength(0);
+    expect(sameAsRetry(again, { ...wrongSlope })).toBe(true);
+    expect(sameAsRetry(again, { kind: 'mcq', option: 'd' })).toBe(false);
+  });
+
   it('easy and guided levels retry too; medium, challenge and mixed levels do not', () => {
     for (const kind of ['easy', 'guided'] as const) {
       expect(reduce(createSession(single(slope(), kind), false, 0), { type: 'answer', response: wrongSlope, now: 1 }).phase).toBe('answering');
@@ -269,7 +279,7 @@ describe('one more try on early levels (Phase A W3 Task 2, Ruling 4)', () => {
     let lost = createSession(single(slope()), false, 0);
     lost = reduce(lost, { type: 'hint', now: 1 });
     lost = reduce(lost, { type: 'answer', response: wrongSlope, now: 2 });
-    lost = reduce(lost, { type: 'answer', response: wrongSlope, now: 3 });
+    lost = reduce(lost, { type: 'answer', response: { kind: 'mcq', option: 'd' }, now: 3 });
     expect(eventsForAttempt(lost, 'L', 0, { fixesMistake: false, firstTry: true }).map((e) => e.type)).toEqual(['attempt']);
   });
 });

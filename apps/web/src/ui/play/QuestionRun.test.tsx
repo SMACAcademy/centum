@@ -89,6 +89,7 @@ describe('QuestionRun', () => {
     const bar = await screen.findByRole('progressbar', { name: /progress through the level/i });
     expect(bar.getAttribute('aria-valuemax')).toBe('1');
     expect(bar.getAttribute('aria-valuenow')).toBe('0');
+    expect(bar.getAttribute('aria-valuetext')).toBe('Question 1 of 1');
     expect(document.querySelector('progress')).toBeNull();
   });
 
@@ -149,6 +150,18 @@ describe('QuestionRun', () => {
   describe('one more try on early levels (Phase A W3 Task 2, Ruling 4)', () => {
     const slope = () => pack.handwritten.find((q) => q.id === 'hw:phy12-99:04')!;
 
+    it('Check stays off until the learner changes the answer, and the status names the mistake (review Important 2 and 5)', async () => {
+      show(planWith(slope(), 'recognition'));
+      fireEvent.click(await screen.findByRole('radio', { name: /the distance covered/i }));
+      fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
+      await screen.findByTestId('retry');
+      expect(screen.getByRole('status').textContent).toMatch(/read the height of the line/i);
+      const check = screen.getByRole('button', { name: /check answer/i }) as HTMLButtonElement;
+      expect(check.disabled).toBe(true);
+      fireEvent.click(screen.getByRole('radio', { name: /the speed/i }));
+      expect(check.disabled).toBe(false);
+    });
+
     it('on a recognition level a wrong MCQ says "Try once more", names the mistake and keeps the options open', async () => {
       show(planWith(slope(), 'recognition'));
       fireEvent.click(await screen.findByRole('radio', { name: /the distance covered/i }));
@@ -190,16 +203,17 @@ describe('QuestionRun', () => {
   });
 
   describe('board answers (Phase A W3 Task 3, Ruling 8)', () => {
-    it('the feedback lists each model point with its marks', async () => {
+    it('each model point shows once, with its marks, in the tick list beside the feedback (review Important 7)', async () => {
       const long = pack.handwritten.find((q) => q.id === 'hw:phy12-99:03')!;
       show(planWith(long, 'medium'));
       fireEvent.click(await screen.findByRole('button', { name: /show the model answer/i }));
       fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
       await screen.findByRole('button', { name: /see result/i });
-      const points = [...document.querySelectorAll('.feedback .model-points li')].map((li) => li.textContent ?? '');
-      expect(points).toHaveLength(2);
-      expect(points[0]).toMatch(/Times:.*\(1 mark\)/);
-      expect(points[1]).toMatch(/Average speed.*\(1 mark\)/);
+      expect(document.querySelectorAll('.feedback .model-points li')).toHaveLength(0);
+      const ticks = screen.getAllByRole('checkbox').map((c) => c.closest('label')?.textContent ?? '');
+      expect(ticks).toHaveLength(2);
+      expect(ticks[0]).toMatch(/Times:.*1 mark/);
+      expect(ticks[1]).toMatch(/Average speed.*1 mark/);
     });
   });
 
@@ -278,6 +292,19 @@ describe('QuestionRun', () => {
       Object.defineProperty(document, 'hidden', { value: hidden, configurable: true });
       document.dispatchEvent(new Event('visibilitychange'));
     };
+
+    it('when time runs out, a choice the learner never sent is not marked as their answer (review Important 1)', async () => {
+      const t0 = 1_800_000_000_000;
+      let now = t0;
+      vi.spyOn(Date, 'now').mockImplementation(() => now);
+      const mcq = pack.handwritten.find((q) => q.id === 'hw:phy12-99:04')!;
+      show({ ...planSession(pack, templates, pack.ladder[5]!, learnerId, 1), questions: [mcq] });
+      const radios = await screen.findAllByRole('radio');
+      for (const r of radios) fireEvent.click(r);
+      now = t0 + 25_000;
+      await waitFor(() => expect(screen.getByText(/correct answer/i)).toBeTruthy());
+      expect(screen.queryByText(/your answer/i)).toBeNull();
+    });
 
     it('a reload continues the same countdown; the time the page was away does not count, as when hidden', async () => {
       const t0 = 1_800_000_000_000;

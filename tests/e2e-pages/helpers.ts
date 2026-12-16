@@ -13,14 +13,24 @@ export const APP_PAGES = ['./', './start/', './home/', './learn/', './practice/'
 
 /**
  * Checks the answer and moves on. On the early levels a wrong first answer gets one more try (plan Phase A,
- * Ruling 4), so the answer is checked a second time when the retry box shows, then Next is pressed.
+ * Ruling 4). Check stays off until the answer changes, so on a retry another option is picked (or another number
+ * typed) and checked, then Next is pressed. `retryWith` picks the second answer itself, for a test that needs it
+ * to be wrong (or right) on purpose.
  */
-export async function checkAndContinue(page: Page): Promise<void> {
+export async function checkAndContinue(page: Page, retryWith?: () => Promise<void>): Promise<void> {
   const check = page.getByRole('button', { name: /check answer/i });
   const next = page.getByRole('button', { name: /next question|see result/i });
   const retry = page.getByTestId('retry');
   await check.click();
   await expect(next.or(retry)).toBeVisible();
-  if (await retry.isVisible()) await check.click();
+  if (await retry.isVisible() && retryWith) {
+    await retryWith();
+    await check.click();
+  } else if (await retry.isVisible()) {
+    const other = page.locator('[role="radio"][aria-checked="false"]').first();
+    if ((await other.count()) > 0) await other.click();
+    else await page.getByRole('textbox', { name: /your answer/i }).fill('2');
+    await check.click();
+  }
   await next.click();
 }
