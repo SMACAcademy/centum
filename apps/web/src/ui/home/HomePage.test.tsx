@@ -88,3 +88,12 @@ describe('HomePage practice and Full-Marks ring (Phase A Rulings 3 and 7)', () =
     expect(value).toBeGreaterThan(0);
   }, 30_000);
 });
+
+describe('HomePage links to Progress (Phase B W3)', () => {
+  afterEach(cleanup);
+
+  it('has a "Your progress" link to the Progress page', async () => {
+    await renderFor('XII');
+    expect(screen.getByRole('link', { name: 'Your progress' }).getAttribute('href')).toMatch(/\/progress\/?$/);
+  });
+});

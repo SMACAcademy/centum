@@ -101,6 +101,9 @@ export function HomePage() {
             {today >= goal ? 'Goal reached for today.' : `${goal - today} XP to go today.`} Rank: {rankFor(progress.xpTotal)}.
           </p>
         </div>
+        <Link className="btn btn-secondary home-progress-link" href="/progress/">
+          Your progress
+        </Link>
       </Card>
 
       {practise && (

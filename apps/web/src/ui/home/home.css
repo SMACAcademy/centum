@@ -37,3 +37,7 @@
   min-width: 0;
   font-weight: 600;
 }
+/* Daily goal card: the link to the Progress page sits under the ring (plan Phase B W3). */
+.home-progress-link {
+  margin-top: 14px;
+}
