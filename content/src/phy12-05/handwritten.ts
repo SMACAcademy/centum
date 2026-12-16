@@ -623,10 +623,10 @@ export const handwritten: Question[] = [
     ],
     answer: 'a',
     hints: ['Magnetic field lines form closed loops.'],
-    working: [{ title: 'Closed loops', text: 'Inside the core the lines run up from S to N and then leave the N face; each one that leaves the surface comes back in through it, so the net flux is zero.' }],
+    working: [{ title: 'Closed loops', text: 'Inside the core the lines run down from the S end above to the N face at the bottom, entering the surface through the core and then leaving through the N face; each one that leaves the surface comes back in through it, so the net flux is zero.' }],
     explanation: 'Gauss’s law for magnetism: the net flux through any closed surface is zero, because there are no isolated poles.',
     errors: [
-      { value: 'b', mistake: 'Counted only the lines leaving the N pole', why: 'Inside the core the same lines come up into the surface from the S end, so they enter as well as leave.', misconceptionId: 'flux-out-of-n', key: true },
+      { value: 'b', mistake: 'Counted only the lines leaving the N pole', why: 'Inside the core the same lines come down into the surface from the S end above, so they enter as well as leave.', misconceptionId: 'flux-out-of-n', key: true },
       { value: 'c', mistake: 'Treated the N pole like an electric charge', why: 'There are no magnetic charges: the net magnetic flux through a closed surface is always zero.', misconceptionId: 'gauss-like-electric' },
       { value: 'd', mistake: 'Gave the right flux for a wrong reason', why: 'The field inside the core is large; the flux is zero because the lines that leave come back in.', misconceptionId: 'field-zero-inside' },
     ],
