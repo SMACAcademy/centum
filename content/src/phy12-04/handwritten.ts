@@ -72,6 +72,18 @@ const long = (k: number, conceptId: string, difficulty: Question['difficulty'], 
   ...q,
 });
 
+/** Phase B (plan W5): each new form carries only the tags of the exams that set it (content.test.ts). */
+const JEE_MAIN: ExamTag[] = ['jee-main'];
+const NEET_JEE: ExamTag[] = ['neet', 'jee-main'];
+const JEE_ADV: ExamTag[] = ['jee-adv'];
+
+/** The board case study of hw 42–44: one passage, the same on each question. */
+const METRO_CABLES = {
+  id: 'cs-metro-cables',
+  title: 'Two cables of a metro line',
+  text: 'Two long, straight, parallel cables feed power to a metro line in Kolkata. They are 20 cm apart and each carries a steady 500 A, in opposite directions. Treat them as thin, infinitely long wires in air, and take μ₀ = 4π × 10⁻⁷ T m/A. Current is conventional current.',
+};
+
 export const handwritten: Question[] = [
   ar(1, 'magnetic-field', {
     assertion: 'Reversing the current in a wire reverses the deflection of a compass needle held just below it.',
@@ -559,4 +571,193 @@ export const handwritten: Question[] = [
       { text: 'The rectangle encloses nh turns, so I_e = nhI and Bh = μ₀nhI: B = μ₀nI, along the axis by the right-hand rule.', marks: 1 },
     ],
   }, ENTRANCE),
+  // Phase B (plan W5): the entrance forms, drawn only by Entrance form, then a board case study drawn by Mixed practice.
+  {
+    ...common(38, 'galvanometer', 'medium', 'entrance', 4, JEE_MAIN),
+    kind: 'integer',
+    prompt: 'A galvanometer has a coil of resistance 50 Ω and gives a full-scale deflection for a current of 2 mA. What resistance, in ohms, must be joined in series with it to make a voltmeter that reads up to 10 V?',
+    answer: 4950,
+    unit: 'Ω',
+    conventions: ['Give the answer as a whole number.'],
+    hints: ['At full scale, 2 mA flows through the coil and the series resistor together.', 'The total resistance is V/Ig; the coil already supplies G of it.'],
+    working: [
+      { title: 'Total resistance', text: '$R + G = \\dfrac{V}{I_g} = \\dfrac{10\\,\\text{V}}{2\\times10^{-3}\\,\\text{A}} = 5000\\,\\Omega$' },
+      { title: 'Series resistor', text: '$R = 5000\\,\\Omega - 50\\,\\Omega = 4950\\,\\Omega$' },
+    ],
+    explanation: 'A large resistance in series: 4950 Ω, so that 10 V drives exactly the full-scale 2 mA.',
+    errors: [
+      { value: 5000, mistake: 'Forgot the coil’s own resistance', why: 'V/Ig = 5000 Ω is the whole voltmeter; the coil supplies 50 Ω of it.', misconceptionId: 'series-forgets-g' },
+      { value: 5050, mistake: 'Added the coil’s resistance to V/Ig', why: 'The coil is part of the 5000 Ω, so G is taken away, not added.', misconceptionId: 'series-added-g' },
+    ],
+  },
+  {
+    ...common(39, 'lorentz-force', 'medium', 'entrance', 4, NEET_JEE),
+    kind: 'statements',
+    prompt: 'A charged particle moves through a uniform magnetic field, with no electric field present. Read the two statements, then choose.',
+    statements: [
+      'The magnetic force can change the direction of the particle’s velocity but not its speed.',
+      'The magnetic force on the particle is greatest when it moves parallel to the field.',
+    ],
+    answer: 'C',
+    conventions: [],
+    hints: ['F = qvB sin θ, at right angles to v.', 'What is sin θ when v is along B?'],
+    working: [
+      { title: 'Statement I', text: 'The force qv × B is always at right angles to v, so it does no work: the speed stays the same and only the direction turns. True.' },
+      { title: 'Statement II', text: 'Along the field θ = 0°, so $F = qvB\\sin0^\\circ = 0$. The force is greatest at 90°. False.' },
+    ],
+    explanation: 'Statement I is true and Statement II is false: along B the magnetic force is zero.',
+    errors: [
+      { value: 'A', mistake: 'Used cos θ, so put the largest force along B', why: 'F = qvB sin θ: zero along B and greatest across it.', misconceptionId: 'force-uses-cos' },
+      { value: 'B', mistake: 'Thought the magnetic force can change the speed', why: 'The force is always at right angles to v, so it does no work: Statement I is true.', misconceptionId: 'magnetic-force-work' },
+      { value: 'D', mistake: 'Thought the magnetic force can change the speed, and is largest along B', why: 'The force is at right angles to v and does no work (I true), and along B it is zero (II false).', misconceptionId: 'magnetic-force-work' },
+    ],
+  },
+  {
+    ...common(40, 'circular-loop', 'medium', 'entrance', 4, NEET_JEE),
+    kind: 'match',
+    prompt: 'Each wire in List I carries a steady current I in air. Match each point with the size of the magnetic field there, in List II.',
+    listI: [
+      { id: 'A', text: 'A point at distance R from a long straight wire' },
+      { id: 'B', text: 'The centre of a single circular loop of radius R' },
+      { id: 'C', text: 'The centre of a flat circular coil of N turns, of radius R' },
+      { id: 'D', text: 'A point on the axis of the single loop, at a distance x ≫ R from its centre' },
+    ],
+    listII: [
+      { id: '1', text: '$\\dfrac{\\mu_0 I}{2R}$' },
+      { id: '2', text: '$\\dfrac{\\mu_0 IR^2}{2x^3}$' },
+      { id: '3', text: '$\\dfrac{\\mu_0 I}{2\\pi R}$' },
+      { id: '4', text: '$\\dfrac{\\mu_0 NI}{2R}$' },
+    ],
+    options: [
+      { id: 'a', pairs: { A: '1', B: '3', C: '4', D: '2' } },
+      { id: 'b', pairs: { A: '3', B: '1', C: '4', D: '2' } },
+      { id: 'c', pairs: { A: '3', B: '4', C: '1', D: '2' } },
+      { id: 'd', pairs: { A: '3', B: '2', C: '4', D: '1' } },
+    ],
+    answer: 'b',
+    conventions: [],
+    hints: ['A long wire has a 2π in its field; the centre of a loop does not.', 'On the axis, $B = \\dfrac{\\mu_0IR^2}{2(R^2 + x^2)^{3/2}}$: what does it become for x ≫ R?'],
+    working: [
+      { title: 'Wire', text: 'Ampère’s law with a circle of radius R: $B = \\mu_0I/2\\pi R$ (A–3).' },
+      { title: 'Loop and coil', text: 'Biot–Savart at the centre: $B = \\mu_0I/2R$ for one turn (B–1), N times that for N turns (C–4).' },
+      { title: 'Far on the axis', text: 'For x ≫ R, $(R^2 + x^2)^{3/2} \\approx x^3$: $B = \\mu_0IR^2/2x^3$ (D–2).' },
+    ],
+    explanation: 'A–3, B–1, C–4, D–2.',
+    errors: [
+      { value: 'a', mistake: 'Swapped the wire and the loop', why: 'μ₀I/2πR belongs to the long wire; the centre of a loop has μ₀I/2R, with no π.', misconceptionId: 'loop-uses-wire' },
+      { value: 'c', mistake: 'Left out the number of turns', why: 'Each of the N turns adds μ₀I/2R at the centre, so the coil gives μ₀NI/2R and the single loop μ₀I/2R.', misconceptionId: 'loop-no-n' },
+      { value: 'd', mistake: 'Used the centre’s field far out on the axis', why: 'Away from the centre the axial field falls off, as μ₀IR²/2x³ for x ≫ R.', misconceptionId: 'axis-uses-centre' },
+    ],
+  },
+  {
+    ...common(41, 'torque-loop', 'complex', 'entrance', 4, JEE_ADV),
+    kind: 'multi',
+    prompt: 'A rectangular coil of 50 turns, 4.0 cm by 5.0 cm, carries 2.0 A in a uniform magnetic field of 0.50 T. Which statements are correct?',
+    options: [
+      { id: 'a', text: 'The net magnetic force on the coil is zero.' },
+      { id: 'b', text: 'The torque is greatest, 0.10 N m, when the plane of the coil lies along B.' },
+      { id: 'c', text: 'With the normal to the coil at 30° to B, the torque is 0.050 N m.' },
+      { id: 'd', text: 'With its magnetic moment pointing against B, the coil is in stable equilibrium.' },
+    ],
+    answer: ['a', 'b', 'c'],
+    conventions: ['θ is the angle between the normal to the coil (its magnetic moment) and B.'],
+    hints: ['τ = NIAB sin θ.', 'Which of the two positions with zero torque does the coil return to when nudged?'],
+    working: [
+      { title: 'Force', text: 'In a uniform field the forces on opposite sides of the coil are equal and opposite: (a) is correct.' },
+      { title: 'Largest torque', text: '$NIAB = 50\\times2.0\\,\\text{A}\\times2.0\\times10^{-3}\\,\\text{m}^2\\times0.50\\,\\text{T} = 0.10\\,\\text{N m}$, at θ = 90°, when the plane lies along B: (b) is correct.' },
+      { title: 'At 30°', text: '$\\tau = 0.10\\,\\text{N m}\\times\\sin30^\\circ = 0.050\\,\\text{N m}$: (c) is correct.' },
+      { title: 'Equilibrium', text: 'With m against B (θ = 180°) the torque is zero, but a small turn grows: unstable. (d) is wrong.' },
+    ],
+    explanation: '(a), (b) and (c): no net force, the torque NIAB sin θ is 0.10 N m at most and 0.050 N m at 30°, and only m along B is stable.',
+    errors: [
+      { value: 'd', mistake: 'Called the antiparallel position stable', why: 'At 180° the torque is zero, but any small turn makes it larger: the equilibrium is unstable.', misconceptionId: 'antiparallel-stable' },
+      { value: 'b', mistake: 'Put the largest torque with the plane at right angles to B', why: 'With the plane across B the moment is along B and the torque is zero; it is greatest with the plane along B.', misconceptionId: 'max-torque-aligned' },
+      { value: 'c', mistake: 'Used cos 30° and got 0.087 N m', why: 'With θ measured from the normal, the torque is NIAB sin θ.', misconceptionId: 'torque-cos' },
+      { value: 'a', mistake: 'Gave the coil a net force', why: 'A uniform field gives a couple on a closed loop, but no net force.', misconceptionId: 'loop-net-force' },
+    ],
+  },
+  mcq(
+    42,
+    'ampere-law',
+    'board',
+    {
+      case: METRO_CABLES,
+      prompt: 'What is the size of the magnetic field that one cable produces at the other?',
+      options: [
+        { id: 'a', text: '5.0 × 10⁻⁴ T' },
+        { id: 'b', text: '2.5 × 10⁻⁴ T' },
+        { id: 'c', text: '2.5 × 10⁻³ T' },
+        { id: 'd', text: '1.6 × 10⁻³ T' },
+      ],
+      answer: 'a',
+      hints: ['B = μ₀I/2πd for a long straight wire.', 'μ₀/2π = 2 × 10⁻⁷ T m/A.'],
+      working: [{ title: 'Field of a long wire', text: '$B = \\dfrac{\\mu_0I}{2\\pi d} = \\dfrac{2\\times10^{-7}\\,\\text{T m/A}\\times500\\,\\text{A}}{0.20\\,\\text{m}} = 5.0\\times10^{-4}\\,\\text{T}$' }],
+      explanation: 'From Ampère’s law with a circle of radius d round one cable, μ₀I/2πd = 5.0 × 10⁻⁴ T.',
+      errors: [
+        { value: 'b', mistake: 'Wrote μ₀I/4πd', why: 'Ampère’s law round a circle gives B × 2πd = μ₀I, so B = μ₀I/2πd.', misconceptionId: 'wire-missing-2', key: true },
+        { value: 'c', mistake: 'Used 1/d²', why: 'A long wire’s field falls as 1/d, not 1/d².', misconceptionId: 'wire-inverse-square' },
+        { value: 'd', mistake: 'Used μ₀I/2d, the field at the centre of a loop', why: 'A long straight wire gives μ₀I/2πd; μ₀I/2R is for the centre of a circular loop.', misconceptionId: 'wire-uses-loop' },
+      ],
+    },
+    BOARD,
+    ['Give the answer to 2 significant figures.'],
+  ),
+  mcq(
+    43,
+    'parallel-currents',
+    'board',
+    {
+      case: METRO_CABLES,
+      prompt: 'What is the force on each metre of one cable due to the other, and do the cables attract or repel?',
+      options: [
+        { id: 'a', text: 'Repel, with 0.25 N on each metre' },
+        { id: 'b', text: 'Attract, with 0.25 N on each metre' },
+        { id: 'c', text: 'Repel, with 1.25 N on each metre' },
+        { id: 'd', text: 'Repel, with 0.125 N on each metre' },
+      ],
+      answer: 'a',
+      hints: ['F/l = μ₀I₁I₂/2πd.', 'Parallel currents attract; antiparallel currents repel.'],
+      working: [
+        { title: 'Size', text: '$\\dfrac{F}{l} = \\dfrac{\\mu_0I_1I_2}{2\\pi d} = \\dfrac{2\\times10^{-7}\\times500\\,\\text{A}\\times500\\,\\text{A}}{0.20\\,\\text{m}} = 0.25\\,\\text{N/m}$' },
+        { title: 'Sense', text: 'The currents are opposite, so each cable is pushed away from the other: they repel.' },
+      ],
+      explanation: 'Opposite currents repel with μ₀I₁I₂/2πd = 0.25 N on each metre, equal on both cables.',
+      errors: [
+        { value: 'b', mistake: 'Treated currents like charges', why: 'For currents the rule is the other way round from charges: like (parallel) currents attract and opposite currents repel.', misconceptionId: 'like-currents-repel', key: true },
+        { value: 'c', mistake: 'Divided by d²', why: 'The force per metre between long wires falls as 1/d.', misconceptionId: 'parallel-d-squared' },
+        { value: 'd', mistake: 'Used μ₀I₁I₂/4πd', why: 'Each wire sits in the other’s field μ₀I/2πd, so the force per metre is μ₀I₁I₂/2πd.', misconceptionId: 'parallel-missing-2' },
+      ],
+    },
+    BOARD,
+    ['Give the answer to 2 significant figures.'],
+  ),
+  mcq(
+    44,
+    'ampere-law',
+    'board',
+    {
+      case: METRO_CABLES,
+      prompt: 'What is the size of the magnetic field at the point midway between the two cables?',
+      options: [
+        { id: 'a', text: '2.0 × 10⁻³ T' },
+        { id: 'b', text: 'Zero' },
+        { id: 'c', text: '1.0 × 10⁻³ T' },
+        { id: 'd', text: '2.0 × 10⁻² T' },
+      ],
+      answer: 'a',
+      hints: ['Each cable is 10 cm from the midpoint.', 'Use the right-hand grip rule for each cable: do the two fields point the same way between them?'],
+      working: [
+        { title: 'Each field', text: '$B = \\dfrac{\\mu_0I}{2\\pi r} = \\dfrac{2\\times10^{-7}\\times500\\,\\text{A}}{0.10\\,\\text{m}} = 1.0\\times10^{-3}\\,\\text{T}$ from each cable.' },
+        { title: 'Directions', text: 'With opposite currents, the grip rule puts both fields the same way at points between the cables, so they add: $B = 2.0\\times10^{-3}\\,\\text{T}$.' },
+      ],
+      explanation: 'Between opposite currents the two fields point the same way and add: 2.0 × 10⁻³ T.',
+      errors: [
+        { value: 'b', mistake: 'Let the two fields cancel', why: 'Between wires with opposite currents the two fields point the same way, so they add.', misconceptionId: 'fields-added-wrongly', key: true },
+        { value: 'c', mistake: 'Used μ₀I/4πr for each cable', why: 'Each cable gives μ₀I/2πr = 1.0 × 10⁻³ T at 10 cm.', misconceptionId: 'wire-missing-2' },
+        { value: 'd', mistake: 'Used 1/r² for each cable', why: 'A long wire’s field falls as 1/r.', misconceptionId: 'wire-inverse-square' },
+      ],
+    },
+    BOARD,
+    ['Give the answer to 2 significant figures.'],
+  ),
 ];

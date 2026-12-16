@@ -70,6 +70,20 @@ const long = (k: number, conceptId: string, difficulty: Question['difficulty'], 
   ...q,
 });
 
+/** Phase B (plan W5): each new form carries only the tags of the exams that set it (content.test.ts). */
+const JEE_MAIN: ExamTag[] = ['jee-main'];
+const NEET_JEE: ExamTag[] = ['neet', 'jee-main'];
+/** The multi-correct form is JEE Advanced's. Its item is a current loop's magnetic moment, torque and energy in a
+ * uniform field, which JEE Advanced sets; the chapter's bar-magnet concepts carry no jee-adv tag. */
+const JEE_ADV: ExamTag[] = ['jee-adv'];
+
+/** The board case study of hw 31–33: one passage, the same on each question. */
+const SCRAP_CRANE = {
+  id: 'cs-scrap-crane',
+  title: 'A crane that lifts scrap iron',
+  text: 'A recycling yard in Pune lifts scrap iron with an electromagnet hung from a crane: a thick coil wound round a soft-iron core of volume 2000 cm³. With the current on, the core’s net magnetic moment is 3.0 × 10³ A m² and the scrap clings to its lower face; when the current is switched off, the scrap drops.',
+};
+
 export const handwritten: Question[] = [
   mcq(1, 'field-lines', 'foundation', {
     prompt: 'Inside a bar magnet, its magnetic field lines',
@@ -458,4 +472,163 @@ export const handwritten: Question[] = [
     },
     ENTRANCE,
   ),
+  // Phase B (plan W5): the entrance forms, drawn only by Entrance form, then a board case study drawn by Mixed practice.
+  {
+    ...common(27, 'intensity-susceptibility', 'medium', 'entrance', 4, JEE_MAIN),
+    kind: 'integer',
+    prompt: 'A long solenoid has 500 turns per metre and carries a current of 4.0 A. The iron core that fills it has a magnetisation of 1.6 × 10⁶ A/m. What is the relative permeability of the iron?',
+    answer: 801,
+    unit: '1',
+    conventions: ['Treat the iron as a linear material, M = χH.', 'Give the answer as a whole number.'],
+    hints: ['H in a solenoid is set by the free current alone: H = nI.', 'χ = M/H, and μᵣ = 1 + χ.'],
+    working: [
+      { title: 'Magnetic intensity', text: '$H = nI = 500\\,\\text{m}^{-1}\\times4.0\\,\\text{A} = 2000\\,\\text{A/m}$' },
+      { title: 'Susceptibility', text: '$\\chi = \\dfrac{M}{H} = \\dfrac{1.6\\times10^{6}\\,\\text{A/m}}{2000\\,\\text{A/m}} = 800$' },
+      { title: 'Relative permeability', text: '$\\mu_r = 1 + \\chi = 801$' },
+    ],
+    explanation: 'χ = M/H = 800, so μᵣ = 1 + χ = 801: the iron multiplies the solenoid’s field about 800 times.',
+    errors: [{ value: 800, mistake: 'Gave the susceptibility as the relative permeability', why: 'μᵣ = 1 + χ: the 1 is the field the free current makes on its own.', misconceptionId: 'mur-is-chi' }],
+  },
+  {
+    ...common(28, 'materials', 'medium', 'entrance', 4, NEET_JEE),
+    kind: 'statements',
+    prompt: 'Read the two statements about magnetic materials, then choose.',
+    statements: [
+      'A diamagnetic sample in a non-uniform magnetic field moves from the stronger part of the field towards the weaker part.',
+      'Diamagnetism is present in every substance; in a paramagnet it is outweighed by the lining up of the atoms’ permanent magnetic moments.',
+    ],
+    answer: 'A',
+    conventions: [],
+    hints: ['Which way is a diamagnet magnetised compared with the field?', 'Does an applied field act on the orbiting electrons of every atom?'],
+    working: [
+      { title: 'Statement I', text: 'A diamagnet is magnetised weakly against the field, so it is pushed out of the strong region towards the weak one. True.' },
+      { title: 'Statement II', text: 'The applied field changes the orbital motion of the electrons in every atom, giving every substance a weak moment against the field. In a paramagnet the permanent atomic moments line up with the field and give a larger effect, which wins. True.' },
+    ],
+    explanation: 'Both statements are true: diamagnetism is universal but weak, and it shows on its own only in substances with no permanent atomic moments.',
+    errors: [
+      { value: 'C', mistake: 'Thought some substances have no diamagnetism', why: 'Every atom’s electrons respond to the field; in paramagnets and ferromagnets the effect is simply hidden by a larger one.', misconceptionId: 'dia-rare' },
+      { value: 'D', mistake: 'Thought a diamagnet is weakly attracted', why: 'A diamagnet is magnetised against the field, so it moves towards the weaker field: Statement I is true.', misconceptionId: 'dia-attracted' },
+      { value: 'B', mistake: 'Thought a diamagnet is attracted, and that diamagnetism is rare', why: 'A diamagnet moves towards the weaker field (I true), and every substance has some diamagnetism (II true).', misconceptionId: 'dia-attracted' },
+    ],
+  },
+  {
+    ...common(29, 'materials', 'medium', 'entrance', 4, NEET_JEE),
+    kind: 'match',
+    prompt: 'Match each sample in List I with how it behaves in a magnetic field, in List II.',
+    listI: [
+      { id: 'A', text: 'Bismuth' },
+      { id: 'B', text: 'Aluminium' },
+      { id: 'C', text: 'Nickel' },
+      { id: 'D', text: 'A superconductor, cooled below its critical temperature' },
+    ],
+    listII: [
+      { id: '1', text: 'Strongly attracted: ferromagnetic' },
+      { id: '2', text: 'Pushes the field out of itself completely: a perfect diamagnet' },
+      { id: '3', text: 'Weakly attracted: paramagnetic' },
+      { id: '4', text: 'Weakly repelled: diamagnetic' },
+    ],
+    options: [
+      { id: 'a', pairs: { A: '3', B: '4', C: '1', D: '2' } },
+      { id: 'b', pairs: { A: '4', B: '1', C: '3', D: '2' } },
+      { id: 'c', pairs: { A: '4', B: '3', C: '1', D: '2' } },
+      { id: 'd', pairs: { A: '2', B: '3', C: '1', D: '4' } },
+    ],
+    answer: 'c',
+    conventions: [],
+    hints: ['Iron, cobalt and nickel are the ferromagnets.', 'A superconductor lets no field lines in at all.'],
+    working: [
+      { title: 'Classes', text: 'Bismuth is diamagnetic (A–4); aluminium is paramagnetic (B–3); nickel is ferromagnetic (C–1).' },
+      { title: 'Superconductor', text: 'Below its critical temperature a superconductor expels the field completely, the extreme case of diamagnetism (D–2).' },
+    ],
+    explanation: 'A–4, B–3, C–1, D–2.',
+    errors: [
+      { value: 'a', mistake: 'Swapped bismuth and aluminium', why: 'Bismuth is the classic diamagnet; aluminium is paramagnetic.', misconceptionId: 'example-mixup' },
+      { value: 'b', mistake: 'Took aluminium for a ferromagnet', why: 'Being a metal does not make a substance ferromagnetic: aluminium is only weakly attracted. Nickel is the ferromagnet.', misconceptionId: 'metal-is-ferro' },
+      { value: 'd', mistake: 'Let the superconductor take some field in, like bismuth', why: 'A superconductor expels the field entirely; bismuth only weakly opposes it.', misconceptionId: 'superconductor-lets-in' },
+    ],
+  },
+  {
+    ...common(30, 'dipole-in-field', 'complex', 'entrance', 4, JEE_ADV),
+    kind: 'multi',
+    prompt: 'A flat square coil of 100 turns, each 10 cm by 10 cm, carries a current of 2.0 A and is free to turn in a uniform magnetic field of 0.30 T. Which statements are correct?',
+    options: [
+      { id: 'a', text: 'Its magnetic moment is 2.0 A m², and the largest torque on it is 0.60 N m, with m at right angles to B.' },
+      { id: 'b', text: 'Turning it slowly from m along B to m opposite to B takes 1.2 J of work.' },
+      { id: 'c', text: 'Its potential energy is least with m at right angles to B, that is, with the plane of the coil along B.' },
+      { id: 'd', text: 'The field pulls the coil along B with a net force.' },
+    ],
+    answer: ['a', 'b'],
+    conventions: ['m = NIA points along the normal to the coil by the right-hand rule.', 'θ is the angle between m and B, and U = −mB cos θ.'],
+    hints: ['m = NIA, then τ = mB sin θ.', 'The work done turning it slowly is U_final − U_initial.'],
+    working: [
+      { title: 'Moment', text: '$m = NIA = 100\\times2.0\\,\\text{A}\\times(0.10\\,\\text{m})^2 = 2.0\\,\\text{A m}^2$' },
+      { title: 'Torque', text: '$\\tau_{\\max} = mB = 2.0\\,\\text{A m}^2\\times0.30\\,\\text{T} = 0.60\\,\\text{N m}$, at θ = 90°: (a) is correct.' },
+      { title: 'Work', text: '$W = U(180^\\circ) - U(0^\\circ) = mB - (-mB) = 2mB = 1.2\\,\\text{J}$: (b) is correct.' },
+      { title: 'Energy and force', text: 'U = −mB cos θ is least, −0.60 J, at θ = 0°, with the plane of the coil across B; at 90° it is zero: (c) is wrong. In a uniform field the forces on opposite sides of the coil cancel, leaving a couple but no net force: (d) is wrong.' },
+    ],
+    explanation: '(a) and (b): the coil is a magnetic dipole of moment NIA = 2.0 A m²; the torque peaks at mB across the field, and turning it end over end raises its energy by 2mB.',
+    errors: [
+      { value: 'c', mistake: 'Put the least energy at 90°', why: 'U = −mB cos θ is zero at 90° but −mB at 0°, which is lower.', misconceptionId: 'energy-at-ninety' },
+      { value: 'd', mistake: 'Gave the coil a net force in a uniform field', why: 'The forces on opposite sides of the coil are equal and opposite: a couple, no net force.', misconceptionId: 'uniform-field-force' },
+      { value: 'b', mistake: 'Took the final energy, 0.60 J, as the work', why: 'The work is the change in energy, mB − (−mB) = 1.2 J.', misconceptionId: 'work-is-energy' },
+      { value: 'a', mistake: 'Put the largest torque with m along B', why: 'τ = mB sin θ is zero along B and largest, mB, at right angles.', misconceptionId: 'torque-max-aligned' },
+    ],
+  },
+  mcq(31, 'ferromagnetism', 'board', {
+    case: SCRAP_CRANE,
+    prompt: 'Why is the core of this electromagnet made of soft iron rather than hard steel?',
+    options: [
+      { id: 'a', text: 'Soft iron loses almost all its magnetism when the current stops, so the scrap is let go' },
+      { id: 'b', text: 'Soft iron keeps its magnetism after the current stops, so the load cannot fall by accident' },
+      { id: 'c', text: 'A copper core would be better still, but it costs more' },
+      { id: 'd', text: 'Soft iron has no domains, so it can never become a permanent magnet' },
+    ],
+    answer: 'a',
+    hints: ['What must happen to the scrap when the current is switched off?'],
+    working: [{ title: 'Soft and hard', text: 'Soft iron is strongly magnetised while the current flows and loses nearly all of it when the current stops, so the crane can drop its load. Hard steel would stay magnetised and keep holding the scrap.' }],
+    explanation: 'An electromagnet must switch off: soft iron does, hard steel keeps its magnetism and suits permanent magnets.',
+    errors: [
+      { value: 'b', mistake: 'Swapped soft and hard ferromagnets', why: 'It is hard steel that stays magnetised; soft iron lets go when the current stops.', misconceptionId: 'soft-hard-mixup', key: true },
+      { value: 'c', mistake: 'Thought copper would make a good core', why: 'Copper is not ferromagnetic, so it would add almost nothing to the coil’s field.', misconceptionId: 'copper-core' },
+      { value: 'd', mistake: 'Thought soft iron has no domains', why: 'Soft iron has domains; the field turns them into line, and they fall out of line easily when it is removed.', misconceptionId: 'no-domains' },
+    ],
+  }, BOARD),
+  mcq(32, 'magnetisation', 'board', {
+    case: SCRAP_CRANE,
+    prompt: 'What is the magnetisation of the core while the current is on?',
+    options: [
+      { id: 'a', text: '1.5 × 10⁶ A m⁻¹' },
+      { id: 'b', text: '1.5 A m⁻¹' },
+      { id: 'c', text: '6.0 A m⁻¹' },
+      { id: 'd', text: '3.0 × 10³ A m²' },
+    ],
+    answer: 'a',
+    hints: ['M is the net magnetic moment per unit volume.', '1 cm³ = 10⁻⁶ m³.'],
+    working: [{ title: 'Moment per volume', text: '$M = \\dfrac{m_{\\text{net}}}{V} = \\dfrac{3.0\\times10^{3}\\,\\text{A m}^2}{2.0\\times10^{-3}\\,\\text{m}^3} = 1.5\\times10^{6}\\,\\text{A m}^{-1}$' }],
+    explanation: 'Dividing the moment by the volume in m³ gives 1.5 × 10⁶ A m⁻¹.',
+    errors: [
+      { value: 'b', mistake: 'Used the volume in cm³ as if it were in m³', why: '2000 cm³ is 2.0 × 10⁻³ m³.', misconceptionId: 'volume-cm3', key: true },
+      { value: 'c', mistake: 'Multiplied by the volume', why: 'Magnetisation is moment divided by volume.', misconceptionId: 'm-times-v' },
+      { value: 'd', mistake: 'Gave the total moment as the magnetisation', why: 'The total moment, in A m², must be divided by the volume to give M in A m⁻¹.', misconceptionId: 'm-not-per-volume' },
+    ],
+  }, BOARD),
+  mcq(33, 'gauss-magnetism', 'board', {
+    case: SCRAP_CRANE,
+    prompt: 'With the current on, a closed surface is imagined round the lower end of the core, the end that is its N pole. What is the net magnetic flux out of this surface?',
+    options: [
+      { id: 'a', text: 'Zero, since every field line that leaves the surface also enters it' },
+      { id: 'b', text: 'Outward, since field lines leave the N pole' },
+      { id: 'c', text: 'Equal to the strength of the N pole the surface encloses, as for charge in Gauss’s law of electrostatics' },
+      { id: 'd', text: 'Zero, because the magnetic field inside the surface is zero' },
+    ],
+    answer: 'a',
+    hints: ['Magnetic field lines form closed loops.'],
+    working: [{ title: 'Closed loops', text: 'Inside the core the lines run down from the S end above to the N face at the bottom, entering the surface through the core and then leaving through the N face; each one that leaves the surface comes back in through it, so the net flux is zero.' }],
+    explanation: 'Gauss’s law for magnetism: the net flux through any closed surface is zero, because there are no isolated poles.',
+    errors: [
+      { value: 'b', mistake: 'Counted only the lines leaving the N pole', why: 'Inside the core the same lines come down into the surface from the S end above, so they enter as well as leave.', misconceptionId: 'flux-out-of-n', key: true },
+      { value: 'c', mistake: 'Treated the N pole like an electric charge', why: 'There are no magnetic charges: the net magnetic flux through a closed surface is always zero.', misconceptionId: 'gauss-like-electric' },
+      { value: 'd', mistake: 'Gave the right flux for a wrong reason', why: 'The field inside the core is large; the flux is zero because the lines that leave come back in.', misconceptionId: 'field-zero-inside' },
+    ],
+  }, BOARD),
 ];

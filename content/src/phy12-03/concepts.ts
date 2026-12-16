@@ -99,6 +99,7 @@ export const concepts: Concept[] = [
       { id: 'alpha-reference', text: 'Divides by the final resistance instead of the reference one when finding α.' },
       { id: 'alpha-units', text: 'Leaves R₀ out when finding α, getting ohms per degree.' },
       { id: 'forgot-reference-temperature', text: 'Gives the rise in temperature as the temperature.' },
+      { id: 'hot-metal-collides-less', text: 'Thinks the free electrons of a hotter metal collide less often, so its resistivity should fall.' },
     ],
   },
   {

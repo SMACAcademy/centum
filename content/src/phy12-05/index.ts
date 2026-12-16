@@ -66,7 +66,7 @@ const ladder: LevelSpec[] = [
     optional: true,
     source: { handwrittenIds: hw(23, 24, 25, 26), templateIds: t('axial-field', 'equatorial-field', 'dipole-compare', 'magnet-torque', 'magnet-work', 'solenoid-torque', 'bhm', 'curie-law') },
   },
-  { id: `${CH}.L11`, kind: 'mixed', title: 'Mixed practice', count: 8, passMark: 0.7, source: { handwrittenIds: hw(10, 13, 16), stages: ['practice', 'board'] } },
+  { id: `${CH}.L11`, kind: 'mixed', title: 'Mixed practice', count: 8, passMark: 0.7, source: { handwrittenIds: hw(10, 13, 16, 31, 32, 33), stages: ['practice', 'board'] } },
   { id: `${CH}.L12`, kind: 'challenge', title: 'Challenge (45 s a question)', count: 6, passMark: 0.6, timerSeconds: 45, source: { stages: ['practice', 'board'], difficulty: ['medium', 'complex'], kinds: ['numeric', 'mcq'] } },
   {
     id: `${CH}.L13`,

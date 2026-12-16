@@ -71,6 +71,19 @@ const long = (k: number, conceptId: string, difficulty: Question['difficulty'], 
   ...q,
 });
 
+/** Phase B (plan W5): each new form carries only the tags of the exams that set it (content.test.ts). */
+const JEE_MAIN: ExamTag[] = ['jee-main'];
+const NEET_JEE: ExamTag[] = ['neet', 'jee-main'];
+const JEE_ADV: ExamTag[] = ['jee-adv'];
+const EPS0_NOTE = 'Take ε₀ = 8.854 × 10⁻¹² C² N⁻¹ m⁻².';
+
+/** The board case study of hw 42–44: one passage, the same on each question. */
+const KEYBOARD = {
+  id: 'cs-keyboard-key',
+  title: 'A key that is a capacitor',
+  text: 'Each key of a keyboard assembled in Bengaluru sits over a small parallel-plate capacitor with air between its plates. The plates have an area of 60 mm² and, with the key up, are 0.60 mm apart. Pressing the key pushes the top plate down until the gap is 0.15 mm. A circuit holds 4.0 V across the capacitor all the time and senses the change in its capacitance. Take ε₀ = 8.854 × 10⁻¹² C² N⁻¹ m⁻².',
+};
+
 export const handwritten: Question[] = [
   ar(1, 'potential', {
     assertion: 'The electrostatic potential at a point near a negative point charge is negative.',
@@ -630,4 +643,191 @@ export const handwritten: Question[] = [
       { value: 'd', mistake: 'Looked at the field outside', why: 'Each plate sits in the other plate’s field, which is not zero.', misconceptionId: 'plate-force-full-field' },
     ],
   }),
+  // Phase B (plan W5): the entrance forms, drawn only by Entrance form, then a board case study drawn by Mixed practice.
+  {
+    ...common(38, 'combinations', 'medium', 'entrance', 4, JEE_MAIN),
+    kind: 'integer',
+    prompt: 'A 3 µF and a 6 µF capacitor are joined in series, and the pair is joined in parallel with a 4 µF capacitor. The network is connected across a 30 V battery. What charge, in µC, does the 3 µF capacitor hold?',
+    answer: 60,
+    unit: 'µC',
+    conventions: ['The capacitors start uncharged.', 'Give the answer as a whole number.'],
+    hints: ['The 3 µF and 6 µF capacitors in series form one branch across the full 30 V.', 'Capacitors in series carry the same charge.'],
+    working: [
+      { title: 'Series branch', text: '$\\dfrac{1}{C_s} = \\dfrac{1}{3\\,\\mu\\text{F}} + \\dfrac{1}{6\\,\\mu\\text{F}} = \\dfrac{1}{2\\,\\mu\\text{F}}$, so $C_s = 2\\,\\mu\\text{F}$.' },
+      { title: 'Charge on the branch', text: 'The branch has the full 30 V across it: $Q = C_sV = 2\\,\\mu\\text{F}\\times30\\,\\text{V} = 60\\,\\mu\\text{C}$.' },
+      { title: 'The 3 µF capacitor', text: 'In series, the 3 µF and 6 µF capacitors carry the same charge: 60 µC (with 20 V across the 3 µF and 10 V across the 6 µF).' },
+    ],
+    explanation: 'The series branch is 2 µF across 30 V, so each capacitor in it holds 60 µC; the 4 µF capacitor does not change that.',
+    errors: [
+      { value: 270, mistake: 'Added the series capacitances', why: 'In series the reciprocals add: 3 µF and 6 µF make 2 µF, not 9 µF.', misconceptionId: 'series-adds' },
+      { value: 180, mistake: 'Gave the 3 µF capacitor the charge of the whole network', why: 'The battery’s 180 µC splits: 120 µC goes to the 4 µF branch and only 60 µC to the series branch.', misconceptionId: 'mixed-charge-not-split' },
+      { value: 90, mistake: 'Put the full 30 V across the 3 µF capacitor', why: 'The 3 µF and 6 µF capacitors share the 30 V; the 3 µF has 20 V across it.', misconceptionId: 'series-same-voltage' },
+    ],
+  },
+  {
+    ...common(39, 'capacitance', 'medium', 'entrance', 4, NEET_JEE),
+    kind: 'statements',
+    prompt: 'A parallel-plate capacitor with air between its plates is charged by a battery. A dielectric slab that fills the gap is then slid in. Read the two statements, then choose.',
+    statements: [
+      'If the battery was disconnected before the slab went in, the potential difference across the plates falls.',
+      'If the battery stays connected while the slab goes in, the charge on the plates stays the same.',
+    ],
+    answer: 'C',
+    conventions: [],
+    hints: ['A dielectric that fills the gap multiplies C by K.', 'Which of Q and V is held fixed in each case?'],
+    working: [
+      { title: 'Statement I', text: 'Disconnected, the charge Q has nowhere to go, so it is fixed. C becomes KC, so $V = Q/KC$ falls by the factor K: true.' },
+      { title: 'Statement II', text: 'Connected, the battery holds V fixed. C becomes KC, so $Q = KCV$ rises by the factor K: false.' },
+    ],
+    explanation: 'Statement I is true and Statement II is false: with the battery connected, the charge grows K times.',
+    errors: [
+      { value: 'A', mistake: 'Held the charge fixed with the battery connected', why: 'The battery keeps V fixed and supplies more charge as C grows: Q = KCV.', misconceptionId: 'battery-q-fixed' },
+      { value: 'B', mistake: 'Held the voltage fixed with the battery disconnected', why: 'With no battery, Q is fixed, so V = Q/C falls when C grows: Statement I is true.', misconceptionId: 'disconnected-v-fixed' },
+      { value: 'D', mistake: 'Swapped what stays fixed in the two cases', why: 'Disconnected, Q is fixed and V falls; connected, V is fixed and Q rises.', misconceptionId: 'disconnected-v-fixed' },
+    ],
+  },
+  {
+    ...common(40, 'pe-external', 'medium', 'entrance', 4, NEET_JEE),
+    kind: 'match',
+    prompt: 'A dipole of moment p sits in a uniform electric field E. Match each quantity in List I with its value in List II.',
+    listI: [
+      { id: 'A', text: 'Potential energy of the dipole with p along E' },
+      { id: 'B', text: 'Potential energy of the dipole with p at right angles to E' },
+      { id: 'C', text: 'Size of the torque on the dipole with p at right angles to E' },
+      { id: 'D', text: 'Work an outside agent does to turn the dipole slowly from along E to opposite to E' },
+    ],
+    listII: [
+      { id: '1', text: '$2pE$' },
+      { id: '2', text: '$pE$' },
+      { id: '3', text: '$-pE$' },
+      { id: '4', text: 'Zero' },
+    ],
+    options: [
+      { id: 'a', pairs: { A: '4', B: '3', C: '2', D: '1' } },
+      { id: 'b', pairs: { A: '2', B: '4', C: '3', D: '1' } },
+      { id: 'c', pairs: { A: '3', B: '4', C: '2', D: '1' } },
+      { id: 'd', pairs: { A: '3', B: '4', C: '1', D: '2' } },
+    ],
+    answer: 'c',
+    conventions: ['The potential energy is taken as zero with p at right angles to E.'],
+    hints: ['U = −pE cos θ, and τ = pE sin θ.', 'The agent’s work is U_final − U_initial.'],
+    working: [
+      { title: 'Energies', text: '$U = -pE\\cos\\theta$: at 0° it is $-pE$ (A–3); at 90° it is zero (B–4).' },
+      { title: 'Torque', text: '$\\tau = pE\\sin90^\\circ = pE$ (C–2).' },
+      { title: 'Work', text: '$W = U(180^\\circ) - U(0^\\circ) = pE - (-pE) = 2pE$ (D–1).' },
+    ],
+    explanation: 'A–3, B–4, C–2, D–1: the energy uses cos θ, the torque sin θ, and the work is the rise in energy.',
+    errors: [
+      { value: 'a', mistake: 'Used sin θ for the energy', why: 'U = −pE cos θ: zero at 90°, −pE at 0°. The sin θ belongs to the torque.', misconceptionId: 'dipole-energy-sin' },
+      { value: 'b', mistake: 'Wrote U = +pE cos θ', why: 'With p along E the dipole is stable, so its energy is least: −pE.', misconceptionId: 'dipole-energy-sign' },
+      { value: 'd', mistake: 'Swapped the torque and the work', why: 'The torque at 90° is pE sin 90° = pE; the work from 0° to 180° is the energy rise, 2pE.', misconceptionId: 'dipole-energy-sin' },
+    ],
+  },
+  {
+    ...common(41, 'conductors', 'complex', 'entrance', 4, JEE_ADV),
+    kind: 'multi',
+    prompt: 'A metal sphere of radius 10 cm, standing alone in air, carries a charge of +2.0 nC. Which statements are correct?',
+    options: [
+      { id: 'a', text: 'The potential at its centre is 180 V.' },
+      { id: 'b', text: 'The electric field at its centre is zero.' },
+      { id: 'c', text: 'The potential at a point 10 cm outside its surface is 45 V.' },
+      { id: 'd', text: 'All of its charge sits on its outer surface.' },
+    ],
+    answer: ['a', 'b', 'd'],
+    conventions: ['Take 1/(4πε₀) = 9 × 10⁹ N m² C⁻².', 'The potential is zero far away.'],
+    hints: ['Inside a conductor E = 0, so V is the same everywhere in it as at its surface.', 'Outside, the sphere acts like a point charge at its centre: V = kQ/r with r from the centre.'],
+    working: [
+      { title: 'Surface and centre', text: '$V = \\dfrac{kQ}{R} = \\dfrac{9\\times10^{9}\\times2.0\\times10^{-9}\\,\\text{C}}{0.10\\,\\text{m}} = 180\\,\\text{V}$ at the surface, and the same at the centre since E = 0 inside: (a) and (b) are correct.' },
+      { title: 'Outside', text: '10 cm outside the surface is 20 cm from the centre: $V = \\dfrac{9\\times10^{9}\\times2.0\\times10^{-9}}{0.20} = 90\\,\\text{V}$, not 45 V: (c) is wrong.' },
+      { title: 'Charge', text: 'In the static state the excess charge of a conductor sits on its surface: (d) is correct.' },
+    ],
+    explanation: '(a), (b) and (d): the whole sphere is at 180 V with no field inside, and outside V falls as 1/r, giving 90 V at 20 cm.',
+    errors: [
+      { value: 'c', mistake: 'Used 1/r² for the potential outside', why: 'Potential falls as 1/r: at twice the distance from the centre it is 90 V. 45 V is what 1/r² would give.', misconceptionId: 'sphere-potential-inverse-square' },
+      { value: 'a', mistake: 'Took the potential inside as zero because the field is zero', why: 'Zero field means V does not change inside, so V at the centre equals V at the surface, 180 V.', misconceptionId: 'conductor-potential-zero-inside' },
+      { value: 'b', mistake: 'Thought a charged conductor has a field inside', why: 'Free electrons move until the field inside the metal is zero.', misconceptionId: 'conductor-field-inside' },
+      { value: 'd', mistake: 'Spread the charge through the volume', why: 'With E = 0 inside, Gauss’s theorem leaves no charge inside; it sits on the surface.', misconceptionId: 'conductor-charge-volume' },
+    ],
+  },
+  {
+    ...mcq(
+      42,
+      'capacitance',
+      'board',
+      {
+        case: KEYBOARD,
+        prompt: 'What is the capacitance of a key that is not pressed?',
+        options: [
+          { id: 'a', text: '8.9 × 10⁻¹³ F' },
+          { id: 'b', text: '3.2 × 10⁻¹⁹ F' },
+          { id: 'c', text: '8.9 × 10⁻⁷ F' },
+          { id: 'd', text: '8.9 × 10⁻¹⁶ F' },
+        ],
+        answer: 'a',
+        hints: ['C = ε₀A/d.', '1 mm² = 10⁻⁶ m² and 1 mm = 10⁻³ m.'],
+        working: [{ title: 'Parallel plates', text: '$C = \\dfrac{\\varepsilon_0A}{d} = \\dfrac{8.854\\times10^{-12}\\,\\text{F/m}\\times6.0\\times10^{-5}\\,\\text{m}^2}{6.0\\times10^{-4}\\,\\text{m}} = 8.854\\times10^{-13}\\,\\text{F} \\approx 8.9\\times10^{-13}\\,\\text{F}$' }],
+        explanation: 'About 0.89 pF: key capacitors are tiny, which is why the circuit senses changes in them rather than their size.',
+        errors: [
+          { value: 'b', mistake: 'Multiplied by the gap', why: 'C = ε₀A/d: a wider gap gives a smaller capacitance.', misconceptionId: 'c-times-d', key: true },
+          { value: 'c', mistake: 'Used the area in mm² as if it were in m²', why: '60 mm² is 6.0 × 10⁻⁵ m².', misconceptionId: 'area-cm2-as-m2' },
+          { value: 'd', mistake: 'Used the gap in mm as if it were in m', why: '0.60 mm is 6.0 × 10⁻⁴ m.', misconceptionId: 'area-cm2-as-m2' },
+        ],
+      },
+      [EPS0_NOTE, 'Give the answer to 2 significant figures.'],
+    ),
+    exams: BOARD,
+  },
+  {
+    ...mcq(43, 'capacitance', 'board', {
+      case: KEYBOARD,
+      prompt: 'The key is pressed all the way down. What happens to the capacitance and to the charge on the plates?',
+      options: [
+        { id: 'a', text: 'Both become 4 times as large' },
+        { id: 'b', text: 'The capacitance becomes 4 times as large; the charge stays the same' },
+        { id: 'c', text: 'Both fall to a quarter' },
+        { id: 'd', text: 'The capacitance becomes 4 times as large; the charge falls to a quarter' },
+      ],
+      answer: 'a',
+      hints: ['C = ε₀A/d: what happens to d?', 'The circuit holds V fixed, and Q = CV.'],
+      working: [
+        { title: 'Capacitance', text: 'The gap falls from 0.60 mm to 0.15 mm, a quarter, so $C = \\varepsilon_0A/d$ becomes 4 times as large.' },
+        { title: 'Charge', text: 'V stays 4.0 V, so $Q = CV$ also becomes 4 times as large: the circuit supplies the extra charge.' },
+      ],
+      explanation: 'With V held fixed, Q follows C: both grow 4 times.',
+      errors: [
+        { value: 'b', mistake: 'Kept the charge fixed while the voltage is held', why: 'The circuit holds V at 4.0 V, so Q = CV grows with C.', misconceptionId: 'battery-q-fixed', key: true },
+        { value: 'c', mistake: 'Made C grow with the gap', why: 'C = ε₀A/d: a smaller gap gives a larger capacitance.', misconceptionId: 'c-times-d' },
+        { value: 'd', mistake: 'Took the charge as V/C', why: 'Q = CV, so a larger C at the same V holds more charge.', misconceptionId: 'q-is-c-over-v' },
+      ],
+    }),
+    exams: BOARD,
+  },
+  {
+    ...mcq(
+      44,
+      'capacitor-energy',
+      'board',
+      {
+        case: KEYBOARD,
+        prompt: 'With the key pressed, its capacitance is 3.54 × 10⁻¹² F. How much energy is stored in it at 4.0 V?',
+        options: [
+          { id: 'a', text: '2.8 × 10⁻¹¹ J' },
+          { id: 'b', text: '5.7 × 10⁻¹¹ J' },
+          { id: 'c', text: '7.1 × 10⁻¹² J' },
+          { id: 'd', text: '3.5 × 10⁻³⁴ J' },
+        ],
+        answer: 'a',
+        hints: ['U = ½CV².'],
+        working: [{ title: 'Stored energy', text: '$U = \\tfrac12CV^2 = \\tfrac12\\times3.54\\times10^{-12}\\,\\text{F}\\times(4.0\\,\\text{V})^2 = 2.83\\times10^{-11}\\,\\text{J} \\approx 2.8\\times10^{-11}\\,\\text{J}$' }],
+        explanation: 'Half of C times V squared: about 2.8 × 10⁻¹¹ J.',
+        errors: [
+          { value: 'b', mistake: 'Left out the ½', why: 'The stored energy is ½CV², half of CV².', misconceptionId: 'energy-no-half', key: true },
+          { value: 'c', mistake: 'Did not square V', why: 'U = ½CV²: the voltage is squared.', misconceptionId: 'energy-cv-not-squared' },
+          { value: 'd', mistake: 'Used Q²C/2', why: 'In terms of charge U = Q²/2C, with C below the line.', misconceptionId: 'energy-q2c-inverted' },
+        ],
+      },
+      ['Give the answer to 2 significant figures.'],
+    ),
+    exams: BOARD,
+  },
 ];
