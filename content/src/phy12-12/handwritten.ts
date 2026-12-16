@@ -1,6 +1,6 @@
-import type { ArQuestion, ExamTag, LongQuestion, McqQuestion, OrderQuestion, Question } from '@centum/content-schema';
+import type { ArQuestion, CaseStudy, ExamTag, IntegerQuestion, LongQuestion, MatchQuestion, McqQuestion, MultiQuestion, OrderQuestion, Question, StatementsQuestion } from '@centum/content-schema';
 import { CH } from './concepts';
-import { given } from './templates/kit';
+import { GIVEN, TEX, given } from './templates/kit';
 
 /**
  * Hand-written questions for XII-12 (plan 2D Task 4): qualitative MCQs and assertion–reason items, the two board
@@ -72,6 +72,49 @@ const long = (k: number, conceptId: string, difficulty: Question['difficulty'], 
   conventions: ['Write each point as a separate line; tick the points your answer made.'],
   ...q,
 });
+
+/**
+ * Phase B (plan W5–W7): the new kinds. Each is an entrance form worth 4 marks, tagged as the form is set
+ * (content.test.ts): an integer answer by JEE Main, Statement I/II and match by NEET and JEE Main, one-or-more-correct
+ * by JEE Advanced. They carry no cbse12 and sit in no ladder level: chapter tests and the sectionals draw them. The
+ * case study (items 30–32) is a board form: three 1-mark MCQs on one passage, using level energies only (no series
+ * wavelengths).
+ */
+type Own = Exclude<Fixed, 'conventions'>;
+const JEE_MAIN: ExamTag[] = ['jee-main'];
+const NEET_JEE_MAIN: ExamTag[] = ['neet', 'jee-main'];
+const JEE_ADV: ExamTag[] = ['jee-adv'];
+
+const integer = (k: number, conceptId: string, difficulty: Question['difficulty'], q: Omit<IntegerQuestion, Own>): IntegerQuestion => ({
+  ...common(k, conceptId, difficulty, 'entrance', 4, JEE_MAIN),
+  kind: 'integer',
+  ...q,
+});
+
+const statements = (k: number, conceptId: string, difficulty: Question['difficulty'], q: Omit<StatementsQuestion, Own | 'prompt'>): StatementsQuestion => ({
+  ...common(k, conceptId, difficulty, 'entrance', 4, NEET_JEE_MAIN),
+  kind: 'statements',
+  prompt: 'Read the two statements, then choose the correct option.',
+  ...q,
+});
+
+const match = (k: number, conceptId: string, difficulty: Question['difficulty'], q: Omit<MatchQuestion, Own>): MatchQuestion => ({
+  ...common(k, conceptId, difficulty, 'entrance', 4, NEET_JEE_MAIN),
+  kind: 'match',
+  ...q,
+});
+
+const multi = (k: number, conceptId: string, difficulty: Question['difficulty'], q: Omit<MultiQuestion, Own>): MultiQuestion => ({
+  ...common(k, conceptId, difficulty, 'entrance', 4, JEE_ADV),
+  kind: 'multi',
+  ...q,
+});
+
+const TUBE: CaseStudy = {
+  id: 'cs-hydrogen-tube',
+  title: 'A hydrogen discharge tube',
+  text: `In a physics club, Sneha studies a hydrogen discharge tube. Fast electrons in the tube strike hydrogen atoms in the ground state and raise some of them to the level n = 3. These atoms then return to the ground state, either in one jump or by way of n = 2, giving out light. ${given('En')}`,
+};
 
 export const handwritten: Question[] = [
   mcq(1, 'alpha-scattering', 'foundation', {
@@ -425,4 +468,155 @@ export const handwritten: Question[] = [
       { text: 'd = 4.55 × 10⁻¹⁴ m, about 45 fm.', marks: 1 },
     ],
   }),
+  integer(26, 'alpha-trajectory', 'medium', {
+    prompt: `An alpha particle with a kinetic energy of 6.0 MeV moves straight towards a tin nucleus (Z = 50). Find its distance of closest approach, in fm, as a whole number. ${given('k', 'e', 'MeV')}`,
+    answer: 24,
+    unit: 'fm',
+    conventions: ['1 fm = 10⁻¹⁵ m. Give a whole number of femtometres.'],
+    hints: ['At the turning point all the kinetic energy has become electric potential energy.', 'The alpha particle carries a charge of 2e.'],
+    working: [
+      { title: 'Energy balance', text: '$K = \\dfrac{1}{4\\pi\\varepsilon_0}\\dfrac{(2e)(Ze)}{d}$, so $d = \\dfrac{1}{4\\pi\\varepsilon_0}\\dfrac{2Ze^2}{K}$.' },
+      { title: 'Substitute', text: `$d = \\dfrac{${TEX.k} \\times 2 \\times 50 \\times (${TEX.e})^2}{6.0 \\times 1.6\\times10^{-13}}\\ \\text{m} = \\dfrac{2.304\\times10^{-26}}{9.6\\times10^{-13}}\\ \\text{m}$` },
+      { title: 'Answer', text: '$d = 2.4\\times10^{-14}\\ \\text{m} = 24\\ \\text{fm}$.' },
+    ],
+    explanation: 'The tin nucleus must be smaller than 24 fm: the distance of closest approach is an upper limit on its size.',
+    errors: [
+      { value: 12, mistake: 'Gave the alpha particle a charge of e', why: 'An alpha particle is a helium nucleus with two protons, so its charge is 2e; that doubles d from 12 fm to 24 fm.', misconceptionId: 'alpha-charge-e' },
+      { value: 24000000, mistake: 'Turned 6.0 MeV into joules with 1.6 × 10⁻¹⁹ J', why: 'That is the joule value of 1 eV; 1 MeV = 1.6 × 10⁻¹³ J. The slip makes K a million times too small and d a million times too large.', misconceptionId: 'mev-not-converted' },
+    ],
+  }),
+  statements(27, 'bohr-orbits', 'medium', {
+    statements: [
+      'In Bohr’s model of the hydrogen atom, the radius of the nth orbit is proportional to n², and the electron’s speed in it to 1/n.',
+      'The time the electron takes to go once round the nth orbit is proportional to n².',
+    ],
+    answer: 'C',
+    conventions: [],
+    hints: ['rₙ = n²r₁ and vₙ = v₁/n.', 'The time for one orbit is the circumference divided by the speed.'],
+    working: [
+      { title: 'Statement I', text: 'rₙ = ε₀n²h²/(πme²) ∝ n² and vₙ = e²/(2ε₀nh) ∝ 1/n: true.' },
+      { title: 'Statement II', text: 'T = 2πrₙ/vₙ ∝ n² ÷ (1/n) = n³, not n²: false.' },
+    ],
+    explanation: 'Going out from n = 1 to n = 2, the orbit is four times as long and the electron half as fast, so one round takes eight times as long.',
+    errors: [
+      { value: 'A', mistake: 'Took the time for one orbit to change like the radius', why: 'The electron is also slower in the larger orbit: T ∝ n²/(1/n) = n³.', misconceptionId: 'radius-period-confused' },
+      { value: 'B', mistake: 'Took the speed to grow with n', why: 'With v ∝ n, statement I looks false and T ∝ n²/n = n; but the pull is weaker farther out, so v ∝ 1/n and I is true.', misconceptionId: 'speed-grows-n' },
+      { value: 'D', mistake: 'Took the radius as proportional to n', why: 'With r ∝ n and v ∝ 1/n, T ∝ n² seems right; but r ∝ n², which makes I true and T ∝ n³.', misconceptionId: 'radius-proportional-n' },
+    ],
+  }),
+  match(28, 'bohr-energy', 'medium', {
+    prompt: `The electron of a hydrogen atom is in the orbit n = 2. Match each quantity in List I with its value in List II. ${given('En')}`,
+    listI: [
+      { id: 'A', text: 'The total energy of the electron' },
+      { id: 'B', text: 'The potential energy of the electron' },
+      { id: 'C', text: 'The kinetic energy of the electron' },
+      { id: 'D', text: 'The energy needed to raise the electron to n = 2 from the ground state' },
+    ],
+    listII: [
+      { id: '1', text: '+3.40 eV' },
+      { id: '2', text: '10.2 eV' },
+      { id: '3', text: '−3.40 eV' },
+      { id: '4', text: '−6.80 eV' },
+    ],
+    options: [
+      { id: 'a', pairs: { A: '1', B: '4', C: '3', D: '2' } },
+      { id: 'b', pairs: { A: '4', B: '3', C: '1', D: '2' } },
+      { id: 'c', pairs: { A: '3', B: '4', C: '1', D: '2' } },
+      { id: 'd', pairs: { A: '3', B: '4', C: '2', D: '1' } },
+    ],
+    answer: 'c',
+    conventions: [],
+    hints: ['In every Bohr orbit, K = −E and U = 2E.', 'Raising the electron takes the gap E₂ − E₁.'],
+    working: [
+      { title: 'Energies in n = 2', text: 'E₂ = −13.6/4 = −3.40 eV (A–3). U = 2E₂ = −6.80 eV (B–4). K = −E₂ = +3.40 eV (C–1).' },
+      { title: 'The gap', text: 'E₂ − E₁ = −3.40 − (−13.6) = 10.2 eV (D–2).' },
+    ],
+    explanation: 'A–3, B–4, C–1, D–2. The total energy is negative because the electron is bound; the kinetic energy is its size with a plus sign.',
+    errors: [
+      { value: 'a', mistake: 'Swapped the total and the kinetic energy', why: 'K = −E is positive (+3.40 eV); the total energy of the bound electron is negative (−3.40 eV).', misconceptionId: 'ke-equals-e' },
+      { value: 'b', mistake: 'Took the potential energy as half the total', why: 'U = 2E = −6.80 eV, and then E = K + U = 3.40 − 6.80 = −3.40 eV.', misconceptionId: 'pe-equals-e' },
+      { value: 'd', mistake: 'Mixed up raising the electron to n = 2 with freeing it from n = 2', why: '3.40 eV frees the electron from n = 2; raising it there from n = 1 takes E₂ − E₁ = 10.2 eV.', misconceptionId: 'ionisation-from-ground' },
+    ],
+  }),
+  multi(29, 'rydberg-series', 'complex', {
+    prompt: `Bohr’s model is applied to the doubly ionised lithium ion Li²⁺ (Z = 3), which has a single electron. r₁ is the radius of hydrogen’s ground-state orbit, and hydrogen’s levels are ${GIVEN.En}. Which statements are correct?`,
+    options: [
+      { id: 'a', text: 'The ground-state energy of Li²⁺ is −122.4 eV.' },
+      { id: 'b', text: 'The radius of the orbit n = 3 of Li²⁺ is 3r₁.' },
+      { id: 'c', text: 'The energy needed to free the electron from the level n = 3 of Li²⁺ is 13.6 eV.' },
+      { id: 'd', text: 'In its ground state, the electron of Li²⁺ moves at the same speed as hydrogen’s electron in its ground state.' },
+    ],
+    answer: ['a', 'b', 'c'],
+    conventions: [],
+    hints: ['For one electron round a charge Ze: Eₙ = −13.6Z²/n² eV and rₙ = n²r₁/Z.', 'The speed in the nth orbit is Z times hydrogen’s ground-state speed, divided by n.'],
+    working: [
+      { title: 'Energies', text: '(a) E₁ = −13.6 × 3²/1² = −122.4 eV: correct. (c) E₃ = −13.6 × 9/9 = −13.6 eV, so 13.6 eV frees the electron: correct.' },
+      { title: 'Radius', text: '(b) r₃ = 3²r₁/3 = 3r₁: correct.' },
+      { title: 'Speed', text: '(d) vₙ = Ze²/(2ε₀nh): with Z = 3 the ground-state speed is three times hydrogen’s, so (d) is wrong.' },
+    ],
+    explanation: 'With a charge Ze at the centre, energies scale as Z², radii as 1/Z and speeds as Z.',
+    errors: [
+      { value: 'd', mistake: 'Left Z out of the speed', why: 'vₙ = Ze²/(2ε₀nh): the pull of charge 3e makes the ground-state electron three times as fast as hydrogen’s.', misconceptionId: 'z-forgotten' },
+      { value: 'a', mistake: 'Scaled the energy by Z instead of Z²', why: 'That gives −40.8 eV; the energy goes as Z², so −13.6 × 9 = −122.4 eV.', misconceptionId: 'z-not-squared' },
+      { value: 'b', mistake: 'Multiplied the radius by Z', why: 'That gives 27r₁; the stronger pull draws the orbit in, so rₙ = n²r₁/Z = 3r₁.', misconceptionId: 'radius-times-z' },
+      { value: 'c', mistake: 'Used hydrogen’s level n = 3', why: 'Without Z, E₃ = −1.51 eV; for Li²⁺ the Z² = 9 cancels the n² = 9, so E₃ = −13.6 eV.', misconceptionId: 'z-forgotten' },
+    ],
+  }),
+  mcq(30, 'energy-levels', 'board', {
+    case: TUBE,
+    prompt: 'What is the least energy an atom in the ground state must take in to reach the level n = 3?',
+    options: [
+      { id: 'a', text: '12.09 eV' },
+      { id: 'b', text: '1.51 eV' },
+      { id: 'c', text: '15.11 eV' },
+      { id: 'd', text: '3.40 eV' },
+    ],
+    answer: 'a',
+    hints: ['Find E₁ and E₃, then the gap between them.'],
+    working: [{ title: 'Gap', text: 'E₁ = −13.6 eV and E₃ = −13.6/9 = −1.51 eV, so E₃ − E₁ = −1.51 − (−13.6) = 12.09 eV.' }],
+    explanation: 'The atom can take in only the exact gap between two of its levels.',
+    errors: [
+      { value: 'b', mistake: 'Gave the size of E₃', why: 'The atom climbs from −13.6 eV to −1.51 eV: the energy needed is the gap, 12.09 eV.', misconceptionId: 'excitation-final-only', key: true },
+      { value: 'c', mistake: 'Added the sizes of the two levels', why: 'The energy needed is the difference E₃ − E₁, not 13.6 + 1.51.', misconceptionId: 'photon-sum-levels' },
+      { value: 'd', mistake: 'Put the difference of the n values into the formula', why: '3 − 1 = 2 gives −13.6/4 = −3.40 eV, the energy of a level, not the gap from n = 1 to n = 3.', misconceptionId: 'excitation-difference-n' },
+    ],
+  }, BOARD),
+  mcq(31, 'line-spectra', 'board', {
+    case: TUBE,
+    prompt: 'How many different spectral lines can these atoms give out as they return to the ground state?',
+    options: [
+      { id: 'a', text: 'Three: from the jumps 3 → 1, 3 → 2 and 2 → 1' },
+      { id: 'b', text: 'Two: from the jumps 3 → 2 and 2 → 1' },
+      { id: 'c', text: 'Six, counting each level paired with itself as well' },
+      { id: 'd', text: 'Three, all given out together by every excited atom' },
+    ],
+    answer: 'a',
+    hints: ['List every jump from a higher level to a lower one.'],
+    working: [{ title: 'Jumps', text: 'From n = 3 an atom may jump straight to n = 1, or to n = 2 and then to n = 1. The different jumps are 3 → 1, 3 → 2 and 2 → 1: three lines, which is n(n − 1)/2 with n = 3.' }],
+    explanation: 'Each atom makes one jump or two; the many atoms in the tube between them give all three lines.',
+    errors: [
+      { value: 'b', mistake: 'Let the atoms step down one level at a time only', why: 'An atom can also jump straight from n = 3 to n = 1, which gives a third line.', misconceptionId: 'lines-one-path', key: true },
+      { value: 'c', mistake: 'Counted each level paired with itself', why: 'A level paired with itself is no jump: the count is n(n − 1)/2 = 3, not n(n + 1)/2 = 6.', misconceptionId: 'lines-overcount' },
+      { value: 'd', mistake: 'Thought one atom gives out every line', why: 'One atom makes either one jump (3 → 1) or two (3 → 2, then 2 → 1); the three lines come from many atoms.', misconceptionId: 'one-atom-all-lines' },
+    ],
+  }, BOARD),
+  mcq(32, 'bohr-energy', 'board', {
+    case: TUBE,
+    prompt: 'Some atoms in the level n = 3 are struck again. How much energy frees the electron from n = 3?',
+    options: [
+      { id: 'a', text: '1.51 eV' },
+      { id: 'b', text: '12.09 eV' },
+      { id: 'c', text: '−1.51 eV' },
+      { id: 'd', text: '4.53 eV' },
+    ],
+    answer: 'a',
+    hints: ['A freed electron at rest has energy 0.'],
+    working: [{ title: 'To freedom', text: 'E₃ = −13.6/9 = −1.51 eV, so freeing the electron takes 0 − (−1.51) = 1.51 eV.' }],
+    explanation: 'The higher the level, the less energy it takes to free the electron: 13.6/n² eV.',
+    errors: [
+      { value: 'b', mistake: 'Gave the energy to raise the electron to n = 3', why: '12.09 eV takes the electron from n = 1 up to n = 3; from n = 3 to freedom needs only 1.51 eV.', misconceptionId: 'ionisation-from-ground', key: true },
+      { value: 'c', mistake: 'Gave the energy needed as a negative number', why: 'Energy must be supplied, so it is positive: 0 − (−1.51) = +1.51 eV.', misconceptionId: 'ionisation-negative' },
+      { value: 'd', mistake: 'Divided by n instead of n²', why: 'Eₙ = −13.6/n² eV, so E₃ = −13.6/9 eV, not −13.6/3 eV.', misconceptionId: 'energy-over-n' },
+    ],
+  }, BOARD),
 ];

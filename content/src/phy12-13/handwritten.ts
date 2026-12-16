@@ -1,7 +1,7 @@
-import type { ArQuestion, ExamTag, LongQuestion, McqQuestion, OrderQuestion, Question } from '@centum/content-schema';
+import type { ArQuestion, CaseStudy, ExamTag, IntegerQuestion, LongQuestion, MatchQuestion, McqQuestion, MultiQuestion, OrderQuestion, Question, StatementsQuestion } from '@centum/content-schema';
 import { CH } from './concepts';
 import { PAIR_POTENTIAL } from './lessons';
-import { GIVEN } from './templates/kit';
+import { GIVEN, TEX, given } from './templates/kit';
 
 /**
  * Hand-written questions for XII-13 (plan 2D Task 4): qualitative MCQs and assertion–reason items; three CBSE
@@ -78,6 +78,48 @@ const long = (k: number, conceptId: string, difficulty: Question['difficulty'], 
 });
 
 const He4 = '$^{4}_{2}\\text{He}$';
+
+/**
+ * Phase B (plan W5–W7): the new kinds. Each is an entrance form worth 4 marks, tagged as the form is set
+ * (content.test.ts): an integer answer by JEE Main, Statement I/II and match by NEET and JEE Main, one-or-more-correct
+ * by JEE Advanced. They carry no cbse12 and sit in no ladder level: chapter tests and the sectionals draw them. The
+ * case study (items 35–37) is a board form: three 1-mark MCQs on one passage about fission in a power station.
+ */
+type Own = Exclude<Fixed, 'conventions'>;
+const JEE_MAIN: ExamTag[] = ['jee-main'];
+const NEET_JEE_MAIN: ExamTag[] = ['neet', 'jee-main'];
+const JEE_ADV: ExamTag[] = ['jee-adv'];
+
+const integer = (k: number, conceptId: string, difficulty: Question['difficulty'], q: Omit<IntegerQuestion, Own>): IntegerQuestion => ({
+  ...common(k, conceptId, difficulty, 'entrance', 4, JEE_MAIN),
+  kind: 'integer',
+  ...q,
+});
+
+const statements = (k: number, conceptId: string, difficulty: Question['difficulty'], q: Omit<StatementsQuestion, Own | 'prompt'>): StatementsQuestion => ({
+  ...common(k, conceptId, difficulty, 'entrance', 4, NEET_JEE_MAIN),
+  kind: 'statements',
+  prompt: 'Read the two statements, then choose the correct option.',
+  ...q,
+});
+
+const match = (k: number, conceptId: string, difficulty: Question['difficulty'], q: Omit<MatchQuestion, Own>): MatchQuestion => ({
+  ...common(k, conceptId, difficulty, 'entrance', 4, NEET_JEE_MAIN),
+  kind: 'match',
+  ...q,
+});
+
+const multi = (k: number, conceptId: string, difficulty: Question['difficulty'], q: Omit<MultiQuestion, Own>): MultiQuestion => ({
+  ...common(k, conceptId, difficulty, 'entrance', 4, JEE_ADV),
+  kind: 'multi',
+  ...q,
+});
+
+const REACTOR: CaseStudy = {
+  id: 'cs-power-reactor',
+  title: 'A uranium power station',
+  text: `A nuclear power station produces heat at a steady 320 MW from the fission of uranium-235 nuclei, each split by a slow neutron. Uranium-235 is bound at about 7.6 MeV per nucleon, and the two middle-mass nuclei it splits into at about 8.4 MeV per nucleon. ${given('MeV')}`,
+};
 
 export const handwritten: Question[] = [
   mcq(1, 'composition', 'foundation', {
@@ -500,4 +542,157 @@ export const handwritten: Question[] = [
     },
     ENTRANCE,
   ),
+  integer(31, 'nuclear-size', 'medium', {
+    prompt: `A nucleus has a radius of 6.0 fm. What is its mass number? Take ${GIVEN.R0}.`,
+    answer: 125,
+    unit: '1',
+    conventions: ['The mass number is a whole number.'],
+    hints: ['R = R₀A^(1/3).', 'Find R/R₀ first, then cube it.'],
+    working: [
+      { title: 'Relation', text: 'R = R₀A^(1/3), so A = (R/R₀)³.' },
+      { title: 'Substitute', text: 'R/R₀ = 6.0 fm/1.2 fm = 5.0, so A = 5.0³ = 125.' },
+    ],
+    explanation: 'Five times R₀ in radius means 5³ = 125 times the volume, and so 125 nucleons.',
+    errors: [
+      { value: 5, mistake: 'Took A as R/R₀ without cubing', why: 'R grows only as A^(1/3), so A = (R/R₀)³ = 125.', misconceptionId: 'a-from-radius-not-cubed' },
+      { value: 25, mistake: 'Took R as proportional to √A', why: 'Squaring 5.0 assumes R ∝ A^(1/2); the radius goes as A^(1/3), so cube it.', misconceptionId: 'radius-root-a' },
+    ],
+  }),
+  statements(32, 'mass-defect', 'medium', {
+    statements: [
+      'The mass defect of a nucleus is the total mass of its separate nucleons minus the mass of the nucleus.',
+      'Of two nuclei, the one with the larger total binding energy is always the more tightly bound, nucleon for nucleon.',
+    ],
+    answer: 'C',
+    conventions: [],
+    hints: ['Which weighs more: the nucleus or its nucleons taken apart?', 'Compare a heavy nucleus with one near A = 56, per nucleon.'],
+    working: [
+      { title: 'Statement I', text: 'ΔM = [Zmₚ + (A − Z)mₙ] − M: the parts minus the whole, a positive amount. True.' },
+      { title: 'Statement II', text: 'Uranium-238 has a total binding energy of about 238 × 7.6 ≈ 1810 MeV and iron-56 only about 56 × 8.8 ≈ 490 MeV, yet iron holds each nucleon more tightly (8.8 against 7.6 MeV). False.' },
+    ],
+    explanation: 'Tightness of binding is judged by the binding energy per nucleon, not by the total.',
+    errors: [
+      { value: 'A', mistake: 'Judged binding by the total', why: 'A large nucleus has a large total just because it has many nucleons; per nucleon it may be held less tightly.', misconceptionId: 'most-total-most-stable' },
+      { value: 'B', mistake: 'Turned the mass defect round', why: 'The free nucleons weigh more than the nucleus, so ΔM = parts − nucleus is positive and statement I is true.', misconceptionId: 'defect-sign' },
+      { value: 'D', mistake: 'Turned the mass defect round and judged binding by the total', why: 'Statement I is the definition, so it is true; statement II fails because tightness goes by the binding energy per nucleon.', misconceptionId: 'most-total-most-stable' },
+    ],
+  }),
+  match(33, 'composition', 'medium', {
+    prompt: 'Match each pair of nuclides in List I with the word in List II that describes it.',
+    listI: [
+      { id: 'A', text: '$^{40}_{18}\\text{Ar}$ and $^{40}_{20}\\text{Ca}$' },
+      { id: 'B', text: '$^{16}_{8}\\text{O}$ and $^{18}_{8}\\text{O}$' },
+      { id: 'C', text: '$^{7}_{3}\\text{Li}$ and $^{9}_{4}\\text{Be}$' },
+      { id: 'D', text: '$^{38}_{18}\\text{Ar}$ and $^{39}_{19}\\text{K}$' },
+    ],
+    listII: [
+      { id: '1', text: 'Isotopes' },
+      { id: '2', text: 'Isobars' },
+      { id: '3', text: 'Isotones' },
+      { id: '4', text: 'None of these three' },
+    ],
+    options: [
+      { id: 'a', pairs: { A: '1', B: '2', C: '4', D: '3' } },
+      { id: 'b', pairs: { A: '3', B: '1', C: '4', D: '2' } },
+      { id: 'c', pairs: { A: '2', B: '3', C: '4', D: '1' } },
+      { id: 'd', pairs: { A: '2', B: '1', C: '4', D: '3' } },
+    ],
+    answer: 'd',
+    conventions: [],
+    hints: ['For each nuclide write Z, A and N = A − Z.', 'Isotopes share Z, isobars share A, isotones share N.'],
+    working: [
+      { title: 'A and B', text: 'A: both have A = 40 (Z = 18 and 20): isobars. B: both have Z = 8 (A = 16 and 18): isotopes.' },
+      { title: 'C and D', text: 'C: Z = 3 and 4, A = 7 and 9, N = 4 and 5: none of the three. D: N = 38 − 18 = 20 and 39 − 19 = 20: isotones.' },
+    ],
+    explanation: 'A–2, B–1, C–4, D–3.',
+    errors: [
+      { value: 'a', mistake: 'Swapped isotopes and isobars', why: 'Isotopes share the atomic number Z (oxygen-16 and oxygen-18); isobars share the mass number A (argon-40 and calcium-40).', misconceptionId: 'isotope-same-a' },
+      { value: 'b', mistake: 'Swapped isobars and isotones', why: 'Isobars share A, as argon-40 and calcium-40 do; isotones share N, as argon-38 and potassium-39 (N = 20) do.', misconceptionId: 'isotone-same-a' },
+      { value: 'c', mistake: 'Swapped isotopes and isotones', why: 'Isotopes share Z (the two oxygens); isotones share N (argon-38 and potassium-39).', misconceptionId: 'isotone-same-z' },
+    ],
+  }),
+  multi(34, 'q-value', 'complex', {
+    prompt: `Consider the reaction $^{2}_{1}\\text{H} +\\ ^{2}_{1}\\text{H} \\to\\ ^{3}_{2}\\text{He} +\\ ^{1}_{0}\\text{n}$. Atomic masses: deuterium 2.014102 u, helium-3 3.016029 u. Take ${GIVEN.mn} and ${GIVEN.uMeV}. Which statements are correct?`,
+    options: [
+      { id: 'a', text: 'The Q-value of the reaction is about 3.27 MeV.' },
+      { id: 'b', text: 'Energy must be supplied for the reaction to go: it is endothermic.' },
+      { id: 'c', text: 'The products have about 0.0035 u less rest mass than the two deuterium atoms.' },
+      { id: 'd', text: 'The total number of protons, and the total number of neutrons, are each the same before and after.' },
+    ],
+    answer: ['a', 'c', 'd'],
+    conventions: ['Atomic masses include the electrons; here two electrons on each side cancel.'],
+    hints: ['Add the masses on each side, then Q = (before − after) × 931.5 MeV.', 'Count protons and neutrons in each nucleus.'],
+    working: [
+      { title: 'Masses', text: `Before: 2 × 2.014102 = 4.028204 u. After: 3.016029 + ${TEX.mn} = 4.024694 u. The products are lighter by 0.003510 u: (c) is correct.` },
+      { title: 'Q-value', text: `Q = 0.003510 × ${TEX.uMeV} MeV ≈ 3.27 MeV, positive, so energy is released: (a) is correct and (b) is wrong.` },
+      { title: 'Counts', text: 'Before: 2 protons and 2 neutrons. After: helium-3 has 2 protons and 1 neutron, plus the free neutron: 2 and 2. (d) is correct.' },
+    ],
+    explanation: 'Protons and neutrons are each conserved, yet the rest mass falls: the products are more tightly bound, and the lost mass appears as kinetic energy.',
+    errors: [
+      { value: 'b', mistake: 'Took Q as the final mass minus the initial mass', why: 'Q = (mass before − mass after)c² = +3.27 MeV: positive, so energy is given out.', misconceptionId: 'q-sign-flipped' },
+      { value: 'a', mistake: 'Left the mass difference in u', why: '0.003510 u must be multiplied by 931.5 MeV/u to give Q ≈ 3.27 MeV.', misconceptionId: 'q-no-conversion' },
+      { value: 'c', mistake: 'Thought rest mass cannot change in a reaction', why: 'The products weigh 0.003510 u less; that mass is the energy released.', misconceptionId: 'rest-mass-conserved' },
+      { value: 'd', mistake: 'Thought the change of elements changes the nucleon counts', why: 'The elements change, but the protons (2) and neutrons (2) are each the same on both sides.', misconceptionId: 'reaction-atoms-conserved' },
+    ],
+  }),
+  mcq(35, 'fission', 'board', {
+    case: REACTOR,
+    prompt: 'Using the binding energies per nucleon, estimate the energy given out in one fission. Treat all 235 nucleons as ending up in the two fragments.',
+    options: [
+      { id: 'a', text: 'About 190 MeV' },
+      { id: 'b', text: 'About 0.8 MeV' },
+      { id: 'c', text: 'About 1970 MeV' },
+      { id: 'd', text: 'About 1790 MeV' },
+    ],
+    answer: 'a',
+    hints: ['How much more tightly is each nucleon held after the split?', 'Multiply that gain by the number of nucleons.'],
+    working: [{ title: 'Gain in binding', text: 'Each nucleon gains 8.4 − 7.6 = 0.8 MeV of binding; 235 × 0.8 = 188 MeV, about 190 MeV.' }],
+    explanation: 'This is close to the 200 MeV usually quoted for each fission; the binding figures given are rounded.',
+    errors: [
+      { value: 'b', mistake: 'Gave the gain per nucleon only', why: 'Every one of the 235 nucleons gains about 0.8 MeV: 235 × 0.8 ≈ 188 MeV.', misconceptionId: 'fission-per-nucleon-only', key: true },
+      { value: 'c', mistake: 'Gave the fragments’ total binding energy', why: '235 × 8.4 ≈ 1970 MeV is what holds the fragments together; the energy given out is the gain, 235 × (8.4 − 7.6).', misconceptionId: 'fission-total-not-difference' },
+      { value: 'd', mistake: 'Gave the uranium nucleus’s total binding energy', why: '235 × 7.6 ≈ 1790 MeV would pull uranium-235 completely apart; fission gives out only the extra binding of the fragments.', misconceptionId: 'fission-total-not-difference' },
+    ],
+  }, BOARD),
+  mcq(36, 'fission', 'board', {
+    case: REACTOR,
+    prompt: 'The engineers take 200 MeV for each fission. How many uranium-235 nuclei must split each second to give the station’s 320 MW?',
+    options: [
+      { id: 'a', text: '1.0 × 10¹⁹' },
+      { id: 'b', text: '1.0 × 10²⁵' },
+      { id: 'c', text: '1.0 × 10¹³' },
+      { id: 'd', text: '2.0 × 10²¹' },
+    ],
+    answer: 'a',
+    hints: ['Turn 200 MeV into joules first.', 'Fissions a second = power ÷ energy of one fission.'],
+    working: [
+      { title: 'One fission', text: `$E = 200 \\times ${TEX.MeV}\\ \\text{J} = 3.2\\times10^{-11}\\ \\text{J}$` },
+      { title: 'Rate', text: '$N = \\dfrac{3.2\\times10^{8}\\ \\text{W}}{3.2\\times10^{-11}\\ \\text{J}} = 1.0\\times10^{19}$ fissions a second.' },
+    ],
+    explanation: 'About 10¹⁹ fissions a second, which is roughly 4 mg of uranium-235 used each second.',
+    errors: [
+      { value: 'b', mistake: 'Turned MeV into joules with 1.6 × 10⁻¹⁹', why: 'That is the joule value of 1 eV; 1 MeV = 1.6 × 10⁻¹³ J.', misconceptionId: 'fission-mev-joule', key: true },
+      { value: 'c', mistake: 'Used 320 MW as 320 W', why: '1 MW = 10⁶ W, so the power is 3.2 × 10⁸ W.', misconceptionId: 'fission-power-slip' },
+      { value: 'd', mistake: 'Left out the 200 MeV of each fission', why: 'Dividing the power by the joules in 1 MeV counts MeV a second, not fissions; divide by 200 MeV in joules.', misconceptionId: 'fission-power-slip' },
+    ],
+  }, BOARD),
+  mcq(37, 'q-value', 'board', {
+    case: REACTOR,
+    prompt: 'How does the total rest mass of the products of one fission (the two fragments and the freed neutrons) compare with that of the uranium-235 nucleus and the neutron that split it?',
+    options: [
+      { id: 'a', text: 'It is smaller; the missing mass appears as the energy given out' },
+      { id: 'b', text: 'It is the same, because the number of nucleons does not change' },
+      { id: 'c', text: 'It is larger, because energy is given out' },
+      { id: 'd', text: 'It is the same, because rest mass is always conserved in a reaction' },
+    ],
+    answer: 'a',
+    hints: ['Energy is given out, so Q is positive. What does that say about the masses?'],
+    working: [{ title: 'Mass and energy', text: 'Q = (mass before − mass after)c² is positive, so the products are lighter, by Q/c² for each fission.' }],
+    explanation: 'The nucleon count is the same, but the nucleons are more tightly bound afterwards, and tighter binding means less mass.',
+    errors: [
+      { value: 'b', mistake: 'Took the same nucleons to mean the same mass', why: 'The nucleons are the same, but they are bound more tightly in the fragments, so they weigh less.', misconceptionId: 'nucleons-fix-mass', key: true },
+      { value: 'c', mistake: 'Had the mass rise as energy leaves', why: 'Energy given out carries mass away: Q = (before − after)c² > 0 means the products are lighter.', misconceptionId: 'q-sign-flipped' },
+      { value: 'd', mistake: 'Thought rest mass is always conserved', why: 'Only the total of energy, counting mass as mc², is conserved; rest mass falls when energy is given out.', misconceptionId: 'rest-mass-conserved' },
+    ],
+  }, BOARD),
 ];

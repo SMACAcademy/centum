@@ -1,7 +1,7 @@
-import type { ArQuestion, ExamTag, LongQuestion, McqQuestion, OrderQuestion, Question } from '@centum/content-schema';
+import type { ArQuestion, CaseStudy, ExamTag, IntegerQuestion, LongQuestion, MatchQuestion, McqQuestion, MultiQuestion, OrderQuestion, Question, StatementsQuestion } from '@centum/content-schema';
 import { CH } from './concepts';
 import { PHOTOCURRENT_FREQUENCY, PHOTOCURRENT_INTENSITY, STOPPING_TWO_METALS } from './lessons';
-import { GIVEN } from './templates/kit';
+import { GIVEN, TEX } from './templates/kit';
 
 /**
  * Hand-written questions for XII-11 (plan 2D Task 4): qualitative MCQs and assertion–reason items, the two board
@@ -73,6 +73,48 @@ const long = (k: number, conceptId: string, difficulty: Question['difficulty'], 
   conventions: ['Write each point as a separate line; tick the points your answer made.'],
   ...q,
 });
+
+/**
+ * Phase B (plan W5–W7): the new kinds. Each is an entrance form worth 4 marks, tagged as the form is set
+ * (content.test.ts): an integer answer by JEE Main, Statement I/II and match by NEET and JEE Main, one-or-more-correct
+ * by JEE Advanced. They carry no cbse12 and sit in no ladder level: chapter tests and the sectionals draw them. The
+ * case study (items 34–36) is a board form: three 1-mark MCQs on one passage.
+ */
+type Own = Exclude<Fixed, 'conventions'>;
+const JEE_MAIN: ExamTag[] = ['jee-main'];
+const NEET_JEE_MAIN: ExamTag[] = ['neet', 'jee-main'];
+const JEE_ADV: ExamTag[] = ['jee-adv'];
+
+const integer = (k: number, conceptId: string, difficulty: Question['difficulty'], q: Omit<IntegerQuestion, Own>): IntegerQuestion => ({
+  ...common(k, conceptId, difficulty, 'entrance', 4, JEE_MAIN),
+  kind: 'integer',
+  ...q,
+});
+
+const statements = (k: number, conceptId: string, difficulty: Question['difficulty'], q: Omit<StatementsQuestion, Own | 'prompt'>): StatementsQuestion => ({
+  ...common(k, conceptId, difficulty, 'entrance', 4, NEET_JEE_MAIN),
+  kind: 'statements',
+  prompt: 'Read the two statements, then choose the correct option.',
+  ...q,
+});
+
+const match = (k: number, conceptId: string, difficulty: Question['difficulty'], q: Omit<MatchQuestion, Own>): MatchQuestion => ({
+  ...common(k, conceptId, difficulty, 'entrance', 4, NEET_JEE_MAIN),
+  kind: 'match',
+  ...q,
+});
+
+const multi = (k: number, conceptId: string, difficulty: Question['difficulty'], q: Omit<MultiQuestion, Own>): MultiQuestion => ({
+  ...common(k, conceptId, difficulty, 'entrance', 4, JEE_ADV),
+  kind: 'multi',
+  ...q,
+});
+
+const FILTERS: CaseStudy = {
+  id: 'cs-photocell-filters',
+  title: 'A photocell and three filters',
+  text: 'Ishaan lights the emitter of a photocell, whose work function is 2.3 eV, through one coloured filter at a time. The red, blue and violet filters pass photons of energy 1.9 eV, 2.6 eV and 3.1 eV, and each beam has the same intensity. For every filter Ishaan reads the microammeter, then makes the collector more and more negative until the current, if there is one, falls to zero.',
+};
 
 export const handwritten: Question[] = [
   mcq(1, 'electron-emission', 'foundation', {
@@ -476,4 +518,160 @@ export const handwritten: Question[] = [
       { text: '(iv) Still 1.60 V: each electron gets its energy from one photon of the same frequency; more intensity only frees more electrons.', marks: 1 },
     ],
   }),
+  integer(30, 'debroglie-energy', 'medium', {
+    prompt: `An electron starts from rest and is accelerated through a potential difference V. Its de Broglie wavelength is then 0.10 nm. Find V, in volts, to the nearest whole number. Take ${GIVEN.h}, ${GIVEN.me} and ${GIVEN.e}.`,
+    answer: 151,
+    unit: 'V',
+    conventions: ['Give the nearest whole number of volts.'],
+    hints: ['The electron gains kinetic energy eV, so its momentum is √(2mₑeV).', 'Square λ = h/√(2mₑeV) and solve for V, with 0.10 nm written in metres.'],
+    working: [
+      { title: 'Relation', text: '$\\lambda = \\dfrac{h}{\\sqrt{2m_e eV}}$, so $V = \\dfrac{h^2}{2m_e e\\lambda^2}$.' },
+      { title: 'Substitute', text: `$V = \\dfrac{(${TEX.h})^2}{2 \\times ${TEX.me} \\times ${TEX.e} \\times (1.0\\times10^{-10})^2}\\ \\text{V} = \\dfrac{4.396\\times10^{-67}}{2.912\\times10^{-69}}\\ \\text{V}$` },
+      { title: 'Answer', text: '$V \\approx 150.95\\ \\text{V}$, which is 151 V to the nearest whole number.' },
+    ],
+    explanation: 'A wavelength of 0.1 nm, about the spacing of atoms in a crystal, needs only about 150 V.',
+    errors: [
+      { value: 302, mistake: 'Wrote the momentum as √(mₑeV), leaving out the 2', why: 'K = p²/2m, so p = √(2mₑeV); leaving out the 2 doubles V to about 302 V.', misconceptionId: 'no-factor-two' },
+      { value: 2, mistake: 'Took 0.10 nm as 1.0 × 10⁻⁹ m', why: '1 nm is 10⁻⁹ m, so 0.10 nm is 1.0 × 10⁻¹⁰ m. The slip makes λ² a hundred times too large and V about 1.5 V.', misconceptionId: 'nm-power-slip' },
+    ],
+  }),
+  statements(31, 'einstein-equation', 'medium', {
+    statements: [
+      'Of two metals, the one with the larger work function has the shorter threshold wavelength.',
+      'Doubling the frequency of the light that falls on a metal doubles the largest kinetic energy of the photoelectrons.',
+    ],
+    answer: 'C',
+    conventions: [],
+    hints: ['λ₀ = hc/φ₀.', 'Try numbers: φ₀ = 2 eV with hν = 3 eV, then with hν = 6 eV.'],
+    working: [
+      { title: 'Statement I', text: 'λ₀ = hc/φ₀, so a larger φ₀ gives a shorter λ₀: true.' },
+      { title: 'Statement II', text: 'K_max = hν − φ₀. With φ₀ = 2 eV, hν = 3 eV gives 1 eV but hν = 6 eV gives 4 eV, four times as much. In general 2hν − φ₀ = 2K_max + φ₀, more than twice K_max: false.' },
+    ],
+    explanation: 'K_max rises in a straight line with ν but is not proportional to it, because the work function is paid first.',
+    errors: [
+      { value: 'A', mistake: 'Took K_max as proportional to the frequency', why: 'That would be so only if the whole photon energy became kinetic energy; φ₀ is spent first, so 2hν − φ₀ is more than twice hν − φ₀.', misconceptionId: 'kmax-is-photon-energy' },
+      { value: 'B', mistake: 'Turned the threshold wavelength upside down', why: 'λ₀ = hc/φ₀, not φ₀/hc: a larger work function needs more energetic photons, which have shorter wavelengths.', misconceptionId: 'threshold-inverted' },
+      { value: 'D', mistake: 'Gave the larger work function the longer threshold, and took K_max ∝ ν', why: 'Both are wrong: λ₀ = hc/φ₀ falls as φ₀ rises, and K_max = hν − φ₀ is not proportional to ν.', misconceptionId: 'bigger-phi-longer-threshold' },
+    ],
+  }),
+  match(32, 'photon', 'medium', {
+    prompt: 'Light of frequency ν and wavelength λ is treated as a stream of photons. Match each quantity in List I with its expression in List II.',
+    listI: [
+      { id: 'A', text: 'The energy of one photon' },
+      { id: 'B', text: 'The momentum of one photon' },
+      { id: 'C', text: 'The number of photons a second in a beam of power P' },
+      { id: 'D', text: 'The power of a beam that carries N photons a second' },
+    ],
+    listII: [
+      { id: '1', text: '$h/\\lambda$' },
+      { id: '2', text: '$P/(h\\nu)$' },
+      { id: '3', text: '$Nh\\nu$' },
+      { id: '4', text: '$hc/\\lambda$' },
+    ],
+    options: [
+      { id: 'a', pairs: { A: '1', B: '4', C: '2', D: '3' } },
+      { id: 'b', pairs: { A: '4', B: '1', C: '2', D: '3' } },
+      { id: 'c', pairs: { A: '4', B: '1', C: '3', D: '2' } },
+      { id: 'd', pairs: { A: '1', B: '4', C: '3', D: '2' } },
+    ],
+    answer: 'b',
+    conventions: [],
+    hints: ['E = hν = hc/λ and p = h/λ.', 'The power of a beam is the photons a second times the energy of each.'],
+    working: [
+      { title: 'One photon', text: 'E = hν = hc/λ (A–4); p = E/c = h/λ (B–1).' },
+      { title: 'A beam', text: 'P = Nhν, so N = P/(hν) (C–2) and the power is Nhν (D–3).' },
+    ],
+    explanation: 'A–4, B–1, C–2, D–3. A check on units helps: hc/λ is in joules, h/λ in kg m/s, P/(hν) in photons per second and Nhν in watts.',
+    errors: [
+      { value: 'a', mistake: 'Swapped the energy and the momentum', why: 'p = hν/c = h/λ; hc/λ is the energy, c times larger.', misconceptionId: 'photon-momentum-wrong' },
+      { value: 'c', mistake: 'Swapped the photon rate and the beam power', why: 'Power = (photons a second) × (energy of each), so N = P/(hν) and P = Nhν, not the other way round.', misconceptionId: 'rate-inverted' },
+      { value: 'd', mistake: 'Made both swaps', why: 'Energy and momentum differ by a factor c, and the photon rate is the power divided by hν, not multiplied by it.', misconceptionId: 'photon-momentum-wrong' },
+    ],
+  }),
+  multi(33, 'radiation-pressure', 'complex', {
+    prompt: `A laser beam of power 6.0 W falls normally on a flat surface and covers an area of 2.0 mm² of it. Take ${GIVEN.c}. Which statements are correct?`,
+    options: [
+      { id: 'a', text: 'If the surface absorbs all the light, the beam pushes on it with a force of 2.0 × 10⁻⁸ N.' },
+      { id: 'b', text: 'If the surface reflects all the light straight back, the force is 4.0 × 10⁻⁸ N.' },
+      { id: 'c', text: 'On the absorbing surface, the pressure of the light is 4.0 × 10⁻¹⁴ Pa.' },
+      { id: 'd', text: 'On the reflecting surface, the pressure of the light is 2.0 × 10⁻² Pa.' },
+    ],
+    answer: ['a', 'b', 'd'],
+    conventions: [],
+    hints: ['Each second the beam brings momentum P/c.', 'Reflection reverses that momentum. Pressure is force divided by area, with 1 mm² = 10⁻⁶ m².'],
+    working: [
+      { title: 'Absorbing', text: `$F = \\dfrac{P}{c} = \\dfrac{6.0\\ \\text{W}}{${TEX.c}\\ \\text{m/s}} = 2.0\\times10^{-8}\\ \\text{N}$: (a) is correct.` },
+      { title: 'Reflecting', text: '$F = \\dfrac{2P}{c} = 4.0\\times10^{-8}\\ \\text{N}$: (b) is correct.' },
+      { title: 'Pressures', text: 'The area is $2.0\\times10^{-6}\\ \\text{m}^2$. Absorbing: $\\dfrac{2.0\\times10^{-8}}{2.0\\times10^{-6}} = 1.0\\times10^{-2}$ Pa, so (c), which multiplies by the area, is wrong. Reflecting: $\\dfrac{4.0\\times10^{-8}}{2.0\\times10^{-6}} = 2.0\\times10^{-2}$ Pa: (d) is correct.' },
+    ],
+    explanation: 'A mirror feels twice the push of a black surface, because each photon’s momentum is reversed rather than just stopped.',
+    errors: [
+      { value: 'c', mistake: 'Multiplied the force by the area', why: 'Pressure is force per unit area: 2.0 × 10⁻⁸ N ÷ 2.0 × 10⁻⁶ m² = 1.0 × 10⁻² Pa.', misconceptionId: 'pressure-area-slip' },
+      { value: 'b', mistake: 'Used P/c for the reflecting surface', why: 'A reflected photon’s momentum is reversed, a change of 2h/λ, so the force is 2P/c.', misconceptionId: 'reflect-no-double' },
+      { value: 'd', mistake: 'Took the reflecting surface’s pressure as I/c', why: 'The force on a mirror is 2P/c, so its pressure is 2I/c = 2.0 × 10⁻² Pa.', misconceptionId: 'reflect-no-double' },
+    ],
+  }),
+  mcq(34, 'frequency-effect', 'board', {
+    case: FILTERS,
+    prompt: 'Which filters give a photocurrent?',
+    options: [
+      { id: 'a', text: 'The blue and violet filters only' },
+      { id: 'b', text: 'All three, since the beams are equally intense' },
+      { id: 'c', text: 'All three, if the red light is left on for long enough' },
+      { id: 'd', text: 'The blue and violet filters, but each only after a delay while the electrons gather energy' },
+    ],
+    answer: 'a',
+    hints: ['Compare each photon energy with the work function.'],
+    working: [{ title: 'Compare', text: 'Emission needs hν ≥ φ₀ = 2.3 eV. Red photons (1.9 eV) fall short; blue (2.6 eV) and violet (3.1 eV) photons are enough.' }],
+    explanation: 'One photon frees one electron, so neither brightness nor time makes up for red photons that are too weak, and above the threshold emission starts at once.',
+    errors: [
+      { value: 'b', mistake: 'Let intensity make up for frequency', why: 'Each red photon has only 1.9 eV, less than 2.3 eV; more of them free no electrons.', misconceptionId: 'bright-enough-emits', key: true },
+      { value: 'c', mistake: 'Let time make up for frequency', why: 'A photon’s energy is not stored up; a red photon cannot free an electron however long the light shines.', misconceptionId: 'long-exposure-emits' },
+      { value: 'd', mistake: 'Expected a time lag', why: 'Each blue or violet photon hands its energy to one electron at once, so emission starts within about 10⁻⁹ s.', misconceptionId: 'time-lag' },
+    ],
+  }, BOARD),
+  mcq(35, 'einstein-equation', 'board', {
+    case: FILTERS,
+    prompt: 'What stopping potential does Ishaan find with the violet filter?',
+    options: [
+      { id: 'a', text: '0.8 V' },
+      { id: 'b', text: '3.1 V' },
+      { id: 'c', text: '5.4 V' },
+      { id: 'd', text: 'None: violet light frees no electrons from this emitter' },
+    ],
+    answer: 'a',
+    hints: ['K_max = hν − φ₀, and eV₀ = K_max.'],
+    working: [
+      { title: 'Energy', text: 'K_max = 3.1 eV − 2.3 eV = 0.8 eV.' },
+      { title: 'Potential', text: 'eV₀ = K_max, so V₀ = 0.8 V.' },
+    ],
+    explanation: 'With the energies in eV, the stopping potential in volts is the same number as K_max in eV.',
+    errors: [
+      { value: 'b', mistake: 'Took the whole photon energy as kinetic energy', why: 'The work function is spent freeing the electron: 3.1 − 2.3 = 0.8 eV is left.', misconceptionId: 'kmax-is-photon-energy', key: true },
+      { value: 'c', mistake: 'Added the work function', why: 'The electron loses φ₀ in escaping; it does not gain it.', misconceptionId: 'kmax-adds-phi' },
+      { value: 'd', mistake: 'Thought the violet light falls short', why: 'Violet photons carry 3.1 eV, more than the 2.3 eV needed; it is the red ones, of longer wavelength, that fall short.', misconceptionId: 'shorter-wavelength-fails' },
+    ],
+  }, BOARD),
+  mcq(36, 'photocurrent', 'board', {
+    case: FILTERS,
+    prompt: 'Ishaan now makes the blue beam twice as intense, keeping its colour. What happens?',
+    options: [
+      { id: 'a', text: 'The saturation current doubles, and the stopping potential stays at 0.3 V' },
+      { id: 'b', text: 'The saturation current doubles, and the stopping potential doubles to 0.6 V' },
+      { id: 'c', text: 'Neither changes: the saturation current and the stopping potential (0.3 V) stay the same' },
+      { id: 'd', text: 'The saturation current stays the same, and the stopping potential doubles to 0.6 V' },
+    ],
+    answer: 'a',
+    hints: ['Intensity sets how many photons arrive each second; the colour sets the energy of each.'],
+    working: [
+      { title: 'Current', text: 'Twice as many photons a second free twice as many electrons, so the saturation current doubles.' },
+      { title: 'Stopping potential', text: 'Each electron still gets one 2.6 eV photon: K_max = 2.6 − 2.3 = 0.3 eV, so V₀ stays 0.3 V.' },
+    ],
+    explanation: 'Brighter light of one colour gives more photoelectrons, not faster ones.',
+    errors: [
+      { value: 'b', mistake: 'Let the intensity raise the stopping potential', why: 'V₀ measures K_max = hν − φ₀, which has no intensity in it.', misconceptionId: 'stopping-depends-intensity', key: true },
+      { value: 'c', mistake: 'Left the current unchanged', why: 'More photons a second free more electrons a second, so the saturation current rises in proportion.', misconceptionId: 'intensity-no-current-effect' },
+      { value: 'd', mistake: 'Swapped what the intensity changes', why: 'Intensity changes the current, not the stopping potential.', misconceptionId: 'stopping-depends-intensity' },
+    ],
+  }, BOARD),
 ];

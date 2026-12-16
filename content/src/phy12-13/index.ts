@@ -23,7 +23,8 @@ const hw = (...ns: number[]) => ns.map((k) => `hw:${CH}:${String(k).padStart(2, 
  * XII-13 Nuclei (plan 2D Task 4): the 13-level ladder of master prompt §7.2, as in XII-11. Every level except Entrance
  * form draws only cbse12 items (content.test.ts, chapter.test.ts), so radioactivity, controlled fusion and the
  * neutron separation energy never reach a CBSE level or the checkpoint. Entrance form is optional. Staged until its
- * examiner signs it off.
+ * examiner signs it off. Phase B: the integer, Statement I/II, match and multi items (31–34) carry no cbse12 and join
+ * no level (chapter tests and the sectionals draw them); the case study (35–37) is cbse12 and stays out of Mixed practice, which would otherwise never draw generated practice (content/src/ladderMix.test.ts); chapter tests draw it.
  */
 const ladder: LevelSpec[] = [
   { id: `${CH}.L01`, kind: 'discover', title: 'Discover: inside the nucleus', count: 0, passMark: 1, source: {}, labId: `${CH}.lab.nucleus` },

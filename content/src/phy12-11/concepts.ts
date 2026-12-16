@@ -208,6 +208,7 @@ export const concepts: Concept[] = [
       { id: 'lambda-grows-with-v', text: 'A larger accelerating potential gives a longer de Broglie wavelength.' },
       { id: 'photon-electron-same-energy', text: 'A photon and an electron of the same wavelength have the same energy.' },
       { id: 'lambda-unit-slip', text: 'Gives a wavelength in metres when it is asked in nanometres.' },
+      { id: 'nm-power-slip', text: 'Turns a wavelength in nanometres into metres with the wrong power of ten.' },
     ],
   },
   {
