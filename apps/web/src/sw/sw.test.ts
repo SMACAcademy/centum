@@ -290,7 +290,7 @@ describe('service worker: install and activate', () => {
     await sw.install();
     expect(peak).toBeLessThanOrEqual(20);
     expect((await sw.caches.open(sw.cacheName)).entries.size).toBe(51);
-  });
+  }, 30_000); // 45 files through an in-memory cache: about 1 s alone, over 5 s beside the release check's other steps
 
   it('stores a redirected response as a plain copy, because a redirected one cannot answer a navigation', async () => {
     const sw = await load();
