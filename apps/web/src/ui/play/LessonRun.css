@@ -1,0 +1,27 @@
+/*
+ * The lesson page (plan Phase A, W4 Task 2): a title with the concept as its subtitle, and prose set in a reading
+ * column of at most 66 characters. Figures, labs and tables keep the full width.
+ */
+.lesson-head {
+  display: grid;
+  gap: 4px;
+}
+.lesson-head h1 {
+  overflow-wrap: anywhere;
+}
+.lesson-subtitle {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+.lesson-run .lesson-text,
+.lesson-run .lesson-example,
+.lesson-run .lesson-why,
+.lesson-run .lesson-exam,
+.lesson-run .lesson-steps {
+  max-width: min(66ch, 100%);
+}
+.lesson-run .lesson-text {
+  line-height: 1.6;
+}

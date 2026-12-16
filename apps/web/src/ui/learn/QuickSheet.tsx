@@ -7,8 +7,8 @@ import { useEffect, useRef } from 'react';
 import { useChapters, useLoadedChapters } from '@/content/chapters';
 import { useStore } from '@/state/StoreProvider';
 import { Icon } from '@/ui/primitives/Icon';
-import { Math } from '@/ui/rich/Math';
 import { RichText } from '@/ui/rich/RichText';
+import { ScrollMath } from '@/ui/rich/ScrollMath';
 import { fullMarksItems, sheetSeen } from './fullMarks';
 
 /** The one-page revision sheet of a chapter (master prompt §7.6): formulas, derivations, diagrams and traps. Prints on A4. */
@@ -23,7 +23,7 @@ export function QuickSheet({ pack }: { pack: ChapterPack }) {
           {pack.quickSheet.formulas.map((f) => (
             <div key={f.id} className="sheet-formula">
               <h3>{f.name}</h3>
-              <Math tex={f.tex} display />
+              <ScrollMath tex={f.tex} />
               <RichText as="p" className="small" text={f.symbols} />
               <p className="small">
                 <strong>Valid:</strong> <RichText text={f.validity} />

@@ -153,12 +153,9 @@ export const lessons: ChapterPack['lessons'] = [
         md: 'With several charges, the force on one of them is found by the **principle of superposition**: each other charge exerts its own Coulomb force, exactly as if the rest were not there, and the net force is their **vector sum**: $$\\mathbf F_1 = \\mathbf F_{12} + \\mathbf F_{13} + \\cdots + \\mathbf F_{1n}$$ Find each force’s size from Coulomb’s law and its direction from the signs (away from a like charge, towards an unlike one), then add by the parallelogram law or by components.',
       },
       {
-        type: 'figure',
-        figure: { type: 'charges', scene: 'triangle', params: { s1: 1, s2: 1, s3: 1 }, labels: { q1: '3 µC', q2: '3 µC', q3: '3 µC', a: '30 cm' }, ariaSummary: 'An equilateral triangle of side 30 cm with a positive charge of 3 microcoulomb at each corner.' },
-      },
-      {
         type: 'example',
         title: 'Three equal charges on a triangle',
+        figure: { type: 'charges', scene: 'triangle', params: { s1: 1, s2: 1, s3: 1 }, labels: { q1: '3 µC', q2: '3 µC', q3: '3 µC', a: '30 cm' }, ariaSummary: 'An equilateral triangle of side 30 cm with a positive charge of 3 microcoulomb at each corner.' },
         md: 'Each pair of the charges in the figure repels with $F = \\dfrac{9\\times10^{9}\\times(3\\times10^{-6})^2}{(0.3)^2} = 0.9$ N. On the top charge the two pushes make 60° with each other, so $$F_{\\text{net}} = \\sqrt{F^2 + F^2 + 2F^2\\cos60^\\circ} = \\sqrt3\\,F \\approx 1.56\\ \\text{N}$$ pointing straight up, away from the base. Make one bottom charge negative and the angle becomes 120°: the net force is then just F, along the base.',
       },
       { type: 'lab', labId: LAB, mode: 'forces' },

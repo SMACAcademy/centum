@@ -1,0 +1,21 @@
+/*
+ * A display formula wider than its box (plan Phase A, W4 Task 3): the edge that hides more of it fades out, so the
+ * learner can see there is more to scroll to. The fade is a mask, not a colour, so it works in every theme.
+ */
+.math-scroll[data-fade='end'] {
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - 32px), transparent);
+  mask-image: linear-gradient(to right, black calc(100% - 32px), transparent);
+}
+.math-scroll[data-fade='start'] {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 32px);
+  mask-image: linear-gradient(to right, transparent, black 32px);
+}
+.math-scroll[data-fade='start end'] {
+  -webkit-mask-image: linear-gradient(to right, transparent, black 32px, black calc(100% - 32px), transparent);
+  mask-image: linear-gradient(to right, transparent, black 32px, black calc(100% - 32px), transparent);
+}
+/* A mask would clip the focus ring, so a focused formula drops its fade; its label already says it scrolls. */
+.math-scroll:focus-visible {
+  -webkit-mask-image: none;
+  mask-image: none;
+}

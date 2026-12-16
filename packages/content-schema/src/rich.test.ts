@@ -27,4 +27,26 @@ describe('parseRich', () => {
   it('returns nothing for an empty string', () => {
     expect(parseRich('')).toEqual([]);
   });
+
+  it('turns consecutive "- " lines into one list of two items', () => {
+    expect(parseRich('Two kinds:\n- like charges **repel**;\n- unlike charges $q_1q_2 < 0$ attract.')).toEqual([
+      { t: 'text', v: 'Two kinds:' },
+      {
+        t: 'list',
+        items: [
+          [{ t: 'text', v: 'like charges ' }, { t: 'bold', v: 'repel' }, { t: 'text', v: ';' }],
+          [{ t: 'text', v: 'unlike charges ' }, { t: 'math', tex: 'q_1q_2 < 0', display: false }, { t: 'text', v: ' attract.' }],
+        ],
+      },
+    ]);
+  });
+
+  it('keeps a "-" in the middle of a line as text', () => {
+    expect(parseRich('charge - q\nx-y')).toEqual([{ t: 'text', v: 'charge - q' }, { t: 'br' }, { t: 'text', v: 'x-y' }]);
+  });
+
+  it('ends a list at the first line without "- ", keeping a blank line as a break', () => {
+    expect(parseRich('- a\n- b\n\nAfter')).toEqual([{ t: 'list', items: [[{ t: 'text', v: 'a' }], [{ t: 'text', v: 'b' }]] }, { t: 'br' }, { t: 'text', v: 'After' }]);
+    expect(parseRich('- a\nAfter')).toEqual([{ t: 'list', items: [[{ t: 'text', v: 'a' }]] }, { t: 'text', v: 'After' }]);
+  });
 });

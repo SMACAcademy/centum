@@ -1,0 +1,11 @@
+/* Rich text lists ("- " lines, plan Phase A Ruling 9). Preflight strips list styles, so the bullets come back here. */
+.rich-list {
+  list-style: disc;
+  margin: 0.4em 0;
+  padding-inline-start: 1.4em;
+  display: grid;
+  gap: 4px;
+}
+.rich-list > li::marker {
+  color: var(--ink-soft);
+}

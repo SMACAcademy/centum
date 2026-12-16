@@ -9,12 +9,14 @@ import { useEffect, useRef, useState } from 'react';
 import { useStore } from '@/state/StoreProvider';
 import { LazyLab } from '@/ui/lab/LazyLab';
 import { Button } from '@/ui/primitives/Button';
+import { ProgressBar } from '@/ui/primitives/ProgressBar';
 import { FigureView } from '@/ui/rich/FigureView';
 import { RichText } from '@/ui/rich/RichText';
 import { StepPlayer } from '@/ui/story/StepPlayer';
 import { AnswerInput, initialResponse } from './AnswerInput';
 import { Feedback } from './Feedback';
 import { QuestionView } from './QuestionView';
+import './LessonRun.css';
 
 function CheckBlock({ block }: { block: Extract<LessonBlock, { type: 'check' }> }) {
   const [draft, setDraft] = useState<Response | null>(() => initialResponse(block.question));
@@ -48,6 +50,7 @@ function Block({ block, pack, storyStep }: { block: LessonBlock; pack: ChapterPa
       return (
         <div className="card lesson-example">
           <p className="label">Worked example: {block.title}</p>
+          {block.figure && <FigureView figure={block.figure} />}
           <RichText as="div" text={block.md} />
         </div>
       );
@@ -132,6 +135,9 @@ export function LessonRun({ pack, levelId }: { pack: ChapterPack; levelId: strin
   }, [owner, active]);
   const mine = active !== null && active.id === owner;
   const steps = pack.lessons.flatMap((l) => l.blocks.map((block) => ({ concept: pack.concepts.find((c) => c.id === l.conceptId)?.title ?? '', block })));
+  // The bar has one segment per concept, so a long lesson still reads at a glance on a phone.
+  const groups = pack.lessons.map((l) => l.blocks.length).filter((n) => n > 0);
+  const title = pack.ladder.find((l) => l.id === levelId)?.title ?? 'Lesson';
   // `?step=N` (1-based) opens the first storyboard at step N, clamped by the player (a deep link to a derivation step).
   const stepParam = useSearchParams().get('step');
   const firstBoard = steps.findIndex((s) => s.block.type === 'storyboard');
@@ -181,46 +187,56 @@ export function LessonRun({ pack, levelId }: { pack: ChapterPack; levelId: strin
   }
   if (!step) return null;
   return (
-    <section className="lesson-run" aria-label="Lesson">
-      <div className="run-head">
-        <progress max={steps.length} value={at} aria-label="Progress through the lesson" />
-        <span className="soft small">
-          {at + 1} / {steps.length}
-        </span>
-      </div>
-      <h2 ref={stepHead} className="label" tabIndex={-1} data-focus="step">
-        <span className="sr-only">
-          Step {at + 1} of {steps.length}
-          {step.concept ? ': ' : ''}
-        </span>
-        {step.concept}
-      </h2>
-      <Block key={at} block={step.block} pack={pack} storyStep={deepLink && at === firstBoard ? Number(stepParam) - 1 : undefined} />
+    <div className="page-stack play lesson-page">
       <div className="row-wrap">
-        {at > 0 && (
-          <Button variant="ghost" onClick={() => go(at - 1)}>
-            Back
-          </Button>
-        )}
-        {at + 1 < steps.length ? (
-          <Button variant="primary" onClick={() => go(at + 1)}>
-            Next
-          </Button>
-        ) : (
-          <Button
-            variant="primary"
-            onClick={async () => {
-              if (saving.current || !mine || !active) return;
-              saving.current = true;
-              const ok = await write(eventsForReading(levelId, pack.chapter.id, active.id, Date.now(), Boolean(progress?.levels[levelId]?.passed)));
-              if (ok) setDone(true);
-              else saving.current = false;
-            }}
-          >
-            Finish lesson
-          </Button>
-        )}
+        <Link href={`/learn/chapter/?id=${pack.chapter.id}`} className="soft small">
+          ← {pack.chapter.title}
+        </Link>
       </div>
-    </section>
+      <section className="lesson-run" aria-label="Lesson">
+        <header className="lesson-head">
+          <h1>{title}</h1>
+          <h2 ref={stepHead} className="lesson-subtitle" tabIndex={-1} data-focus="step">
+            <span className="sr-only">
+              Step {at + 1} of {steps.length}
+              {step.concept ? ': ' : ''}
+            </span>
+            {step.concept}
+          </h2>
+        </header>
+        <div className="run-head">
+          <ProgressBar value={at + 1} max={steps.length} groups={groups} label="Progress through the lesson" valueText={`Step ${at + 1} of ${steps.length}`} />
+          <span className="soft small" aria-hidden="true">
+            {at + 1} / {steps.length}
+          </span>
+        </div>
+        <Block key={at} block={step.block} pack={pack} storyStep={deepLink && at === firstBoard ? Number(stepParam) - 1 : undefined} />
+        <div className="row-wrap">
+          {at > 0 && (
+            <Button variant="ghost" onClick={() => go(at - 1)}>
+              Back
+            </Button>
+          )}
+          {at + 1 < steps.length ? (
+            <Button variant="primary" onClick={() => go(at + 1)}>
+              Next
+            </Button>
+          ) : (
+            <Button
+              variant="primary"
+              onClick={async () => {
+                if (saving.current || !mine || !active) return;
+                saving.current = true;
+                const ok = await write(eventsForReading(levelId, pack.chapter.id, active.id, Date.now(), Boolean(progress?.levels[levelId]?.passed)));
+                if (ok) setDone(true);
+                else saving.current = false;
+              }}
+            >
+              Finish lesson
+            </Button>
+          )}
+        </div>
+      </section>
+    </div>
   );
 }
