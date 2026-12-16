@@ -208,6 +208,7 @@ export const concepts: Concept[] = [
       { id: 'loss-uses-line-voltage', text: 'Finds the line loss as V²/r with the sending voltage, which is not across the line.' },
       { id: 'loss-linear-in-current', text: 'Thinks the heat lost in a line is proportional to the current, not its square.' },
       { id: 'solid-core', text: 'Thinks a solid iron core works as well as a laminated one.' },
+      { id: 'line-current-unchanged', text: 'Takes the current in the line after a step-up transformer to be the generator’s current, as if the transformer did not change it.' },
     ],
   },
   {
