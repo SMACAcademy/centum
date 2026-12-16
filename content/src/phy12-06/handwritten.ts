@@ -516,7 +516,8 @@ export const handwritten: Question[] = [
     ],
   }),
   // Phase B W6: one item of each new kind (integer, Statement I/II, match, multi-correct), then a case study of three
-  // board MCQs. The entrance kinds sit in Entrance form, the case study in Mixed practice.
+  // board MCQs. Only the case study is on the ladder (Mixed practice); the entrance kinds reach learners
+  // through chapter tests and the JEE and NEET sectionals, which draw from every hand-written question.
   {
     ...common(30, 'faraday-law', 'medium', 'entrance', 4, ['jee-main']),
     kind: 'integer',
