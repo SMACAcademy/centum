@@ -1,4 +1,4 @@
-import type { ArQuestion, ExamTag, LongQuestion, McqQuestion, OrderQuestion, Question } from '@centum/content-schema';
+import type { ArQuestion, CaseStudy, ExamTag, IntegerQuestion, LongQuestion, MatchQuestion, McqQuestion, MultiQuestion, OrderQuestion, Question, StatementsQuestion } from '@centum/content-schema';
 import { CH } from './concepts';
 
 /**
@@ -73,6 +73,48 @@ const long = (k: number, conceptId: string, difficulty: Question['difficulty'], 
   conventions: ['Write each point as a separate line; tick the points your answer made.'],
   ...q,
 });
+
+/**
+ * Phase B (plan W5–W7): the new kinds. Each is an entrance form worth 4 marks, tagged as the form is set
+ * (content.test.ts): an integer answer by JEE Main, Statement I/II and match by NEET and JEE Main, one-or-more-correct
+ * by JEE Advanced. They carry no cbse12 and sit in no ladder level: chapter tests and the sectionals draw them. The
+ * case study (items 37–39) is a board form: three 1-mark MCQs on one passage about a half-wave supply.
+ */
+type Own = Exclude<Fixed, 'conventions'>;
+const JEE_MAIN: ExamTag[] = ['jee-main'];
+const NEET_JEE_MAIN: ExamTag[] = ['neet', 'jee-main'];
+const JEE_ADV: ExamTag[] = ['jee-adv'];
+
+const integer = (k: number, conceptId: string, difficulty: Question['difficulty'], q: Omit<IntegerQuestion, Own>): IntegerQuestion => ({
+  ...common(k, conceptId, difficulty, 'entrance', 4, JEE_MAIN),
+  kind: 'integer',
+  ...q,
+});
+
+const statements = (k: number, conceptId: string, difficulty: Question['difficulty'], q: Omit<StatementsQuestion, Own | 'prompt'>): StatementsQuestion => ({
+  ...common(k, conceptId, difficulty, 'entrance', 4, NEET_JEE_MAIN),
+  kind: 'statements',
+  prompt: 'Read the two statements, then choose the correct option.',
+  ...q,
+});
+
+const match = (k: number, conceptId: string, difficulty: Question['difficulty'], q: Omit<MatchQuestion, Own>): MatchQuestion => ({
+  ...common(k, conceptId, difficulty, 'entrance', 4, NEET_JEE_MAIN),
+  kind: 'match',
+  ...q,
+});
+
+const multi = (k: number, conceptId: string, difficulty: Question['difficulty'], q: Omit<MultiQuestion, Own>): MultiQuestion => ({
+  ...common(k, conceptId, difficulty, 'entrance', 4, JEE_ADV),
+  kind: 'multi',
+  ...q,
+});
+
+const BENCH_SUPPLY: CaseStudy = {
+  id: 'cs-bench-supply',
+  title: 'A half-wave supply on the bench',
+  text: 'Aarav builds a simple power supply on the bench. The secondary of a transformer gives an alternating voltage of peak 12 V at 50 Hz. It is joined in series with one silicon diode and a 1.0 kΩ load resistor, and the output is taken across the load. The diode has a forward voltage of 0.7 V when it conducts. Later Aarav adds a capacitor to make the output steadier.',
+};
 
 export const handwritten: Question[] = [
   mcq(1, 'classification', 'foundation', {
@@ -538,4 +580,158 @@ export const handwritten: Question[] = [
       { value: 'c', mistake: 'Had reverse bias lower the barrier', why: 'Reverse bias raises it, and the diode blocks.', misconceptionId: 'reverse-conducts' },
     ],
   }),
+  integer(33, 'diode-circuits', 'medium', {
+    prompt: 'A 6.0 V cell drives current through a 100 Ω resistor to a point P. From P, two silicon diodes D₁ and D₂ are joined side by side back to the cell’s negative terminal: D₁ with its p side towards P, and D₂ with its n side towards P. Find the current drawn from the cell, in mA.',
+    answer: 53,
+    unit: 'mA',
+    conventions: ['Each silicon diode has a forward voltage of 0.7 V when it conducts, and carries no current when it is reverse biased.', 'Give a whole number of milliamperes.'],
+    hints: ['P is above the negative terminal: which diode is forward biased?', 'Only one branch conducts, with one forward voltage across it.'],
+    working: [
+      { title: 'Which diode', text: 'D₁ (p side towards the higher point P) is forward biased and conducts; D₂ is reverse biased and carries nothing.' },
+      { title: 'Loop', text: '$6.0\\ \\text{V} = I(100\\ \\Omega) + 0.7\\ \\text{V}$, so $I = \\dfrac{5.3\\ \\text{V}}{100\\ \\Omega} = 0.053\\ \\text{A} = 53\\ \\text{mA}$.' },
+    ],
+    explanation: 'Two diodes facing opposite ways side by side always let one of them through; only that one’s forward voltage counts.',
+    errors: [
+      { value: 60, mistake: 'Left out the forward voltage of D₁', why: 'A conducting silicon diode takes 0.7 V, leaving 5.3 V for the resistor.', misconceptionId: 'forgot-knee' },
+      { value: 46, mistake: 'Took a forward voltage for each diode', why: 'The diodes are side by side, not in series, and only D₁ conducts: one 0.7 V, not 1.4 V.', misconceptionId: 'one-drop-series' },
+      { value: 0, mistake: 'Thought the opposed diodes block all current', why: 'One of the pair is always forward biased; here D₁ conducts.', misconceptionId: 'parallel-blocks' },
+      { value: 67, mistake: 'Added the forward voltage to the emf', why: 'The diode uses up 0.7 V of the cell’s 6.0 V, so subtract it.', misconceptionId: 'knee-added' },
+    ],
+  }),
+  statements(34, 'diode-iv', 'medium', {
+    statements: [
+      'When the current in a silicon diode rises from 10 mA to 30 mA as its voltage rises from 0.70 V to 0.74 V, its dynamic resistance over that range is 2 Ω.',
+      'For the same diode at 0.74 V, the ratio V/I equals its dynamic resistance.',
+    ],
+    answer: 'C',
+    conventions: [],
+    hints: ['Dynamic resistance is ΔV/ΔI, with the current in amperes.', 'Work out V/I at 0.74 V and compare.'],
+    working: [
+      { title: 'Statement I', text: '$r_d = \\dfrac{\\Delta V}{\\Delta I} = \\dfrac{0.04\\ \\text{V}}{0.020\\ \\text{A}} = 2\\ \\Omega$: true.' },
+      { title: 'Statement II', text: '$\\dfrac{V}{I} = \\dfrac{0.74\\ \\text{V}}{0.030\\ \\text{A}} \\approx 25\\ \\Omega$, far from 2 Ω: false. The diode is not ohmic, so the two ratios differ.' },
+    ],
+    explanation: 'Beyond the knee a small rise in voltage gives a large rise in current, so the dynamic resistance is small while V/I stays large.',
+    errors: [
+      { value: 'A', mistake: 'Treated the diode as ohmic', why: 'For a resistor V/I and ΔV/ΔI agree; for a diode beyond the knee they do not (about 25 Ω against 2 Ω).', misconceptionId: 'diode-ohmic' },
+      { value: 'B', mistake: 'Left the currents in milliamperes', why: '0.04 V ÷ 20 mA must be worked as 0.04 V ÷ 0.020 A = 2 Ω, so statement I is true.', misconceptionId: 'iv-ma-slip' },
+      { value: 'D', mistake: 'Found the dynamic resistance from V/I at one point', why: 'Dynamic resistance is ΔV/ΔI between two points: 2 Ω. V/I at 0.74 V is about 25 Ω, a different quantity.', misconceptionId: 'static-resistance' },
+    ],
+  }),
+  match(35, 'energy-bands', 'medium', {
+    prompt: 'Match each solid or atom in List I with the description of its energy levels in List II.',
+    listI: [
+      { id: 'A', text: 'Copper' },
+      { id: 'B', text: 'Diamond' },
+      { id: 'C', text: 'Silicon, in a crystal' },
+      { id: 'D', text: 'A single, isolated silicon atom' },
+    ],
+    listII: [
+      { id: '1', text: 'At 0 K a full valence band and an empty conduction band, with a gap of about 1.1 eV' },
+      { id: '2', text: 'Separate, sharp energy levels, with no bands' },
+      { id: '3', text: 'A partly filled conduction band, or bands that overlap' },
+      { id: '4', text: 'At 0 K a full valence band and an empty conduction band, with a gap of about 5.4 eV' },
+    ],
+    options: [
+      { id: 'a', pairs: { A: '3', B: '4', C: '1', D: '2' } },
+      { id: 'b', pairs: { A: '1', B: '4', C: '3', D: '2' } },
+      { id: 'c', pairs: { A: '3', B: '1', C: '4', D: '2' } },
+      { id: 'd', pairs: { A: '3', B: '4', C: '2', D: '1' } },
+    ],
+    answer: 'a',
+    conventions: [],
+    hints: ['Bands form only when many atoms sit close together.', 'No gap: metal. Small gap: semiconductor. Wide gap (above 3 eV): insulator.'],
+    working: [
+      { title: 'Solids', text: 'Copper is a metal: bands overlap or the conduction band is partly filled (A–3). Diamond is an insulator, gap about 5.4 eV (B–4). Silicon is a semiconductor, gap about 1.1 eV (C–1).' },
+      { title: 'One atom', text: 'A lone atom has separate levels; they spread into bands only in a crystal (D–2).' },
+    ],
+    explanation: 'A–3, B–4, C–1, D–2.',
+    errors: [
+      { value: 'b', mistake: 'Gave copper a small gap and silicon overlapping bands', why: 'A metal has no gap; the small gap is silicon’s.', misconceptionId: 'gap-in-metal' },
+      { value: 'c', mistake: 'Swapped the gaps of diamond and silicon', why: 'A gap above 3 eV makes an insulator, which diamond is; silicon’s gap is about 1.1 eV.', misconceptionId: 'gap-size-classification' },
+      { value: 'd', mistake: 'Gave the lone atom bands and the crystal sharp levels', why: 'Bands form from the levels of many atoms close together; a single atom keeps sharp levels.', misconceptionId: 'band-from-one-atom' },
+    ],
+  }),
+  multi(36, 'rectifier-values', 'complex', {
+    prompt: 'A centre-tap full-wave rectifier with ideal diodes is fed at 50 Hz. Each half of the secondary has a peak voltage of 10 V, and the load is a resistor. Which statements are correct? Take π ≈ 3.14.',
+    options: [
+      { id: 'a', text: 'The output pulses come at 100 Hz.' },
+      { id: 'b', text: 'The average (dc) output voltage is about 6.4 V.' },
+      { id: 'c', text: 'Each diode must withstand a largest reverse voltage of 10 V.' },
+      { id: 'd', text: 'A half-wave rectifier whose output pulses have the same 10 V peak gives an average output of about 3.2 V.' },
+    ],
+    answer: ['a', 'b', 'd'],
+    conventions: ['Ideal diodes: no forward voltage, no reverse current.'],
+    hints: ['Full-wave average 2V_m/π; half-wave average V_m/π.', 'When one diode conducts, the other faces the whole secondary.'],
+    working: [
+      { title: 'Pulses', text: 'Two pulses a cycle: 2 × 50 = 100 Hz, so (a) is correct.' },
+      { title: 'Averages', text: 'Full-wave: 2V_m/π = 20/3.14 ≈ 6.4 V, so (b) is correct. Half-wave: V_m/π = 10/3.14 ≈ 3.2 V, so (d) is correct.' },
+      { title: 'Reverse voltage', text: 'At the peak the output is +10 V and the far end of the secondary −10 V, so the blocking diode faces 20 V, not 10 V: (c) is wrong.' },
+    ],
+    explanation: 'The centre-tap circuit doubles the average output for the same pulse peak, but each diode must stand twice that peak in reverse.',
+    errors: [
+      { value: 'c', mistake: 'Gave the blocking diode only half the secondary', why: 'It has the output (+V_m) on one side and the far end (−V_m) on the other: 2V_m = 20 V.', misconceptionId: 'piv-half' },
+      { value: 'b', mistake: 'Took the dc value as the rms value', why: 'V_m/√2 ≈ 7.1 V is the rms value; the average of the full-wave output is 2V_m/π ≈ 6.4 V.', misconceptionId: 'average-rms' },
+      { value: 'd', mistake: 'Took the average of a half-sine pulse as half its peak', why: 'The mean of a half-sine is 2V_m/π, so the half-wave output (zero half the time) averages V_m/π ≈ 3.2 V.', misconceptionId: 'average-is-peak-half' },
+    ],
+  }),
+  mcq(37, 'half-wave', 'board', {
+    case: BENCH_SUPPLY,
+    prompt: 'How many output pulses does the load receive each second?',
+    options: [
+      { id: 'a', text: '50' },
+      { id: 'b', text: '100' },
+      { id: 'c', text: '25' },
+      { id: 'd', text: 'Pulses in both directions, 100 a second' },
+    ],
+    answer: 'a',
+    hints: ['In how many half-cycles of each cycle is the diode forward biased?'],
+    working: [{ title: 'Pulses', text: 'The diode conducts in one half-cycle of each cycle and blocks in the other: one pulse a cycle, 50 pulses a second.' }],
+    explanation: 'A half-wave rectifier’s output pulses come at the input frequency.',
+    errors: [
+      { value: 'b', mistake: 'Counted a pulse in every half-cycle', why: 'That is the full-wave output; a single diode blocks one half-cycle of each cycle.', misconceptionId: 'half-wave-doubles', key: true },
+      { value: 'c', mistake: 'Halved the frequency', why: 'One pulse comes in every cycle, so there are as many pulses as cycles: 50.', misconceptionId: 'half-wave-halves' },
+      { value: 'd', mistake: 'Let the diode pass both half-cycles', why: 'In the other half-cycle the diode is reverse biased and no current passes.', misconceptionId: 'output-both-halves' },
+    ],
+  }, BOARD),
+  mcq(38, 'half-wave', 'board', {
+    case: BENCH_SUPPLY,
+    prompt: 'What is the peak current through the load?',
+    options: [
+      { id: 'a', text: '11.3 mA' },
+      { id: 'b', text: '12 mA' },
+      { id: 'c', text: '8.0 mA' },
+      { id: 'd', text: '0.0113 mA' },
+    ],
+    answer: 'a',
+    hints: ['At the peak, the conducting diode takes 0.7 V of the 12 V.'],
+    working: [
+      { title: 'Peak voltage', text: 'Across the load: 12 V − 0.7 V = 11.3 V.' },
+      { title: 'Peak current', text: '$I = \\dfrac{11.3\\ \\text{V}}{1.0\\times10^{3}\\ \\Omega} = 0.0113\\ \\text{A} = 11.3\\ \\text{mA}$' },
+    ],
+    explanation: 'Subtract the diode’s forward voltage before using Ohm’s law on the load.',
+    errors: [
+      { value: 'b', mistake: 'Left out the diode’s forward voltage', why: 'The conducting silicon diode takes 0.7 V, so the load’s peak is 11.3 V.', misconceptionId: 'peak-ignores-drop', key: true },
+      { value: 'c', mistake: 'Gave the rms value', why: '11.3/√2 ≈ 8.0 is an rms figure; the question asks for the peak.', misconceptionId: 'hw-rms-as-peak' },
+      { value: 'd', mistake: 'Gave the current in amperes but labelled it mA', why: '0.0113 A is 11.3 mA.', misconceptionId: 'hw-ma-slip' },
+    ],
+  }, BOARD),
+  mcq(39, 'filter', 'board', {
+    case: BENCH_SUPPLY,
+    prompt: 'How should Aarav join the capacitor, and what size of capacitor gives the steadiest output?',
+    options: [
+      { id: 'a', text: 'Across the load, with as large a capacitance as is practical' },
+      { id: 'b', text: 'In series with the load, with as large a capacitance as is practical' },
+      { id: 'c', text: 'Across the load, with as small a capacitance as is practical' },
+      { id: 'd', text: 'Across the load; a large one raises the output to twice the 11.3 V peak' },
+    ],
+    answer: 'a',
+    hints: ['The capacitor must charge up while the diode conducts and feed the load in between.'],
+    working: [{ title: 'Smoothing', text: 'Across the load, the capacitor charges to the peak while the diode conducts and discharges slowly through the load between pulses. A larger C·R_L means a slower discharge and a smaller ripple; the output still cannot rise above the peak.' }],
+    explanation: 'Joined across the load, a large capacitor keeps the output close to the 11.3 V peak.',
+    errors: [
+      { value: 'b', mistake: 'Put the capacitor in series with the load', why: 'In series it would block the steady current the load needs; it must be across the load.', misconceptionId: 'capacitor-series', key: true },
+      { value: 'c', mistake: 'Chose a small capacitor', why: 'A small capacitor discharges quickly between pulses, so the ripple is larger.', misconceptionId: 'small-capacitor-better' },
+      { value: 'd', mistake: 'Let the filter raise the output above the peak', why: 'The capacitor only holds the output near the peak it charged to; it cannot double it.', misconceptionId: 'filter-above-peak' },
+    ],
+  }, BOARD),
 ];

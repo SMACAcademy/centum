@@ -23,7 +23,9 @@ const hw = (...ns: number[]) => ns.map((k) => `hw:${CH}:${String(k).padStart(2, 
  * XII-14 Semiconductor Electronics (plan 2D Task 4): the 13-level ladder of master prompt §7.2, as in XII-11. Every
  * level except Entrance form draws only cbse12 items (content.test.ts, chapter.test.ts), so the rectifier's average
  * output and peak inverse voltage never reach a CBSE level or the checkpoint. Entrance form is optional. Staged
- * until its examiner signs it off.
+ * until its examiner signs it off. Phase B: the integer, Statement I/II, match and multi items (33–36) carry no cbse12
+ * and join no level (chapter tests and the sectionals draw them); the case study (37–39) is cbse12 and joins Mixed
+ * practice.
  */
 const ladder: LevelSpec[] = [
   { id: `${CH}.L01`, kind: 'discover', title: 'Discover: from bands to a rectifier', count: 0, passMark: 1, source: {}, labId: `${CH}.lab.semiconductor` },
@@ -68,7 +70,7 @@ const ladder: LevelSpec[] = [
     optional: true,
     source: { handwrittenIds: hw(27, 28), templateIds: t('average-output', 'centre-tap-piv', 'parallel-branches') },
   },
-  { id: `${CH}.L11`, kind: 'mixed', title: 'Mixed practice', count: 8, passMark: 0.7, source: { handwrittenIds: hw(11, 13, 15, 25, 29, 32), stages: ['practice', 'board'] } },
+  { id: `${CH}.L11`, kind: 'mixed', title: 'Mixed practice', count: 8, passMark: 0.7, source: { handwrittenIds: hw(11, 13, 15, 25, 29, 32, 37, 38, 39), stages: ['practice', 'board'] } },
   { id: `${CH}.L12`, kind: 'challenge', title: 'Challenge (45 s a question)', count: 6, passMark: 0.6, timerSeconds: 45, source: { stages: ['practice', 'board'], difficulty: ['medium', 'complex'], kinds: ['numeric', 'mcq'] } },
   {
     id: `${CH}.L13`,
