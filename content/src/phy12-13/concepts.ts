@@ -34,6 +34,7 @@ export const concepts: Concept[] = [
       { id: 'isotope-same-a', text: 'Thinks isotopes have the same mass number.' },
       { id: 'isobar-same-z', text: 'Thinks isobars have the same atomic number.' },
       { id: 'isotone-same-a', text: 'Thinks isotones have the same mass number rather than the same neutron number.' },
+      { id: 'isotone-same-z', text: 'Swaps isotopes and isotones: takes isotones to share Z and isotopes to share N.' },
       { id: 'electrons-in-nucleus', text: 'Thinks the nucleus contains electrons.' },
       { id: 'neutral-was-photon', text: 'Thinks the neutral radiation from beryllium could have been high-energy photons.' },
       { id: 'free-neutron-stable', text: 'Thinks a free neutron is stable, like a free proton.' },
@@ -209,6 +210,7 @@ export const concepts: Concept[] = [
       { id: 'fission-per-fission-not-nucleon', text: 'Gives the energy per fission when the energy per nucleon of fuel is asked.' },
       { id: 'fission-mev-joule', text: 'Turns MeV into joules with 1.6 × 10⁻¹⁹ (the electronvolt) instead of 1.6 × 10⁻¹³.' },
       { id: 'fission-mole-slip', text: 'Counts the nuclei in a sample without dividing the mass by the molar mass, or without Avogadro’s number.' },
+      { id: 'fission-power-slip', text: 'Slips in turning a power into fissions per second: uses MW as W, or leaves out the energy of each fission.' },
     ],
   },
   {
