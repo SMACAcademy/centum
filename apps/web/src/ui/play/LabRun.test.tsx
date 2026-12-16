@@ -90,6 +90,44 @@ describe('LabRun (discover level)', () => {
     expect(screen.getByRole('link', { name: /lesson/i }).getAttribute('href')).toMatch(/^\/play\/?\?level=phy12-99\.L02$/);
   }, 20_000);
 
+  it('says progress is saved as the learner goes, not that nothing is saved', async () => {
+    await openRun();
+    expect(await screen.findByText('Your progress is saved as you go.')).toBeTruthy();
+    expect(screen.queryByText(/nothing is saved/i)).toBeNull();
+  }, 20_000);
+
+  it('after one observe step, leaving and coming back restores the step as done (Phase A W1 Task 2)', async () => {
+    await openRun();
+    await screen.findByRole('tab', { name: 'Activities' });
+    fireEvent.click(screen.getByRole('tab', { name: 'Activities' }));
+    setSlider(/load/i, 16);
+    expect(screen.getByText(/observe: 1 of 2 done/i)).toBeTruthy();
+    // Saved under the level's own key, as the quick sheet's `sheetSeen` is.
+    await waitFor(async () => expect((await store.eventsFor(learnerId)).some((e) => e.type === 'preference_set' && 'lab:phy12-99.L01' in e.payload)).toBe(true));
+    cleanup();
+    await openRun();
+    expect(await screen.findByText(/observe: 1 of 2 done/i, undefined, { timeout: 5000 })).toBeTruthy();
+    expect(await results()).toHaveLength(0);
+  }, 20_000);
+
+  it('a step saved on an earlier visit still counts toward passing, and passing writes level_result once', async () => {
+    await openRun();
+    await screen.findByRole('tab', { name: 'Activities' });
+    fireEvent.click(screen.getByRole('tab', { name: 'Activities' }));
+    setSlider(/load/i, 16);
+    await waitFor(async () => expect((await store.eventsFor(learnerId)).some((e) => e.type === 'preference_set')).toBe(true));
+    cleanup();
+    await openRun();
+    await screen.findByText(/observe: 1 of 2 done/i, undefined, { timeout: 5000 });
+    // Only the second observe step, one prediction and one challenge are left.
+    fireEvent.click(screen.getByRole('tab', { name: 'Activities' }));
+    passTheLab();
+    fireEvent.click(screen.getByRole('button', { name: /finish lab/i }));
+    expect(await screen.findByRole('heading', { name: /lab complete/i }, { timeout: 5000 })).toBeTruthy();
+    await waitFor(async () => expect(await results()).toHaveLength(1));
+    expect((await store.eventsFor(learnerId)).filter((e) => e.type === 'xp')).toHaveLength(1);
+  }, 20_000);
+
   it('finishing the lab again after a reload writes no second level_result', async () => {
     // An earlier visit passed the level (under its own session id); this mount is the reload.
     await store.appendEvents(eventsForReading('phy12-99.L01', pack.chapter.id, learnerId, 1, false));

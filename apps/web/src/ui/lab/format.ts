@@ -25,9 +25,16 @@ export function displayDigits(control: RangeControl, angleUnit: AngleUnit): numb
   return Math.min(4, Math.max(1, Math.ceil(-Math.log10(step) - 1e-9)));
 }
 
+/** True when a state-bound angle control spans a full turn, so its last value is its first again (360° ≡ 0°). */
+export function spansFullTurn(control: RangeControl): boolean {
+  if (UNITS[control.unit].dimension !== 'angle') return false;
+  return convert(control.max - control.min, control.unit, 'rad') >= 2 * Math.PI - 1e-9;
+}
+
 export function formatControlValue(value: number, control: RangeControl, angleUnit: AngleUnit): string {
   const unit = displayUnitFor(control.unit, angleUnit);
-  if (UNITS[unit].dimension === 'angle') return formatAngle(value, angleUnit === 'deg' ? 'deg' : 'rad');
+  // formatAngle takes radians; the control stores its value in its own unit (often degrees).
+  if (UNITS[unit].dimension === 'angle') return formatAngle(convert(value, control.unit, 'rad'), angleUnit === 'deg' ? 'deg' : 'rad');
   const shown = formatNumber(toDisplay(value, control, angleUnit), displayDigits(control, angleUnit));
   return `${shown} ${UNITS[unit].symbol}`.trim();
 }

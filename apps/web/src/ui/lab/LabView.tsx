@@ -15,6 +15,7 @@ import { ModeSwitch } from './ModeSwitch';
 import { PlaybackControls } from './PlaybackControls';
 import type { LabModule } from './registry';
 import { SimulationStage } from './SimulationStage';
+import type { ActivityRecord } from './savedProgress';
 import { useActivityProgress } from './useActivityProgress';
 import { useLabCore } from './useLabSession';
 import { useReducedMotion } from './useReducedMotion';
@@ -33,6 +34,8 @@ export interface ActivitySummary {
   predictTotal: number;
   solved: number;
   challengeTotal: number;
+  /** The ids behind the counts, for saving. */
+  record: ActivityRecord;
 }
 
 /**
@@ -45,16 +48,19 @@ export function LabView({
   initialTab = 'watch',
   initialMode,
   onActivity,
+  restored,
 }: {
   spec: LabSpec;
   lab: LabModule;
   initialTab?: LabTab;
   initialMode?: string;
   onActivity?: (summary: ActivitySummary) => void;
+  /** Activity progress saved on an earlier visit (a discover level). */
+  restored?: ActivityRecord;
 }) {
   const { session, ui, dispatch, mode, quantities, emit, onEvent } = useLabCore(spec, lab, initialMode);
   const reducedMotion = useReducedMotion();
-  const progress = useActivityProgress({ spec, session, mode: ui.mode, onEvent });
+  const progress = useActivityProgress({ spec, session, mode: ui.mode, onEvent, restored });
   const [tab, setTab] = useState<LabTab>(initialTab);
   const base = useId();
   const tabRefs = useRef<Partial<Record<LabTab, HTMLButtonElement | null>>>({});
@@ -73,6 +79,7 @@ export function LabView({
       predictTotal: predict.length,
       solved: progress.solved.size,
       challengeTotal: challenges.length,
+      record: { observed: [...progress.observed], predicted: [...progress.predicted], solved: [...progress.solved] },
     }),
     [progress.observed, progress.predicted, progress.solved, observe.length, predict.length, challenges.length],
   );

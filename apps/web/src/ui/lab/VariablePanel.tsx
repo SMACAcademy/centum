@@ -6,7 +6,7 @@
 import type { ChoiceControl, RangeControl, Variable } from '@centum/lab';
 import { UNITS } from '@centum/units';
 import { type KeyboardEvent, useId, useRef, useState } from 'react';
-import { displayDigits, displayUnitFor, formatControlValue, fromDisplay, toDisplay } from './format';
+import { displayDigits, displayUnitFor, formatControlValue, fromDisplay, spansFullTurn, toDisplay } from './format';
 import { useLab } from './lab-context';
 import { Panel } from './Panel';
 import { useLabSelector } from './useLabSession';
@@ -80,8 +80,9 @@ function RangeVariable({ variable, control, prominent }: { variable: Variable; c
   const displayUnit = displayUnitFor(control.unit, unit);
   const digits = displayDigits(control, unit);
 
-  // A state-bound angle wraps, so the slider covers [min, max) to avoid 360° ≡ 0°.
-  const isWrapping = variable.binding.kind === 'state' && UNITS[control.unit].dimension === 'angle';
+  // A state-bound angle that spans a full turn wraps, so the slider covers [min, max) to avoid 360° ≡ 0°; a narrower
+  // span (the dipole's 0–180°) reaches its last value.
+  const isWrapping = variable.binding.kind === 'state' && spansFullTurn(control);
   const maxInternal = isWrapping ? control.max - control.step : control.max;
   const dMin = toDisplay(control.min, control, unit);
   const dMax = toDisplay(maxInternal, control, unit);
