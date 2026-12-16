@@ -24,7 +24,7 @@ const hw = (...ns: number[]) => ns.map((k) => `hw:${CH}:${String(k).padStart(2, 
  * form draws only cbse12 items (chapter.test.ts), so series wavelengths, series limits and hydrogen-like ions never
  * reach a CBSE level or the checkpoint. Entrance form is optional. Staged until its examiner signs it off. Phase B: the
  * integer, Statement I/II, match and multi items (26–29) carry no cbse12 and join no level (chapter tests and the
- * sectionals draw them); the case study (30–32) is cbse12 and joins Mixed practice.
+ * sectionals draw them); the case study (30–32) is cbse12 and stays out of Mixed practice, which would otherwise never draw generated practice (content/src/ladderMix.test.ts); chapter tests draw it.
  */
 const ladder: LevelSpec[] = [
   { id: `${CH}.L01`, kind: 'discover', title: 'Discover: the Bohr atom', count: 0, passMark: 1, source: {}, labId: `${CH}.lab.atom` },
@@ -67,7 +67,7 @@ const ladder: LevelSpec[] = [
     optional: true,
     source: { handwrittenIds: hw(21), templateIds: t('series-wavelength', 'series-limit', 'hydrogenic-ion', 'series-region') },
   },
-  { id: `${CH}.L11`, kind: 'mixed', title: 'Mixed practice', count: 8, passMark: 0.7, source: { handwrittenIds: hw(3, 10, 11, 12, 13, 15, 22, 30, 31, 32), stages: ['practice', 'board'] } },
+  { id: `${CH}.L11`, kind: 'mixed', title: 'Mixed practice', count: 8, passMark: 0.7, source: { handwrittenIds: hw(3, 10, 11, 12, 13, 15, 22), stages: ['practice', 'board'] } },
   { id: `${CH}.L12`, kind: 'challenge', title: 'Challenge (45 s a question)', count: 6, passMark: 0.6, timerSeconds: 45, source: { stages: ['practice', 'board'], difficulty: ['medium', 'complex'], kinds: ['numeric', 'mcq'] } },
   {
     id: `${CH}.L13`,
