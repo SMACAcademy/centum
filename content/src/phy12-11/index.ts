@@ -23,7 +23,8 @@ const hw = (...ns: number[]) => ns.map((k) => `hw:${CH}:${String(k).padStart(2, 
  * XII-11 Dual Nature of Radiation and Matter (plan 2D Task 4): the 13-level ladder of master prompt §7.2, as in
  * XII-10. Every level except Entrance form draws only cbse12 items (content.test.ts, chapter.test.ts), so the force of
  * light and the speed-ratio problem never reach a CBSE level or the checkpoint. Entrance form is optional. Staged
- * until its examiner signs it off.
+ * until its examiner signs it off. Phase B: the integer, Statement I/II, match and multi items (30–33) carry no
+ * cbse12, so they join Entrance form; the case study (34–36) is cbse12 and joins Mixed practice.
  */
 const ladder: LevelSpec[] = [
   { id: `${CH}.L01`, kind: 'discover', title: 'Discover: light on a metal', count: 0, passMark: 1, source: {}, labId: `${CH}.lab.photoelectric` },
@@ -64,9 +65,9 @@ const ladder: LevelSpec[] = [
     count: 5,
     passMark: 0.6,
     optional: true,
-    source: { handwrittenIds: hw(23, 24, 25), templateIds: t('light-force', 'speed-ratio-work-function') },
+    source: { handwrittenIds: hw(23, 24, 25, 30, 31, 32, 33), templateIds: t('light-force', 'speed-ratio-work-function') },
   },
-  { id: `${CH}.L11`, kind: 'mixed', title: 'Mixed practice', count: 8, passMark: 0.7, source: { handwrittenIds: hw(10, 11), stages: ['practice', 'board'] } },
+  { id: `${CH}.L11`, kind: 'mixed', title: 'Mixed practice', count: 8, passMark: 0.7, source: { handwrittenIds: hw(10, 11, 34, 35, 36), stages: ['practice', 'board'] } },
   { id: `${CH}.L12`, kind: 'challenge', title: 'Challenge (45 s a question)', count: 6, passMark: 0.6, timerSeconds: 45, source: { stages: ['practice', 'board'], difficulty: ['medium', 'complex'], kinds: ['numeric', 'mcq'] } },
   {
     id: `${CH}.L13`,
