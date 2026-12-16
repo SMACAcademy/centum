@@ -1,4 +1,4 @@
-import type { CommonError, MarkResult, Question, Response } from '@centum/content-schema/lite';
+import type { MarkResult, Question, Response } from '@centum/content-schema/lite';
 import { mark } from '@centum/play';
 import { isAnswered, type Attempt } from './attempt';
 import { MULTI_MARKS, TYPED_KINDS, budgetMs, type ExamPattern, type SectionSpec } from './patterns';
