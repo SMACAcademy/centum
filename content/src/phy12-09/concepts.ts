@@ -74,6 +74,7 @@ export const concepts: Concept[] = [
       { id: 'shift-is-apparent', text: 'Gives the apparent depth when asked how far the object seems raised, or the other way round.' },
       { id: 'slab-deviates', text: 'A parallel-sided slab turns the ray through an angle.' },
       { id: 'slab-shift-no-one-minus', text: 'Takes the apparent rise through a slab as t/n instead of t(1 − 1/n).' },
+      { id: 'normal-no-shift', text: 'Thinks an object seen straight down through water is not raised at all, because a ray along the normal does not bend.' },
     ],
   },
   {
