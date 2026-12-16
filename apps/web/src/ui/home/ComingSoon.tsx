@@ -9,10 +9,6 @@ const AREAS = {
     title: 'Practice',
     body: 'Smart practice, endless Marathon, daily mission and challenge, and your Mistakes notebook. They arrive with the first chapter.',
   },
-  exam: {
-    title: 'Exam room',
-    body: 'Mock papers built from the real CBSE, JEE and NEET patterns, with timing analysis and a readiness meter.',
-  },
 } as const;
 
 /** An honest placeholder: says what will be here, links nowhere (master prompt §2.9). */
