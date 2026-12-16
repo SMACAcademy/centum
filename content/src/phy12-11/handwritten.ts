@@ -11,6 +11,9 @@ import { GIVEN } from './templates/kit';
  */
 
 const CBSE: ExamTag[] = ['cbse12', 'jee-main', 'jee-adv', 'neet'];
+/** Phase A Ruling 6: long answers and steps in order are board forms; assertion–reason is set by the board and NEET. */
+const BOARD: ExamTag[] = ['cbse12'];
+const BOARD_NEET: ExamTag[] = ['cbse12', 'neet'];
 const JEE: ExamTag[] = ['jee-main', 'jee-adv'];
 const ENTRANCE: ExamTag[] = ['jee-main', 'jee-adv', 'neet'];
 const id = (k: number) => `hw:${CH}:${String(k).padStart(2, '0')}`;
@@ -27,7 +30,7 @@ const common = (k: number, conceptId: string, difficulty: Question['difficulty']
 
 type Fixed = 'id' | 'templateId' | 'chapterId' | 'conceptId' | 'kind' | 'difficulty' | 'learningStage' | 'exams' | 'marks' | 'conventions';
 
-const ar = (k: number, conceptId: string, q: Omit<ArQuestion, Fixed | 'prompt'>, exams: ExamTag[] = CBSE): ArQuestion => ({
+const ar = (k: number, conceptId: string, q: Omit<ArQuestion, Fixed | 'prompt'>, exams: ExamTag[] = BOARD_NEET): ArQuestion => ({
   ...common(k, conceptId, 'medium', exams.includes('cbse12') ? 'board' : 'entrance', 1, exams),
   kind: 'ar',
   prompt: 'Read the assertion (A) and the reason (R), then choose the correct option.',
@@ -57,7 +60,7 @@ const mcq = (k: number, conceptId: string, stage: Question['learningStage'], q: 
   };
 };
 
-const order = (k: number, conceptId: string, marks: number, q: Omit<OrderQuestion, Fixed>, exams: ExamTag[] = CBSE): OrderQuestion => ({
+const order = (k: number, conceptId: string, marks: number, q: Omit<OrderQuestion, Fixed>, exams: ExamTag[] = BOARD): OrderQuestion => ({
   ...common(k, conceptId, 'medium', exams.includes('cbse12') ? 'board' : 'entrance', marks, exams),
   kind: 'order',
   conventions: [],
@@ -65,7 +68,7 @@ const order = (k: number, conceptId: string, marks: number, q: Omit<OrderQuestio
 });
 
 const long = (k: number, conceptId: string, difficulty: Question['difficulty'], q: Omit<LongQuestion, Fixed>): LongQuestion => ({
-  ...common(k, conceptId, difficulty, 'board', q.model.reduce((s, m) => s + m.marks, 0)),
+  ...common(k, conceptId, difficulty, 'board', q.model.reduce((s, m) => s + m.marks, 0), BOARD),
   kind: 'long',
   conventions: ['Write each point as a separate line; tick the points your answer made.'],
   ...q,
