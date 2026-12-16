@@ -71,6 +71,18 @@ const long = (k: number, conceptId: string, difficulty: Question['difficulty'], 
 
 const K_NOTE = 'Take 1/(4πε₀) = 9 × 10⁹ N m² C⁻².';
 
+/** Phase B (plan W5): each new form carries only the tags of the exams that set it (content.test.ts). */
+const JEE_MAIN: ExamTag[] = ['jee-main'];
+const NEET_JEE: ExamTag[] = ['neet', 'jee-main'];
+const JEE_ADV: ExamTag[] = ['jee-adv'];
+
+/** The board case study of hw 39–41: one passage, the same on each question. */
+const DUST_FILTER = {
+  id: 'cs-dust-filter',
+  title: 'A dust filter in a chimney',
+  text: 'A cement works near Satna cleans its smoke with an electrostatic filter. A long, thin straight wire runs along the axis of a vertical metal pipe and carries a uniform charge of −2.0 µC per metre. Dust grains in the smoke pick up electrons near the wire, are driven out to the pipe wall and collect there. Treat the wire as infinitely long, and take 1/(4πε₀) = 9 × 10⁹ N m² C⁻².',
+};
+
 export const handwritten: Question[] = [
   ar(1, 'charge', {
     assertion: 'A metal rod held in the bare hand shows no charge after it is rubbed with wool.',
@@ -600,5 +612,194 @@ export const handwritten: Question[] = [
       ],
     },
     ENTRANCE,
+  ),
+  // Phase B (plan W5): the entrance forms, drawn only by Entrance form, then a board case study drawn by Mixed practice.
+  {
+    ...common(35, 'field', 'medium', 'entrance', 4, JEE_MAIN),
+    kind: 'integer',
+    prompt: 'Point charges of +4 nC and −2 nC are fixed 60 cm apart in air. What is the size of the electric field at the midpoint of the line joining them, in N/C?',
+    answer: 600,
+    unit: 'N/C',
+    conventions: [K_NOTE, 'Give the answer as a whole number.'],
+    hints: ['Each charge is 30 cm from the midpoint.', 'The field of a positive charge points away from it, and of a negative charge towards it. Which way does each point at the midpoint?'],
+    working: [
+      { title: 'Each field', text: '$E_1 = \\dfrac{kq_1}{r^2} = \\dfrac{9\\times10^{9}\\,\\text{N m}^2\\,\\text{C}^{-2}\\times4\\times10^{-9}\\,\\text{C}}{(0.30\\,\\text{m})^2} = 400\\,\\text{N/C}$ and $E_2 = \\dfrac{9\\times10^{9}\\times2\\times10^{-9}}{(0.30)^2} = 200\\,\\text{N/C}$' },
+      { title: 'Directions', text: 'The field of +4 nC points away from it, towards the −2 nC charge; the field of −2 nC points towards the −2 nC charge. Both point the same way, so their sizes add.' },
+      { title: 'Net field', text: '$E = 400\\,\\text{N/C} + 200\\,\\text{N/C} = 600\\,\\text{N/C}$, towards the −2 nC charge.' },
+    ],
+    explanation: 'Between unlike charges both fields point from the + charge towards the − charge, so their sizes add: 600 N/C.',
+    errors: [
+      { value: 200, mistake: 'Subtracted the two fields', why: 'The field of a negative charge points towards it, so between unlike charges the two fields point the same way and add.', misconceptionId: 'negative-field-outward' },
+      { value: 150, mistake: 'Used the whole separation, 60 cm, as the distance', why: 'The midpoint is 30 cm from each charge.', misconceptionId: 'distance-not-halved' },
+      { value: 180, mistake: 'Used 1/r in place of 1/r²', why: 'A point charge’s field is kq/r².', misconceptionId: 'field-inverse-r' },
+    ],
+  },
+  {
+    ...common(36, 'dipole', 'medium', 'entrance', 4, NEET_JEE),
+    kind: 'statements',
+    prompt: 'A short electric dipole of moment p sits in air. Read the two statements about its field at a distance r much larger than its length, then choose.',
+    statements: [
+      'The field at a point on the axis is twice the field at a point the same distance away on the equatorial line.',
+      'At a point on the equatorial line, the field points in the same direction as p.',
+    ],
+    answer: 'C',
+    conventions: ['The dipole moment p points from −q to +q.'],
+    hints: ['Far away the field is 2kp/r³ on the axis and kp/r³ on the equatorial line.', 'On the equatorial line, add the two fields as arrows: which end do they point towards?'],
+    working: [
+      { title: 'Statement I', text: 'On the axis $E = \\dfrac{2kp}{r^3}$; on the equatorial line $E = \\dfrac{kp}{r^3}$. The ratio is 2, so Statement I is true.' },
+      { title: 'Statement II', text: 'On the equatorial line the components along the bisector cancel, and the components parallel to the axis add, pointing from the +q end towards the −q end: opposite to p. Statement II is false.' },
+    ],
+    explanation: 'Statement I is true and Statement II is false: on the equatorial line the field is antiparallel to p.',
+    errors: [
+      { value: 'A', mistake: 'Put the equatorial field along p', why: 'On the equatorial line the field points from the +q end towards the −q end, against p.', misconceptionId: 'equatorial-along-p' },
+      { value: 'B', mistake: 'Swapped the axial and equatorial fields', why: 'The axial field is 2kp/r³ and the equatorial field kp/r³, so Statement I is true.', misconceptionId: 'axial-equatorial-swapped' },
+      { value: 'D', mistake: 'Swapped the two fields and put the equatorial field along p', why: 'Statement I is true (2kp/r³ against kp/r³) and Statement II is false (the equatorial field is against p).', misconceptionId: 'axial-equatorial-swapped' },
+    ],
+  },
+  {
+    ...common(37, 'gauss-applications', 'medium', 'entrance', 4, NEET_JEE),
+    kind: 'match',
+    prompt: 'Each charge in List I is spread uniformly and sits in air. Match it with the size of its electric field in List II.',
+    listI: [
+      { id: 'A', text: 'A long straight wire with charge λ per unit length, at a distance r from it' },
+      { id: 'B', text: 'A large plane sheet with charge σ per unit area, at a point near it' },
+      { id: 'C', text: 'A thin spherical shell of charge q, at a distance r from its centre, outside it' },
+      { id: 'D', text: 'The same shell, at a point inside it' },
+    ],
+    listII: [
+      { id: '1', text: 'Zero' },
+      { id: '2', text: '$\\dfrac{\\lambda}{2\\pi\\varepsilon_0 r}$' },
+      { id: '3', text: '$\\dfrac{\\sigma}{2\\varepsilon_0}$' },
+      { id: '4', text: '$\\dfrac{q}{4\\pi\\varepsilon_0 r^2}$' },
+    ],
+    options: [
+      { id: 'a', pairs: { A: '4', B: '3', C: '2', D: '1' } },
+      { id: 'b', pairs: { A: '2', B: '3', C: '4', D: '1' } },
+      { id: 'c', pairs: { A: '2', B: '3', C: '1', D: '4' } },
+      { id: 'd', pairs: { A: '3', B: '2', C: '4', D: '1' } },
+    ],
+    answer: 'b',
+    conventions: [],
+    hints: ['Each comes from Gauss’s theorem with a surface that matches the symmetry: a cylinder, a pillbox, a sphere.', 'Which Gaussian surface encloses no charge?'],
+    working: [
+      { title: 'Wire', text: 'A coaxial cylinder: $E \\times 2\\pi rl = \\lambda l/\\varepsilon_0$, so $E = \\lambda/2\\pi\\varepsilon_0 r$ (A–2).' },
+      { title: 'Sheet', text: 'A cylinder through the sheet: $2EA = \\sigma A/\\varepsilon_0$, so $E = \\sigma/2\\varepsilon_0$ (B–3).' },
+      { title: 'Shell', text: 'A concentric sphere outside: $E \\times 4\\pi r^2 = q/\\varepsilon_0$ (C–4). Inside, the sphere encloses no charge, so $E = 0$ (D–1).' },
+    ],
+    explanation: 'A–2, B–3, C–4, D–1: the wire falls as 1/r, the sheet not at all, the shell as 1/r² outside and is zero inside.',
+    errors: [
+      { value: 'a', mistake: 'Gave the wire a point charge’s 1/r² field', why: 'A long wire’s field falls as 1/r; 1/r² belongs to the shell outside.', misconceptionId: 'line-inverse-square' },
+      { value: 'c', mistake: 'Swapped the inside and outside of the shell', why: 'A Gaussian sphere inside the shell encloses no charge, so the field there is zero.', misconceptionId: 'shell-inside-nonzero' },
+      { value: 'd', mistake: 'Swapped the wire and the sheet', why: 'The sheet’s field σ/2ε₀ has no r in it; the wire’s falls as 1/r.', misconceptionId: 'sheet-depends-on-distance' },
+    ],
+  },
+  {
+    ...common(38, 'dipole-torque', 'complex', 'entrance', 4, JEE_ADV),
+    kind: 'multi',
+    prompt: 'A dipole of moment 4 × 10⁻⁹ C m is held in a uniform electric field of 5 × 10⁴ N/C, with p at 30° to E. Which statements are correct?',
+    options: [
+      { id: 'a', text: 'The torque on it now is 1.0 × 10⁻⁴ N m.' },
+      { id: 'b', text: 'The net force on it is zero.' },
+      { id: 'c', text: 'The torque would be largest, 2.0 × 10⁻⁴ N m, with p along E.' },
+      { id: 'd', text: 'The torque turns p away from E, towards 180°.' },
+    ],
+    answer: ['a', 'b'],
+    conventions: ['Angles are between p and E.'],
+    hints: ['τ = pE sin θ.', 'In a uniform field the forces on the two charges are equal and opposite.'],
+    working: [
+      { title: 'Torque now', text: '$\\tau = pE\\sin\\theta = 4\\times10^{-9}\\,\\text{C m}\\times5\\times10^{4}\\,\\text{N/C}\\times\\sin30^\\circ = 1.0\\times10^{-4}\\,\\text{N m}$: (a) is correct.' },
+      { title: 'Force', text: 'The forces qE and −qE cancel in a uniform field: (b) is correct.' },
+      { title: 'Largest torque and its sense', text: 'pE = 2.0 × 10⁻⁴ N m is the torque at 90°; along E (0°) the torque is zero, so (c) is wrong. The couple turns p towards E, so (d) is wrong.' },
+    ],
+    explanation: '(a) and (b): the torque is pE sin θ = 1.0 × 10⁻⁴ N m, there is no net force, and the couple turns p towards E.',
+    errors: [
+      { value: 'c', mistake: 'Put the largest torque at θ = 0°', why: 'sin 0° = 0: with p along E the torque is zero. The largest torque, pE, is at 90°.', misconceptionId: 'torque-greatest-aligned' },
+      { value: 'd', mistake: 'Turned p away from E', why: 'The couple turns p towards E, the stable position.', misconceptionId: 'torque-turns-away' },
+      { value: 'a', mistake: 'Used cos θ and got 1.7 × 10⁻⁴ N m', why: 'The torque is pE sin θ, which is 1.0 × 10⁻⁴ N m at 30°.', misconceptionId: 'torque-uses-cos' },
+      { value: 'b', mistake: 'Gave the dipole a net force in a uniform field', why: 'qE and −qE cancel; only a non-uniform field gives a net force.', misconceptionId: 'uniform-field-net-force' },
+    ],
+  },
+  mcq(
+    39,
+    'gauss-applications',
+    'board',
+    {
+      case: DUST_FILTER,
+      prompt: 'What is the size of the electric field 3.0 cm from the wire, away from its ends?',
+      options: [
+        { id: 'a', text: '1.2 × 10⁶ N/C' },
+        { id: 'b', text: '6.0 × 10⁵ N/C' },
+        { id: 'c', text: '4.0 × 10⁷ N/C' },
+        { id: 'd', text: '1.2 × 10⁴ N/C' },
+      ],
+      answer: 'a',
+      hints: ['A long wire gives E = λ/(2πε₀r) = 2kλ/r.', 'Put r in metres.'],
+      working: [{ title: 'Field of a line', text: '$E = \\dfrac{2k\\lambda}{r} = \\dfrac{2\\times9\\times10^{9}\\,\\text{N m}^2\\,\\text{C}^{-2}\\times2.0\\times10^{-6}\\,\\text{C/m}}{0.030\\,\\text{m}} = 1.2\\times10^{6}\\,\\text{N/C}$' }],
+      explanation: 'The field of a long line charge is 2kλ/r: 1.2 × 10⁶ N/C at 3.0 cm, pointing in towards the negative wire.',
+      errors: [
+        { value: 'b', mistake: 'Left out the factor 2', why: 'A long wire’s field is λ/2πε₀r = 2kλ/r, not kλ/r.', misconceptionId: 'line-missing-2', key: true },
+        { value: 'c', mistake: 'Used 1/r², as for a point charge', why: 'A line charge’s field falls as 1/r.', misconceptionId: 'line-inverse-square' },
+        { value: 'd', mistake: 'Put r in centimetres', why: '3.0 cm is 0.030 m.', misconceptionId: 'gauss-r-in-cm' },
+      ],
+    },
+    BOARD,
+    [K_NOTE],
+  ),
+  mcq(
+    40,
+    'field',
+    'board',
+    {
+      case: DUST_FILTER,
+      prompt: 'A dust grain 3.0 cm from the wire has picked up a charge of −4.8 × 10⁻¹⁸ C. The field there is 1.2 × 10⁶ N/C. Which way is the electric force on the grain, and how large is it?',
+      options: [
+        { id: 'a', text: 'Away from the wire, 5.8 × 10⁻¹² N' },
+        { id: 'b', text: 'Towards the wire, 5.8 × 10⁻¹² N' },
+        { id: 'c', text: 'Away from the wire, 2.5 × 10²³ N' },
+        { id: 'd', text: 'No force: the grain’s charge is too small to feel the field' },
+      ],
+      answer: 'a',
+      hints: ['F = qE.', 'The wire is negative, so E points towards it. The grain is negative too.'],
+      working: [
+        { title: 'Size', text: '$F = |q|E = 4.8\\times10^{-18}\\,\\text{C}\\times1.2\\times10^{6}\\,\\text{N/C} = 5.76\\times10^{-12}\\,\\text{N} \\approx 5.8\\times10^{-12}\\,\\text{N}$' },
+        { title: 'Direction', text: 'E points in towards the negative wire. The grain’s charge is negative, so the force on it is opposite to E: away from the wire, towards the pipe wall.' },
+      ],
+      explanation: 'A negative grain is pushed against the field, out to the wall where it collects: 5.8 × 10⁻¹² N.',
+      errors: [
+        { value: 'b', mistake: 'Took the force on a negative charge along E', why: 'With q negative, F = qE points against E: away from the negative wire.', misconceptionId: 'electron-moves-along-e', key: true },
+        { value: 'c', mistake: 'Divided the field by the charge', why: 'The force is the charge times the field, F = qE.', misconceptionId: 'force-divided' },
+        { value: 'd', mistake: 'Thought a tiny charge feels no force', why: 'Every charge in a field feels F = qE; a dust grain is light, so even this small force moves it.', misconceptionId: 'tiny-charge-no-force' },
+      ],
+    },
+    BOARD,
+    ['Give the force to 2 significant figures.'],
+  ),
+  mcq(
+    41,
+    'field',
+    'board',
+    {
+      case: DUST_FILTER,
+      prompt: 'Which describes the electric field lines in the space between the wire and the pipe?',
+      options: [
+        { id: 'a', text: 'Straight radial lines pointing in towards the wire, closest together near it' },
+        { id: 'b', text: 'Straight radial lines pointing out from the wire, closest together near it' },
+        { id: 'c', text: 'Circles round the wire, closing on themselves' },
+        { id: 'd', text: 'Radial lines spaced evenly everywhere, since the charge on the wire is uniform' },
+      ],
+      answer: 'a',
+      hints: ['Field lines end on negative charges.', 'The field is strongest where the lines are most crowded.'],
+      working: [
+        { title: 'Direction', text: 'The wire is negative, so its field lines end on it: they point radially in towards the wire.' },
+        { title: 'Spacing', text: 'E = 2kλ/r is largest near the wire, so the lines crowd together there and spread out towards the pipe.' },
+      ],
+      explanation: 'Radial lines ending on the negative wire, crowded where the field is strong.',
+      errors: [
+        { value: 'b', mistake: 'Pointed the field of a negative charge outwards', why: 'Field lines start on positive charges and end on negative ones, so they point in towards the negative wire.', misconceptionId: 'negative-field-outward', key: true },
+        { value: 'c', mistake: 'Drew closed loops', why: 'Electrostatic field lines never close on themselves; they run from + to −.', misconceptionId: 'lines-closed' },
+        { value: 'd', mistake: 'Spaced the lines evenly', why: 'The crowding of the lines shows the strength of the field, which falls as 1/r away from the wire.', misconceptionId: 'line-density-meaningless' },
+      ],
+    },
+    BOARD,
   ),
 ];
