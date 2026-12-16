@@ -599,7 +599,7 @@ export const handwritten: Question[] = [
     explanation: 'The fringe width grows with λ and D and shrinks as d or the refractive index of the medium grows.',
     errors: [
       { value: 'A', mistake: 'Took the fringe width to grow with the slit separation', why: 'β = λD/d: d is in the denominator.', misconceptionId: 'fringe-d-direct' },
-      { value: 'D', mistake: 'Multiplied the fringe width by n in water', why: 'The wavelength in water is λ/n, so the fringes shrink to β/n.', misconceptionId: 'medium-increases-beta' },
+      { value: 'D', mistake: 'Multiplied the fringe width by n in water, and took it to grow with the slit separation', why: 'The wavelength in water is λ/n, so the fringes shrink to β/n. And β = λD/d has d in the denominator.', misconceptionId: 'medium-increases-beta' },
       { value: 'B', mistake: 'Thought the medium makes no difference', why: 'The fringe width uses the wavelength in the medium, which is λ/n in water.', misconceptionId: 'medium-no-effect' },
     ],
   },
@@ -636,7 +636,7 @@ export const handwritten: Question[] = [
     errors: [
       { value: 'a', mistake: 'Made a half-wave path difference bright and a whole wave dark', why: 'A whole wavelength brings the waves back in step (bright); half a wavelength puts them in opposition (dark).', misconceptionId: 'half-wave-bright' },
       { value: 'c', mistake: 'Took I as 4I₀ cos(φ/2), not cos²', why: 'For D that gives 4I₀ × ½ = 2I₀; intensity goes as the square of the amplitude, giving I₀.', misconceptionId: 'intensity-not-squared' },
-      { value: 'd', mistake: 'Took every path difference but an odd half wave as fully bright', why: 'A quarter wave gives φ = π/2 and only 2I₀: full brightness needs a whole number of wavelengths.', misconceptionId: 'quarter-wave-bright' },
+      { value: 'd', mistake: 'Took the quarter-wave path difference as fully bright', why: 'A quarter wave gives φ = π/2 and only 2I₀: full brightness needs a whole number of wavelengths.', misconceptionId: 'quarter-wave-bright' },
     ],
   },
   {

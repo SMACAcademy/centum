@@ -609,7 +609,7 @@ export const handwritten: Question[] = [
     explanation: 'At resonance the impedance falls to R and the current peaks at V/R; the opposed voltages across L and C can each exceed the source.',
     errors: [
       { value: 'A', mistake: 'Took the impedance at resonance as zero', why: 'Only X_L − X_C vanishes; R remains, so Z = R.', misconceptionId: 'resonance-z-zero' },
-      { value: 'D', mistake: 'Capped the inductor voltage at the source voltage', why: 'V_L and V_C are equal and opposite, so each can be far larger than the source while their sum is zero.', misconceptionId: 'vl-at-most-supply' },
+      { value: 'D', mistake: 'Capped the inductor voltage at the source voltage, and took the impedance at resonance as zero', why: 'V_L and V_C are equal and opposite, so each can be far larger than the source while their sum is zero. And Z = R, not 0.', misconceptionId: 'vl-at-most-supply' },
       { value: 'B', mistake: 'Capped the inductor voltage at the source voltage', why: 'With X_L larger than R, V_L = V X_L/R exceeds V.', misconceptionId: 'vl-at-most-supply' },
     ],
   },

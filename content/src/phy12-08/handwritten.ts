@@ -485,8 +485,8 @@ export const handwritten: Question[] = [
     explanation: 'E and B oscillate in phase, at right angles to each other, and the wave travels along E × B.',
     errors: [
       { value: 'A', mistake: 'Took B × E as the direction of travel', why: 'The cross product taken the other way round points against the travel: the wave goes along E × B.', misconceptionId: 'cross-reversed' },
-      { value: 'D', mistake: 'Put the fields a quarter cycle apart', why: 'In a travelling plane wave E and B are in phase; B is not largest where E is zero.', misconceptionId: 'fields-out-of-phase' },
-      { value: 'B', mistake: 'Put the fields out of phase and reversed the cross product', why: 'The fields are in step, and the wave travels along E × B.', misconceptionId: 'fields-out-of-phase' },
+      { value: 'D', mistake: 'Put the fields out of phase and reversed the cross product', why: 'The fields are in step, and the wave travels along E × B.', misconceptionId: 'fields-out-of-phase' },
+      { value: 'B', mistake: 'Put the fields a quarter cycle apart', why: 'In a travelling plane wave E and B are in phase; B is not largest where E is zero.', misconceptionId: 'fields-out-of-phase' },
     ],
   },
   {
