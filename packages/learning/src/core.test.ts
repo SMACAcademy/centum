@@ -189,6 +189,17 @@ describe('deriveProgress', () => {
     expect(p.xpTotal).toBe(10);
   });
 
+  it('a day spent only on tests keeps the streak: the day each exam_result finished counts, with no XP', () => {
+    const xp = (at: number) => ev('xp', at, { amount: 20, reason: 'answer' });
+    // Two days of tests only; the second was submitted from Home the next morning, so its event is a day later.
+    const test = (finishedAt: number, at = finishedAt) =>
+      ev('exam_result', at, { examId: `exam:neet-physics:${finishedAt}`, patternId: 'neet-physics', title: 'NEET', startedAt: finishedAt - 60_000, finishedAt, score: 4, maxScore: 8, budgetMs: 60_000, rows: [] });
+    const p = deriveProgress([xp(now - 3 * DAY), test(now - 2 * DAY), test(now - DAY, now), xp(now)], now, { tz: 'UTC' });
+    expect(p.streak).toMatchObject({ current: 4, usedFreezeDays: [] });
+    expect(p.xpTotal).toBe(40);
+    expect(p.xpToday).toBe(20);
+  });
+
   it('maps a learner to their chapter prefix', () => {
     expect(chapterPrefixFor({ subject: 'physics', classLevel: 'XII' })).toBe('phy12-');
     expect(chapterPrefixFor({ subject: 'maths', classLevel: 'XI' })).toBe('mat11-');
