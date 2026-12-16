@@ -4,6 +4,9 @@ import type { Card, ChapterPack } from '@centum/content-schema/lite';
 
 export const DRILL_MS = 60_000;
 
+/** A drill's pattern id is `drill:<chapterId>` (the binding interfaces). */
+export const DRILL_PREFIX = 'drill:';
+
 /** A drill needs the right formula and three others from the same chapter. */
 export const MIN_DRILL_FORMULAS = 4;
 

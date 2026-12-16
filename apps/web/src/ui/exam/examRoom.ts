@@ -28,6 +28,11 @@ export function signed(n: number): string {
   return n < 0 ? `−${-n}` : '0';
 }
 
+/** Marks out of the maximum, with a true minus sign: "−3 / 80". */
+export function marksText(score: number, max: number): string {
+  return `${score < 0 ? `−${-score}` : score} / ${max}`;
+}
+
 /** "+4 right, −1 wrong": the first section's scheme, for a list entry. */
 export function markingShort(pattern: ExamPattern): string {
   const m = pattern.sections[0]?.marks;

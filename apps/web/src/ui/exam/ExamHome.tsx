@@ -9,6 +9,7 @@ import { useStore } from '@/state/StoreProvider';
 import { Button } from '@/ui/primitives/Button';
 import { DRILL_MS, MIN_DRILL_FORMULAS, formulaCards } from './drill';
 import { durationText, markingLines, markingShort, patternFor, readSaved, savedSummary, sectionalsFor, writeSaved } from './examRoom';
+import './exam.css';
 import './exam-home.css';
 
 interface Choice {
