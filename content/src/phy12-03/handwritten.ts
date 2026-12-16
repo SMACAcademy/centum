@@ -66,6 +66,18 @@ const long = (k: number, conceptId: string, difficulty: Question['difficulty'], 
   ...q,
 });
 
+/** Phase B (plan W5): each new form carries only the tags of the exams that set it (content.test.ts). */
+const JEE_MAIN: ExamTag[] = ['jee-main'];
+const NEET_JEE: ExamTag[] = ['neet', 'jee-main'];
+const JEE_ADV: ExamTag[] = ['jee-adv'];
+
+/** The board case study of hw 33–35: one passage, the same on each question. */
+const ROOM_HEATER = {
+  id: 'cs-room-heater',
+  title: 'A room heater on a winter night',
+  text: 'A family in Shimla runs a room heater rated 1100 W at 220 V. Its coil is made of an alloy whose temperature coefficient of resistance is 2.0 × 10⁻⁴ °C⁻¹. At the room temperature of 20 °C, before it is switched on, the coil’s resistance is 40 Ω; once it glows steadily, its resistance has risen to the working value.',
+};
+
 export const handwritten: Question[] = [
   ar(1, 'ohm-limits', {
     assertion: 'A junction diode does not obey Ohm’s law.',
@@ -464,4 +476,177 @@ export const handwritten: Question[] = [
     },
     ['jee-main', 'neet'],
   ),
+  // Phase B (plan W5): the entrance forms, drawn only by Entrance form, then a board case study drawn by Mixed practice.
+  {
+    ...common(29, 'cell', 'medium', 'entrance', 4, JEE_MAIN),
+    kind: 'integer',
+    prompt: 'A cell drives a current of 2 A through a 4 Ω resistor, and a current of 1 A through a 10 Ω resistor. What is its emf, in volts?',
+    answer: 12,
+    unit: 'V',
+    conventions: ['The cell’s emf and internal resistance stay the same.', 'Give the answer as a whole number.'],
+    hints: ['ε = I(R + r) for each resistor.', 'Two equations, two unknowns: ε and r.'],
+    working: [
+      { title: 'Two equations', text: '$\\varepsilon = 2\\,\\text{A}\\times(4\\,\\Omega + r)$ and $\\varepsilon = 1\\,\\text{A}\\times(10\\,\\Omega + r)$.' },
+      { title: 'Internal resistance', text: '$8 + 2r = 10 + r$, so $r = 2\\,\\Omega$.' },
+      { title: 'Emf', text: '$\\varepsilon = 2\\,\\text{A}\\times(4\\,\\Omega + 2\\,\\Omega) = 12\\,\\text{V}$' },
+    ],
+    explanation: 'The emf must drive the current through the internal resistance as well: ε = 12 V with r = 2 Ω.',
+    errors: [
+      { value: 8, mistake: 'Took ε = IR with the 4 Ω resistor', why: '2 A × 4 Ω = 8 V is the terminal voltage; the emf also covers the drop Ir inside the cell.', misconceptionId: 'terminal-equals-emf' },
+      { value: 10, mistake: 'Took ε = IR with the 10 Ω resistor', why: '1 A × 10 Ω = 10 V is the terminal voltage; the emf is larger by Ir = 2 V.', misconceptionId: 'terminal-equals-emf' },
+      { value: 2, mistake: 'Gave the internal resistance as the answer', why: 'r = 2 Ω is a step on the way; the emf is I(R + r) = 12 V.', misconceptionId: 'terminal-is-drop' },
+    ],
+  },
+  {
+    ...common(30, 'temperature', 'medium', 'entrance', 4, NEET_JEE),
+    kind: 'statements',
+    prompt: 'Read the two statements about how resistivity changes with temperature, then choose.',
+    statements: [
+      'The resistivity of a metal rises with temperature because its free electrons collide with the vibrating ions more often.',
+      'The resistivity of a semiconductor falls with temperature because its electrons collide less often when it is hotter.',
+    ],
+    answer: 'C',
+    conventions: [],
+    hints: ['ρ = m/(ne²τ): which of n and τ changes most in each material?'],
+    working: [
+      { title: 'Statement I', text: 'In a metal n hardly changes with temperature; the ions vibrate more, so τ gets shorter and $\\rho = m/(ne^2\\tau)$ rises. True.' },
+      { title: 'Statement II', text: 'A semiconductor’s resistivity does fall, but because heat frees many more charge carriers, so n rises sharply. τ actually gets a little shorter. The reason given is wrong, so the statement is false.' },
+    ],
+    explanation: 'Statement I is true and Statement II is false: the semiconductor’s resistivity falls because n rises, not because τ grows.',
+    errors: [
+      { value: 'A', mistake: 'Explained the semiconductor by fewer collisions', why: 'Hotter, the semiconductor has many more free carriers; its collisions are slightly more frequent, not less.', misconceptionId: 'semiconductor-tau' },
+      { value: 'B', mistake: 'Thought hotter metal electrons collide less often', why: 'The ions vibrate more when hot, so collisions are more frequent and τ is shorter: Statement I is true.', misconceptionId: 'hot-metal-collides-less' },
+      { value: 'D', mistake: 'Gave both materials the semiconductor’s reason', why: 'Fewer collisions is right for neither: in a metal τ shortens, and in a semiconductor n rises.', misconceptionId: 'semiconductor-tau' },
+    ],
+  },
+  {
+    ...common(31, 'ohm-resistivity', 'medium', 'entrance', 4, NEET_JEE),
+    kind: 'match',
+    prompt: 'A wire has resistance R. Match each change in List I with the new resistance in List II.',
+    listI: [
+      { id: 'A', text: 'The wire is stretched uniformly to twice its length' },
+      { id: 'B', text: 'A wire of the same material and length, with twice the diameter' },
+      { id: 'C', text: 'Half of the wire, cut off' },
+      { id: 'D', text: 'A wire of the same length and diameter, of a material with twice the resistivity' },
+    ],
+    listII: [
+      { id: '1', text: '$R/4$' },
+      { id: '2', text: '$4R$' },
+      { id: '3', text: '$2R$' },
+      { id: '4', text: '$R/2$' },
+    ],
+    options: [
+      { id: 'a', pairs: { A: '3', B: '1', C: '4', D: '2' } },
+      { id: 'b', pairs: { A: '1', B: '2', C: '4', D: '3' } },
+      { id: 'c', pairs: { A: '2', B: '1', C: '3', D: '4' } },
+      { id: 'd', pairs: { A: '2', B: '1', C: '4', D: '3' } },
+    ],
+    answer: 'd',
+    conventions: ['The temperature does not change.'],
+    hints: ['R = ρl/A, with A = πd²/4.', 'Stretching keeps the volume lA fixed.'],
+    working: [
+      { title: 'Stretched', text: 'l doubles and, with lA fixed, A halves: $R\\to\\rho(2l)/(A/2) = 4R$ (A–2).' },
+      { title: 'Thicker', text: 'Twice the diameter gives four times the area: $R/4$ (B–1).' },
+      { title: 'Half and new material', text: 'Half the length gives $R/2$ (C–4); twice the resistivity gives $2R$ (D–3).' },
+    ],
+    explanation: 'A–2, B–1, C–4, D–3: R grows with ρ and l and falls with the area, which goes as the diameter squared.',
+    errors: [
+      { value: 'a', mistake: 'Forgot that stretching also thins the wire', why: 'Twice the length at the same volume means half the area, so R becomes 4R, not 2R.', misconceptionId: 'area-not-squared' },
+      { value: 'b', mistake: 'Made R grow with area and fall with length', why: 'R = ρl/A: the stretched wire’s R rises to 4R and the thicker wire’s falls to R/4.', misconceptionId: 'resistance-inverted' },
+      { value: 'c', mistake: 'Treated twice the resistivity as twice the conductivity', why: 'Resistivity is in the numerator of R = ρl/A, so doubling it doubles R.', misconceptionId: 'conductivity-is-resistivity' },
+    ],
+  },
+  {
+    ...common(32, 'wheatstone', 'complex', 'entrance', 4, JEE_ADV),
+    kind: 'multi',
+    prompt: 'In a Wheatstone bridge ABCD, arm AB is 2 Ω, BC is 4 Ω, AD is 3 Ω and DC is 6 Ω. A cell of emf 12 V and negligible internal resistance is joined between A and C, and a galvanometer between B and D. Which statements are correct?',
+    options: [
+      { id: 'a', text: 'No current flows through the galvanometer.' },
+      { id: 'b', text: 'The current in arm AB is 2 A.' },
+      { id: 'c', text: 'Doubling the emf of the cell would upset the balance.' },
+      { id: 'd', text: 'The potential difference across arm BC is 8 V.' },
+    ],
+    answer: ['a', 'b', 'd'],
+    conventions: ['Conventional current.'],
+    hints: ['Check whether AB/BC equals AD/DC.', 'At balance the galvanometer branch carries nothing, so ABC is a simple 6 Ω path across 12 V.'],
+    working: [
+      { title: 'Balance', text: '$\\dfrac{2\\,\\Omega}{4\\,\\Omega} = \\dfrac{3\\,\\Omega}{6\\,\\Omega} = \\dfrac12$: balanced, so (a) is correct.' },
+      { title: 'Arm AB', text: 'With no galvanometer current, AB and BC are in series across 12 V: $I = \\dfrac{12\\,\\text{V}}{6\\,\\Omega} = 2\\,\\text{A}$, so (b) is correct, and $V_{BC} = 2\\,\\text{A}\\times4\\,\\Omega = 8\\,\\text{V}$, so (d) is correct.' },
+      { title: 'Emf', text: 'The balance condition has only the four resistances in it; a larger emf raises every current in proportion and B and D stay at one potential: (c) is wrong.' },
+    ],
+    explanation: '(a), (b) and (d): the ratios match, so the bridge is balanced at any emf, and each side is a simple series path.',
+    errors: [
+      { value: 'c', mistake: 'Thought the balance depends on the emf', why: 'Balance needs only AB/BC = AD/DC; changing the emf scales every potential together.', misconceptionId: 'balance-needs-emf' },
+      { value: 'a', mistake: 'Looked for equal opposite arms', why: 'Balance needs equal ratios, AB/BC = AD/DC, not AB = DC and BC = AD.', misconceptionId: 'balance-ratio-wrong' },
+    ],
+  },
+  {
+    ...mcq(33, 'power', 'board', {
+      case: ROOM_HEATER,
+      prompt: 'What is the resistance of the coil when the heater works at its rating?',
+      options: [
+        { id: 'a', text: '44 Ω' },
+        { id: 'b', text: '0.20 Ω' },
+        { id: 'c', text: '5.0 Ω' },
+        { id: 'd', text: '0.023 Ω' },
+      ],
+      answer: 'a',
+      hints: ['P = V²/R.'],
+      working: [{ title: 'Working resistance', text: '$R = \\dfrac{V^2}{P} = \\dfrac{(220\\,\\text{V})^2}{1100\\,\\text{W}} = \\dfrac{48400}{1100}\\,\\Omega = 44\\,\\Omega$' }],
+      explanation: 'From the rating, R = V²/P = 44 Ω, more than the 40 Ω of the cold coil.',
+      errors: [
+        { value: 'b', mistake: 'Divided V by P', why: 'V/P has no meaning here; the rating gives R = V²/P.', misconceptionId: 'power-formula-mixed', key: true },
+        { value: 'c', mistake: 'Gave P/V, which is the current', why: 'P/V = 5.0 A is the current drawn, not the resistance.', misconceptionId: 'power-formula-mixed' },
+        { value: 'd', mistake: 'Turned V²/P upside down', why: 'R = V²/P, not P/V².', misconceptionId: 'power-formula-mixed' },
+      ],
+    }, BOARD),
+    conventions: ['Give the answer to 2 significant figures.'],
+  },
+  {
+    ...mcq(34, 'power', 'board', {
+      case: ROOM_HEATER,
+      prompt: 'One evening the mains voltage dips to 198 V. If the coil’s resistance stays at its working value of 44 Ω, what power does the heater draw?',
+      options: [
+        { id: 'a', text: '891 W' },
+        { id: 'b', text: '990 W' },
+        { id: 'c', text: '1100 W' },
+        { id: 'd', text: '4.5 W' },
+      ],
+      answer: 'a',
+      hints: ['P = V²/R at the new voltage.', '198 V is 0.9 of 220 V.'],
+      working: [{ title: 'New power', text: '$P = \\dfrac{V^2}{R} = \\dfrac{(198\\,\\text{V})^2}{44\\,\\Omega} = \\dfrac{39204}{44}\\,\\text{W} = 891\\,\\text{W}$, which is $0.9^2 = 0.81$ of 1100 W.' }],
+      explanation: 'At fixed resistance the power goes as V²: a 10% dip in voltage cuts the power by 19%.',
+      errors: [
+        { value: 'b', mistake: 'Cut the power in proportion to V', why: 'At fixed R, P = V²/R goes as V², so it falls to 0.81 of its rating, not 0.9.', misconceptionId: 'power-linear-in-v', key: true },
+        { value: 'c', mistake: 'Kept the rated power', why: 'The rating holds only at 220 V; at a lower voltage the heater draws less.', misconceptionId: 'power-formula-mixed' },
+        { value: 'd', mistake: 'Worked out V/R', why: 'V/R = 4.5 A is the current; the power is V²/R.', misconceptionId: 'power-formula-mixed' },
+      ],
+    }, BOARD),
+    conventions: ['Give the answer to 3 significant figures.'],
+  },
+  {
+    ...mcq(35, 'temperature', 'board', {
+      case: ROOM_HEATER,
+      prompt: 'The coil’s resistance is 40 Ω at 20 °C and 44 Ω when it glows steadily. What is its working temperature?',
+      options: [
+        { id: 'a', text: '520 °C' },
+        { id: 'b', text: '500 °C' },
+        { id: 'c', text: '475 °C' },
+        { id: 'd', text: '5520 °C' },
+      ],
+      answer: 'a',
+      hints: ['R_T = R₀[1 + α(T − T₀)], with R₀ at T₀ = 20 °C.', 'Find the rise T − T₀ first, then add T₀.'],
+      working: [
+        { title: 'Rise', text: '$T - T_0 = \\dfrac{R_T - R_0}{R_0\\alpha} = \\dfrac{44\\,\\Omega - 40\\,\\Omega}{40\\,\\Omega\\times2.0\\times10^{-4}\\,^\\circ\\text{C}^{-1}} = 500\\,^\\circ\\text{C}$' },
+        { title: 'Temperature', text: '$T = 20\\,^\\circ\\text{C} + 500\\,^\\circ\\text{C} = 520\\,^\\circ\\text{C}$' },
+      ],
+      explanation: 'The coil warms by 500 °C above the room’s 20 °C, to 520 °C.',
+      errors: [
+        { value: 'b', mistake: 'Gave the rise as the temperature', why: '500 °C is how much the coil warms; add the starting 20 °C.', misconceptionId: 'forgot-reference-temperature', key: true },
+        { value: 'c', mistake: 'Divided by the hot resistance', why: 'α is measured against the reference resistance R₀ = 40 Ω, not the 44 Ω at the end.', misconceptionId: 'alpha-reference' },
+        { value: 'd', mistake: 'Took R₀αΔT as the new resistance', why: 'The new resistance is R₀ plus R₀αΔT; only the increase, 4 Ω, equals R₀αΔT.', misconceptionId: 'alpha-change-only' },
+      ],
+    }, BOARD),
+    conventions: ['Give the answer to the nearest degree.'],
+  },
 ];
