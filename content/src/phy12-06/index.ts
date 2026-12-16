@@ -64,9 +64,9 @@ const ladder: LevelSpec[] = [
     count: 6,
     passMark: 0.6,
     optional: true,
-    source: { handwrittenIds: hw(24, 25, 26, 27), templateIds: t('induced-charge', 'lr-growth', 'lr-time-constant', 'generator-peak', 'generator-instant') },
+    source: { handwrittenIds: hw(24, 25, 26, 27, 30, 31, 32, 33), templateIds: t('induced-charge', 'lr-growth', 'lr-time-constant', 'generator-peak', 'generator-instant') },
   },
-  { id: `${CH}.L11`, kind: 'mixed', title: 'Mixed practice', count: 8, passMark: 0.7, source: { handwrittenIds: hw(4, 12), stages: ['practice', 'board'] } },
+  { id: `${CH}.L11`, kind: 'mixed', title: 'Mixed practice', count: 8, passMark: 0.7, source: { handwrittenIds: hw(4, 12, 34, 35, 36), stages: ['practice', 'board'] } },
   { id: `${CH}.L12`, kind: 'challenge', title: 'Challenge (45 s a question)', count: 6, passMark: 0.6, timerSeconds: 45, source: { stages: ['practice', 'board'], difficulty: ['medium', 'complex'], kinds: ['numeric', 'mcq'] } },
   {
     id: `${CH}.L13`,

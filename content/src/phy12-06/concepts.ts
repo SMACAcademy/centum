@@ -154,6 +154,8 @@ export const concepts: Concept[] = [
       { id: 'loop-field-no-half', text: 'Takes the field at the centre of a loop as μ₀NI/R instead of μ₀NI/2R.' },
       { id: 'linkage-vs-emf', text: 'Gives the emf M dI/dt when asked for the change of flux linkage M ΔI, or the other way round.' },
       { id: 'm-mh-unconverted', text: 'Leaves a mutual inductance in mH as if it were in H.' },
+      { id: 'mutual-used-self', text: 'Uses the self-inductance of one coil where the mutual inductance of the pair is needed.' },
+      { id: 'steady-rate-no-emf', text: 'Thinks a current changing at a steady rate induces no emf, as a steady current would not.' },
     ],
   },
   {

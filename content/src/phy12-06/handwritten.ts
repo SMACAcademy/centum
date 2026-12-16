@@ -69,6 +69,13 @@ const long = (k: number, conceptId: string, difficulty: Question['difficulty'], 
   ...q,
 });
 
+/** Phase B W6: the case study shared by hw:phy12-06:34 to :36. */
+const CHARGER = {
+  id: 'cs-wireless-charger',
+  title: 'A wireless phone charger',
+  text: 'A charging pad holds a flat coil, and a phone resting on it holds a second flat coil just above it. With the phone centred, the mutual inductance of the two coils is 20 µH, and the pad coil alone has a self-inductance of 50 µH. In a bench test, the current in the pad coil is made to rise steadily from 0 to 2 A in 4 ms.',
+};
+
 export const handwritten: Question[] = [
   ar(1, 'induction-experiments', {
     assertion: 'A bar magnet resting inside a closed coil induces no current in it, however strong the magnet.',
@@ -508,4 +515,192 @@ export const handwritten: Question[] = [
       { value: 'd', mistake: 'Used the starting flux linkage', why: 'The emf comes from the change, not the 0.5 Wb at the start.', misconceptionId: 'final-flux-only' },
     ],
   }),
+  // Phase B W6: one item of each new kind (integer, Statement I/II, match, multi-correct), then a case study of three
+  // board MCQs. The entrance kinds sit in Entrance form, the case study in Mixed practice.
+  {
+    ...common(30, 'faraday-law', 'medium', 'entrance', 4, ['jee-main']),
+    kind: 'integer',
+    prompt: 'A flat coil of 200 turns, each of area 50 cm², lies with its plane perpendicular to a uniform magnetic field of 0.4 T. The coil is part of a closed circuit of total resistance 10 Ω. It is turned through 180° about a diameter in 0.1 s. How much charge, in millicoulombs, flows round the circuit?',
+    answer: 80,
+    unit: 'mC',
+    conventions: ['Give a whole number of millicoulombs.', 'The field is uniform and steady; the circuit’s inductance is negligible.'],
+    hints: ['The charge is the change of flux linkage divided by the resistance: q = NΔΦ/R.', 'After a half turn the flux through each turn has gone from +BA to −BA.'],
+    working: [
+      { title: 'Change of flux', text: '$\\Delta\\Phi = 2BA = 2 \\times 0.4\\,\\text{T} \\times 50\\times10^{-4}\\,\\text{m}^2 = 4\\times10^{-3}\\,\\text{Wb}$ per turn' },
+      { title: 'Charge', text: '$q = \\dfrac{N\\,\\Delta\\Phi}{R} = \\dfrac{200 \\times 4\\times10^{-3}\\,\\text{Wb}}{10\\,\\Omega} = 0.08\\,\\text{C} = 80\\,\\text{mC}$' },
+      { title: 'The time', text: 'The 0.1 s cancels: a faster turn gives a larger current for a shorter time, and the same charge.' },
+    ],
+    explanation: 'q = NΔΦ/R depends only on the total change of flux linkage, here 2NBA, not on how fast it happens.',
+    errors: [
+      { value: 40, mistake: 'Took the change of flux in a half turn as BA', why: 'The flux reverses, from +BA to −BA, so it changes by 2BA.', misconceptionId: 'flip-no-double' },
+      { value: 800, mistake: 'Divided by the time as well', why: 'NΔΦ/(Rt) is the average current, 0.8 A; the charge is that current times the time, 80 mC.', misconceptionId: 'charge-needs-time' },
+      { value: 8000, mistake: 'Multiplied by the resistance', why: 'The current, and so the charge, is the emf divided by R.', misconceptionId: 'current-no-r' },
+    ],
+  },
+  {
+    ...common(31, 'self-inductance', 'medium', 'entrance', 4, ['neet', 'jee-main']),
+    kind: 'statements',
+    prompt: 'Read the two statements about coils, then choose.',
+    statements: [
+      'Doubling the number of turns of a long air-cored solenoid, with its length and cross-section kept the same, doubles its self-inductance.',
+      'While the current in a coil is falling, the self-induced emf in the coil acts along the current.',
+    ],
+    answer: 'D',
+    conventions: ['Current means conventional current.'],
+    hints: ['Write L for a long solenoid in terms of the total number of turns N.', 'The back emf opposes the change of current: what is the change when the current falls?'],
+    working: [
+      { title: 'Statement I', text: '$L = \\dfrac{\\mu_0N^2A}{l}$: with $A$ and $l$ fixed, doubling $N$ multiplies $L$ by 4, not 2. Each turn carries twice the field, and there are twice as many turns to link it. False.' },
+      { title: 'Statement II', text: 'A falling current is opposed by an emf that tries to keep it going, so the emf acts along the current. True.' },
+    ],
+    explanation: 'L grows as N² for a fixed length; the back emf opposes the change of current, not the current itself.',
+    errors: [
+      { value: 'A', mistake: 'Took L as proportional to N', why: 'Doubling N doubles both the field and the number of turns linking it, so L is four times as large.', misconceptionId: 'l-linear-n' },
+      { value: 'C', mistake: 'Made the back emf always oppose the current, and took L ∝ N', why: 'The back emf opposes changes; for a falling current it acts along it. And L ∝ N².', misconceptionId: 'back-emf-opposes-current' },
+      { value: 'B', mistake: 'Made the back emf always oppose the current', why: 'Only a rising current is opposed by an emf against it; a falling one is propped up by an emf along it.', misconceptionId: 'back-emf-opposes-current' },
+    ],
+  },
+  {
+    ...common(32, 'faraday-law', 'medium', 'entrance', 4, ['neet', 'jee-main']),
+    kind: 'match',
+    prompt: 'A coil of 100 turns, each of area 0.02 m², starts with its plane perpendicular to a uniform magnetic field. Each change in List I is made steadily in 0.1 s. Match each change with the size of the average emf induced in the coil in List II.',
+    listI: [
+      { id: 'A', text: 'The field rises from 0 to 0.2 T' },
+      { id: 'B', text: 'In a steady field of 0.5 T, the coil is turned through 180°' },
+      { id: 'C', text: 'In a steady field of 0.5 T, the coil is turned through 90°, so its plane ends up along the field' },
+      { id: 'D', text: 'The field falls from 0.5 T to 0.2 T' },
+    ],
+    listII: [
+      { id: '1', text: '10 V' },
+      { id: '2', text: '6 V' },
+      { id: '3', text: '4 V' },
+      { id: '4', text: '20 V' },
+    ],
+    options: [
+      { id: 'a', pairs: { A: '3', B: '1', C: '4', D: '2' } },
+      { id: 'b', pairs: { A: '2', B: '4', C: '1', D: '3' } },
+      { id: 'c', pairs: { A: '3', B: '4', C: '1', D: '2' } },
+      { id: 'd', pairs: { A: '2', B: '1', C: '4', D: '3' } },
+    ],
+    answer: 'c',
+    conventions: ['θ in Φ = BA cos θ is the angle between the field and the normal to the coil.'],
+    hints: ['Find the change of flux through one turn in each case, then use |ε| = NΔΦ/Δt.', 'A half turn reverses the flux; a quarter turn takes it to zero.'],
+    working: [
+      { title: 'A', text: '$\\Delta\\Phi = 0.2 \\times 0.02 = 0.004\\,\\text{Wb}$, so $|\\varepsilon| = \\dfrac{100 \\times 0.004}{0.1} = 4\\,\\text{V}$' },
+      { title: 'B', text: '$\\Delta\\Phi = 2 \\times 0.5 \\times 0.02 = 0.02\\,\\text{Wb}$, so $|\\varepsilon| = 20\\,\\text{V}$' },
+      { title: 'C', text: '$\\Phi$ goes from $0.5 \\times 0.02 = 0.01\\,\\text{Wb}$ to 0, so $|\\varepsilon| = 10\\,\\text{V}$' },
+      { title: 'D', text: '$\\Delta\\Phi = 0.3 \\times 0.02 = 0.006\\,\\text{Wb}$, so $|\\varepsilon| = 6\\,\\text{V}$' },
+    ],
+    explanation: 'A–3, B–4, C–1, D–2. Every emf is N times the change of flux per turn divided by 0.1 s.',
+    errors: [
+      { value: 'a', mistake: 'Took the half turn as changing the flux by BA', why: 'The flux goes from +BA to −BA, a change of 2BA, so the half turn gives 20 V and the quarter turn 10 V.', misconceptionId: 'flip-no-double' },
+      { value: 'b', mistake: 'Used the final field for the falling field', why: 'The emf comes from the change, 0.3 T, not from the 0.2 T left at the end.', misconceptionId: 'final-flux-only' },
+      { value: 'd', mistake: 'Used the final field, and took the half turn as BA', why: 'D changes by 0.3 T × A, and a half turn changes the flux by 2BA.', misconceptionId: 'final-flux-only' },
+    ],
+  },
+  {
+    ...common(33, 'motional-emf', 'complex', 'entrance', 4, ['jee-adv']),
+    kind: 'multi',
+    prompt: 'A metal rod 0.5 m long slides at a steady 4 m/s along two parallel rails joined at one end by a 2 Ω resistor. A uniform 0.5 T magnetic field is perpendicular to the plane of the rails. Which statements are correct?',
+    options: [
+      { id: 'a', text: 'The emf induced across the rod is 1 V.' },
+      { id: 'b', text: 'An external force of 0.125 N is needed to keep the rod moving at 4 m/s.' },
+      { id: 'c', text: 'Heat is produced in the resistor at 0.125 W.' },
+      { id: 'd', text: 'At a steady 8 m/s, the force needed to keep the rod moving would be 0.25 N.' },
+    ],
+    answer: ['a', 'b', 'd'],
+    conventions: ['The rod and rails have negligible resistance, and friction is negligible.', 'The rod, its velocity and the field are mutually perpendicular.'],
+    hints: ['ε = Blv, then I = ε/R.', 'The field pushes back on the current with F = BIl = B²l²v/R.', 'The power is Fv, or I²R.'],
+    working: [
+      { title: 'Emf and current', text: '$\\varepsilon = Blv = 0.5 \\times 0.5 \\times 4 = 1\\,\\text{V}$, so $I = \\dfrac{1\\,\\text{V}}{2\\,\\Omega} = 0.5\\,\\text{A}$' },
+      { title: 'Force', text: '$F = BIl = 0.5 \\times 0.5 \\times 0.5 = 0.125\\,\\text{N}$, against the motion, so the same force must push the rod along.' },
+      { title: 'Power', text: '$P = I^2R = 0.5^2 \\times 2 = 0.5\\,\\text{W} = Fv$, not 0.125 W.' },
+      { title: 'At 8 m/s', text: '$F = \\dfrac{B^2l^2v}{R} = \\dfrac{0.25 \\times 0.25 \\times 8}{2} = 0.25\\,\\text{N}$: the force is proportional to v.' },
+    ],
+    explanation: 'a, b and d are correct. The heating, B²l²v²/R = 0.5 W, equals the mechanical power Fv.',
+    errors: [
+      { value: 'c', mistake: 'Wrote the power as B²l²v/R', why: 'That is the force. The power is the force times the speed, B²l²v²/R = 0.5 W.', misconceptionId: 'power-one-v' },
+      { value: 'b', mistake: 'Wrote the force as Blv/R, getting 0.5 N', why: 'F = BIl with I = Blv/R gives B²l²v/R = 0.125 N.', misconceptionId: 'force-no-square' },
+    ],
+  },
+  mcq(
+    34,
+    'mutual-inductance',
+    'board',
+    {
+      case: CHARGER,
+      prompt: 'What is the size of the emf induced in the phone coil while the current in the pad coil rises?',
+      options: [
+        { id: 'a', text: '10 mV' },
+        { id: 'b', text: '0.04 mV' },
+        { id: 'c', text: '25 mV' },
+        { id: 'd', text: 'Zero, since the current rises at a steady rate' },
+      ],
+      answer: 'a',
+      hints: ['ε = M dI/dt, with dI/dt the rate of change of the pad current.', 'Convert µH to H and ms to s first.'],
+      working: [
+        { title: 'Rate', text: '$\\dfrac{dI}{dt} = \\dfrac{2\\,\\text{A}}{4\\times10^{-3}\\,\\text{s}} = 500\\,\\text{A s}^{-1}$' },
+        { title: 'Emf', text: '$\\varepsilon = M\\dfrac{dI}{dt} = 20\\times10^{-6}\\,\\text{H} \\times 500\\,\\text{A s}^{-1} = 1.0\\times10^{-2}\\,\\text{V} = 10\\,\\text{mV}$' },
+      ],
+      explanation: 'The phone coil responds to the rate of change of the pad current, through the mutual inductance.',
+      errors: [
+        { value: 'b', mistake: 'Gave M ΔI, the change of flux linkage', why: 'M × 2 A = 4 × 10⁻⁵ Wb is the change of flux linkage; the emf divides it by the 4 ms it takes.', misconceptionId: 'linkage-vs-emf', key: true },
+        { value: 'c', mistake: 'Used the self-inductance of the pad coil', why: 'The emf in the phone coil is set by the mutual inductance, 20 µH.', misconceptionId: 'mutual-used-self' },
+        { value: 'd', mistake: 'Treated a steadily rising current as a steady current', why: 'The current is changing, at a constant 500 A/s, so the flux through the phone coil keeps changing.', misconceptionId: 'steady-rate-no-emf' },
+      ],
+    },
+    BOARD,
+  ),
+  mcq(
+    35,
+    'self-inductance',
+    'board',
+    {
+      case: CHARGER,
+      prompt: 'While the current in the pad coil rises, the emf induced in the pad coil by its own changing current is',
+      options: [
+        { id: 'a', text: 'against the current, 25 mV' },
+        { id: 'b', text: 'along the current, 25 mV' },
+        { id: 'c', text: 'against the current, 0.1 mV' },
+        { id: 'd', text: 'against the current, 25 V' },
+      ],
+      answer: 'a',
+      hints: ['ε = L dI/dt, with L the pad coil’s own inductance.', 'The back emf opposes the change: here the change is a rise.'],
+      working: [
+        { title: 'Size', text: '$\\varepsilon = L\\dfrac{dI}{dt} = 50\\times10^{-6}\\,\\text{H} \\times 500\\,\\text{A s}^{-1} = 2.5\\times10^{-2}\\,\\text{V} = 25\\,\\text{mV}$' },
+        { title: 'Direction', text: 'The current is rising, so the back emf opposes the rise: it acts against the current (Lenz’s law).' },
+      ],
+      explanation: 'A rising current meets a back emf against it; a falling one would meet an emf along it.',
+      errors: [
+        { value: 'b', mistake: 'Made the back emf help the rise', why: 'An emf along a rising current would feed its own growth, giving energy from nothing.', misconceptionId: 'back-emf-helps-change', key: true },
+        { value: 'c', mistake: 'Multiplied L by the current', why: 'L × 2 A = 0.1 mWb is a flux linkage; the emf is L times the rate of change, 500 A/s.', misconceptionId: 'emf-l-times-i' },
+        { value: 'd', mistake: 'Read µH as mH', why: '50 µH is 50 × 10⁻⁶ H, not 50 × 10⁻³ H.', misconceptionId: 'l-mh-unconverted' },
+      ],
+    },
+    BOARD,
+  ),
+  mcq(
+    36,
+    'inductor-energy',
+    'board',
+    {
+      case: CHARGER,
+      prompt: 'How much energy is stored in the magnetic field of the pad coil once its current has reached 2 A?',
+      options: [
+        { id: 'a', text: '100 µJ' },
+        { id: 'b', text: '200 µJ' },
+        { id: 'c', text: '50 µJ' },
+        { id: 'd', text: '40 µJ' },
+      ],
+      answer: 'a',
+      hints: ['U = ½LI², with the pad coil’s own inductance.'],
+      working: [{ title: 'Energy', text: '$U = \\tfrac12LI^2 = \\tfrac12 \\times 50\\times10^{-6}\\,\\text{H} \\times (2\\,\\text{A})^2 = 1.0\\times10^{-4}\\,\\text{J} = 100\\,\\mu\\text{J}$' }],
+      explanation: 'The work done against the back emf while the current grew is stored in the field as ½LI².',
+      errors: [
+        { value: 'b', mistake: 'Left out the half', why: 'The back emf grows with the current, so the average is half: U = ½LI².', misconceptionId: 'energy-no-half', key: true },
+        { value: 'c', mistake: 'Used I instead of I²', why: 'The energy goes as the square of the current: ½ × 50 µH × 4 A².', misconceptionId: 'energy-linear-i' },
+        { value: 'd', mistake: 'Used the mutual inductance', why: 'The pad coil’s own field energy uses its self-inductance, 50 µH.', misconceptionId: 'energy-l-wrong' },
+      ],
+    },
+    BOARD,
+  ),
 ];
