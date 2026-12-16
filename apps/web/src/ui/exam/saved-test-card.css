@@ -1,0 +1,17 @@
+/* Home's card for the test in progress: the text and its one button side by side, wrapping on a phone. Unlayered. */
+.saved-test {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+.saved-test > div {
+  flex: 1 1 240px;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.saved-test h2 {
+  font-size: 19px;
+}

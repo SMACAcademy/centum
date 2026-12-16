@@ -5,6 +5,7 @@ import { SUBJECTS } from '@centum/progress-store';
 import Link from 'next/link';
 import { useChapters, useLoadedChapters } from '@/content/chapters';
 import { useStore } from '@/state/StoreProvider';
+import { SavedTestCard } from '@/ui/exam/SavedTestCard';
 import { BackupReminder } from './BackupReminder';
 import { fullMarksPercent } from './fullMarksPercent';
 import './home.css';
@@ -105,6 +106,8 @@ export function HomePage() {
           Your progress
         </Link>
       </Card>
+
+      <SavedTestCard />
 
       {practise && (
         <Card className="span-12 practise-now">
