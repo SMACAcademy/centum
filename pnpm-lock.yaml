@@ -56,6 +56,9 @@ importers:
       '@centum/content-schema':
         specifier: workspace:*
         version: link:../../packages/content-schema
+      '@centum/exam':
+        specifier: workspace:*
+        version: link:../../packages/exam
       '@centum/generators':
         specifier: workspace:*
         version: link:../../packages/generators
@@ -163,6 +166,9 @@ importers:
         specifier: workspace:*
         version: link:../packages/units
     devDependencies:
+      '@centum/exam':
+        specifier: workspace:*
+        version: link:../packages/exam
       '@centum/lab':
         specifier: workspace:*
         version: link:../packages/lab
@@ -172,6 +178,9 @@ importers:
       '@centum/physics-models':
         specifier: workspace:*
         version: link:../packages/physics-models
+      '@centum/play':
+        specifier: workspace:*
+        version: link:../packages/play
 
   packages/circuit-sim: {}
 
@@ -195,6 +204,24 @@ importers:
       '@centum/facts':
         specifier: workspace:*
         version: link:../facts
+
+  packages/exam:
+    dependencies:
+      '@centum/content-schema':
+        specifier: workspace:*
+        version: link:../content-schema
+      '@centum/generators':
+        specifier: workspace:*
+        version: link:../generators
+      '@centum/learning':
+        specifier: workspace:*
+        version: link:../learning
+      '@centum/play':
+        specifier: workspace:*
+        version: link:../play
+      '@centum/progress-store':
+        specifier: workspace:*
+        version: link:../progress-store
 
   packages/facts: {}
 
