@@ -98,6 +98,8 @@ export function checkQuestion(q: Question, options: Partial<HarnessOptions> = {}
     if (q.kind === 'numeric') checkFigureReveals(q, q.figure, add);
     if (q.figure.type === 'optics' && !problems.some((p) => p.rule === 'figure-scene')) checkThinElementFigure(q, q.figure, add);
   }
+  // A case study's figure is drawn above the prompt for every question of the case: the same scene rules apply.
+  if (isSceneFigure(q.case?.figure)) for (const p of sceneProblems(q.case.figure)) add(p.rule, `case ${q.case.id}: ${p.detail}`);
   return issues;
 }
 
@@ -227,8 +229,15 @@ export function visibleStrings(q: Question): string[] {
   if (q.kind === 'numeric') out.push(q.display, ...q.errors.flatMap((e) => [e.mistake, e.why]));
   if (q.kind === 'order') out.push(...q.items.map((i) => i.text), ...q.errors.flatMap((e) => [e.mistake, e.why]));
   if (q.kind === 'long') out.push(...q.model.map((m) => m.text));
-  if (q.figure?.type === 'graph') out.push(q.figure.xLabel, q.figure.yLabel, q.figure.ariaSummary, ...q.figure.series.map((s) => s.label));
-  if (isSceneFigure(q.figure)) out.push(q.figure.ariaSummary, ...Object.values(q.figure.labels));
+  if (q.kind === 'integer') out.push(...q.errors.flatMap((e) => [e.mistake, e.why]));
+  if (q.kind === 'statements') out.push(...q.statements, ...q.errors.flatMap((e) => [e.mistake, e.why]));
+  if (q.kind === 'match') out.push(...q.listI.map((i) => i.text), ...q.listII.map((i) => i.text), ...q.errors.flatMap((e) => [e.mistake, e.why]));
+  if (q.kind === 'multi') out.push(...q.options.map((o) => o.text), ...q.errors.flatMap((e) => [e.mistake, e.why]));
+  if (q.case) out.push(q.case.title, q.case.text);
+  for (const figure of [q.figure, q.case?.figure]) {
+    if (figure?.type === 'graph') out.push(figure.xLabel, figure.yLabel, figure.ariaSummary, ...figure.series.map((s) => s.label));
+    if (isSceneFigure(figure)) out.push(figure.ariaSummary, ...Object.values(figure.labels));
+  }
   return out;
 }
 
@@ -257,7 +266,9 @@ function checkShape(q: Question, add: (rule: string, detail: string) => void) {
   if (q.working.length < 1) add('working', 'no working steps');
   if (!(q.marks > 0)) add('marks-positive', `marks ${q.marks}`);
   if (q.figure && !q.figure.ariaSummary.trim()) add('figure-aria', 'figure has no summary for screen readers');
+  if (q.case?.figure && !q.case.figure.ariaSummary.trim()) add('figure-aria', `case ${q.case.id}: figure has no summary for screen readers`);
   if ('errors' in q && q.errors.some((e) => !e.misconceptionId.trim())) add('misconception-missing', 'an error has no misconceptionId');
+  if (q.kind === 'integer' && !q.unit.trim()) add('unit-missing', "integer answer has no unit (use '1' when dimensionless)");
   if (q.kind === 'numeric') {
     if (!q.unit.trim()) add('unit-missing', "numeric answer has no unit (use '1' when dimensionless)");
     if (q.conventions.length === 0) add('conventions-stated', 'a numeric question must state its conventions');
@@ -273,7 +284,18 @@ function checkShape(q: Question, add: (rule: string, detail: string) => void) {
   }
 }
 
+/** No two texts alike, after case and spacing: the same choice twice cannot be told apart. */
+function distinctTexts(texts: string[], add: (rule: string, detail: string) => void) {
+  const norm = texts.map((t) => t.trim().toLowerCase().replace(/\s+/g, ' '));
+  if (new Set(norm).size !== norm.length) add('options-distinct', norm.join(' | '));
+}
+
 function checkOptions(q: Question, minGap: number, add: (rule: string, detail: string) => void) {
+  if (q.kind === 'multi') return distinctTexts(q.options.map((o) => o.text), add);
+  if (q.kind === 'match') {
+    distinctTexts(q.listI.map((i) => i.text), add);
+    return distinctTexts(q.listII.map((i) => i.text), add);
+  }
   if (q.kind !== 'mcq') return;
   const texts = q.options.map((o) => o.text.trim().toLowerCase().replace(/\s+/g, ' '));
   if (new Set(texts).size !== texts.length || new Set(q.options.map((o) => o.id)).size !== q.options.length) add('options-distinct', texts.join(' | '));

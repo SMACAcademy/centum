@@ -371,9 +371,23 @@ export interface CommonError<V> {
   key?: true;
 }
 
-export type QuestionKind = 'mcq' | 'ar' | 'numeric' | 'order' | 'long';
+export type QuestionKind = 'mcq' | 'ar' | 'numeric' | 'order' | 'long' | 'integer' | 'statements' | 'match' | 'multi';
 export type OptionId = 'a' | 'b' | 'c' | 'd';
 export type ArOption = 'A' | 'B' | 'C' | 'D';
+/** A Statement I / Statement II answer, read through STATEMENT_OPTIONS. */
+export type StatementsOption = 'A' | 'B' | 'C' | 'D';
+
+/**
+ * A passage (and its figure) that several questions share (Phase B W2). Every question of one case carries the same
+ * `case`, with the same id, title, text and figure (rule: one text per case id in a chapter); the screen shows it in a
+ * box above the prompt, titled "Case study: <title>".
+ */
+export interface CaseStudy {
+  id: string;
+  title: string;
+  text: RichText;
+  figure?: Figure;
+}
 
 export interface QuestionBase {
   id: string;
@@ -387,6 +401,8 @@ export interface QuestionBase {
   marks: number;
   prompt: RichText;
   figure?: Figure;
+  /** The case study this question belongs to, shown above the prompt. */
+  case?: CaseStudy;
   conventions: string[];
   hints: string[];
   working: { title: string; text: RichText }[];
@@ -440,7 +456,47 @@ export interface LongQuestion extends QuestionBase {
   model: { text: RichText; marks: number; figure?: Figure }[];
 }
 
-export type Question = McqQuestion | ArQuestion | NumericQuestion | OrderQuestion | LongQuestion;
+/** A whole-number answer typed in a box (the JEE Main integer type). The unit is shown beside the box. */
+export interface IntegerQuestion extends QuestionBase {
+  kind: 'integer';
+  /** An integer. */
+  answer: number;
+  /** SI symbol shown with the answer; '1' for a dimensionless quantity. */
+  unit: string;
+  errors: CommonError<number>[];
+}
+
+/** Two statements, judged true or false together, answered with the four fixed STATEMENT_OPTIONS. */
+export interface StatementsQuestion extends QuestionBase {
+  kind: 'statements';
+  statements: [RichText, RichText];
+  answer: StatementsOption;
+  errors: CommonError<StatementsOption>[];
+}
+
+/**
+ * Match List I with List II: four items in each list, and four options, each a full pairing (List I id → List II
+ * id). The screen labels List I A–D and List II 1–4 by position, so an option reads "A–3, B–1, C–4, D–2".
+ */
+export interface MatchQuestion extends QuestionBase {
+  kind: 'match';
+  listI: { id: string; text: RichText }[];
+  listII: { id: string; text: RichText }[];
+  options: { id: OptionId; pairs: Record<string, string> }[];
+  answer: OptionId;
+  errors: CommonError<OptionId>[];
+}
+
+/** One or more of four options are correct. `answer` lists every correct option, each once. */
+export interface MultiQuestion extends QuestionBase {
+  kind: 'multi';
+  options: { id: OptionId; text: RichText }[];
+  answer: OptionId[];
+  /** Each value is an option commonly chosen when it is wrong, or commonly left out when it is right. */
+  errors: CommonError<OptionId>[];
+}
+
+export type Question = McqQuestion | ArQuestion | NumericQuestion | OrderQuestion | LongQuestion | IntegerQuestion | StatementsQuestion | MatchQuestion | MultiQuestion;
 
 export type Response =
   | { kind: 'mcq'; option: OptionId }
@@ -448,6 +504,10 @@ export type Response =
   | { kind: 'numeric'; text: string; unit?: string }
   | { kind: 'order'; ids: string[] }
   | { kind: 'long'; ticked: number[] }
+  | { kind: 'integer'; text: string }
+  | { kind: 'statements'; option: StatementsOption }
+  | { kind: 'match'; option: OptionId }
+  | { kind: 'multi'; options: OptionId[] }
   | { kind: 'timeout' }
   | { kind: 'skip' };
 
@@ -585,4 +645,12 @@ export const AR_OPTIONS: Record<ArOption, string> = {
   B: 'Both A and R are true, but R is not the correct explanation of A.',
   C: 'A is true, but R is false.',
   D: 'Both A and R are false.',
+};
+
+/** The four fixed Statement I / Statement II options (Phase B W2): A both true, B both false, C only I, D only II. */
+export const STATEMENT_OPTIONS: Record<StatementsOption, string> = {
+  A: 'Both Statement I and Statement II are true.',
+  B: 'Both Statement I and Statement II are false.',
+  C: 'Statement I is true, but Statement II is false.',
+  D: 'Statement I is false, but Statement II is true.',
 };

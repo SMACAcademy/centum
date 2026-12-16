@@ -191,6 +191,105 @@ describe('AR_OPTIONS', () => {
   });
 });
 
+describe('the new question kinds: integer, statements, match, multi and the case study (Phase B W2 Task 1)', () => {
+  /** An MCQ's shared fields, without its options, answer and errors. */
+  const baseOf = (n: number) => {
+    const { options: _o, answer: _a, errors: _e, kind: _k, ...rest } = mcq(n) as Extract<Question, { kind: 'mcq' }>;
+    return rest;
+  };
+  const err = <V,>(value: V) => ({ value, mistake: 'A slip', why: 'Because.', misconceptionId: 'm1' });
+  const integer = (over: Record<string, unknown> = {}) => ({ ...baseOf(2), kind: 'integer', answer: 12, unit: 'Ω', errors: [err(6)], ...over }) as unknown as Question;
+  const statements = (over: Record<string, unknown> = {}) =>
+    ({ ...baseOf(3), kind: 'statements', statements: ['The first claim.', 'The second claim.'], answer: 'C', errors: [err('A')], ...over }) as unknown as Question;
+  const listI = ['A', 'B', 'C', 'D'].map((id) => ({ id, text: `Quantity ${id}` }));
+  const listII = ['1', '2', '3', '4'].map((id) => ({ id, text: `Unit ${id}` }));
+  const goodOptions = [
+    { id: 'a', pairs: { A: '3', B: '1', C: '4', D: '2' } },
+    { id: 'b', pairs: { A: '1', B: '3', C: '4', D: '2' } },
+    { id: 'c', pairs: { A: '3', B: '1', C: '2', D: '4' } },
+    { id: 'd', pairs: { A: '2', B: '4', C: '1', D: '3' } },
+  ];
+  const match = (over: Record<string, unknown> = {}) => ({ ...baseOf(4), kind: 'match', listI, listII, options: goodOptions, answer: 'a', errors: [err('b')], ...over }) as unknown as Question;
+  const multiOptions = ['a', 'b', 'c', 'd'].map((id) => ({ id, text: `Claim ${id}` }));
+  const multi = (over: Record<string, unknown> = {}) => ({ ...baseOf(5), kind: 'multi', options: multiOptions, answer: ['a', 'c'], errors: [err('b')], ...over }) as unknown as Question;
+  const withAll = (...extra: Question[]) => makePack({ handwritten: [mcq(1), ...extra] });
+
+  it('accepts one question of each new kind', () => {
+    expect(errorsOf(withAll(integer(), statements(), match(), multi()))).toBe('');
+  });
+
+  it('refuses a non-integer integer answer', () => {
+    expect(errorsOf(withAll(integer({ answer: 2.5 })))).toMatch(/answer/);
+  });
+
+  it('refuses a statements answer outside A–D, and anything but two statements', () => {
+    expect(errorsOf(withAll(statements({ answer: 'E' })))).toMatch(/answer/);
+    expect(errorsOf(withAll(statements({ statements: ['Only one.'] })))).toMatch(/statements/);
+  });
+
+  it('refuses match pairs that are not a one-to-one map of list I onto list II', () => {
+    const twice = [{ id: 'a', pairs: { A: '1', B: '1', C: '4', D: '2' } }, ...goodOptions.slice(1)];
+    expect(errorsOf(withAll(match({ options: twice })))).toMatch(/one-to-one/);
+    const missing = [{ id: 'a', pairs: { A: '3', B: '1', C: '4' } }, ...goodOptions.slice(1)];
+    expect(errorsOf(withAll(match({ options: missing })))).toMatch(/one-to-one/);
+    const foreign = [{ id: 'a', pairs: { A: '3', B: '1', C: '4', E: '2' } }, ...goodOptions.slice(1)];
+    expect(errorsOf(withAll(match({ options: foreign })))).toMatch(/one-to-one/);
+    const unknownII = [{ id: 'a', pairs: { A: '3', B: '1', C: '4', D: '9' } }, ...goodOptions.slice(1)];
+    expect(errorsOf(withAll(match({ options: unknownII })))).toMatch(/one-to-one/);
+  });
+
+  it('refuses two match options with the same pairs', () => {
+    const same = [goodOptions[0]!, { id: 'b', pairs: { ...goodOptions[0]!.pairs } }, ...goodOptions.slice(2)];
+    expect(errorsOf(withAll(match({ options: same })))).toMatch(/same pairs/);
+  });
+
+  it('refuses a match with other than 4 items in a list, repeated list ids, or an answer that is not an option', () => {
+    expect(errorsOf(withAll(match({ listI: listI.slice(0, 3) })))).toMatch(/listI/);
+    expect(errorsOf(withAll(match({ listII: [listII[0]!, listII[0]!, listII[2]!, listII[3]!] })))).toMatch(/list II/);
+    const noA = goodOptions.map((o, i) => (i === 0 ? { ...o, id: 'b' } : o));
+    expect(errorsOf(withAll(match({ options: noA })))).toMatch(/option/);
+  });
+
+  it('refuses a multi answer with an id that is not an option, or a repeated id, or none at all', () => {
+    expect(errorsOf(withAll(multi({ answer: ['a', 'e'] })))).toMatch(/answer/);
+    expect(errorsOf(withAll(multi({ answer: ['a', 'a'] })))).toMatch(/repeated/);
+    expect(errorsOf(withAll(multi({ answer: [] })))).toMatch(/answer/);
+    const noC = multiOptions.map((o) => (o.id === 'c' ? { ...o, id: 'b' } : o));
+    expect(errorsOf(withAll(multi({ options: noC })))).toMatch(/not an option|repeated/);
+  });
+
+  it('accepts a case study shared by two questions, and refuses one case id used with different text in a chapter', () => {
+    const study = { id: 'cs-bus', title: 'A bus ride', text: 'A bus covers 120 m in 12 s.' };
+    const one = { ...mcq(2), case: study };
+    const two = { ...mcq(3), case: { ...study } };
+    expect(errorsOf(withAll(one, two))).toBe('');
+    expect(errorsOf(withAll(one, { ...mcq(3), case: { ...study, text: 'A bus covers 240 m in 12 s.' } }))).toMatch(/case cs-bus/);
+    expect(errorsOf(withAll(one, { ...mcq(3), case: { ...study, title: 'Another ride' } }))).toMatch(/case cs-bus/);
+  });
+
+  it('checks a case study’s figure like a prompt figure', () => {
+    const study = { id: 'cs-c', title: 'A circuit', text: 'Read the circuit.', figure: { type: 'circuit', scene: 'wheatstone', params: {}, labels: { R9: '1 Ω' }, ariaSummary: 'A bridge.' } };
+    expect(errorsOf(withAll({ ...mcq(2), case: study } as unknown as Question))).toMatch(/no element R9/);
+  });
+
+  it('a level may ask for the new kinds', () => {
+    const p = makePack({ handwritten: [mcq(1), integer()] });
+    const ladder = [p.ladder[0]!, p.ladder[1]!, { ...p.ladder[2]!, source: { handwrittenIds: [`hw:${CH}:01`], kinds: ['integer', 'statements', 'match', 'multi'] } }];
+    expect(errorsOf({ ...p, ladder })).toBe('');
+  });
+
+  it('exports the fixed Statement I and II options from the main entry and from lite', async () => {
+    const main = await import('./index');
+    const lite = await import('./lite');
+    expect(lite.STATEMENT_OPTIONS).toBe(main.STATEMENT_OPTIONS);
+    expect(Object.keys(main.STATEMENT_OPTIONS)).toEqual(['A', 'B', 'C', 'D']);
+    expect(main.STATEMENT_OPTIONS.A).toMatch(/both statement i and statement ii are true/i);
+    expect(main.STATEMENT_OPTIONS.B).toMatch(/both statement i and statement ii are false/i);
+    expect(main.STATEMENT_OPTIONS.C).toMatch(/statement i is true.*statement ii is false/i);
+    expect(main.STATEMENT_OPTIONS.D).toMatch(/statement i is false.*statement ii is true/i);
+  });
+});
+
 describe('labs, discover levels, lab blocks, storyboards, syllabus and circuit figures (plan 1C Task 2)', () => {
   const p = makePack();
   const lab = { ...lineLab(), id: `${CH}.lab.line`, conceptIds: ['c1'] };

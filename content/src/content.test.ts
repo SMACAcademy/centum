@@ -246,19 +246,57 @@ describe('hand-written exam tags follow the question form (Phase A Ruling 6)', (
     const board = pack.handwritten.filter((q) => q.kind === 'ar' && q.exams.includes('cbse12'));
     expect(board.filter((q) => q.exams.join() !== 'cbse12,neet').map((q) => `${q.id}: ${q.exams.join()}`)).toEqual([]);
   });
+
+  // Phase B (plan W5–W7): an integer item is set by JEE; Statement I/II and match items by NEET and JEE Main; a
+  // multi-correct item by JEE Advanced; a case study by the board.
+  const NEW_KIND_TAGS: Partial<Record<Question['kind'], readonly string[]>> = {
+    integer: ['jee-main', 'jee-adv'],
+    statements: ['neet', 'jee-main'],
+    match: ['neet', 'jee-main'],
+    multi: ['jee-adv'],
+  };
+  const newKindProblems = (questions: Question[]) => [
+    ...questions.flatMap((q) => {
+      const allowed = NEW_KIND_TAGS[q.kind];
+      return allowed && q.exams.some((e) => !allowed.includes(e)) ? [`${q.id} (${q.kind}): ${q.exams.join()}`] : [];
+    }),
+    ...questions.filter((q) => q.case && !q.exams.some((e) => e === 'cbse11' || e === 'cbse12')).map((q) => `${q.id} (case ${q.case!.id}): ${q.exams.join()}`),
+  ];
+
+  it.each([...REAL, ...FIXTURE_CHAPTERS].map((c) => [c.id, c] as const))('%s: a new-kind item carries only its form’s exam tags, and a case study a board tag', async (_id, entry) => {
+    const { pack } = await entry.load();
+    expect(newKindProblems(pack.handwritten)).toEqual([]);
+  });
+
+  it('the new-kind tag rule refuses a board tag on an integer item and a case study with no board tag', async () => {
+    const { pack } = await FIXTURE_CHAPTERS[0]!.load();
+    const integer = pack.handwritten.find((q) => q.kind === 'integer')!;
+    const study = pack.handwritten.find((q) => q.case)!;
+    expect(newKindProblems([{ ...integer, exams: ['cbse12', 'jee-main'] }, { ...study, exams: ['neet'] }])).toHaveLength(2);
+  });
 });
 
 // Phase A Ruling 10: a question may point at a picture only when it carries one. hw:phy12-04:02 named a diagram of a
 // wire with ⊙ that no scene draws; it now describes the set-up in words.
 describe('no question refers to a diagram it does not show (Phase A Ruling 10)', () => {
   const POINTS_AT_PICTURE = /diagram shows|the diagram|the figure/i;
-  const shownText = (q: Question) => [q.prompt, ...(q.kind === 'ar' ? [q.assertion, q.reason] : []), ...(q.kind === 'mcq' ? q.options.map((o) => o.text) : [])].join('\n');
+  const shownText = (q: Question) =>
+    [
+      q.prompt,
+      ...(q.case ? [q.case.text] : []),
+      ...(q.kind === 'ar' ? [q.assertion, q.reason] : []),
+      ...(q.kind === 'statements' ? q.statements : []),
+      ...(q.kind === 'mcq' || q.kind === 'multi' ? q.options.map((o) => o.text) : []),
+      ...(q.kind === 'match' ? [...q.listI, ...q.listII].map((i) => i.text) : []),
+    ].join('\n');
+  // A case study's figure is drawn above the prompt, so it counts as shown.
+  const hasFigure = (q: Question) => Boolean(q.figure ?? q.case?.figure);
 
   it.each(REAL.map((c) => [c.id, c] as const))('%s: no hand-written prompt or lesson check names a diagram unless the item has a figure', async (_id, entry) => {
     const { pack } = await entry.load();
     // A lesson check may point at the figure block just above it (chk:phy12-07:04 does), so that counts as shown.
     const checks = pack.lessons.flatMap((l) => l.blocks.flatMap((b, i) => (b.type === 'check' ? [{ q: b.question, shown: l.blocks[i - 1]?.type === 'figure' }] : [])));
     const items = [...pack.handwritten.map((q) => ({ q, shown: false })), ...checks];
-    expect(items.filter(({ q, shown }) => !q.figure && !shown && POINTS_AT_PICTURE.test(shownText(q))).map(({ q }) => q.id)).toEqual([]);
+    expect(items.filter(({ q, shown }) => !hasFigure(q) && !shown && POINTS_AT_PICTURE.test(shownText(q))).map(({ q }) => q.id)).toEqual([]);
   });
 });

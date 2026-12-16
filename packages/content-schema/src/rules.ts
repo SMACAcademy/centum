@@ -1,7 +1,7 @@
 import { handwrittenIdPattern, isChapterId, levelId } from './ids';
 import type { PackRules } from './schema';
 import { isSceneFigure, sceneProblems } from './scenes';
-import type { ChapterPack, Question } from './types';
+import type { ChapterPack, MatchQuestion, Question } from './types';
 
 /** Cross-field rules a shape check cannot express (ported in spirit from CA_Foundation checkRules). */
 export function checkRules(pack: ChapterPack, rules: PackRules): string[] {
@@ -43,6 +43,16 @@ export function checkRules(pack: ChapterPack, rules: PackRules): string[] {
     checkQuestion(q, conceptIds, ch, say);
   }
   for (const l of pack.lessons) for (const b of l.blocks) if (b.type === 'check') checkQuestion(b.question, conceptIds, ch, say);
+
+  // A case study is one passage: every question that names its id carries the same title, text and figure.
+  const cases = new Map<string, string>();
+  for (const q of [...pack.handwritten, ...pack.lessons.flatMap((l) => l.blocks.flatMap((b) => (b.type === 'check' ? [b.question] : [])))]) {
+    if (!q.case) continue;
+    const seen = cases.get(q.case.id);
+    const now = JSON.stringify([q.case.title, q.case.text, q.case.figure ?? null]);
+    if (seen === undefined) cases.set(q.case.id, now);
+    else if (seen !== now) say(`question ${q.id}: case ${q.case.id} is used with a different title, text or figure in this chapter`);
+  }
 
   // Plan 1C: an optional discover level may come first, then the lesson and cards levels.
   const reading = pack.ladder[0]?.kind === 'discover' ? pack.ladder.slice(1) : pack.ladder;
@@ -89,6 +99,14 @@ function checkQuestion(q: Question, conceptIds: Set<string>, chapterId: string, 
   if (!conceptIds.has(q.conceptId)) say(`question ${q.id}: unknown concept ${q.conceptId}`);
   if (q.chapterId !== chapterId) say(`question ${q.id}: chapterId ${q.chapterId} is not ${chapterId}`);
   if (isSceneFigure(q.figure)) for (const problem of sceneProblems(q.figure)) say(`question ${q.id}: ${problem.detail}`);
+  if (isSceneFigure(q.case?.figure)) for (const problem of sceneProblems(q.case.figure)) say(`question ${q.id}, case ${q.case.id}: ${problem.detail}`);
+  if (q.kind === 'match') checkMatch(q, say);
+  if (q.kind === 'multi') {
+    const ids = q.options.map((o) => o.id);
+    if (new Set(ids).size !== ids.length) say(`question ${q.id}: repeated option id`);
+    for (const id of q.answer) if (!ids.includes(id)) say(`question ${q.id}: answer ${id} is not an option`);
+    if (new Set(q.answer).size !== q.answer.length) say(`question ${q.id}: the answer has a repeated option id`);
+  }
   if (q.kind === 'order') {
     const items = q.items.map((i) => i.id).sort();
     const answer = [...q.answer].sort();
@@ -100,6 +118,28 @@ function checkQuestion(q: Question, conceptIds: Set<string>, chapterId: string, 
     q.model.forEach((step, i) => {
       if (isSceneFigure(step.figure)) for (const problem of sceneProblems(step.figure)) say(`question ${q.id}, model point ${i + 1}: ${problem.detail}`);
     });
+  }
+}
+
+/** Each option pairs every List I item with a different List II item, no two options alike, and the answer is one. */
+function checkMatch(q: MatchQuestion, say: (m: string) => void) {
+  const one = q.listI.map((i) => i.id);
+  const two = q.listII.map((i) => i.id);
+  if (new Set(one).size !== one.length) say(`question ${q.id}: repeated id in list I`);
+  if (new Set(two).size !== two.length) say(`question ${q.id}: repeated id in list II`);
+  const ids = q.options.map((o) => o.id);
+  if (new Set(ids).size !== ids.length) say(`question ${q.id}: repeated option id`);
+  if (!ids.includes(q.answer)) say(`question ${q.id}: answer ${q.answer} is not an option`);
+  const seen = new Map<string, string>();
+  for (const o of q.options) {
+    const keys = Object.keys(o.pairs).sort();
+    const values = Object.values(o.pairs).sort();
+    const onto = keys.length === one.length && [...one].sort().every((id, i) => id === keys[i]) && [...two].sort().every((id, i) => id === values[i]);
+    if (!onto) say(`question ${q.id}: option ${o.id} must pair list I one-to-one with list II`);
+    const key = JSON.stringify(one.map((id) => o.pairs[id] ?? null));
+    const twin = seen.get(key);
+    if (twin) say(`question ${q.id}: options ${twin} and ${o.id} have the same pairs`);
+    else seen.set(key, o.id);
   }
 }
 
