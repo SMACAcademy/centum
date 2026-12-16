@@ -116,6 +116,34 @@ describe('ExamResult (Phase B W4 Task 3)', () => {
     expect(within(article!).queryByText('Not answered')).toBeNull();
   });
 
+  it('a partly right multi-correct answer reads "Partly right", stays out of "Skip next time", and is named in the counts', async () => {
+    // The multi (answer a, c, d) ticked a and c in 75 s, over the 72 s budget; the MCQ wrong in 75 s too; two left.
+    await finished(chapterTest, ['09', '05', '04', '06'].map((n) => ({ question: hw(n), section: 'Questions' })), (a) => {
+      const x = setResponse(a, hw('09').id, { kind: 'multi', options: ['a', 'c'] });
+      return setResponse(goTo(x, 1, a.startedAt + 75_000), hw('05').id, { kind: 'mcq', option: 'b' });
+    });
+    show();
+    const review = await screen.findByRole('region', { name: 'Review every question' });
+    const articles = await within(review).findAllByRole('article');
+    expect(within(articles[0]!).getAllByRole('heading', { level: 3 })[0]!.textContent).toBe('Question 1 · Partly right · +2');
+    const glance = screen.getByRole('region', { name: 'Your marks' });
+    const stat = (label: string) => within(glance).getByText(label).closest('li')!.textContent;
+    expect(stat('Correct')).toContain('0');
+    expect(stat('Partly right')).toContain('1');
+    expect(stat('Wrong')).toContain('1');
+    // Accuracy stays exactly-right over attempted.
+    expect(stat('Accuracy')).toContain('0%');
+    const skip = within(screen.getByRole('region', { name: 'What to change next time' })).getByRole('list', { name: 'Skip next time' });
+    expect(within(skip).getAllByRole('listitem').map((li) => li.textContent)).toEqual([expect.stringMatching(/^Question 2/)]);
+  });
+
+  it('with no partly right answers, the counts do not mention them', async () => {
+    await finished(chapterTest, [{ question: hw('04'), section: 'Questions' }], (a) => setResponse(a, hw('04').id, { kind: 'mcq', option: 'a' }));
+    show();
+    const glance = await screen.findByRole('region', { name: 'Your marks' });
+    expect(within(glance).queryByText('Partly right')).toBeNull();
+  });
+
   it('says when the time ran out', async () => {
     await finished(chapterTest, [{ question: hw('04'), section: 'Questions' }], (a) => a, '&timeup=1');
     show();

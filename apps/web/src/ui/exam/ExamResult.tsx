@@ -34,6 +34,10 @@ const STATUS: Record<Row['status'], { words: string; icon: IconName }> = {
   unanswered: { words: 'Not answered', icon: 'dash' },
 };
 const NOT_COUNTED: { words: string; icon: IconName } = { words: 'Not counted', icon: 'dash' };
+const PARTLY: { words: string; icon: IconName } = { words: 'Partly right', icon: 'check' };
+
+/** A multi-correct answer with some right options and no wrong one: status wrong, but it earned marks (Ruling 5). */
+const partlyRight = (r: Row) => r.status === 'wrong' && r.marks > 0;
 
 /** Headline figures, as a list of labelled values. */
 function Glance({ stats }: { stats: { label: string; value: string }[] }) {
@@ -145,13 +149,14 @@ function TestResult({ result, titles, loaded, loading, timeUp }: { result: Resul
 
   const correct = rows.filter((r) => r.status === 'correct').length;
   const wrong = rows.filter((r) => r.status === 'wrong').length;
+  const partly = rows.filter(partlyRight).length;
   const attempted = correct + wrong;
   const accuracy = attempted ? Math.round((correct / attempted) * 100) : 0;
   const lost = Math.round(-rows.reduce((s, r) => s + Math.min(0, r.marks), 0) * 100) / 100;
   const perRowMax = (r: Row) => pattern?.sections.find((s) => s.label === r.section)?.marks.correct ?? (rows.length ? result.maxScore / rows.length : 0);
   const negative = pattern ? pattern.sections.some((s) => s.marks.wrong < 0 || s.marks.typedWrong < 0) : rows.some((r) => r.marks < 0);
   const indexed = rows.map((r, i) => ({ r, n: i + 1, q: questions?.[i] ?? null }));
-  const skip = indexed.filter(({ r }) => r.status === 'wrong' && r.timeMs > result.budgetMs).sort((x, y) => y.r.timeMs - x.r.timeMs);
+  const skip = indexed.filter(({ r }) => r.status === 'wrong' && !partlyRight(r) && r.timeMs > result.budgetMs).sort((x, y) => y.r.timeMs - x.r.timeMs);
   const easy = indexed.filter(({ r, q }) => r.status === 'unanswered' && q?.difficulty === 'easy');
   const advice = advise({ negative, accuracy, attempted, total: rows.length, lost, skipNextTime: skip.length, missedEasy: easy.length });
   const sections = groupRows(rows, (r) => r.section, perRowMax);
@@ -166,7 +171,8 @@ function TestResult({ result, titles, loaded, loading, timeUp }: { result: Resul
           { label: 'Marks', value: marksText(result.score, result.maxScore) },
           { label: 'Accuracy', value: attempted ? `${accuracy}%` : 'Nothing answered' },
           { label: 'Correct', value: String(correct) },
-          { label: 'Wrong', value: String(wrong) },
+          ...(partly > 0 ? [{ label: 'Partly right', value: String(partly) }] : []),
+          { label: 'Wrong', value: String(wrong - partly) },
           { label: 'Not answered', value: String(rows.length - attempted) },
           { label: 'Time used', value: durationText(result.finishedAt - result.startedAt) },
         ]}
@@ -267,10 +273,10 @@ function ReviewItem({ n, row, question }: { n: number; row: Row; question: Quest
   const marked = question && response ? (mark(question, response) as MarkResult | undefined) : undefined;
   // An answer given but not readable (an integer typed as 5.0) was not counted: say so, and what to type.
   const notCounted = row.status === 'unanswered' && marked?.unreadable ? (marked.ask ?? UNREADABLE) : null;
-  const status = notCounted !== null ? NOT_COUNTED : STATUS[row.status];
+  const status = notCounted !== null ? NOT_COUNTED : partlyRight(row) ? PARTLY : STATUS[row.status];
   const result: MarkResult = marked && row.status !== 'unanswered' ? marked : { correct: false, score: 0, maxScore: 1 };
   return (
-    <article id={`q-${n}`} className={`review-item review-${row.status}`} aria-labelledby={id} tabIndex={-1}>
+    <article id={`q-${n}`} className={`review-item review-${partlyRight(row) ? 'partly' : row.status}`} aria-labelledby={id} tabIndex={-1}>
       <h3 id={id} className="review-head">
         <Icon name={status.icon} size={18} />
         {`Question ${n} · ${status.words} · ${signed(row.marks)}`}
