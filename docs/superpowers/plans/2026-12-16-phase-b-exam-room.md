@@ -268,7 +268,7 @@ Chapters are split XII-1–5, XII-6–10 and XII-11–14. In each chapter's `han
 - 1 case study of 3 MCQs sharing a `case`, tagged `cbse12`.
 
 Then:
-- add their ids to the chapter's mixed or checkpoint level `handwrittenIds`;
+- add only the 3 case-study MCQ ids to the chapter's Mixed practice level `handwrittenIds`; the four entrance-form questions go on no ladder level (they fill the Entrance form level's count and stop its generated questions; chapter tests and the sectionals draw them; controller ruling, 16 Dec);
 - follow `docs/briefs/author-brief.md` and the house rules;
 - the answers are worked out from the chapter's physics models where one exists.
 
