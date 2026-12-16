@@ -61,6 +61,11 @@ export function matchPairsText(q: MatchQuestion, pairs: Record<string, string>):
   return q.listI.map((item, i) => `${String.fromCharCode(65 + i)}–${q.listII.findIndex((x) => x.id === pairs[item.id]) + 1}`).join(', ');
 }
 
+/** A match option's name: "Option 1" to "Option 4" by position (its stored id stays a–d). */
+export function matchOptionName(index: number): string {
+  return `Option ${index + 1}`;
+}
+
 type ChoiceKind = 'mcq' | 'ar' | 'statements' | 'match';
 type ChoiceResponse = Extract<Response, { kind: ChoiceKind }>;
 
@@ -73,7 +78,9 @@ function ChoiceOptions({ q, value, onChange, disabled, marked }: { q: Extract<Qu
         ? (['A', 'B', 'C', 'D'] as const).map((id) => ({ id, text: AR_OPTIONS[id], tag: id }))
         : q.kind === 'statements'
           ? (['A', 'B', 'C', 'D'] as const).map((id) => ({ id, text: STATEMENT_OPTIONS[id], tag: id }))
-          : q.options.map((o) => ({ id: o.id, text: matchPairsText(q, o.pairs), tag: o.id }));
+          : q.options.map((o, i) => ({ id: o.id, text: matchPairsText(q, o.pairs), tag: matchOptionName(i) }));
+  // A match option is named in words ("Option 1"): a letter would read like List I's A–D beside it.
+  const worded = q.kind === 'match';
   const chosen = value && value.kind === q.kind ? (value as ChoiceResponse).option : null;
   return (
     <RadioGroup
@@ -87,9 +94,15 @@ function ChoiceOptions({ q, value, onChange, disabled, marked }: { q: Extract<Qu
         id: o.id,
         children: (
           <>
-            <span className="option-key" aria-hidden="true">
-              {o.tag}
-            </span>
+            {worded ? (
+              <>
+                <span className="option-key option-key-word">{o.tag}</span>{' '}
+              </>
+            ) : (
+              <span className="option-key" aria-hidden="true">
+                {o.tag}
+              </span>
+            )}
             <RichText text={o.text} />
             <OptionMark mark={marked ? optionMark(o.id, chosen ? [chosen] : [], [q.answer]) : null} />
           </>

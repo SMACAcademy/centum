@@ -62,6 +62,7 @@ interface Props {
  */
 export function Palette({ attempt, id, open, onGo, onClose }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
+  const sheet = useRef<HTMLElement>(null);
   useEffect(() => {
     if (open) heading.current?.focus();
   }, [open]);
@@ -73,14 +74,32 @@ export function Palette({ attempt, id, open, onGo, onClose }: Props) {
   return (
     <>
       {open && <div className="palette-backdrop" aria-hidden="true" onClick={onClose} />}
+      {/* Open (the phone sheet), it is a modal dialog: Tab stays inside, Escape closes it; the run makes the rest inert. */}
       <section
+        ref={sheet}
         id={id}
         className={open ? 'palette card open' : 'palette card'}
+        role={open ? 'dialog' : undefined}
+        aria-modal={open ? true : undefined}
         aria-labelledby={`${id}-h`}
         onKeyDown={(e) => {
-          if (e.key === 'Escape' && open) {
+          if (!open) return;
+          if (e.key === 'Escape') {
             e.stopPropagation();
             onClose();
+          } else if (e.key === 'Tab') {
+            const stops = [...(sheet.current?.querySelectorAll<HTMLElement>('button:not([disabled])') ?? [])];
+            const first = stops[0];
+            const last = stops[stops.length - 1];
+            const at = stops.indexOf(document.activeElement as HTMLElement);
+            if (!first || !last) return;
+            if (e.shiftKey && at <= 0) {
+              e.preventDefault();
+              last.focus();
+            } else if (!e.shiftKey && at === stops.length - 1) {
+              e.preventDefault();
+              first.focus();
+            }
           }
         }}
       >

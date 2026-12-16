@@ -27,7 +27,7 @@ describe('Feedback: the answer for each new kind (Phase B W2 Task 3)', () => {
 
   it('match: the option and its pairs', () => {
     render(<Feedback question={hw(8)} result={wrong} />);
-    expect(answerShown()).toBe('(c) A–2, B–4, C–1, D–3');
+    expect(answerShown()).toBe('Option 3: A–2, B–4, C–1, D–3');
   });
 
   it('multi: every correct option', () => {

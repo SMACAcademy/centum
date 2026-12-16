@@ -62,9 +62,9 @@ function Run({ onRetry }: { onRetry(): void }) {
   const submitting = useRef(false);
   const announced = useRef<Set<number> | null>(null);
   const moved = useRef(false);
-  const region = useRef<HTMLElement>(null);
   const confirmHeading = useRef<HTMLHeadingElement>(null);
   const paletteToggle = useRef<HTMLButtonElement>(null);
+  const questionHeadingRef = useRef<HTMLHeadingElement>(null);
   const ids = useId();
 
   const pattern = a ? patternFor(a.patternId, titles) : null;
@@ -175,12 +175,20 @@ function Run({ onRetry }: { onRetry(): void }) {
     }
   }, [live, a, now, submit]);
 
-  // Keyboard and screen-reader users keep their place: a new question takes focus at its prompt.
+  // Keyboard and screen-reader users keep their place: a new question takes focus at its heading, so a case study
+  // above its prompt is read first.
   useEffect(() => {
     if (!moved.current) return;
     moved.current = false;
-    region.current?.querySelector<HTMLElement>('.question-prompt')?.focus();
+    questionHeadingRef.current?.focus();
   }, [a?.current]);
+  // Closing the phone sheet returns focus to its toggle, once the run behind it is no longer inert.
+  const returnToToggle = useRef(false);
+  useEffect(() => {
+    if (paletteOpen || !returnToToggle.current) return;
+    returnToToggle.current = false;
+    paletteToggle.current?.focus();
+  }, [paletteOpen]);
   useEffect(() => {
     if (phase === 'confirm') confirmHeading.current?.focus();
   }, [phase]);
@@ -305,7 +313,7 @@ function Run({ onRetry }: { onRetry(): void }) {
       <p className="sr-only" role="status" aria-live="polite" data-testid="exam-announce">
         {announcement}
       </p>
-      <header className="card exam-bar">
+      <header className="card exam-bar" inert={paletteOpen}>
         <h1>{pattern.title}</h1>
         <p className={left <= LOW_MS ? 'exam-clock low' : 'exam-clock'}>
           <span className="label">Time left</span>{' '}
@@ -331,13 +339,13 @@ function Run({ onRetry }: { onRetry(): void }) {
       </header>
 
       {removed > 0 && (
-        <p className="exam-note" role="status">
+        <p className="exam-note" role="status" inert={paletteOpen}>
           {removed === 1 ? '1 question was' : `${removed} questions were`} removed from this test because the content was updated.
         </p>
       )}
       <div className="exam-body">
         {phase === 'confirm' ? (
-          <section className="card exam-submit" aria-labelledby={`${ids}-submit`}>
+          <section className="card exam-submit" aria-labelledby={`${ids}-submit`} inert={paletteOpen}>
             <h2 id={`${ids}-submit`} ref={confirmHeading} tabIndex={-1}>
               Submit the test?
             </h2>
@@ -358,9 +366,9 @@ function Run({ onRetry }: { onRetry(): void }) {
             </div>
           </section>
         ) : (
-          <section ref={region} className="card exam-question" aria-labelledby={questionHeading}>
+          <section className="card exam-question" aria-labelledby={questionHeading} inert={paletteOpen}>
             <div className="exam-question-head">
-              <h2 id={questionHeading}>
+              <h2 id={questionHeading} ref={questionHeadingRef} tabIndex={-1}>
                 Question {a.current + 1} of {a.items.length}
               </h2>
               <p className="soft small">
@@ -395,8 +403,8 @@ function Run({ onRetry }: { onRetry(): void }) {
           open={paletteOpen}
           onGo={go}
           onClose={() => {
+            returnToToggle.current = true;
             setPaletteOpen(false);
-            paletteToggle.current?.focus();
           }}
         />
       </div>

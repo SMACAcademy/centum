@@ -61,9 +61,11 @@
 .exam-question-head p {
   margin: 0;
 }
+.exam-question-head h2:focus,
 .exam-submit h2:focus {
   outline: none;
 }
+.exam-question-head h2:focus-visible,
 .exam-submit h2:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 4px;

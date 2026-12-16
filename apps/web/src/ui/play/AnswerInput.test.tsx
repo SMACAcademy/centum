@@ -206,6 +206,22 @@ describe('AnswerInput: the new kinds (Phase B W2 Task 3)', () => {
     expect(value()).toEqual({ kind: 'match', option: 'c' });
   });
 
+  it('match: options are named "Option 1" to "Option 4" in words and in their accessible names, never a–d beside List I\'s A–D', () => {
+    render(<Harness question={hw(8)} />);
+    const radios = screen.getAllByRole('radio');
+    expect(radios.map((r) => r.textContent)).toEqual([
+      expect.stringMatching(/^Option 1\b.*A–2, B–4, C–3, D–1/),
+      expect.stringMatching(/^Option 2\b.*A–3, B–1, C–2, D–4/),
+      expect.stringMatching(/^Option 3\b.*A–2, B–4, C–1, D–3/),
+      expect.stringMatching(/^Option 4\b.*A–1, B–3, C–2, D–4/),
+    ]);
+    expect(screen.getByRole('radio', { name: /^Option 3\b.*A–2, B–4, C–1, D–3/ })).toBeTruthy();
+    for (const r of radios) expect(r.querySelector('[aria-hidden="true"]')?.textContent ?? '').not.toMatch(/^[a-d]$/);
+    fireEvent.click(screen.getByRole('radio', { name: /^Option 3\b/ }));
+    // The stored id stays a–d.
+    expect(value()).toEqual({ kind: 'match', option: 'c' });
+  });
+
   it('match: after checking, options are marked in words', () => {
     checked(hw(8), { kind: 'match', option: 'b' });
     expect(screen.getByRole('radio', { name: /A–3, B–1, C–2, D–4.*your answer/i })).toBeTruthy();

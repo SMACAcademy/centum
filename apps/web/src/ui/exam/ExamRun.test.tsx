@@ -67,7 +67,8 @@ function show() {
 
 const saved = () => JSON.parse(localStorage.getItem(savedKey(learnerId)) ?? 'null') as (Omit<Attempt, 'items'> & { items: { id: string }[] }) | null;
 const ofType = async (type: string) => (await store.eventsFor(learnerId)).filter((e) => e.type === type);
-const paletteButton = (n: number) => within(screen.getByRole('region', { name: 'Question palette' })).getByRole('button', { name: new RegExp(`^Question ${n},`) });
+const palette = () => screen.queryByRole('dialog', { name: 'Question palette' }) ?? screen.getByRole('region', { name: 'Question palette' });
+const paletteButton = (n: number) => within(palette()).getByRole('button', { name: new RegExp(`^Question ${n},`) });
 
 describe('ExamRun (Phase B W4 Task 2)', () => {
   it('resumes the saved test with its clock, and shows the question without hints or marking', async () => {
@@ -111,8 +112,8 @@ describe('ExamRun (Phase B W4 Task 2)', () => {
     expect(await screen.findByText('Question 2 of 3')).toBeTruthy();
     await waitFor(() => expect(saved()?.current).toBe(1));
     expect(saved()?.visited).toEqual([questions[0]!.id, questions[1]!.id]);
-    // Focus goes to the new question, for keyboard and screen-reader users.
-    await waitFor(() => expect(document.activeElement?.classList.contains('question-prompt')).toBe(true));
+    // Focus goes to the new question's heading, for keyboard and screen-reader users, so its case study (if any) is read first.
+    await waitFor(() => expect(document.activeElement?.textContent).toBe('Question 2 of 3'));
 
     fireEvent.click(paletteButton(3));
     expect(await screen.findByText('Question 3 of 3')).toBeTruthy();
@@ -172,10 +173,41 @@ describe('ExamRun (Phase B W4 Task 2)', () => {
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(toggle);
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
-    expect(screen.getByRole('region', { name: 'Question palette' }).classList.contains('open')).toBe(true);
+    expect(screen.getByRole('dialog', { name: 'Question palette' }).classList.contains('open')).toBe(true);
     fireEvent.click(paletteButton(2));
     expect(await screen.findByText('Question 2 of 3')).toBeTruthy();
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('the open sheet is modal: what is behind it is inert, and Escape closes it and returns focus to the toggle', async () => {
+    saveTest();
+    show();
+    await screen.findByText('Question 1 of 3');
+    const toggle = screen.getByRole('button', { name: /question palette/i });
+    toggle.focus();
+    fireEvent.click(toggle);
+    const dialog = screen.getByRole('dialog', { name: 'Question palette' });
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    const behind = [document.querySelector('.exam-bar')!, screen.getByRole('region', { name: /question 1/i })];
+    for (const el of behind) expect(el.hasAttribute('inert')).toBe(true);
+    expect(dialog.closest('[inert]')).toBeNull();
+    fireEvent.keyDown(dialog, { key: 'Escape' });
+    await waitFor(() => expect(document.activeElement).toBe(toggle));
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    for (const el of behind) expect(el.hasAttribute('inert')).toBe(false);
+  });
+
+  it('moving to a case-study question puts focus before its case, so the passage is read first', async () => {
+    const { pack } = await FIXTURE_CHAPTERS[0]!.load();
+    const withCase = pack.handwritten.find((q) => q.case)!;
+    const a = startAttempt(pattern, [questions[0]!, withCase].map((question) => ({ question, section: 'Questions' })), Date.now() - 1000);
+    localStorage.setItem(savedKey(learnerId), saveAttempt(a));
+    show();
+    await screen.findByText('Question 1 of 2');
+    fireEvent.click(screen.getByRole('button', { name: 'Save & next' }));
+    await waitFor(() => expect(document.activeElement?.textContent).toBe('Question 2 of 2'));
+    const caseBox = document.querySelector('.case-study')!;
+    expect(document.activeElement!.compareDocumentPosition(caseBox) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('asks before submitting, with the counts, then writes one result however often Submit is pressed', async () => {

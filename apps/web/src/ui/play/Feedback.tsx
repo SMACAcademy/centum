@@ -3,7 +3,7 @@
 import { AR_OPTIONS, STATEMENT_OPTIONS, type MarkResult, type Question } from '@centum/content-schema/lite';
 import { Icon } from '@/ui/primitives/Icon';
 import { RichText } from '@/ui/rich/RichText';
-import { matchPairsText } from './AnswerInput';
+import { matchOptionName, matchPairsText } from './AnswerInput';
 
 
 function answerText(q: Question): string {
@@ -23,8 +23,8 @@ function answerText(q: Question): string {
     case 'statements':
       return `Option ${q.answer}: ${STATEMENT_OPTIONS[q.answer]}`;
     case 'match': {
-      const right = q.options.find((o) => o.id === q.answer);
-      return `(${q.answer}) ${right ? matchPairsText(q, right.pairs) : ''}`;
+      const at = q.options.findIndex((o) => o.id === q.answer);
+      return at < 0 ? '' : `${matchOptionName(at)}: ${matchPairsText(q, q.options[at]!.pairs)}`;
     }
     case 'multi':
       return q.options
