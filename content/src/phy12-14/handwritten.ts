@@ -1,4 +1,4 @@
-import type { ArQuestion, CaseStudy, ExamTag, IntegerQuestion, LongQuestion, MatchQuestion, McqQuestion, MultiQuestion, OrderQuestion, Question, StatementsQuestion } from '@centum/content-schema';
+import type { ArQuestion, CaseStudy, ExamTag, IntegerQuestion, LongQuestion, MatchQuestion, McqQuestion, OrderQuestion, Question, StatementsQuestion } from '@centum/content-schema';
 import { CH } from './concepts';
 
 /**
@@ -76,14 +76,15 @@ const long = (k: number, conceptId: string, difficulty: Question['difficulty'], 
 
 /**
  * Phase B (plan W5–W7): the new kinds. Each is an entrance form worth 4 marks, tagged as the form is set
- * (content.test.ts): an integer answer by JEE Main, Statement I/II and match by NEET and JEE Main, one-or-more-correct
- * by JEE Advanced. They carry no cbse12 and sit in no ladder level: chapter tests and the sectionals draw them. The
- * case study (items 37–39) is a board form: three 1-mark MCQs on one passage about a half-wave supply.
+ * (content.test.ts): an integer answer by JEE Main, Statement I/II and match by NEET and JEE Main. They carry no cbse12
+ * and sit in no ladder level: chapter tests and the sectionals draw them. The case study (items 37–39) is a board form:
+ * three 1-mark MCQs on one passage about a half-wave supply. There is no one-or-more-correct item: that form is set by
+ * JEE Advanced, whose syllabus has no semiconductor devices (rulings-b-3), so item 36 was withdrawn and its id is not
+ * reused.
  */
 type Own = Exclude<Fixed, 'conventions'>;
 const JEE_MAIN: ExamTag[] = ['jee-main'];
 const NEET_JEE_MAIN: ExamTag[] = ['neet', 'jee-main'];
-const JEE_ADV: ExamTag[] = ['jee-adv'];
 
 const integer = (k: number, conceptId: string, difficulty: Question['difficulty'], q: Omit<IntegerQuestion, Own>): IntegerQuestion => ({
   ...common(k, conceptId, difficulty, 'entrance', 4, JEE_MAIN),
@@ -101,12 +102,6 @@ const statements = (k: number, conceptId: string, difficulty: Question['difficul
 const match = (k: number, conceptId: string, difficulty: Question['difficulty'], q: Omit<MatchQuestion, Own>): MatchQuestion => ({
   ...common(k, conceptId, difficulty, 'entrance', 4, NEET_JEE_MAIN),
   kind: 'match',
-  ...q,
-});
-
-const multi = (k: number, conceptId: string, difficulty: Question['difficulty'], q: Omit<MultiQuestion, Own>): MultiQuestion => ({
-  ...common(k, conceptId, difficulty, 'entrance', 4, JEE_ADV),
-  kind: 'multi',
   ...q,
 });
 
@@ -649,29 +644,6 @@ export const handwritten: Question[] = [
       { value: 'b', mistake: 'Gave copper a small gap and silicon overlapping bands', why: 'A metal has no gap; the small gap is silicon’s.', misconceptionId: 'gap-in-metal' },
       { value: 'c', mistake: 'Swapped the gaps of diamond and silicon', why: 'A gap above 3 eV makes an insulator, which diamond is; silicon’s gap is about 1.1 eV.', misconceptionId: 'gap-size-classification' },
       { value: 'd', mistake: 'Gave the lone atom bands and the crystal sharp levels', why: 'Bands form from the levels of many atoms close together; a single atom keeps sharp levels.', misconceptionId: 'band-from-one-atom' },
-    ],
-  }),
-  multi(36, 'rectifier-values', 'complex', {
-    prompt: 'A centre-tap full-wave rectifier with ideal diodes is fed at 50 Hz. Each half of the secondary has a peak voltage of 10 V, and the load is a resistor. Which statements are correct? Take π ≈ 3.14.',
-    options: [
-      { id: 'a', text: 'The output pulses come at 100 Hz.' },
-      { id: 'b', text: 'The average (dc) output voltage is about 6.4 V.' },
-      { id: 'c', text: 'Each diode must withstand a largest reverse voltage of 10 V.' },
-      { id: 'd', text: 'A half-wave rectifier whose output pulses have the same 10 V peak gives an average output of about 3.2 V.' },
-    ],
-    answer: ['a', 'b', 'd'],
-    conventions: ['Ideal diodes: no forward voltage, no reverse current.'],
-    hints: ['Full-wave average 2V_m/π; half-wave average V_m/π.', 'When one diode conducts, the other faces the whole secondary.'],
-    working: [
-      { title: 'Pulses', text: 'Two pulses a cycle: 2 × 50 = 100 Hz, so (a) is correct.' },
-      { title: 'Averages', text: 'Full-wave: 2V_m/π = 20/3.14 ≈ 6.4 V, so (b) is correct. Half-wave: V_m/π = 10/3.14 ≈ 3.2 V, so (d) is correct.' },
-      { title: 'Reverse voltage', text: 'At the peak the output is +10 V and the far end of the secondary −10 V, so the blocking diode faces 20 V, not 10 V: (c) is wrong.' },
-    ],
-    explanation: 'The centre-tap circuit doubles the average output for the same pulse peak, but each diode must stand twice that peak in reverse.',
-    errors: [
-      { value: 'c', mistake: 'Gave the blocking diode only half the secondary', why: 'It has the output (+V_m) on one side and the far end (−V_m) on the other: 2V_m = 20 V.', misconceptionId: 'piv-half' },
-      { value: 'b', mistake: 'Took the dc value as the rms value', why: 'V_m/√2 ≈ 7.1 V is the rms value; the average of the full-wave output is 2V_m/π ≈ 6.4 V.', misconceptionId: 'average-rms' },
-      { value: 'd', mistake: 'Took the average of a half-sine pulse as half its peak', why: 'The mean of a half-sine is 2V_m/π, so the half-wave output (zero half the time) averages V_m/π ≈ 3.2 V.', misconceptionId: 'average-is-peak-half' },
     ],
   }),
   mcq(37, 'half-wave', 'board', {

@@ -23,9 +23,10 @@ const hw = (...ns: number[]) => ns.map((k) => `hw:${CH}:${String(k).padStart(2, 
  * XII-14 Semiconductor Electronics (plan 2D Task 4): the 13-level ladder of master prompt §7.2, as in XII-11. Every
  * level except Entrance form draws only cbse12 items (content.test.ts, chapter.test.ts), so the rectifier's average
  * output and peak inverse voltage never reach a CBSE level or the checkpoint. Entrance form is optional. Staged
- * until its examiner signs it off. Phase B: the integer, Statement I/II, match and multi items (33–36) carry no cbse12
- * and join no level (chapter tests and the sectionals draw them); the case study (37–39) is cbse12 and joins Mixed
- * practice.
+ * until its examiner signs it off. Phase B: the integer, Statement I/II and match items (33–35) carry no cbse12 and
+ * join no level (chapter tests and the sectionals draw them); item 36, a JEE Advanced multi, was withdrawn
+ * (rulings-b-3: no semiconductor devices in that syllabus). The case study (37–39) is cbse12 and stays out of Mixed
+ * practice (see below); chapter tests draw it.
  */
 const ladder: LevelSpec[] = [
   { id: `${CH}.L01`, kind: 'discover', title: 'Discover: from bands to a rectifier', count: 0, passMark: 1, source: {}, labId: `${CH}.lab.semiconductor` },

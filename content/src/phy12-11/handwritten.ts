@@ -113,7 +113,7 @@ const multi = (k: number, conceptId: string, difficulty: Question['difficulty'],
 const FILTERS: CaseStudy = {
   id: 'cs-photocell-filters',
   title: 'A photocell and three filters',
-  text: 'Ishaan lights the emitter of a photocell, whose work function is 2.3 eV, through one coloured filter at a time. The red, green and violet filters pass photons of energy 1.9 eV, 2.6 eV and 3.1 eV, and each beam has the same intensity. For every filter Ishaan reads the microammeter, then makes the collector more and more negative until the current, if there is one, falls to zero.',
+  text: 'Ishaan lights the emitter of a photocell, whose work function is 2.3 eV, through one coloured filter at a time. The red, blue and violet filters pass photons of energy 1.9 eV, 2.6 eV and 3.1 eV, and each beam has the same intensity. For every filter Ishaan reads the microammeter, then makes the collector more and more negative until the current, if there is one, falls to zero.',
 };
 
 export const handwritten: Question[] = [
@@ -615,19 +615,19 @@ export const handwritten: Question[] = [
     case: FILTERS,
     prompt: 'Which filters give a photocurrent?',
     options: [
-      { id: 'a', text: 'The green and violet filters only' },
+      { id: 'a', text: 'The blue and violet filters only' },
       { id: 'b', text: 'All three, since the beams are equally intense' },
       { id: 'c', text: 'All three, if the red light is left on for long enough' },
-      { id: 'd', text: 'The green and violet filters, but each only after a delay while the electrons gather energy' },
+      { id: 'd', text: 'The blue and violet filters, but each only after a delay while the electrons gather energy' },
     ],
     answer: 'a',
     hints: ['Compare each photon energy with the work function.'],
-    working: [{ title: 'Compare', text: 'Emission needs hν ≥ φ₀ = 2.3 eV. Red photons (1.9 eV) fall short; green (2.6 eV) and violet (3.1 eV) photons are enough.' }],
+    working: [{ title: 'Compare', text: 'Emission needs hν ≥ φ₀ = 2.3 eV. Red photons (1.9 eV) fall short; blue (2.6 eV) and violet (3.1 eV) photons are enough.' }],
     explanation: 'One photon frees one electron, so neither brightness nor time makes up for red photons that are too weak, and above the threshold emission starts at once.',
     errors: [
       { value: 'b', mistake: 'Let intensity make up for frequency', why: 'Each red photon has only 1.9 eV, less than 2.3 eV; more of them free no electrons.', misconceptionId: 'bright-enough-emits', key: true },
       { value: 'c', mistake: 'Let time make up for frequency', why: 'A photon’s energy is not stored up; a red photon cannot free an electron however long the light shines.', misconceptionId: 'long-exposure-emits' },
-      { value: 'd', mistake: 'Expected a time lag', why: 'Each green or violet photon hands its energy to one electron at once, so emission starts within about 10⁻⁹ s.', misconceptionId: 'time-lag' },
+      { value: 'd', mistake: 'Expected a time lag', why: 'Each blue or violet photon hands its energy to one electron at once, so emission starts within about 10⁻⁹ s.', misconceptionId: 'time-lag' },
     ],
   }, BOARD),
   mcq(35, 'einstein-equation', 'board', {
@@ -654,7 +654,7 @@ export const handwritten: Question[] = [
   }, BOARD),
   mcq(36, 'photocurrent', 'board', {
     case: FILTERS,
-    prompt: 'Ishaan now makes the green beam twice as intense, keeping its colour. What happens?',
+    prompt: 'Ishaan now makes the blue beam twice as intense, keeping its colour. What happens?',
     options: [
       { id: 'a', text: 'The saturation current doubles, and the stopping potential stays at 0.3 V' },
       { id: 'b', text: 'The saturation current doubles, and the stopping potential doubles to 0.6 V' },
