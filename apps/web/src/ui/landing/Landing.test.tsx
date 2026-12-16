@@ -81,6 +81,38 @@ describe('Landing', () => {
     expect(world.querySelector('.lp-world-backdrop')).not.toBeNull();
   });
 
+  it('asks for WebGL only where a GPU draws it: a software-only browser (no GPU) gets the still backdrop', async () => {
+    // A context that only software can give is refused by failIfMajorPerformanceCaveat; drawing the world on the CPU
+    // would make a weak phone (or a test browser) crawl.
+    const asked: unknown[] = [];
+    vi.mocked(HTMLCanvasElement.prototype.getContext).mockImplementation(((_kind: string, options?: unknown) => {
+      asked.push(options);
+      return null;
+    }) as never);
+    await renderLanding();
+    expect(asked.length).toBeGreaterThan(0);
+    for (const options of asked) expect(options).toMatchObject({ failIfMajorPerformanceCaveat: true });
+    expect(document.querySelector('.lp-world')!.getAttribute('data-world-state')).toBe('still');
+  });
+
+  it('in the test build the world stays still and never asks for WebGL, unless the address says ?world', async () => {
+    // Several headless browsers sharing one GPU stall on a live WebGL loop (leaving the page took 30 s), so the
+    // browser tests see the still backdrop; the world is decoration, and runs in every real build.
+    vi.stubEnv('NEXT_PUBLIC_TEST_MODE', '1');
+    try {
+      await renderLanding();
+      expect(HTMLCanvasElement.prototype.getContext).not.toHaveBeenCalled();
+      expect(document.querySelector('.lp-world')!.getAttribute('data-world-state')).toBe('still');
+      cleanup();
+      window.history.replaceState(null, '', '/?world');
+      await renderLanding();
+      expect(HTMLCanvasElement.prototype.getContext).toHaveBeenCalled();
+    } finally {
+      window.history.replaceState(null, '', '/');
+      vi.unstubAllEnvs();
+    }
+  });
+
   it('marks where the camera should be for each section, deeper as the page goes down', async () => {
     await renderLanding();
     const depths = Array.from(document.querySelectorAll<HTMLElement>('[data-world-z]')).map((el) => Number(el.dataset.worldZ));

@@ -27,7 +27,7 @@ export function LandingWorld() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || !motion) return;
-    if (!hasWebGL()) {
+    if (offInTestBuild() || !hasWebGL()) {
       setFailed(true);
       return;
     }
@@ -133,10 +133,24 @@ export function LandingWorld() {
   );
 }
 
+/**
+ * The test build shows the still backdrop unless the address says ?world: several headless browsers sharing one GPU
+ * stall on a live WebGL loop (leaving the page took 30 s). In every other build NEXT_PUBLIC_TEST_MODE is '' and this
+ * is false.
+ */
+function offInTestBuild(): boolean {
+  return process.env.NEXT_PUBLIC_TEST_MODE === '1' && !new URLSearchParams(window.location.search).has('world');
+}
+
+/** WebGL context options that refuse a software-only (CPU) renderer. */
+export const GPU_ONLY: WebGLContextAttributes = { failIfMajorPerformanceCaveat: true };
+
 function hasWebGL(): boolean {
   try {
     const probe = document.createElement('canvas');
-    const gl = probe.getContext('webgl2') ?? probe.getContext('webgl');
+    // Only where a GPU draws it: a software-only context (no GPU, as on weak phones and in test browsers) would draw
+    // the world on the CPU and slow the whole page, so it is refused and the still backdrop shows instead.
+    const gl = probe.getContext('webgl2', GPU_ONLY) ?? probe.getContext('webgl', GPU_ONLY);
     // Give the probe's context straight back; browsers allow only a few at once.
     gl?.getExtension('WEBGL_lose_context')?.loseContext();
     return !!gl;

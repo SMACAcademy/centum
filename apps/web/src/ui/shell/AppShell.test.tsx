@@ -9,6 +9,8 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ replace, push: replace }),
   usePathname: () => '/home/',
 }));
+const surely = vi.hoisted(() => vi.fn((router: { replace: (p: string) => void }, path: string) => router.replace(path)));
+vi.mock('@/ui/navigation/replaceSurely', () => ({ replaceSurely: surely }));
 
 let store: Store;
 let learnerId: string;
@@ -44,5 +46,22 @@ describe('AppShell notice (1B review)', () => {
     expect(screen.getByRole('alert').textContent).toMatch(/could not be saved/i);
     fireEvent.click(screen.getByRole('button', { name: /dismiss/i }));
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+});
+
+describe('AppShell without an active profile', () => {
+  it('sends the learner to the chooser through replaceSurely, so a stalled move cannot leave "Opening Centum…" up', async () => {
+    surely.mockClear();
+    const empty = await openStore({ forceMemory: true });
+    await act(async () => {
+      render(
+        <StoreProvider open={() => Promise.resolve(empty)}>
+          <AppShell>
+            <p>Page</p>
+          </AppShell>
+        </StoreProvider>,
+      );
+    });
+    expect(surely).toHaveBeenCalledWith(expect.anything(), '/start/');
   });
 });

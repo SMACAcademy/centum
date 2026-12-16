@@ -11,6 +11,7 @@ import { NAV, isCurrent } from './nav';
 import { ChapterLoadNotice } from './ChapterLoadNotice';
 import { NotSavingBanner } from './NotSavingBanner';
 import { OpenFailed } from './OpenFailed';
+import { replaceSurely } from '@/ui/navigation/replaceSurely';
 
 /** Layout of every page after the profile gate. Without an active profile it sends the learner to the chooser (/start/). */
 export function AppShell({ children }: { children: ReactNode }) {
@@ -19,7 +20,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { ready, openFailed, active, persistent, reloadNeeded, notice, dismissNotice, progress } = useStore();
 
   useEffect(() => {
-    if (ready && !active) router.replace('/start/');
+    if (ready && !active) replaceSurely(router, '/start/');
   }, [ready, active, router]);
 
   if (openFailed) return <OpenFailed />;

@@ -8,8 +8,8 @@ for (const scheme of ['dark', 'light'] as const) {
     const page = await context.newPage();
     for (const path of ['./', './start/', './home/', './settings/']) {
       if (path === './home/') await createProfile(page);
-      else await page.goto(path);
-      await page.waitForLoadState('networkidle');
+      else await page.goto(path, { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('h1').first()).toBeVisible();
       const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
       const serious = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id}: ${v.help}`);
       expect(serious, path).toEqual([]);
@@ -19,7 +19,7 @@ for (const scheme of ['dark', 'light'] as const) {
 }
 
 test('the whole create-profile flow works with the keyboard only', async ({ page }) => {
-  await page.goto('./start/');
+  await page.goto('./start/', { waitUntil: 'domcontentloaded' });
   const nickname = page.getByLabel(/nickname/i);
   await expect(nickname).toBeVisible();
   for (let i = 0; i < 15 && !(await nickname.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Tab');

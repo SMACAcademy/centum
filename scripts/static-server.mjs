@@ -56,7 +56,8 @@ function send(req, res, status, file, size) {
   res.writeHead(status, {
     'content-type': CONTENT_TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream',
     'content-length': size,
-    'cache-control': 'no-cache',
+    // no-store: identical requests at once (the router and a preload) must not queue on the browser's HTTP cache.
+    'cache-control': 'no-store',
   });
   if (req.method === 'HEAD') {
     res.end();

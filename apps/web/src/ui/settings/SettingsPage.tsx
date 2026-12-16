@@ -10,6 +10,7 @@ import { AutoBackupPanel } from '@/ui/backup/AutoBackupPanel';
 import { BackupPanel } from './BackupPanel';
 import { OfflinePanel } from './OfflinePanel';
 import { RestorePanel } from './RestorePanel';
+import { replaceSurely } from '@/ui/navigation/replaceSurely';
 
 function Choice<K extends 'theme' | 'motion'>({
   legend,
@@ -69,7 +70,7 @@ export function SettingsPage() {
       setDeleteError(`${active.nickname}'s profile could not be deleted just now. Nothing was removed. Reload the page and try again.`);
       return;
     }
-    router.replace('/start/');
+    replaceSurely(router, '/start/');
   }
 
   return (
@@ -94,7 +95,7 @@ export function SettingsPage() {
               ))}
           </div>
         )}
-        <Button variant="ghost" onClick={() => void update({ activeLearnerId: null }).then(() => router.replace('/start/'))}>
+        <Button variant="ghost" onClick={() => void update({ activeLearnerId: null }).then(() => replaceSurely(router, '/start/'))}>
           Add or change profile
         </Button>
       </Card>

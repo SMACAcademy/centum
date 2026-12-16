@@ -10,6 +10,7 @@ import { RestorePanel } from '@/ui/settings/RestorePanel';
 import { NotSavingBanner } from '@/ui/shell/NotSavingBanner';
 import { OpenFailed } from '@/ui/shell/OpenFailed';
 import { CreateProfileForm } from './CreateProfileForm';
+import { replaceSurely } from '@/ui/navigation/replaceSurely';
 
 /** The start page: create a profile, pick one, or restore a backup. With an active profile it goes Home. */
 export function ProfileGate() {
@@ -18,7 +19,7 @@ export function ProfileGate() {
   const [adding, setAdding] = useState(false);
 
   useEffect(() => {
-    if (ready && active) router.replace('/home/');
+    if (ready && active) replaceSurely(router, '/home/');
   }, [ready, active, router]);
 
   if (openFailed) return <OpenFailed />;
@@ -65,7 +66,7 @@ export function ProfileGate() {
         ) : (
           <>
             <h2>Create your profile</h2>
-            <CreateProfileForm onCreated={() => router.replace('/home/')} />
+            <CreateProfileForm onCreated={() => replaceSurely(router, '/home/')} />
             {learners.length > 0 && (
               <Button variant="ghost" onClick={() => setAdding(false)}>
                 Back to profiles

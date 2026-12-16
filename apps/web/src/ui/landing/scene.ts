@@ -734,7 +734,8 @@ const smoothstep = (a: number, b: number, x: number) => {
 };
 
 export function createLandingScene(canvas: HTMLCanvasElement, { palette, still }: SceneOptions): LandingScene {
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  // As LandingWorld's probe: never a software-only (CPU) context.
+  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setClearColor(0x000000, 0);
 

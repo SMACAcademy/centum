@@ -9,6 +9,9 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ replace, push: replace }),
   usePathname: () => '/',
 }));
+// The real helper also schedules a full page load in case the move stalls; here it only moves, and is watched.
+const surely = vi.hoisted(() => vi.fn((router: { replace: (p: string) => void }, path: string) => router.replace(path)));
+vi.mock('@/ui/navigation/replaceSurely', () => ({ replaceSurely: surely }));
 
 let store: Store;
 
@@ -43,6 +46,14 @@ describe('ProfileGate', () => {
     expect(made?.classLevel).toBe('XII');
     await waitFor(async () => expect((await store.getSettings()).activeLearnerId).toBe(made?.id));
     await waitFor(() => expect(replace).toHaveBeenCalledWith('/home/'));
+  });
+
+  it('moves to Home through replaceSurely, so a stalled background request cannot leave the learner on "Opening Centum…"', async () => {
+    surely.mockClear();
+    renderGate();
+    fireEvent.change(await screen.findByLabelText(/nickname/i), { target: { value: 'Kavin' } });
+    fireEvent.click(screen.getByRole('button', { name: /start learning/i }));
+    await waitFor(() => expect(surely).toHaveBeenCalledWith(expect.anything(), '/home/'));
   });
 
   it('warns on the start page that progress is not saved when storage is blocked, mentioning private windows (1A review M3)', async () => {
