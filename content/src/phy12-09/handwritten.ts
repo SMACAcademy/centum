@@ -69,6 +69,13 @@ const long = (k: number, conceptId: string, difficulty: Question['difficulty'], 
   ...q,
 });
 
+/** Phase B W6: the case study shared by hw:phy12-09:35 to :37. */
+const POOL = {
+  id: 'cs-pool-lamp',
+  title: 'A lamp at the bottom of a pool',
+  text: 'A swimming pool is 2.4 m deep and full of still water of refractive index 4/3. A small waterproof lamp rests on the floor of the pool. For water and air, the critical angle C has sin C = 3/4, so C is about 48.6°.',
+};
+
 export const handwritten: Question[] = [
   ar(1, 'mirrors', {
     assertion: 'A convex mirror always forms a virtual image of a real object.',
@@ -491,5 +498,191 @@ export const handwritten: Question[] = [
     },
     ENTRANCE,
     [CARTESIAN],
+  ),
+  // Phase B W6: one item of each new kind (integer, Statement I/II, match, multi-correct), then a case study of three
+  // board MCQs. Only the case study is on the ladder (Mixed practice); the entrance kinds reach learners
+  // through chapter tests and the JEE and NEET sectionals, which draw from every hand-written question.
+  {
+    ...common(31, 'lens-maker', 'medium', 'entrance', 4, ['jee-main']),
+    kind: 'integer',
+    prompt: 'A thin biconvex glass lens has faces of radii of curvature 20 cm and 30 cm. The glass has refractive index 1.5. The lens is placed in water of refractive index 4/3. What is the size of its focal length in water, in cm?',
+    answer: 96,
+    unit: 'cm',
+    conventions: ['Give a whole number of centimetres.', CARTESIAN, 'Light travels from left to right; the 20 cm face meets it first.'],
+    hints: ['In a liquid, (n − 1) becomes (n_glass/n_liquid − 1).', 'For a biconvex lens, R₁ is positive and R₂ negative.'],
+    working: [
+      { title: 'Relative index', text: '$\\dfrac{n_g}{n_w} = \\dfrac{1.5}{4/3} = 1.125$' },
+      { title: 'Lens maker’s formula', text: '$\\dfrac{1}{f} = (1.125 - 1)\\left(\\dfrac{1}{+20\\,\\text{cm}} - \\dfrac{1}{-30\\,\\text{cm}}\\right) = 0.125 \\times \\dfrac{1}{12\\,\\text{cm}} = \\dfrac{1}{96\\,\\text{cm}}$' },
+      { title: 'Focal length', text: '$f = +96\\,\\text{cm}$: still converging, but four times as long as in air (24 cm).' },
+    ],
+    explanation: 'Water is nearly as dense optically as the glass, so the lens bends light much less and its focal length grows from 24 cm to 96 cm.',
+    errors: [
+      { value: 24, mistake: 'Kept n_glass − 1, the value in air', why: 'In water the bending depends on the index of glass relative to water: 1.5/(4/3) − 1 = 0.125, not 0.5.', misconceptionId: 'lm-relative-index' },
+      { value: 480, mistake: 'Took R₂ as positive', why: 'The second face of a biconvex lens curves the other way: R₂ = −30 cm, so the two terms add.', misconceptionId: 'lm-r2-sign' },
+    ],
+  },
+  {
+    ...common(32, 'tir', 'medium', 'entrance', 4, ['neet', 'jee-main']),
+    kind: 'statements',
+    prompt: 'Read the two statements about total internal reflection, then choose.',
+    statements: [
+      'Light travelling in water can be totally reflected where it meets a block of glass of higher refractive index.',
+      'For a glass–air surface, the critical angle for violet light is smaller than that for red light.',
+    ],
+    answer: 'D',
+    conventions: [],
+    hints: ['Total internal reflection needs light going from the denser medium towards the rarer one.', 'sin C = 1/n: glass has a larger n for violet than for red.'],
+    working: [
+      { title: 'Statement I', text: 'Water to glass is rarer to denser: the ray bends towards the normal and some always enters the glass. There is no critical angle. False.' },
+      { title: 'Statement II', text: '$\\sin C = 1/n$, and $n_{\\text{violet}} > n_{\\text{red}}$, so $\\sin C$, and $C$, is smaller for violet. True.' },
+    ],
+    explanation: 'Total internal reflection happens only from the optically denser side, and a larger refractive index gives a smaller critical angle.',
+    errors: [
+      { value: 'A', mistake: 'Allowed total internal reflection from the rarer side', why: 'Going into a denser medium the refracted ray bends towards the normal, so it can always enter.', misconceptionId: 'tir-rare-to-dense' },
+      { value: 'B', mistake: 'Wrote sin C = n', why: 'sin C = 1/n, so the larger index for violet gives the smaller critical angle.', misconceptionId: 'critical-sine-inverted' },
+      { value: 'C', mistake: 'Allowed total internal reflection from the rarer side, and inverted sin C', why: 'Water to glass can never give total reflection, and sin C = 1/n makes C smaller for violet.', misconceptionId: 'tir-rare-to-dense' },
+    ],
+  },
+  {
+    ...common(33, 'thin-lens', 'medium', 'entrance', 4, ['neet', 'jee-main']),
+    kind: 'match',
+    prompt: 'An object stands on the axis of a thin convex lens of focal length 20 cm. Match each object distance u in List I with the image distance v and magnification m in List II.',
+    listI: [
+      { id: 'A', text: 'u = −60 cm' },
+      { id: 'B', text: 'u = −40 cm' },
+      { id: 'C', text: 'u = −30 cm' },
+      { id: 'D', text: 'u = −10 cm' },
+    ],
+    listII: [
+      { id: '1', text: 'v = +40 cm, m = −1' },
+      { id: '2', text: 'v = −20 cm, m = +2' },
+      { id: '3', text: 'v = +30 cm, m = −0.5' },
+      { id: '4', text: 'v = +60 cm, m = −2' },
+    ],
+    options: [
+      { id: 'a', pairs: { A: '3', B: '1', C: '4', D: '2' } },
+      { id: 'b', pairs: { A: '4', B: '1', C: '3', D: '2' } },
+      { id: 'c', pairs: { A: '3', B: '1', C: '2', D: '4' } },
+      { id: 'd', pairs: { A: '1', B: '3', C: '4', D: '2' } },
+    ],
+    answer: 'a',
+    conventions: [CARTESIAN],
+    hints: ['Use 1/v − 1/u = 1/f with f = +20 cm.', 'For a lens, m = v/u.'],
+    working: [
+      { title: 'A and B', text: 'A: $\\dfrac1v = \\dfrac1{20} - \\dfrac1{60} = \\dfrac1{30}$, so $v = +30$ cm and $m = \\dfrac{30}{-60} = -0.5$. B: $\\dfrac1v = \\dfrac1{20} - \\dfrac1{40}$, so $v = +40$ cm and $m = -1$.' },
+      { title: 'C and D', text: 'C: $\\dfrac1v = \\dfrac1{20} - \\dfrac1{30} = \\dfrac1{60}$, so $v = +60$ cm and $m = -2$. D: $\\dfrac1v = \\dfrac1{20} - \\dfrac1{10} = -\\dfrac1{20}$, so $v = -20$ cm and $m = \\dfrac{-20}{-10} = +2$.' },
+    ],
+    explanation: 'A–3, B–1, C–4, D–2. Beyond 2F the image is real and smaller, at 2F the same size, between F and 2F real and larger, and inside F virtual and erect.',
+    errors: [
+      { value: 'b', mistake: 'Matched by m and took it as u/v', why: 'm = v/u: for A it is 30/(−60) = −0.5, not −2.', misconceptionId: 'lens-m-inverted' },
+      { value: 'c', mistake: 'Gave the object between F and 2F a virtual image', why: 'Only an object inside F (here D) gives a virtual, erect image; C at 30 cm gives a real image at +60 cm.', misconceptionId: 'lens-nature-confused' },
+      { value: 'd', mistake: 'Put the same-size image beyond 2F', why: 'The image is the same size only for an object at 2F, here u = −40 cm.', misconceptionId: 'lens-nature-confused' },
+    ],
+  },
+  {
+    ...common(34, 'prism', 'complex', 'entrance', 4, ['jee-adv']),
+    kind: 'multi',
+    prompt: 'An equilateral glass prism (angle A = 60°) has refractive index √2 for the light used. Which statements are correct?',
+    options: [
+      { id: 'a', text: 'The angle of minimum deviation is 30°.' },
+      { id: 'b', text: 'At minimum deviation the angle of incidence is 45°.' },
+      { id: 'c', text: 'At minimum deviation the ray inside the prism runs parallel to its base.' },
+      { id: 'd', text: 'A deviation of 40° is produced by just one angle of incidence.' },
+    ],
+    answer: ['a', 'b', 'c'],
+    conventions: ['Angles are in degrees.'],
+    hints: ['At minimum deviation r₁ = r₂ = A/2.', 'n = sin[(A + D_m)/2] / sin(A/2).', 'If a ray is reversed, i and e swap: does the deviation change?'],
+    working: [
+      { title: 'Minimum deviation', text: '$\\sin\\dfrac{A + D_m}{2} = n\\sin\\dfrac{A}{2} = \\sqrt2 \\times \\tfrac12 = \\dfrac{1}{\\sqrt2}$, so $\\dfrac{A + D_m}{2} = 45°$ and $D_m = 30°$.' },
+      { title: 'Incidence', text: 'At minimum deviation $i = e = \\dfrac{A + D_m}{2} = 45°$, and $r_1 = r_2 = 30°$.' },
+      { title: 'Path inside', text: 'With $r_1 = r_2$ the ray inside makes equal angles with the two faces, so in an equilateral prism it is parallel to the base.' },
+      { title: 'Two angles for one deviation', text: 'The deviation $i + e - A$ is unchanged when $i$ and $e$ swap, so every deviation above $D_m$ comes from two angles of incidence. With $i = 90°$ the deviation is about 51.5°, so 40° is reached twice.' },
+    ],
+    explanation: 'a, b and c are correct. Only the minimum deviation has a single angle of incidence, where i = e.',
+    errors: [
+      { value: 'd', mistake: 'Took each deviation to come from one angle of incidence', why: 'Reversing the ray swaps i and e and keeps i + e − A, so any deviation above the minimum comes from two angles.', misconceptionId: 'deviation-unique' },
+      { value: 'c', mistake: 'Did not use r₁ = r₂ at minimum deviation', why: 'At minimum deviation r₁ = r₂ = A/2 = 30°, so the ray inside is symmetrical: parallel to the base of an equilateral prism.', misconceptionId: 'prism-r-sum' },
+    ],
+  },
+  mcq(
+    35,
+    'refraction',
+    'board',
+    {
+      case: POOL,
+      prompt: 'Seen from directly above, by how much does the lamp appear to be raised?',
+      options: [
+        { id: 'a', text: '0.6 m' },
+        { id: 'b', text: '1.8 m' },
+        { id: 'c', text: '0.8 m' },
+        { id: 'd', text: '0 m' },
+      ],
+      answer: 'a',
+      hints: ['Apparent depth = real depth ÷ n.', 'The rise is the real depth minus the apparent depth.'],
+      working: [
+        { title: 'Apparent depth', text: '$d_{\\text{apparent}} = \\dfrac{d_{\\text{real}}}{n} = \\dfrac{2.4\\,\\text{m}}{4/3} = 1.8\\,\\text{m}$' },
+        { title: 'Rise', text: '$2.4\\,\\text{m} - 1.8\\,\\text{m} = 0.6\\,\\text{m}$' },
+      ],
+      explanation: 'The pool looks only three-quarters as deep as it is, which is why it is safer to judge depth from markings than by eye.',
+      errors: [
+        { value: 'b', mistake: 'Gave the apparent depth', why: '1.8 m is how deep the lamp seems; the rise is 2.4 m − 1.8 m.', misconceptionId: 'shift-is-apparent', key: true },
+        { value: 'c', mistake: 'Multiplied the real depth by n', why: 'The lamp seems shallower, so divide by n: 2.4 × 4/3 = 3.2 m would put it deeper.', misconceptionId: 'apparent-depth-times-n' },
+        { value: 'd', mistake: 'Thought looking straight down removes the shift', why: 'The eye takes in a narrow cone of rays near the normal; they bend slightly and seem to come from 1.8 m.', misconceptionId: 'normal-no-shift' },
+      ],
+    },
+    BOARD,
+  ),
+  mcq(
+    36,
+    'tir',
+    'board',
+    {
+      case: POOL,
+      prompt: 'Light from the lamp leaves the water only through a bright circle on the surface. What is the area of this circle, to 3 significant figures?',
+      options: [
+        { id: 'a', text: '23.3 m²' },
+        { id: 'b', text: '10.2 m²' },
+        { id: 'c', text: '14.1 m²' },
+        { id: 'd', text: '8.55 m²' },
+      ],
+      answer: 'a',
+      hints: ['At the edge of the circle the ray meets the surface at the critical angle C.', 'The radius is r = h tan C, and tan²C = sin²C/(1 − sin²C).'],
+      working: [
+        { title: 'Radius', text: '$\\tan^2 C = \\dfrac{\\sin^2 C}{1 - \\sin^2 C} = \\dfrac{9/16}{7/16} = \\dfrac{9}{7}$, so $r^2 = h^2\\tan^2 C = (2.4\\,\\text{m})^2 \\times \\dfrac97 = 7.41\\,\\text{m}^2$' },
+        { title: 'Area', text: '$A = \\pi r^2 = 3.142 \\times 7.406\\,\\text{m}^2 = 23.3\\,\\text{m}^2$' },
+      ],
+      explanation: 'Rays meeting the surface beyond the critical angle are totally reflected, so the light escapes only inside a circle of radius h tan C.',
+      errors: [
+        { value: 'b', mistake: 'Took the radius as h sin C', why: 'In the right triangle from the lamp, the radius is the side opposite C and the depth the side next to it: r = h tan C.', misconceptionId: 'circle-uses-sin', key: true },
+        { value: 'c', mistake: 'Took the radius as h/tan C', why: 'C is measured from the vertical, so r = h tan C, not h/tan C.', misconceptionId: 'circle-uses-sin' },
+        { value: 'd', mistake: 'Did not square the radius', why: 'The area is πr²; π × 2.72 m is not an area.', misconceptionId: 'circle-radius-not-area' },
+      ],
+    },
+    BOARD,
+  ),
+  mcq(
+    37,
+    'tir',
+    'board',
+    {
+      case: POOL,
+      prompt: 'A ray from the lamp meets the water surface at an angle of incidence of 60°. What happens to it?',
+      options: [
+        { id: 'a', text: 'It is totally reflected back into the water.' },
+        { id: 'b', text: 'It passes into the air, bending away from the normal.' },
+        { id: 'c', text: 'It passes into the air, bending towards the normal.' },
+        { id: 'd', text: 'It passes into the air without bending.' },
+      ],
+      answer: 'a',
+      hints: ['Compare 60° with the critical angle, about 48.6°.'],
+      working: [{ title: 'Compare', text: 'The ray goes from water to air (denser to rarer), and 60° is larger than $C \\approx 48.6°$: $n \\sin 60° = \\tfrac43 \\times 0.866 = 1.15$ would need a sine above 1 in air, so no ray can leave. It is totally reflected.' }],
+      explanation: 'Both conditions hold: denser to rarer, and an angle of incidence above the critical angle.',
+      errors: [
+        { value: 'b', mistake: 'Expected some light always to leave', why: 'Above the critical angle no refracted ray exists; all the light is reflected.', misconceptionId: 'tir-never-total', key: true },
+        { value: 'c', mistake: 'Bent the ray towards the normal going into air', why: 'Light going into a rarer medium bends away from the normal, and here it cannot leave at all.', misconceptionId: 'tir-bends-towards' },
+        { value: 'd', mistake: 'Let the ray pass without bending', why: 'Only a ray along the normal passes straight; at 60° the ray is totally reflected.', misconceptionId: 'tir-bends-towards' },
+      ],
+    },
+    BOARD,
   ),
 ];

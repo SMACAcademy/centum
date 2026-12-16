@@ -105,6 +105,7 @@ export const concepts: Concept[] = [
       { id: 'echo-not-halved', text: 'Uses the whole time of a radar echo for the one-way distance.' },
       { id: 'band-width-from-frequency-width', text: 'Finds a range of wavelengths by dividing c by the width of the frequency range.' },
       { id: 'range-one-end', text: 'Gives the wavelength at one end of a band, or adds the two ends, instead of finding the change across it.' },
+      { id: 'vacuum-speed-in-medium', text: 'Uses the speed in vacuum, c, for a wave travelling through a material medium.' },
     ],
   },
   {

@@ -58,7 +58,7 @@ const ladder: LevelSpec[] = [
     optional: true,
     source: { handwrittenIds: hw(27, 28, 29, 30, 31, 32), templateIds: t('unequal-slits', 'sheet-shift', 'central-width', 'malus', 'three-polaroids', 'brewster-angle', 'brewster-speed') },
   },
-  { id: `${CH}.L11`, kind: 'mixed', title: 'Mixed practice', count: 8, passMark: 0.7, source: { handwrittenIds: hw(2, 9), stages: ['practice', 'board'] } },
+  { id: `${CH}.L11`, kind: 'mixed', title: 'Mixed practice', count: 8, passMark: 0.7, source: { handwrittenIds: hw(2, 9, 37, 38, 39), stages: ['practice', 'board'] } },
   { id: `${CH}.L12`, kind: 'challenge', title: 'Challenge (45 s a question)', count: 6, passMark: 0.6, timerSeconds: 45, source: { stages: ['practice', 'board'], difficulty: ['medium', 'complex'], kinds: ['numeric', 'mcq'] } },
   { id: `${CH}.L13`, kind: 'checkpoint', title: 'Mastery checkpoint', count: 8, passMark: 0.8, source: { templateIds: t('coinciding-fringes', 'fringe-width', 'nth-dark', 'wavelength-from-fringes', 'fringe-in-medium', 'intensity-at-point', 'huygens-construction', 'minimum-on-screen') } },
 ];

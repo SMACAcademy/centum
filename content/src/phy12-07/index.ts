@@ -66,7 +66,7 @@ const ladder: LevelSpec[] = [
     optional: true,
     source: { handwrittenIds: hw(31, 32, 33), templateIds: t('quality-factor', 'bandwidth', 'lc-current') },
   },
-  { id: `${CH}.L11`, kind: 'mixed', title: 'Mixed practice', count: 8, passMark: 0.7, source: { handwrittenIds: hw(7, 11), stages: ['practice', 'board'] } },
+  { id: `${CH}.L11`, kind: 'mixed', title: 'Mixed practice', count: 8, passMark: 0.7, source: { handwrittenIds: hw(7, 11, 38, 39, 40), stages: ['practice', 'board'] } },
   { id: `${CH}.L12`, kind: 'challenge', title: 'Challenge (45 s a question)', count: 6, passMark: 0.6, timerSeconds: 45, source: { stages: ['practice', 'board'], difficulty: ['medium', 'complex'], kinds: ['numeric', 'mcq'] } },
   {
     id: `${CH}.L13`,

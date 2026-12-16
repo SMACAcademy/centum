@@ -70,6 +70,13 @@ const long = (k: number, conceptId: string, difficulty: Question['difficulty'], 
   ...q,
 });
 
+/** Phase B W6: the case study shared by hw:phy12-07:38 to :40. */
+const HYDRO = {
+  id: 'cs-hill-hydro',
+  title: 'Power from a hill stream',
+  text: 'A small hydroelectric plant beside a hill stream generates 22 kW at 220 V (rms). An ideal step-up transformer with turns ratio N_p : N_s = 1 : 50 feeds the power into a transmission line of total resistance 1 Ω, which carries it to a step-down transformer in a village below.',
+};
+
 export const handwritten: Question[] = [
   ar(1, 'alternating', {
     assertion: 'An alternating current heats a resistor although its average value over a complete cycle is zero.',
@@ -561,5 +568,194 @@ export const handwritten: Question[] = [
       ],
     },
     JEE_ADV,
+  ),
+  // Phase B W6: one item of each new kind (integer, Statement I/II, match, multi-correct), then a case study of three
+  // board MCQs. Only the case study is on the ladder (Mixed practice); the entrance kinds reach learners
+  // through chapter tests and the JEE and NEET sectionals, which draw from every hand-written question.
+  {
+    ...common(34, 'ac-power', 'medium', 'entrance', 4, ['jee-main']),
+    kind: 'integer',
+    prompt: 'A 30 Ω resistor, an 80 mH inductor and a 25 µF capacitor are joined in series across a 200 V (rms) source of angular frequency 1000 rad/s. What is the average power taken by the circuit, in watts?',
+    answer: 480,
+    unit: 'W',
+    conventions: ['Give a whole number of watts.', 'The inductor and capacitor are ideal (no resistance or leakage).'],
+    hints: ['Find X_L = ωL and X_C = 1/(ωC), then Z = √(R² + (X_L − X_C)²).', 'The average power is I²R, or V I cos φ with cos φ = R/Z.'],
+    working: [
+      { title: 'Reactances', text: '$X_L = \\omega L = 1000 \\times 0.08 = 80\\,\\Omega$, and $X_C = \\dfrac{1}{\\omega C} = \\dfrac{1}{1000 \\times 25\\times10^{-6}} = 40\\,\\Omega$' },
+      { title: 'Impedance and current', text: '$Z = \\sqrt{30^2 + (80 - 40)^2} = 50\\,\\Omega$, so $I = \\dfrac{200\\,\\text{V}}{50\\,\\Omega} = 4\\,\\text{A}$' },
+      { title: 'Power', text: '$P = I^2R = 4^2 \\times 30 = 480\\,\\text{W}$, the same as $VI\\cos\\varphi = 200 \\times 4 \\times \\dfrac{30}{50}$' },
+    ],
+    explanation: 'Only the resistor takes average power; the ideal inductor and capacitor hand back each quarter cycle what they take.',
+    errors: [
+      { value: 800, mistake: 'Left out the power factor', why: 'VI = 800 W is the apparent power; the average power is VI cos φ, and cos φ = 30/50.', misconceptionId: 'power-no-factor' },
+      { value: 640, mistake: 'Used X/Z as the power factor', why: '(X_L − X_C)/Z = 0.8 is sin φ; the power factor is R/Z = 0.6.', misconceptionId: 'power-factor-uses-x' },
+    ],
+  },
+  {
+    ...common(35, 'resonance', 'medium', 'entrance', 4, ['neet', 'jee-main']),
+    kind: 'statements',
+    prompt: 'Read the two statements about a series LCR circuit driven at its resonant frequency, then choose.',
+    statements: [
+      'The rms voltage across the inductor can be larger than the rms voltage of the source.',
+      'The impedance of the circuit is zero, so the current is limited only by the source.',
+    ],
+    answer: 'C',
+    conventions: ['The source has negligible internal resistance; R is not zero.'],
+    hints: ['At resonance X_L = X_C: what is left of Z = √(R² + (X_L − X_C)²)?', 'The voltage across the inductor is I X_L, with I = V/R.'],
+    working: [
+      { title: 'Statement I', text: 'At resonance $I = V/R$, so $V_L = IX_L = V\\dfrac{X_L}{R}$, which is larger than $V$ whenever $X_L > R$. The voltages across L and C are equal and opposite, so they cancel in the sum. True.' },
+      { title: 'Statement II', text: 'The reactances cancel but the resistance does not: $Z = R$, the least impedance, not zero. False.' },
+    ],
+    explanation: 'At resonance the impedance falls to R and the current peaks at V/R; the opposed voltages across L and C can each exceed the source.',
+    errors: [
+      { value: 'A', mistake: 'Took the impedance at resonance as zero', why: 'Only X_L − X_C vanishes; R remains, so Z = R.', misconceptionId: 'resonance-z-zero' },
+      { value: 'D', mistake: 'Capped the inductor voltage at the source voltage, and took the impedance at resonance as zero', why: 'V_L and V_C are equal and opposite, so each can be far larger than the source while their sum is zero. And Z = R, not 0.', misconceptionId: 'vl-at-most-supply' },
+      { value: 'B', mistake: 'Capped the inductor voltage at the source voltage', why: 'With X_L larger than R, V_L = V X_L/R exceeds V.', misconceptionId: 'vl-at-most-supply' },
+    ],
+  },
+  {
+    ...common(36, 'ac-power', 'medium', 'entrance', 4, ['neet', 'jee-main']),
+    kind: 'match',
+    prompt: 'Each circuit in List I is joined across the same AC source; the reactances are at the source frequency. Match each circuit with its power factor in List II.',
+    listI: [
+      { id: 'A', text: 'R = 30 Ω in series with X_L = 40 Ω' },
+      { id: 'B', text: 'R = 40 Ω in series with X_C = 30 Ω' },
+      { id: 'C', text: 'R = 50 Ω in series with X_L = 70 Ω and X_C = 70 Ω' },
+      { id: 'D', text: 'A pure inductor with X_L = 50 Ω' },
+    ],
+    listII: [
+      { id: '1', text: '0.8' },
+      { id: '2', text: '1' },
+      { id: '3', text: '0' },
+      { id: '4', text: '0.6' },
+    ],
+    options: [
+      { id: 'a', pairs: { A: '1', B: '4', C: '2', D: '3' } },
+      { id: 'b', pairs: { A: '4', B: '1', C: '2', D: '3' } },
+      { id: 'c', pairs: { A: '1', B: '4', C: '3', D: '2' } },
+      { id: 'd', pairs: { A: '4', B: '1', C: '3', D: '2' } },
+    ],
+    answer: 'b',
+    conventions: ['The inductors and capacitors are ideal.'],
+    hints: ['The power factor is cos φ = R/Z, with Z = √(R² + (X_L − X_C)²).', 'A pure inductor has R = 0.'],
+    working: [
+      { title: 'A', text: '$Z = \\sqrt{30^2 + 40^2} = 50\\,\\Omega$, so $\\cos\\varphi = 30/50 = 0.6$' },
+      { title: 'B', text: '$Z = \\sqrt{40^2 + 30^2} = 50\\,\\Omega$, so $\\cos\\varphi = 40/50 = 0.8$' },
+      { title: 'C', text: 'The reactances cancel, so $Z = R$ and $\\cos\\varphi = 1$ (resonance).' },
+      { title: 'D', text: '$R = 0$, so $\\cos\\varphi = 0$: the current is wattless.' },
+    ],
+    explanation: 'A–4, B–1, C–2, D–3. The power factor is the resistance over the impedance; whether the reactance is inductive or capacitive does not change its size.',
+    errors: [
+      { value: 'c', mistake: 'Used X/Z (sin φ) as the power factor', why: 'X/Z gives 0.8, 0.6, 0 and 1; the power factor is R/Z.', misconceptionId: 'power-factor-uses-x' },
+      { value: 'a', mistake: 'Used X/Z for the two mixed circuits', why: 'For A, 40/50 is sin φ; cos φ is 30/50 = 0.6. For B, cos φ is 40/50 = 0.8.', misconceptionId: 'power-factor-uses-x' },
+      { value: 'd', mistake: 'Let the pure inductor take full power and the resonant circuit none', why: 'A pure inductor takes no average power (cos 90° = 0); at resonance the circuit is purely resistive (cos 0 = 1).', misconceptionId: 'power-in-reactance' },
+    ],
+  },
+  {
+    ...common(37, 'resonance', 'complex', 'entrance', 4, ['jee-adv']),
+    kind: 'multi',
+    prompt: 'A series circuit of L = 0.1 H, C = 10 µF and R = 10 Ω is joined to a 100 V (rms) source whose frequency can be varied. Which statements are correct?',
+    options: [
+      { id: 'a', text: 'The circuit resonates at a frequency of 1000 Hz.' },
+      { id: 'b', text: 'At resonance the rms current is 10 A.' },
+      { id: 'c', text: 'At resonance the rms voltage across the inductor is 1000 V.' },
+      { id: 'd', text: 'At an angular frequency of 2000 rad/s, the current lags the source voltage.' },
+    ],
+    answer: ['b', 'c', 'd'],
+    conventions: ['The inductor and capacitor are ideal; the source has negligible internal resistance.'],
+    hints: ['ω₀ = 1/√(LC) is an angular frequency; f₀ = ω₀/2π.', 'At resonance Z = R; V_L = I X_L.', 'Above resonance, which reactance is larger?'],
+    working: [
+      { title: 'Resonance', text: '$\\omega_0 = \\dfrac{1}{\\sqrt{0.1 \\times 10\\times10^{-6}}} = 1000\\,\\text{rad s}^{-1}$, so $f_0 = \\dfrac{1000}{2\\pi} \\approx 159\\,\\text{Hz}$, not 1000 Hz.' },
+      { title: 'Current', text: '$Z = R$, so $I = \\dfrac{100\\,\\text{V}}{10\\,\\Omega} = 10\\,\\text{A}$' },
+      { title: 'Inductor voltage', text: '$X_L = \\omega_0L = 100\\,\\Omega$, so $V_L = 10 \\times 100 = 1000\\,\\text{V}$, ten times the source voltage.' },
+      { title: 'At 2000 rad/s', text: '$X_L = 200\\,\\Omega$ and $X_C = \\dfrac{1}{2000 \\times 10^{-5}} = 50\\,\\Omega$: the circuit is inductive, so the current lags.' },
+    ],
+    explanation: 'b, c and d are correct. 1000 is ω₀ in rad/s; the frequency is about 159 Hz.',
+    errors: [
+      { value: 'a', mistake: 'Gave ω₀ as the frequency in hertz', why: '1/√(LC) is the angular frequency; divide by 2π for hertz.', misconceptionId: 'f0-is-omega0' },
+      { value: 'c', mistake: 'Capped the inductor voltage at the source voltage', why: 'At resonance V_L = V X_L/R = 1000 V; it is cancelled in the sum by the equal, opposite V_C.', misconceptionId: 'vl-at-most-supply' },
+      { value: 'd', mistake: 'Took the circuit above resonance as capacitive', why: 'Above ω₀, X_L grows and X_C shrinks, so X_L wins and the current lags.', misconceptionId: 'above-resonance-capacitive' },
+    ],
+  },
+  mcq(
+    38,
+    'transformer',
+    'board',
+    {
+      case: HYDRO,
+      prompt: 'What rms current flows in the transmission line?',
+      options: [
+        { id: 'a', text: '2 A' },
+        { id: 'b', text: '5000 A' },
+        { id: 'c', text: '100 A' },
+        { id: 'd', text: '1.1 × 10⁴ A' },
+      ],
+      answer: 'a',
+      hints: ['First find the secondary voltage from the turns ratio.', 'An ideal transformer passes on all the power: V_p I_p = V_s I_s.'],
+      working: [
+        { title: 'Secondary voltage', text: '$V_s = V_p\\dfrac{N_s}{N_p} = 220\\,\\text{V} \\times 50 = 11\\,000\\,\\text{V}$' },
+        { title: 'Line current', text: '$I_s = \\dfrac{P}{V_s} = \\dfrac{22\\,000\\,\\text{W}}{11\\,000\\,\\text{V}} = 2\\,\\text{A}$' },
+      ],
+      explanation: 'Stepping the voltage up 50 times steps the current down 50 times, from 100 A to 2 A.',
+      errors: [
+        { value: 'b', mistake: 'Put the currents in the turns ratio', why: 'For the same power, I_s/I_p = N_p/N_s: the current falls as the voltage rises.', misconceptionId: 'current-ratio-same', key: true },
+        { value: 'c', mistake: 'Kept the generator’s current in the line', why: '100 A at 11 kV would be 1.1 MW, fifty times the power put in.', misconceptionId: 'line-current-unchanged' },
+        { value: 'd', mistake: 'Divided the sending voltage by the line resistance', why: 'The 11 kV is not across the line; most of it is across the load at the far end.', misconceptionId: 'loss-uses-line-voltage' },
+      ],
+    },
+    BOARD,
+  ),
+  mcq(
+    39,
+    'transformer',
+    'board',
+    {
+      case: HYDRO,
+      prompt: 'How much power is lost as heat in the transmission line?',
+      options: [
+        { id: 'a', text: '4 W' },
+        { id: 'b', text: '1.21 × 10⁸ W' },
+        { id: 'c', text: '2 W' },
+        { id: 'd', text: '1.0 × 10⁴ W' },
+      ],
+      answer: 'a',
+      hints: ['The heat in the line is I²r, with I the line current.'],
+      working: [
+        { title: 'Line current', text: '$I = \\dfrac{22\\,000\\,\\text{W}}{11\\,000\\,\\text{V}} = 2\\,\\text{A}$' },
+        { title: 'Loss', text: '$P_{\\text{loss}} = I^2r = (2\\,\\text{A})^2 \\times 1\\,\\Omega = 4\\,\\text{W}$' },
+      ],
+      explanation: 'Sent at 220 V, the line would carry 100 A and waste 10 kW of the 22 kW; at 11 kV it wastes 4 W.',
+      errors: [
+        { value: 'b', mistake: 'Used V²/r with the sending voltage', why: 'The 11 kV is across the line and the load together; the line drop is only Ir = 2 V.', misconceptionId: 'loss-uses-line-voltage', key: true },
+        { value: 'c', mistake: 'Took the loss as I r', why: 'The heat goes as the square of the current: I²r.', misconceptionId: 'loss-linear-in-current' },
+        { value: 'd', mistake: 'Used the generator’s 100 A in the line', why: 'After the step-up transformer the line carries 2 A.', misconceptionId: 'line-current-unchanged' },
+      ],
+    },
+    BOARD,
+  ),
+  mcq(
+    40,
+    'rms',
+    'board',
+    {
+      case: HYDRO,
+      prompt: 'What is the peak voltage between the ends of the secondary coil?',
+      options: [
+        { id: 'a', text: '15.6 kV' },
+        { id: 'b', text: '11 kV' },
+        { id: 'c', text: '7.78 kV' },
+        { id: 'd', text: '22 kV' },
+      ],
+      answer: 'a',
+      hints: ['The 220 V is rms, so the 11 kV it steps up to is rms too.', 'V_peak = √2 × V_rms.'],
+      working: [{ title: 'Peak', text: '$V_0 = \\sqrt2\\,V_{\\text{rms}} = 1.414 \\times 11\\,\\text{kV} = 15.6\\,\\text{kV}$' }],
+      explanation: 'Line insulators must stand the peak voltage, about 41% above the rms value.',
+      errors: [
+        { value: 'b', mistake: 'Took the rms value as the peak', why: 'An AC rating gives the rms value; the peak is √2 times larger.', misconceptionId: 'meters-read-peak', key: true },
+        { value: 'c', mistake: 'Divided by √2', why: 'The peak is larger than the rms value: multiply by √2.', misconceptionId: 'rms-root2-wrong-way' },
+        { value: 'd', mistake: 'Multiplied by 2', why: 'The factor between rms and peak for a sine wave is √2, not 2.', misconceptionId: 'rms-factor-two' },
+      ],
+    },
+    BOARD,
   ),
 ];

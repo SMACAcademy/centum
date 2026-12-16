@@ -72,6 +72,13 @@ const long = (k: number, conceptId: string, difficulty: Question['difficulty'], 
   ...q,
 });
 
+/** Phase B W6: the case study shared by hw:phy12-10:37 to :39. */
+const LASER = {
+  id: 'cs-laser-fringes',
+  title: 'Fringes from a laser pointer',
+  text: 'A school physics club sends the beam of a green laser of wavelength 520 nm through two narrow slits 0.5 mm apart. Bright and dark fringes form on a wall 2 m beyond the slits.',
+};
+
 export const handwritten: Question[] = [
   mcq(1, 'wavefront', 'foundation', {
     prompt: 'A small lamp sits at the focus of a concave mirror. Which describes the wavefront that leaves the mirror after reflection?',
@@ -551,5 +558,186 @@ export const handwritten: Question[] = [
       ],
     },
     ENTRANCE,
+  ),
+  // Phase B W6: one item of each new kind (integer, Statement I/II, match, multi-correct), then a case study of three
+  // board MCQs. Only the case study is on the ladder (Mixed practice); the entrance kinds reach learners
+  // through chapter tests and the JEE and NEET sectionals, which draw from every hand-written question.
+  {
+    ...common(33, 'ydse', 'medium', 'entrance', 4, ['jee-main']),
+    kind: 'integer',
+    prompt: 'In a Young’s double-slit experiment, light of wavelength 600 nm falls on two slits 0.3 mm apart, and the screen is 1.5 m from the slits. What is the distance between the third bright fringe on one side of the central bright fringe and the third bright fringe on the other side, in mm?',
+    answer: 18,
+    unit: 'mm',
+    conventions: ['Give a whole number of millimetres.', 'The central bright fringe is the zeroth; the first bright fringe is the next one out.'],
+    hints: ['Find the fringe width β = λD/d.', 'The third bright fringe on each side is 3β from the centre.'],
+    working: [
+      { title: 'Fringe width', text: '$\\beta = \\dfrac{\\lambda D}{d} = \\dfrac{600\\times10^{-9}\\,\\text{m} \\times 1.5\\,\\text{m}}{0.3\\times10^{-3}\\,\\text{m}} = 3\\times10^{-3}\\,\\text{m} = 3\\,\\text{mm}$' },
+      { title: 'Two sides', text: 'Each third bright fringe is $3\\beta = 9\\,\\text{mm}$ from the centre, on opposite sides: $9 + 9 = 18\\,\\text{mm}$ apart.' },
+    ],
+    explanation: 'Bright fringes sit at y = nλD/d on both sides of the centre, so the two third fringes are 6β apart.',
+    errors: [
+      { value: 12, mistake: 'Counted the central fringe as the first', why: 'The central fringe is n = 0; the third bright fringe is at 3β, not 2β.', misconceptionId: 'counted-central-as-first' },
+      { value: 9, mistake: 'Gave the distance from the centre to one of them', why: 'The two fringes are on opposite sides, 9 mm each from the centre.', misconceptionId: 'fringe-gap-count' },
+      { value: 36, mistake: 'Took the fringe width as 2λD/d', why: '2λD/d is the width of a single slit’s central maximum; the double-slit fringe width is λD/d.', misconceptionId: 'beta-is-central-width' },
+    ],
+  },
+  {
+    ...common(34, 'fringe-pattern', 'medium', 'entrance', 4, ['neet', 'jee-main']),
+    kind: 'statements',
+    prompt: 'Read the two statements about the fringes in a Young’s double-slit experiment, then choose.',
+    statements: [
+      'Moving the whole apparatus from air into water, with nothing else changed, makes the fringes narrower.',
+      'Moving the two slits further apart, with nothing else changed, makes the fringes wider.',
+    ],
+    answer: 'C',
+    conventions: ['Water has refractive index greater than 1.'],
+    hints: ['β = λD/d, with λ the wavelength in the medium between the slits and the screen.', 'How does β depend on d?'],
+    working: [
+      { title: 'Statement I', text: 'In water the wavelength is $\\lambda/n$, so $\\beta = \\dfrac{\\lambda D}{nd}$ is smaller. True.' },
+      { title: 'Statement II', text: '$\\beta = \\dfrac{\\lambda D}{d}$ falls as $d$ grows: slits further apart give narrower fringes. False.' },
+    ],
+    explanation: 'The fringe width grows with λ and D and shrinks as d or the refractive index of the medium grows.',
+    errors: [
+      { value: 'A', mistake: 'Took the fringe width to grow with the slit separation', why: 'β = λD/d: d is in the denominator.', misconceptionId: 'fringe-d-direct' },
+      { value: 'D', mistake: 'Multiplied the fringe width by n in water, and took it to grow with the slit separation', why: 'The wavelength in water is λ/n, so the fringes shrink to β/n. And β = λD/d has d in the denominator.', misconceptionId: 'medium-increases-beta' },
+      { value: 'B', mistake: 'Thought the medium makes no difference', why: 'The fringe width uses the wavelength in the medium, which is λ/n in water.', misconceptionId: 'medium-no-effect' },
+    ],
+  },
+  {
+    ...common(35, 'superposition', 'medium', 'entrance', 4, ['neet', 'jee-main']),
+    kind: 'match',
+    prompt: 'Two coherent waves of wavelength λ, each of intensity I₀ alone, meet at points with the path differences in List I. Match each path difference with the resulting intensity in List II.',
+    listI: [
+      { id: 'A', text: 'λ' },
+      { id: 'B', text: 'λ/2' },
+      { id: 'C', text: 'λ/4' },
+      { id: 'D', text: 'λ/3' },
+    ],
+    listII: [
+      { id: '1', text: '2I₀' },
+      { id: '2', text: 'I₀' },
+      { id: '3', text: '4I₀' },
+      { id: '4', text: '0' },
+    ],
+    options: [
+      { id: 'a', pairs: { A: '4', B: '3', C: '1', D: '2' } },
+      { id: 'b', pairs: { A: '3', B: '4', C: '1', D: '2' } },
+      { id: 'c', pairs: { A: '3', B: '4', C: '2', D: '1' } },
+      { id: 'd', pairs: { A: '1', B: '4', C: '3', D: '2' } },
+    ],
+    answer: 'b',
+    conventions: ['The two waves arrive with equal amplitudes and start in phase at their sources.'],
+    hints: ['Turn each path difference into a phase difference: φ = 2πΔ/λ.', 'Then I = 4I₀ cos²(φ/2).'],
+    working: [
+      { title: 'A and B', text: 'A: $\\varphi = 2\\pi$, so $I = 4I_0\\cos^2\\pi = 4I_0$. B: $\\varphi = \\pi$, so $I = 4I_0\\cos^2\\dfrac{\\pi}{2} = 0$.' },
+      { title: 'C and D', text: 'C: $\\varphi = \\dfrac{\\pi}{2}$, so $I = 4I_0\\cos^2\\dfrac{\\pi}{4} = 2I_0$. D: $\\varphi = \\dfrac{2\\pi}{3}$, so $I = 4I_0\\cos^2\\dfrac{\\pi}{3} = 4I_0 \\times \\dfrac14 = I_0$.' },
+    ],
+    explanation: 'A–3, B–4, C–1, D–2. Waves add by amplitude, so the intensity runs from 4I₀ down to 0, not just between 2I₀ and 0.',
+    errors: [
+      { value: 'a', mistake: 'Made a half-wave path difference bright and a whole wave dark', why: 'A whole wavelength brings the waves back in step (bright); half a wavelength puts them in opposition (dark).', misconceptionId: 'half-wave-bright' },
+      { value: 'c', mistake: 'Took I as 4I₀ cos(φ/2), not cos²', why: 'For D that gives 4I₀ × ½ = 2I₀; intensity goes as the square of the amplitude, giving I₀.', misconceptionId: 'intensity-not-squared' },
+      { value: 'd', mistake: 'Took the quarter-wave path difference as fully bright', why: 'A quarter wave gives φ = π/2 and only 2I₀: full brightness needs a whole number of wavelengths.', misconceptionId: 'quarter-wave-bright' },
+    ],
+  },
+  {
+    ...common(36, 'central-maximum', 'complex', 'entrance', 4, ['jee-adv']),
+    kind: 'multi',
+    prompt: 'A parallel beam of light of wavelength 500 nm falls normally on a single slit 0.2 mm wide. The diffraction pattern is seen on a screen 2 m away. Which statements are correct?',
+    options: [
+      { id: 'a', text: 'The central maximum is 10 mm wide.' },
+      { id: 'b', text: 'Halving the slit width would make the central maximum 5 mm wide.' },
+      { id: 'c', text: 'With light of wavelength 400 nm, the central maximum would be narrower.' },
+      { id: 'd', text: 'The central maximum is about twice as wide as each secondary maximum.' },
+    ],
+    answer: ['a', 'c', 'd'],
+    conventions: ['Angles are small, so sin θ ≈ θ in radians.'],
+    hints: ['The central maximum runs from the first minimum on one side, at θ = λ/a, to the first minimum on the other.', 'Its width is 2λD/a.'],
+    working: [
+      { title: 'Width', text: '$w = \\dfrac{2\\lambda D}{a} = \\dfrac{2 \\times 500\\times10^{-9}\\,\\text{m} \\times 2\\,\\text{m}}{0.2\\times10^{-3}\\,\\text{m}} = 1.0\\times10^{-2}\\,\\text{m} = 10\\,\\text{mm}$' },
+      { title: 'Narrower slit', text: 'Halving $a$ doubles $w$, to 20 mm: a narrower slit spreads the light more.' },
+      { title: 'Shorter wavelength', text: '$w \\propto \\lambda$: at 400 nm it is 8 mm, narrower.' },
+      { title: 'Secondary maxima', text: 'Each secondary maximum lies between neighbouring minima λD/a apart, so it is 5 mm wide, half the central one.' },
+    ],
+    explanation: 'a, c and d are correct. The central maximum is 2λD/a wide, so it widens for a narrower slit or a longer wavelength.',
+    errors: [
+      { value: 'b', mistake: 'Thought a narrower slit gives a narrower central maximum', why: 'The width 2λD/a is inversely proportional to a: halving a doubles it, to 20 mm.', misconceptionId: 'narrow-slit-narrower' },
+      { value: 'a', mistake: 'Took the width as λD/a', why: 'λD/a = 5 mm is the distance from the centre to the first minimum; the maximum spreads that far on both sides.', misconceptionId: 'central-half-width' },
+      { value: 'd', mistake: 'Took the central maximum as wide as the others', why: 'The first minima are λD/a either side of the centre, but the later minima are only λD/a apart.', misconceptionId: 'central-same-as-secondary' },
+    ],
+  },
+  mcq(
+    37,
+    'ydse',
+    'board',
+    {
+      case: LASER,
+      prompt: 'What is the fringe width on the wall?',
+      options: [
+        { id: 'a', text: '2.08 × 10⁻³ m' },
+        { id: 'b', text: '4.16 × 10⁻³ m' },
+        { id: 'c', text: '2.08 × 10⁻⁶ m' },
+        { id: 'd', text: '1.3 × 10⁻¹⁰ m' },
+      ],
+      answer: 'a',
+      hints: ['β = λD/d, with every length in metres.'],
+      working: [{ title: 'Fringe width', text: '$\\beta = \\dfrac{\\lambda D}{d} = \\dfrac{520\\times10^{-9}\\,\\text{m} \\times 2\\,\\text{m}}{0.5\\times10^{-3}\\,\\text{m}} = 2.08\\times10^{-3}\\,\\text{m}$, about 2 mm' }],
+      explanation: 'A fringe width of about 2 mm is easy to see and measure on a wall.',
+      errors: [
+        { value: 'b', mistake: 'Used 2λD/d', why: 'That is the form of a single slit’s central maximum; the double-slit fringe width is λD/d.', misconceptionId: 'beta-is-central-width', key: true },
+        { value: 'c', mistake: 'Left the slit separation in millimetres', why: '0.5 mm is 0.5 × 10⁻³ m.', misconceptionId: 'mm-not-converted' },
+        { value: 'd', mistake: 'Wrote the fringe width as λd/D', why: 'β = λD/d: the screen distance goes on top and the slit separation below.', misconceptionId: 'fringe-d-D-swapped' },
+      ],
+    },
+    BOARD,
+  ),
+  mcq(
+    38,
+    'fringe-pattern',
+    'board',
+    {
+      case: LASER,
+      prompt: 'Which single change would make the fringes wider?',
+      options: [
+        { id: 'a', text: 'Moving the wall further from the slits' },
+        { id: 'b', text: 'Using a pair of slits further apart' },
+        { id: 'c', text: 'Using a blue laser in place of the green one' },
+        { id: 'd', text: 'Filling the space between the slits and the wall with water' },
+      ],
+      answer: 'a',
+      hints: ['β = λD/d: which change makes λD/d larger?'],
+      working: [{ title: 'Each change', text: 'A larger $D$ makes $\\beta$ larger. A larger $d$, a shorter $\\lambda$ (blue), or water (wavelength $\\lambda/n$) each make $\\beta$ smaller.' }],
+      explanation: 'Only moving the wall back widens the fringes; each of the other changes narrows them.',
+      errors: [
+        { value: 'b', mistake: 'Took the fringe width to grow with the slit separation', why: 'β = λD/d: slits further apart give narrower fringes.', misconceptionId: 'fringe-d-direct', key: true },
+        { value: 'c', mistake: 'Thought a shorter wavelength gives wider fringes', why: 'Blue light has a shorter wavelength than green, and β is proportional to λ.', misconceptionId: 'fringe-lambda-inverted' },
+        { value: 'd', mistake: 'Thought water widens the fringes', why: 'In water the wavelength is λ/n, so the fringes narrow to β/n.', misconceptionId: 'medium-increases-beta' },
+      ],
+    },
+    BOARD,
+  ),
+  mcq(
+    39,
+    'coherence',
+    'board',
+    {
+      case: LASER,
+      prompt: 'The slits are taken away, and two separate green laser pointers of the same wavelength and brightness are aimed at the same patch of the wall. What is seen there?',
+      options: [
+        { id: 'a', text: 'An evenly lit patch with no steady fringes, about twice as bright as one pointer alone' },
+        { id: 'b', text: 'Steady fringes like those from the two slits' },
+        { id: 'c', text: 'Steady fringes, because the two pointers have the same colour and brightness' },
+        { id: 'd', text: 'An evenly lit patch, only as bright as one pointer alone' },
+      ],
+      answer: 'a',
+      hints: ['Do two separate sources keep a constant phase difference?', 'When the fringes wash out, how do the intensities combine?'],
+      working: [{ title: 'Coherence', text: 'The phase difference between two separate lasers drifts randomly and very fast, so any fringe pattern shifts about far too quickly to see. On average the intensities simply add: $I_0 + I_0 = 2I_0$.' }],
+      explanation: 'Young’s two slits are lit by one source, so they stay coherent; two independent sources do not.',
+      errors: [
+        { value: 'b', mistake: 'Expected two independent sources to interfere steadily', why: 'A steady pattern needs a constant phase difference, which separate sources do not keep.', misconceptionId: 'incoherent-interfere', key: true },
+        { value: 'c', mistake: 'Took coherent to mean of equal colour and brightness', why: 'Coherent means a constant phase difference; the same colour and brightness are not enough.', misconceptionId: 'coherent-means-equal' },
+        { value: 'd', mistake: 'Averaged the two intensities', why: 'With no steady interference the energies of the two beams add: 2I₀.', misconceptionId: 'incoherent-average' },
+      ],
+    },
+    BOARD,
   ),
 ];
