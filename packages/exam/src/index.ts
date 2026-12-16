@@ -1,1 +1,18 @@
 export { MCQ_SUFFIX, POWER_OF_TEN, baseQuestionId, numericAsMcq } from './asMcq';
+export {
+  CHAPTER_TEST_PREFIX,
+  CHOICE_KINDS,
+  JEE_MAIN_PHYSICS,
+  MULTI_MARKS,
+  NEET_PHYSICS,
+  NON_EXAM_KINDS,
+  TYPED_KINDS,
+  budgetMs,
+  chapterTestPattern,
+  paperMs,
+  questionCount,
+  type ExamPattern,
+  type ExamQuestionKind,
+  type SectionSpec,
+} from './patterns';
+export { assemblePaper, examPool, type ExamItem } from './assemble';
