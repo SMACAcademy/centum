@@ -73,8 +73,8 @@ const long = (k: number, conceptId: string, difficulty: Question['difficulty'], 
 /** Phase B (plan W5): each new form carries only the tags of the exams that set it (content.test.ts). */
 const JEE_MAIN: ExamTag[] = ['jee-main'];
 const NEET_JEE: ExamTag[] = ['neet', 'jee-main'];
-/** The multi-correct form is JEE Advanced's. Its item is the torque and energy of a magnetic dipole, which JEE Advanced
- * sets for a current loop; the bar magnet stands in for one here. */
+/** The multi-correct form is JEE Advanced's. Its item is a current loop's magnetic moment, torque and energy in a
+ * uniform field, which JEE Advanced sets; the chapter's bar-magnet concepts carry no jee-adv tag. */
 const JEE_ADV: ExamTag[] = ['jee-adv'];
 
 /** The board case study of hw 31–33: one passage, the same on each question. */
@@ -550,25 +550,26 @@ export const handwritten: Question[] = [
   {
     ...common(30, 'dipole-in-field', 'complex', 'entrance', 4, JEE_ADV),
     kind: 'multi',
-    prompt: 'A short bar magnet of magnetic moment 2.0 A m² is free to turn in a uniform magnetic field of 0.30 T. Which statements are correct?',
+    prompt: 'A flat square coil of 100 turns, each 10 cm by 10 cm, carries a current of 2.0 A and is free to turn in a uniform magnetic field of 0.30 T. Which statements are correct?',
     options: [
-      { id: 'a', text: 'The largest torque on it is 0.60 N m, with m at right angles to B.' },
-      { id: 'b', text: 'Turning it slowly from along B to opposite to B takes 1.2 J of work.' },
-      { id: 'c', text: 'Its potential energy is least with m at right angles to B.' },
-      { id: 'd', text: 'The field pulls it along B with a net force.' },
+      { id: 'a', text: 'Its magnetic moment is 2.0 A m², and the largest torque on it is 0.60 N m, with m at right angles to B.' },
+      { id: 'b', text: 'Turning it slowly from m along B to m opposite to B takes 1.2 J of work.' },
+      { id: 'c', text: 'Its potential energy is least with m at right angles to B, that is, with the plane of the coil along B.' },
+      { id: 'd', text: 'The field pulls the coil along B with a net force.' },
     ],
     answer: ['a', 'b'],
-    conventions: ['θ is the angle between m and B, and U = −mB cos θ.'],
-    hints: ['τ = mB sin θ.', 'The work done turning it slowly is U_final − U_initial.'],
+    conventions: ['m = NIA points along the normal to the coil by the right-hand rule.', 'θ is the angle between m and B, and U = −mB cos θ.'],
+    hints: ['m = NIA, then τ = mB sin θ.', 'The work done turning it slowly is U_final − U_initial.'],
     working: [
+      { title: 'Moment', text: '$m = NIA = 100\\times2.0\\,\\text{A}\\times(0.10\\,\\text{m})^2 = 2.0\\,\\text{A m}^2$' },
       { title: 'Torque', text: '$\\tau_{\\max} = mB = 2.0\\,\\text{A m}^2\\times0.30\\,\\text{T} = 0.60\\,\\text{N m}$, at θ = 90°: (a) is correct.' },
       { title: 'Work', text: '$W = U(180^\\circ) - U(0^\\circ) = mB - (-mB) = 2mB = 1.2\\,\\text{J}$: (b) is correct.' },
-      { title: 'Energy and force', text: 'U = −mB cos θ is least, −0.60 J, at θ = 0°, not at 90° where it is zero: (c) is wrong. A uniform field gives a couple but no net force: (d) is wrong.' },
+      { title: 'Energy and force', text: 'U = −mB cos θ is least, −0.60 J, at θ = 0°, with the plane of the coil across B; at 90° it is zero: (c) is wrong. In a uniform field the forces on opposite sides of the coil cancel, leaving a couple but no net force: (d) is wrong.' },
     ],
-    explanation: '(a) and (b): the torque peaks at mB across the field, and turning the magnet end over end raises its energy by 2mB.',
+    explanation: '(a) and (b): the coil is a magnetic dipole of moment NIA = 2.0 A m²; the torque peaks at mB across the field, and turning it end over end raises its energy by 2mB.',
     errors: [
       { value: 'c', mistake: 'Put the least energy at 90°', why: 'U = −mB cos θ is zero at 90° but −mB at 0°, which is lower.', misconceptionId: 'energy-at-ninety' },
-      { value: 'd', mistake: 'Gave the magnet a net force in a uniform field', why: 'The forces on its two ends are equal and opposite: a couple, no net force.', misconceptionId: 'uniform-field-force' },
+      { value: 'd', mistake: 'Gave the coil a net force in a uniform field', why: 'The forces on opposite sides of the coil are equal and opposite: a couple, no net force.', misconceptionId: 'uniform-field-force' },
       { value: 'b', mistake: 'Took the final energy, 0.60 J, as the work', why: 'The work is the change in energy, mB − (−mB) = 1.2 J.', misconceptionId: 'work-is-energy' },
       { value: 'a', mistake: 'Put the largest torque with m along B', why: 'τ = mB sin θ is zero along B and largest, mB, at right angles.', misconceptionId: 'torque-max-aligned' },
     ],
