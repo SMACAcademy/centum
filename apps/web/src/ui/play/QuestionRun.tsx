@@ -20,6 +20,8 @@ import { UNREADABLE } from './unreadable';
 import './question-run.css';
 
 const TRY_AGAIN = 'Not quite. Try once more.';
+/** Exam answers are attempts at level `exam:<patternId>` (plan Phase B Interfaces). */
+const EXAM_LEVEL_PREFIX = 'exam:';
 
 interface Props {
   pack: ChapterPack;
@@ -74,7 +76,12 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
       const a = s.attempts[i]!;
       const asked = s.plan.questions.find((x) => x.id === a.questionId);
       const fixes = fixesMistake(progress?.mistakes ?? [], { questionId: a.questionId, templateId: asked?.templateId ?? null }, s.plan.sessionId);
-      const firstTry = !events.some((e) => e.type === 'attempt' && (e.payload as { questionId?: string }).questionId === a.questionId);
+      // An answer in a test is not a try at practice: a question first met in a test still earns the first-try bonus.
+      const firstTry = !events.some((e) => {
+        if (e.type !== 'attempt') return false;
+        const p = e.payload as { questionId?: string; levelId?: string };
+        return p.questionId === a.questionId && !String(p.levelId).startsWith(EXAM_LEVEL_PREFIX);
+      });
       const start = unstarted.current ? eventsForStart(s.plan, active.id, a.at) : [];
       unstarted.current = false;
       // If this write fails, the start goes with the next answer instead, so the try never lacks its start (1D review).
