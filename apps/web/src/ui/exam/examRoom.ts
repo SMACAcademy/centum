@@ -114,12 +114,16 @@ export function clearSaved(learnerId: string): void {
   }
 }
 
-/** What Exam home needs to offer "Continue your test", read without rebuilding the questions. */
-export function savedSummary(text: string): { examId: string; patternId: string; endsAt: number; finished: boolean } | null {
+/**
+ * What Exam home needs to offer "Continue your test", read without rebuilding the questions. `finished`: submitted, its
+ * result not yet saved; `timeUp`: it finished because its time ran out (not submitted by hand).
+ */
+export function savedSummary(text: string): { examId: string; patternId: string; endsAt: number; finished: boolean; timeUp: boolean } | null {
   try {
     const raw = JSON.parse(text) as { id?: unknown; patternId?: unknown; endsAt?: unknown; finishedAt?: unknown };
     if (typeof raw.id !== 'string' || typeof raw.patternId !== 'string' || typeof raw.endsAt !== 'number') return null;
-    return { examId: raw.id, patternId: raw.patternId, endsAt: raw.endsAt, finished: raw.finishedAt !== null && raw.finishedAt !== undefined };
+    const finished = typeof raw.finishedAt === 'number';
+    return { examId: raw.id, patternId: raw.patternId, endsAt: raw.endsAt, finished, timeUp: finished && (raw.finishedAt as number) >= raw.endsAt };
   } catch {
     return null;
   }

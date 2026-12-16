@@ -55,7 +55,7 @@ describe('the exam room helpers (Phase B W4)', () => {
     writeSaved('L1', a);
     expect(localStorage.getItem('centum:exam:L1')).not.toBeNull();
     expect(readSaved('L2')).toBeNull();
-    expect(savedSummary(readSaved('L1')!)).toEqual({ examId: 'exam:neet-physics:1', patternId: 'neet-physics', endsAt: 99, finished: false });
+    expect(savedSummary(readSaved('L1')!)).toEqual({ examId: 'exam:neet-physics:1', patternId: 'neet-physics', endsAt: 99, finished: false, timeUp: false });
     expect(savedSummary('not json')).toBeNull();
     clearSaved('L1');
     expect(readSaved('L1')).toBeNull();

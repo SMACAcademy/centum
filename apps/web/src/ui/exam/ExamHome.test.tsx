@@ -1,5 +1,5 @@
 import { FIXTURE_CHAPTERS } from '@centum/content/fixtures';
-import { assemblePaper, chapterTestPattern, examPool, paperMs, startAttempt } from '@centum/exam';
+import { assemblePaper, chapterTestPattern, examPool, finishAttempt, paperMs, startAttempt } from '@centum/exam';
 import { openStore, type TargetProfile } from '@centum/progress-store';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -156,6 +156,29 @@ describe('ExamHome (Phase B W4 Task 1)', () => {
     const confirm = await screen.findByRole('region', { name: 'Chapter test: Second demo' });
     expect(within(confirm).getByText(/test in progress/i)).toBeTruthy();
     expect(within(confirm).queryByRole('button', { name: /start the test/i })).toBeNull();
+  });
+
+  it('a submitted test whose result is not saved yet is worded by how it ended: submitted by hand, or time up', async () => {
+    const pattern = chapterTestPattern('phy12-99', 'Demo chapter (test only)');
+    const { pack, templates } = await FIXTURE_CHAPTERS[0]!.load();
+    const { items } = assemblePaper(pattern, examPool([{ pack, templates }], 3), 3);
+    const started = startAttempt(pattern, items, Date.now() - 60_000);
+
+    let store = await show();
+    writeSaved(learnerId, finishAttempt(started, Date.now() - 1000));
+    renderWith(store);
+    await ready();
+    let resume = await screen.findByRole('region', { name: 'Continue your test' });
+    expect(resume.textContent).toMatch(/you submitted it/i);
+    expect(resume.textContent).not.toMatch(/time is up/i);
+
+    cleanup();
+    store = await show();
+    writeSaved(learnerId, finishAttempt(started, started.endsAt + 1000));
+    renderWith(store);
+    await ready();
+    resume = await screen.findByRole('region', { name: 'Continue your test' });
+    expect(resume.textContent).toMatch(/time is up/i);
   });
 
   it('says when a chapter has no questions for a test yet, and offers no start', async () => {

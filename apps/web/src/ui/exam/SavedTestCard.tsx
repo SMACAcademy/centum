@@ -102,8 +102,8 @@ export function SavedTestCard() {
           {outcome?.kind === 'submitting'
             ? '. Submitting it with the answers saved so far…'
             : due
-              ? saved.finished
-                ? '. You submitted it; open it to save its result.'
+              ? saved.finished && !saved.timeUp
+                ? '. You submitted it, but its result is not saved yet. Open it to save the result.'
                 : '. Its time is up; open it to submit it with the answers saved so far.'
               : `, ${durationText(saved.endsAt - now)} left.`}
         </p>
