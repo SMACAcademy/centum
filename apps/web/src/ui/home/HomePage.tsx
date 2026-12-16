@@ -21,7 +21,7 @@ const STATUS_NOTE = { open: 'Building now', next: 'Coming after Physics', later:
 
 /** Home: what to do next and why, today's goal, and the subjects (mockup frame 1). Nothing links to unbuilt pages. */
 export function HomePage() {
-  const { active, progress, settings } = useStore();
+  const { active, progress } = useStore();
   const { chapters, ready } = useChapters();
   const loaded = useLoadedChapters(chapters);
   if (!active || !progress) return null;
@@ -31,7 +31,6 @@ export function HomePage() {
   const next = recommendNext({
     progress,
     chapters: mine.map((c) => ({ id: c.id, title: c.title, ladder: loaded[c.id]!.pack.ladder })),
-    unlockAll: settings.unlockAll,
     now: Date.now(),
   });
   // The open subject's ring: levels passed over the levels of the learner's registered chapters (backlog 1B).

@@ -1,0 +1,85 @@
+import { openStore, type NewEvent, type Store } from '@centum/progress-store';
+import { cleanup, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { StoreProvider } from '@/state/StoreProvider';
+import { ChapterPage } from './ChapterPage';
+
+const CH = 'phy12-01';
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
+  usePathname: () => '/learn/chapter/',
+  useSearchParams: () => new URLSearchParams({ id: 'phy12-01' }),
+}));
+
+let store: Store;
+let learnerId: string;
+beforeEach(async () => {
+  store = await openStore({ forceMemory: true });
+  const l = await store.createLearner({ nickname: 'Asha', classLevel: 'XII', subject: 'physics', target: 'board', dailyGoalXp: 50, avatar: 0 });
+  learnerId = l.id;
+  await store.setSettings({ activeLearnerId: l.id });
+});
+afterEach(cleanup);
+
+const passed = (levels: string[]): NewEvent[] =>
+  levels.map((n, i) => ({
+    type: 'level_result' as const,
+    learnerId,
+    at: Date.now() - 60_000 + i,
+    payload: { sessionId: `seed:${n}`, levelId: `${CH}.${n}`, chapterId: CH, score: 1, max: 1, passed: true, stars: 3, questionIds: [] },
+  }));
+
+async function show(events: NewEvent[] = []) {
+  if (events.length > 0) await store.appendEvents(events);
+  render(
+    <StoreProvider open={() => Promise.resolve(store)}>
+      <ChapterPage />
+    </StoreProvider>,
+  );
+  await screen.findByRole('heading', { name: /electric charges and fields/i });
+}
+
+/** The ladder row of a level, found by its link. */
+const row = (name: RegExp) => screen.getByRole('link', { name }).closest('li')!;
+
+describe('ChapterPage ladder (Phase A Rulings 1–2: no locks, test-out)', () => {
+  it('every level is a link to play it, for a new learner, and nothing says locked', async () => {
+    await show();
+    const ladder = screen.getByRole('list', { name: /ladder/i });
+    const items = within(ladder).getAllByRole('listitem');
+    expect(items).toHaveLength(13);
+    for (const [i, item] of items.entries()) {
+      expect(within(item).getByRole('link').getAttribute('href')).toMatch(new RegExp(`/play/?\\?level=${CH}\\.L${String(i + 1).padStart(2, '0')}$`));
+    }
+    expect(screen.queryByText(/locked/i)).toBeNull();
+  });
+
+  it('marks the recommended level "Next" and only that one', async () => {
+    await show(passed(['L01', 'L02']));
+    expect(within(row(/^cards$/i)).getByText(/^next$/i)).toBeTruthy();
+    expect(screen.getAllByText(/^next$/i)).toHaveLength(1);
+    expect(within(row(/^lesson$/i)).getByText(/^done$/i)).toBeTruthy();
+  });
+
+  it('a passed checkpoint marks the unpassed question levels before it "Tested out", and nothing is "Next"', async () => {
+    await show(passed(['L01', 'L02', 'L03', 'L04', 'L13']));
+    expect(within(row(/recognise the idea/i)).getByText(/^done$/i)).toBeTruthy();
+    expect(within(row(/mixed practice/i)).getByText(/^tested out$/i)).toBeTruthy();
+    expect(within(row(/complex problems/i)).getByText(/^tested out$/i)).toBeTruthy();
+    expect(screen.getAllByText(/^tested out$/i)).toHaveLength(8);
+    expect(screen.queryByText(/^next$/i)).toBeNull();
+  });
+
+  it('offers "Test out: take the checkpoint" under the ladder', async () => {
+    await show();
+    expect(screen.getByRole('link', { name: /test out: take the checkpoint/i }).getAttribute('href')).toMatch(new RegExp(`/play/?\\?level=${CH}\\.L13$`));
+  });
+
+  it('an old store with unlockAll on and levels passed under the old locks still loads and shows them done', async () => {
+    await store.setSettings({ unlockAll: true });
+    await show(passed(['L01', 'L02', 'L03', 'L04', 'L05']));
+    for (const name of [/^lesson$/i, /^cards$/i, /recognise the idea/i]) expect(within(row(name)).getByText(/^done$/i)).toBeTruthy();
+    expect(screen.getAllByText(/^done$/i)).toHaveLength(5);
+    expect(screen.getAllByText(/^next$/i)).toHaveLength(1);
+  });
+});

@@ -1,7 +1,6 @@
 import type { LevelSpec } from '@centum/content-schema';
 import { LEARNING_CONFIG } from './config';
-import { isUnlocked } from './ladder';
-import type { Progress } from './progress';
+import type { LevelProgress, Progress } from './progress';
 
 /** What to do next, always with a reason the learner can read (master prompt §7.1). After CA_Foundation recommend.ts. */
 export interface NextStep {
@@ -12,8 +11,8 @@ export interface NextStep {
   href: string;
 }
 
-export function recommendNext(input: { progress: Progress; chapters: { id: string; title?: string; ladder: LevelSpec[] }[]; unlockAll: boolean; now: number }): NextStep {
-  const { progress, chapters, unlockAll, now } = input;
+export function recommendNext(input: { progress: Progress; chapters: { id: string; title?: string; ladder: LevelSpec[] }[]; now: number }): NextStep {
+  const { progress, chapters, now } = input;
   const c = LEARNING_CONFIG.recommend;
   const levelTitle = (id: string) => chapters.flatMap((ch) => ch.ladder).find((l) => l.id === id)?.title ?? 'your level';
 
@@ -34,11 +33,20 @@ export function recommendNext(input: { progress: Progress; chapters: { id: strin
     return { kind: 'none', label: 'Chapters are on the way', why: 'No chapter is ready yet; the first one arrives in the next update.', href: '/learn/' };
   }
   for (const ch of chapters) {
-    for (const level of ch.ladder) {
-      if (progress.levels[level.id]?.passed) continue;
-      if (!isUnlocked(ch.ladder, level.id, progress.levels, unlockAll)) continue;
+    const level = nextInChapter(ch.ladder, progress.levels);
+    if (level) {
       return { kind: 'level', label: level.title, why: `It is the next level you have not passed in ${ch.title ?? 'this chapter'}.`, href: `/play/?level=${level.id}` };
     }
   }
-  return { kind: 'done', label: 'Every level passed', why: 'You have passed every level that is ready. Review cards and mistakes to keep them fresh.', href: '/learn/' };
+  return { kind: 'done', label: 'Every level passed', why: 'You have passed or tested out every level that is ready. Review cards and mistakes to keep them fresh.', href: '/learn/' };
+}
+
+/**
+ * The level the ladder order recommends next in one chapter: its first unpassed level. Every level is open (Phase A
+ * Ruling 1), so the order is only a recommendation. None when every level is passed, or when the chapter's checkpoint
+ * is passed, which tests the chapter out (Ruling 2).
+ */
+export function nextInChapter(ladder: LevelSpec[], levels: Record<string, LevelProgress>): LevelSpec | undefined {
+  if (ladder.some((l) => l.kind === 'checkpoint' && levels[l.id]?.passed)) return undefined;
+  return ladder.find((l) => !levels[l.id]?.passed);
 }

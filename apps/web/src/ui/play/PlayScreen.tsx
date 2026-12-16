@@ -2,7 +2,7 @@
 
 import type { ChapterPack, MarkResult, Response } from '@centum/content-schema';
 import type { Template } from '@centum/generators';
-import { isUnlocked, planSession, resumePlan, type SessionPlan } from '@centum/learning';
+import { planSession, resumePlan, type SessionPlan } from '@centum/learning';
 import type { SessionAttempt } from '@centum/play';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -19,7 +19,7 @@ type Loaded = { pack: ChapterPack; templates: Template[] } | 'missing' | null;
 /** `/play/?level=<levelId>`: loads the chapter, then runs the level, resuming an unfinished try with the same questions. */
 export function PlayScreen() {
   const levelId = useSearchParams().get('level') ?? '';
-  const { active, events, progress, settings, write } = useStore();
+  const { active, events, progress, write } = useStore();
   const { chapters, ready } = useChapters();
   const [loaded, setLoaded] = useState<Loaded>(null);
   // `fresh`: a new try, whose session_started is written with its first answer, not on opening (backlog 1B).
@@ -43,11 +43,11 @@ export function PlayScreen() {
   const level = pack?.ladder.find((l) => l.id === levelId);
   // Levels with no questions (as @centum/learning's isReadingLevel): the discover lab, the lesson and the cards.
   const reading = level?.kind === 'discover' || level?.kind === 'lesson' || level?.kind === 'cards';
-  const unlocked = Boolean(pack && level && progress && isUnlocked(pack.ladder, level.id, progress.levels, settings.unlockAll));
 
   // Plan once per level and try: resume the open session if its questions are unchanged, otherwise start a new try.
   useEffect(() => {
-    if (!active || !progress || !pack || !level || reading || !unlocked || loaded === 'missing' || !loaded) return;
+    // Every level is open (Phase A Ruling 1): there is no lock to check.
+    if (!active || !progress || !pack || !level || reading || loaded === 'missing' || !loaded) return;
     const key = `${levelId}#${retry}`;
     if (planned.current === key) return;
     planned.current = key;
@@ -73,7 +73,7 @@ export function PlayScreen() {
       // plans the same try (the same seed), so the questions do not change either.
       setRun({ plan: planSession(pack, loaded.templates, level, active.id, tries + 1), resume: [], fresh: true });
     })();
-  }, [active, progress, pack, level, reading, unlocked, loaded, levelId, retry, events, write]);
+  }, [active, progress, pack, level, reading, loaded, levelId, retry, events, write]);
 
   if (loaded === 'missing') {
     return (
@@ -91,18 +91,6 @@ export function PlayScreen() {
       <p className="soft" role="status">
         Loading the level…
       </p>
-    );
-  }
-  if (!unlocked) {
-    const previous = pack.ladder[pack.ladder.findIndex((l) => l.id === level.id) - 1];
-    return (
-      <div className="page-stack">
-        <h1>{level.title}</h1>
-        <p>This level is locked. Pass “{previous?.title}” first, or turn on “Unlock all levels” in Me.</p>
-        <Link className="btn btn-primary" href={`/learn/chapter/?id=${pack.chapter.id}`}>
-          Back to chapter
-        </Link>
-      </div>
     );
   }
   if (level.kind === 'discover') return <LabRun key={levelId} pack={pack} levelId={levelId} />;

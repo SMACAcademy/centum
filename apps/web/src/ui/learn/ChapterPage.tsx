@@ -1,7 +1,7 @@
 'use client';
 
 import type { ExamTag } from '@centum/content-schema';
-import { isUnlocked, masteryLabel } from '@centum/learning';
+import { masteryLabel, nextInChapter, testedOut } from '@centum/learning';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useChapters, useLoadedChapters } from '@/content/chapters';
@@ -11,13 +11,16 @@ import { Chip } from '@/ui/primitives/Chip';
 import { Icon } from '@/ui/primitives/Icon';
 import { Ring } from '@/ui/primitives/Ring';
 import { chapterMastery } from './LearnPage';
+import './chapter.css';
+
+const STATE_TAG = { done: 'Done', tested: 'Tested out', next: 'Next' } as const;
 
 const EXAM_LABEL: Record<ExamTag, string> = { cbse11: 'Board', cbse12: 'Board', 'jee-main': 'JEE Main', 'jee-adv': 'JEE Adv', neet: 'NEET', cuet: 'CUET', other: 'Entrance' };
 
 /** `/learn/chapter/?id=`: the chapter header, concept rings and the ladder of levels (mockup frame 2). */
 export function ChapterPage() {
   const id = useSearchParams().get('id') ?? '';
-  const { progress, settings } = useStore();
+  const { progress } = useStore();
   const { chapters, ready } = useChapters();
   const entry = chapters.find((c) => c.id === id);
   const loaded = useLoadedChapters(entry ? [entry] : []);
@@ -36,6 +39,9 @@ export function ChapterPage() {
   if (!pack || !progress) return <p className="soft">Loading the chapter…</p>;
 
   const exams = [...new Set(pack.chapter.exams.map((e) => EXAM_LABEL[e]))];
+  const out = testedOut(pack.ladder, progress.levels);
+  const next = nextInChapter(pack.ladder, progress.levels);
+  const checkpoint = pack.ladder.find((l) => l.kind === 'checkpoint');
   return (
     <div className="page-stack">
       <header className="chapter-head">
@@ -64,31 +70,39 @@ export function ChapterPage() {
       </div>
 
       <Card>
-        <h2>Ladder</h2>
-        <ol className="ladder">
+        <h2 id="ladder-heading">Ladder</h2>
+        <p className="soft small">Every level is open. The order is the one we recommend.</p>
+        <ol className="ladder" aria-labelledby="ladder-heading">
           {pack.ladder.map((level, i) => {
             const result = progress.levels[level.id];
-            const open = isUnlocked(pack.ladder, level.id, progress.levels, settings.unlockAll);
-            // An optional level (entrance form) never blocks: the lock names the nearest required level.
-            const previous = pack.ladder.slice(0, i).reverse().find((l) => !l.optional);
-            const state = result?.passed ? 'done' : open ? 'open' : 'locked';
+            // Done, Tested out (a passed checkpoint covers it), Next (the recommended level) or nothing (Rulings 1–2).
+            const state = result?.passed ? 'done' : out.has(level.id) ? 'tested' : level.id === next?.id ? 'next' : 'open';
             return (
               <li key={level.id} className={`lvl ${state}`}>
                 <span className="lvl-n" aria-hidden="true">
-                  {state === 'done' ? <Icon name="check" size={16} /> : state === 'locked' ? <Icon name="lock" size={16} /> : i + 1}
+                  {state === 'done' || state === 'tested' ? <Icon name="check" size={16} /> : i + 1}
                 </span>
                 <span className="lvl-body">
-                  {open ? <Link href={`/play/?level=${level.id}`}>{level.title}</Link> : <span>{level.title}</span>}
+                  <Link href={`/play/?level=${level.id}`}>{level.title}</Link>
                   <span className="soft small block">
-                    {state === 'done' && `Passed · ${'★'.repeat(result?.stars ?? 0)}`}
-                    {state === 'open' && (level.count > 0 ? `${level.count} questions · pass mark ${Math.round(level.passMark * 100)}%` : 'Read and finish to pass')}
-                    {state === 'locked' && `Locked: pass “${previous?.title ?? ''}” first`}
+                    {state === 'done'
+                      ? `Passed · ${'★'.repeat(result?.stars ?? 0)}`
+                      : level.count > 0
+                        ? `${level.count} questions · pass mark ${Math.round(level.passMark * 100)}%`
+                        : 'Read and finish to pass'}
                   </span>
                 </span>
+                {state !== 'open' && <span className="lvl-tag">{STATE_TAG[state]}</span>}
               </li>
             );
           })}
         </ol>
+        {checkpoint && (
+          <p className="ladder-testout">
+            <Link href={`/play/?level=${checkpoint.id}`}>Test out: take the checkpoint</Link>
+            <span className="soft small block">Pass it and every question level before it counts as tested out.</span>
+          </p>
+        )}
       </Card>
 
       <Card>

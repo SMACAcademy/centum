@@ -103,17 +103,28 @@ export function isReadingLevel(kind: LevelKind): boolean {
 }
 
 /**
- * The leading reading levels (discover, lesson, cards) are always open (master prompt §7.2: lessons, labs and cards
- * are never locked). Each later level needs the nearest earlier non-optional level passed, so an optional level
- * (entrance form) never blocks the ones after it.
+ * Every level of the ladder is open (Phase A Ruling 1: no locks). The ladder order is a recommended order, which
+ * `recommendNext` follows; a learner may start anywhere. False only for an id that is not in the ladder.
  */
-export function isUnlocked(ladder: LevelSpec[], levelId: string, levels: Record<string, LevelProgress>, unlockAll: boolean): boolean {
-  const i = ladder.findIndex((l) => l.id === levelId);
-  if (i < 0) return false;
-  const leading = ladder.findIndex((l) => !isReadingLevel(l.kind));
-  if (unlockAll || leading < 0 || i < leading) return true;
-  const previous = ladder.slice(0, i).reverse().find((l) => !l.optional);
-  return previous ? Boolean(levels[previous.id]?.passed) : true;
+export function isUnlocked(ladder: LevelSpec[], levelId: string): boolean {
+  return ladder.some((l) => l.id === levelId);
+}
+
+/**
+ * The levels a passed checkpoint tests out (Phase A Ruling 2): the unpassed question levels before the last passed
+ * checkpoint. Reading levels (discover, lesson, cards) are never tested out. Derived from progress, never stored.
+ */
+export function testedOut(ladder: LevelSpec[], levels: Record<string, LevelProgress>): Set<string> {
+  let checkpoint = -1;
+  ladder.forEach((l, i) => {
+    if (l.kind === 'checkpoint' && levels[l.id]?.passed) checkpoint = i;
+  });
+  return new Set(
+    ladder
+      .slice(0, Math.max(checkpoint, 0))
+      .filter((l) => !isReadingLevel(l.kind) && !levels[l.id]?.passed)
+      .map((l) => l.id),
+  );
 }
 
 /**
