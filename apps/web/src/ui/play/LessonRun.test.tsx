@@ -148,4 +148,18 @@ describe('LessonRun', () => {
       expect(rule?.[2]).toMatch(/max-width:\s*min\(66ch,\s*100%\)/);
     });
   });
+
+  it('a worked example draws its figure on the same screen (Phase A, W4 Task 3)', async () => {
+    const figure = { type: 'charges', scene: 'triangle', params: { s1: 1, s2: 1, s3: 1 }, labels: { q1: '3 µC', q2: '3 µC', q3: '3 µC', a: '30 cm' }, ariaSummary: 'An equilateral triangle of charges.' } as const;
+    const example = { type: 'example', title: 'Three equal charges', md: 'Each pair of the charges in the figure repels.', figure } as const;
+    render(
+      <StoreProvider open={() => Promise.resolve(store)}>
+        <LessonRun pack={{ ...pack, lessons: [{ ...pack.lessons[0]!, blocks: [example] }] }} levelId="phy12-99.L02" />
+      </StoreProvider>,
+    );
+    await screen.findByRole('region', { name: 'Lesson' });
+    const card = document.querySelector('.lesson-example')!;
+    expect(card.textContent).toContain('in the figure');
+    expect(card.querySelector('[role="img"][aria-label="An equilateral triangle of charges."]')).not.toBeNull();
+  });
 });

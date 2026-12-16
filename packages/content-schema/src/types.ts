@@ -476,7 +476,8 @@ export interface Concept {
 
 export type LessonBlock =
   | { type: 'text'; md: RichText }
-  | { type: 'example'; title: string; md: RichText }
+  /** A worked example; its optional figure is drawn with it, so text that says "in the figure" sits beside it. */
+  | { type: 'example'; title: string; md: RichText; figure?: Figure }
   | { type: 'steps'; title: string; steps: { title: string; md: RichText }[] }
   | { type: 'table'; caption?: string; head: string[]; rows: string[][] }
   | { type: 'figure'; figure: Figure }

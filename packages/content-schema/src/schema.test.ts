@@ -284,6 +284,14 @@ describe('labs, discover levels, lab blocks, storyboards, syllabus and circuit f
     expect(errorsOf(makePack({ handwritten: [q('line', { q4: 'q' })] }))).toMatch(/no label q4/);
   });
 
+  it('accepts a figure on a worked example, so the example and the figure it names share a screen (Phase A, W4 Task 3)', () => {
+    const p = makePack();
+    const withExample = (example: unknown) => ({ ...p, lessons: [{ ...p.lessons[0]!, blocks: [{ type: 'text', md: 'Text.' }, example, { type: 'why', md: 'Why.' }] }, ...p.lessons.slice(1)] });
+    const triangle = { type: 'charges', scene: 'triangle', params: {}, labels: { q1: '+2 μC', q2: '+2 μC', q3: '+2 μC', a: '10 cm' }, ariaSummary: 'Three charges on a triangle.' };
+    expect(errorsOf(withExample({ type: 'example', title: 'Triangle', md: 'In the figure…', figure: triangle }))).toBe('');
+    expect(errorsOf(withExample({ type: 'example', title: 'Triangle', md: 'In the figure…', figure: { ...triangle, type: 'sketch' } }))).not.toBe('');
+  });
+
   it('every charge scene names its label keys once each', () => {
     for (const [scene, keys] of Object.entries(CHARGE_SCENES)) expect(new Set(keys).size, scene).toBe(keys.length);
     expect(Object.keys(CHARGE_SCENES).sort()).toEqual(['dipole', 'line', 'square', 'triangle']);

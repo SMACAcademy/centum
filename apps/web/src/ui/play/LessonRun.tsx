@@ -50,6 +50,7 @@ function Block({ block, pack, storyStep }: { block: LessonBlock; pack: ChapterPa
       return (
         <div className="card lesson-example">
           <p className="label">Worked example: {block.title}</p>
+          {block.figure && <FigureView figure={block.figure} />}
           <RichText as="div" text={block.md} />
         </div>
       );

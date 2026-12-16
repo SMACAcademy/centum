@@ -124,7 +124,7 @@ export const questionSchema = z.discriminatedUnion('kind', [
 
 const lessonBlock = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('text'), md: text }),
-  z.strictObject({ type: z.literal('example'), title: text, md: text }),
+  z.strictObject({ type: z.literal('example'), title: text, md: text, figure: figure.optional() }),
   z.strictObject({ type: z.literal('steps'), title: text, steps: z.array(z.strictObject({ title: text, md: text })).min(1) }),
   z.strictObject({ type: z.literal('table'), caption: z.string().optional(), head: z.array(z.string()).min(1), rows: z.array(z.array(z.string())).min(1) }),
   z.strictObject({ type: z.literal('figure'), figure }),
