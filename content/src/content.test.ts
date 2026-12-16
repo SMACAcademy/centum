@@ -230,3 +230,20 @@ describe('hand-written and lesson-check questions', () => {
     expect(questions.flatMap((q) => checkQuestion(q))).toEqual([]);
   });
 });
+
+// Phase A Ruling 6: a hand-written item's exam tags follow its form. Long answers and derivation steps in order are
+// board forms; an assertion–reason item is set by the board and by NEET, never by JEE. Items written for the entrance
+// form (no cbse12, from an explicit entrance constant) keep their tags.
+describe('hand-written exam tags follow the question form (Phase A Ruling 6)', () => {
+  it.each(REAL.map((c) => [c.id, c] as const))('%s: a hand-written long or order item is tagged for the board only', async (_id, entry) => {
+    const { pack } = await entry.load();
+    const board = pack.handwritten.filter((q) => (q.kind === 'long' || q.kind === 'order') && q.exams.includes('cbse12'));
+    expect(board.filter((q) => q.exams.join() !== 'cbse12').map((q) => `${q.id}: ${q.exams.join()}`)).toEqual([]);
+  });
+
+  it.each(REAL.map((c) => [c.id, c] as const))('%s: a board AR item carries no JEE tag', async (_id, entry) => {
+    const { pack } = await entry.load();
+    const board = pack.handwritten.filter((q) => q.kind === 'ar' && q.exams.includes('cbse12'));
+    expect(board.filter((q) => q.exams.join() !== 'cbse12,neet').map((q) => `${q.id}: ${q.exams.join()}`)).toEqual([]);
+  });
+});

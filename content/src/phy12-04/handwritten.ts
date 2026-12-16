@@ -8,6 +8,9 @@ import { CH } from './concepts';
  */
 
 const CBSE: ExamTag[] = ['cbse12', 'jee-main', 'jee-adv', 'neet'];
+/** Phase A Ruling 6: long answers and steps in order are board forms; assertion–reason is set by the board and NEET. */
+const BOARD: ExamTag[] = ['cbse12'];
+const BOARD_NEET: ExamTag[] = ['cbse12', 'neet'];
 const ENTRANCE: ExamTag[] = ['jee-main', 'jee-adv', 'neet'];
 const AXES = 'The page is the x–y plane, with x to the right and y up the page; ⊙ means out of the page and ⊗ into it. Current is conventional current.';
 const MU0 = 'Take μ₀ = 4π × 10⁻⁷ T m/A.';
@@ -25,7 +28,7 @@ const common = (k: number, conceptId: string, difficulty: Question['difficulty']
 
 type Static = 'id' | 'templateId' | 'chapterId' | 'conceptId' | 'kind' | 'difficulty' | 'learningStage' | 'exams' | 'marks';
 
-const ar = (k: number, conceptId: string, q: Omit<ArQuestion, Static | 'prompt' | 'conventions'>, exams: ExamTag[] = CBSE): ArQuestion => ({
+const ar = (k: number, conceptId: string, q: Omit<ArQuestion, Static | 'prompt' | 'conventions'>, exams: ExamTag[] = BOARD_NEET): ArQuestion => ({
   ...common(k, conceptId, 'medium', exams.includes('cbse12') ? 'board' : 'entrance', 1, exams),
   kind: 'ar',
   prompt: 'Read the assertion (A) and the reason (R), then choose the correct option.',
@@ -56,13 +59,13 @@ const mcq = (k: number, conceptId: string, stage: Question['learningStage'], q: 
 };
 
 const order = (k: number, conceptId: string, marks: number, q: Omit<OrderQuestion, Static | 'conventions'>): OrderQuestion => ({
-  ...common(k, conceptId, 'medium', 'board', marks),
+  ...common(k, conceptId, 'medium', 'board', marks, BOARD),
   kind: 'order',
   conventions: [],
   ...q,
 });
 
-const long = (k: number, conceptId: string, difficulty: Question['difficulty'], q: Omit<LongQuestion, Static | 'conventions'>, exams: ExamTag[] = CBSE): LongQuestion => ({
+const long = (k: number, conceptId: string, difficulty: Question['difficulty'], q: Omit<LongQuestion, Static | 'conventions'>, exams: ExamTag[] = BOARD): LongQuestion => ({
   ...common(k, conceptId, difficulty, exams.includes('cbse12') ? 'board' : 'entrance', q.model.reduce((s, m) => s + m.marks, 0), exams),
   kind: 'long',
   conventions: ['Write each point as a separate line; tick the points your answer made.'],
