@@ -1,10 +1,11 @@
 'use client';
 
-import type { Question, Response } from '@centum/content-schema';
+import { STATEMENT_OPTIONS, type Question, type Response } from '@centum/content-schema/lite';
 import type { Mistake } from '@centum/learning';
 import { mark } from '@centum/play';
 import type { MissTag } from '@centum/progress-store';
 import { useStore } from '@/state/StoreProvider';
+import { matchPairsText } from '@/ui/play/AnswerInput';
 import { Feedback } from '@/ui/play/Feedback';
 import { QuestionView } from '@/ui/play/QuestionView';
 import { RichText } from '@/ui/rich/RichText';
@@ -37,6 +38,16 @@ function describe(response: unknown, q: Question): string {
       return r.ids.map((id) => (q.kind === 'order' ? (q.items.find((i) => i.id === id)?.text ?? id) : id)).join(' → ');
     case 'long':
       return `${r.ticked.length} points ticked`;
+    case 'integer':
+      return r.text;
+    case 'statements':
+      return `Option ${r.option}: ${STATEMENT_OPTIONS[r.option] ?? ''}`;
+    case 'match': {
+      const chosen = q.kind === 'match' ? q.options.find((o) => o.id === r.option) : undefined;
+      return q.kind === 'match' && chosen ? `(${r.option}) ${matchPairsText(q, chosen.pairs)}` : `(${r.option})`;
+    }
+    case 'multi':
+      return r.options.map((id) => `(${id.toUpperCase()}) ${q.kind === 'multi' ? (q.options.find((o) => o.id === id)?.text ?? '') : ''}`.trim()).join('\n') || 'Nothing chosen';
     case 'timeout':
       return 'Time ran out';
     case 'skip':
