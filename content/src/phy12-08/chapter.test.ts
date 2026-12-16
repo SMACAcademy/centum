@@ -133,11 +133,9 @@ describe('phy12-08 ladder', () => {
     expect(pack.ladder.find((l) => l.kind === 'checkpoint')!.passMark).toBe(0.8);
   });
 
-  it('opens the lesson and the cards for a new learner, and nothing after them', async () => {
+  it('opens every level for a new learner (Phase A Ruling 1: no locks)', async () => {
     const { pack } = await load();
-    const open = pack.ladder.map((l) => isUnlocked(pack.ladder, l.id, {}, false));
-    expect(open.slice(0, 2)).toEqual([true, true]);
-    expect(open.slice(2).some(Boolean)).toBe(false);
+    expect(pack.ladder.every((l) => isUnlocked(pack.ladder, l.id))).toBe(true);
   });
 
   it('every ladder template id and hand-written id resolves', async () => {

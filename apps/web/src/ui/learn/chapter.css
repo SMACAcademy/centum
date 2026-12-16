@@ -1,0 +1,37 @@
+/* The chapter page's ladder states (Phase A Rulings 1–2) and Full-Marks checklist. Each state is text as well as colour. */
+.lvl-tag {
+  flex: none;
+  margin-left: auto;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.lvl.done .lvl-tag,
+.lvl.tested .lvl-tag {
+  border-color: var(--good);
+}
+.lvl.next .lvl-n,
+.lvl.next .lvl-tag {
+  border-color: var(--primary);
+}
+.lvl.next .lvl-n {
+  color: var(--primary);
+}
+.lvl.tested .lvl-n {
+  border-color: var(--good);
+  border-style: dashed;
+  color: var(--good);
+}
+.lvl-body {
+  min-width: 0;
+}
+.ladder-testout {
+  margin: 14px 0 0;
+}
+.ladder-testout a {
+  font-weight: 600;
+}

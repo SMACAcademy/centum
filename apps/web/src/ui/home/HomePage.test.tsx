@@ -57,3 +57,34 @@ describe('HomePage subject rings (backlog 1B)', () => {
     expect(screen.getByRole('img', { name: 'Chemistry progress: 0 of 100' })).toBeTruthy();
   }, 30_000); // loads every registered chapter: a cold import, slow when the release check runs beside content:check
 });
+
+describe('HomePage practice and Full-Marks ring (Phase A Rulings 3 and 7)', () => {
+  afterEach(cleanup);
+
+  const passedLevel = (learnerId: string, levelId: string): NewEvent => ({
+    type: 'level_result' as const,
+    learnerId,
+    at: Date.now() - 60_000,
+    payload: { sessionId: `seed:${levelId}`, levelId, chapterId: levelId.split('.')[0]!, score: 1, max: 1, passed: true, stars: 3, questionIds: [] },
+  });
+
+  it("'Practise now' opens the recommended chapter's mixed level in one tap", async () => {
+    await renderFor('XII');
+    const link = await screen.findByRole('link', { name: /practise now/i });
+    expect(link.getAttribute('href')).toMatch(/\/play\/?\?level=phy12-01\.L11$/);
+  }, 30_000);
+
+  it('the Full-Marks ring is 0 for a new learner', async () => {
+    await renderFor('XII');
+    await screen.findByRole('link', { name: /practise now/i });
+    expect(screen.getByRole('img', { name: 'Physics Full-Marks progress: 0 of 100' })).toBeTruthy();
+  }, 30_000);
+
+  it('the Full-Marks ring rises above 0 after a passed lesson', async () => {
+    await renderFor('XII', (learnerId) => [passedLevel(learnerId, 'phy12-01.L02')]);
+    await screen.findByRole('link', { name: /practise now/i });
+    const ring = screen.getByRole('img', { name: /physics full-marks progress/i });
+    const value = Number(/: (\d+) of 100/.exec(ring.getAttribute('aria-label') ?? '')?.[1]);
+    expect(value).toBeGreaterThan(0);
+  }, 30_000);
+});

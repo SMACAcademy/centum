@@ -137,12 +137,6 @@ export function SettingsPage() {
           checked={settings.challengeTimer}
           onChange={(challengeTimer) => void update({ challengeTimer })}
         />
-        <Toggle
-          label="Unlock all levels on this device"
-          hint="For revision or teachers. Leave it off to unlock levels by passing them."
-          checked={settings.unlockAll}
-          onChange={(unlockAll) => void update({ unlockAll })}
-        />
       </Card>
 
       <Card>
