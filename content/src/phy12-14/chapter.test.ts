@@ -230,7 +230,7 @@ describe('phy12-14 depth (modern-authoring, CBSE depth)', () => {
     for (const c of pack.concepts) check(c.id, c.exams);
     for (const q of pack.handwritten) check(q.id, q.exams);
     for (const t of templates) check(t.id, t.exams);
-    for (const l of pack.lessons) for (const b of l.blocks) if (b.type === 'check') check(`${l.id} check`, b.question.exams);
+    for (const l of pack.lessons) for (const b of l.blocks) if (b.type === 'check') check(`${l.conceptId} check`, b.question.exams);
     for (const line of pack.syllabus) check(line.line, line.exams);
     expect(tagged).toEqual([]);
   });
