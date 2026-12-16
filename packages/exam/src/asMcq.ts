@@ -1,4 +1,4 @@
-import type { CommonError, McqQuestion, NumericQuestion, OptionId } from '@centum/content-schema';
+import type { CommonError, McqQuestion, NumericQuestion, OptionId } from '@centum/content-schema/lite';
 import { HARNESS_DEFAULTS, makeRng } from '@centum/generators';
 import { numberText } from '@centum/play';
 

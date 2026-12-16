@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { backupFileName, exportBackup, importBackup, sealBackup, validateBackup, type BackupFile } from './backup';
-import { AVATAR_COUNT, NICKNAME_MAX_LENGTH, openStore, type Learner, type Store } from './index';
+import { AVATAR_COUNT, EVENT_TYPES, NICKNAME_MAX_LENGTH, openStore, type EventPayloads, type Learner, type Store } from './index';
 
 const input: Omit<Learner, 'id' | 'createdAt'> = {
   nickname: 'Asha',
@@ -195,5 +195,33 @@ describe('learning events in backups', () => {
     const target = await openStore({ forceMemory: true });
     await importBackup(target, file, 'replace');
     expect(await target.eventsFor(learner.id)).toHaveLength(7);
+  });
+
+  it('a backup holding an exam_result event exports, validates and restores (Phase B)', async () => {
+    const { store, learner } = await storeWith('Asha');
+    const at = Date.now();
+    const payload: EventPayloads['exam_result'] = {
+      examId: 'exam:jee-main-physics:1',
+      patternId: 'jee-main-physics',
+      title: 'JEE Main Physics sectional',
+      startedAt: at - 60_000,
+      finishedAt: at,
+      score: 3,
+      maxScore: 8,
+      budgetMs: 144_000,
+      rows: [
+        { questionId: 'q1', templateId: null, chapterId: 'phy12-99', conceptId: 'speed', section: 'Section A', status: 'correct', marks: 4, timeMs: 20_000, response: { kind: 'mcq', option: 'b' } },
+        { questionId: 'gen:t:1:5~mcq', templateId: 't', chapterId: 'phy12-99', conceptId: 'speed', section: 'Section A', status: 'wrong', marks: -1, timeMs: 40_000, response: { kind: 'mcq', option: 'a' } },
+      ],
+    };
+    await store.appendEvents([{ type: 'exam_result', learnerId: learner.id, at, payload }]);
+    const file = await exportBackup(store);
+    const checked = await validateBackup(JSON.parse(JSON.stringify(file)));
+    expect(checked.ok).toBe(true);
+    const target = await openStore({ forceMemory: true });
+    await importBackup(target, file, 'replace');
+    const restored = (await target.eventsFor(learner.id)).find((e) => e.type === 'exam_result');
+    expect(restored?.payload).toEqual(payload);
+    expect(EVENT_TYPES).toContain('exam_result');
   });
 });

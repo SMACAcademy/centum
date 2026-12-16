@@ -1,4 +1,4 @@
-import type { Question, Response } from '@centum/content-schema';
+import type { Question, Response } from '@centum/content-schema/lite';
 import type { ExamItem } from './assemble';
 import { paperMs, type ExamPattern } from './patterns';
 

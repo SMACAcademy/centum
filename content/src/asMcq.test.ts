@@ -1,5 +1,5 @@
 import type { NumericQuestion } from '@centum/content-schema';
-import { numericAsMcq } from '@centum/exam';
+import { JEE_MAIN_PHYSICS, NEET_PHYSICS, assemblePaper, baseQuestionId, chapterTestPattern, examPool, numericAsMcq } from '@centum/exam';
 import { SeedRejectedError, buildQuestion, checkQuestion } from '@centum/generators';
 import { numberText } from '@centum/play';
 import { describe, expect, it } from 'vitest';
@@ -7,7 +7,8 @@ import { CHAPTERS } from './registry';
 
 /**
  * Numeric templates shown as MCQs in exam papers (Phase B, W1 Task 1). Every chapter's numeric templates are built at
- * seeds 1–20; at least 70% must convert, and every twin must pass the harness's question rules.
+ * seeds 1–20; at least 70% must convert, and every twin must pass the harness’s question rules. The real chapters
+ * must also fill each exam paper without repeats.
  */
 
 const SEEDS = 20;
@@ -41,6 +42,19 @@ describe('numeric templates as MCQs', () => {
 
     const issues = converted.flatMap((m) => checkQuestion(m).map((i) => `${m.id} ${i.rule}: ${i.detail}`));
     expect(issues).toEqual([]);
+  });
+
+  it('the real chapters fill both sectionals and every chapter test, with no question, twin or template twice', async () => {
+    const loaded = await Promise.all(CHAPTERS.map((c) => c.load()));
+    const papers = [JEE_MAIN_PHYSICS, NEET_PHYSICS].map((p) => assemblePaper(p, examPool(loaded, 1), 1));
+    papers.push(...CHAPTERS.map((c, i) => assemblePaper(chapterTestPattern(c.id, c.title), examPool([loaded[i]!], 1), 1)));
+    for (const { items, short } of papers) {
+      expect(short).toBe(0);
+      const ids = items.map((i) => baseQuestionId(i.question.id));
+      expect(new Set(ids).size).toBe(ids.length);
+      const templates = items.map((i) => i.question.templateId).filter((t) => t !== null);
+      expect(new Set(templates).size).toBe(templates.length);
+    }
   });
 
   it('the shared number text writes each answer exactly as the chapter kits did', async () => {

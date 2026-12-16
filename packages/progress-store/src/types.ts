@@ -31,6 +31,7 @@ export const EVENT_TYPES = [
   'mistake_tagged',
   'mistake_dismissed',
   'preference_set',
+  'exam_result',
 ] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 
@@ -66,6 +67,31 @@ export interface EventPayloads {
   /** Closes a mistake whose question no longer exists; `key` is its template id, or its question id if hand-written. */
   mistake_dismissed: { key: string };
   preference_set: Record<string, unknown>;
+  /**
+   * A finished exam-room test or formula drill (Phase B). Each answered test question also writes an `attempt` with
+   * sessionId = examId and levelId `exam:<patternId>`; a drill (patternId `drill:<chapterId>`) writes no attempts.
+   */
+  exam_result: {
+    examId: string;
+    patternId: string;
+    title: string;
+    startedAt: number;
+    finishedAt: number;
+    score: number;
+    maxScore: number;
+    budgetMs: number;
+    rows: {
+      questionId: string;
+      templateId: string | null;
+      chapterId: string;
+      conceptId: string;
+      section: string;
+      status: 'correct' | 'wrong' | 'unanswered';
+      marks: number;
+      timeMs: number;
+      response: unknown;
+    }[];
+  };
 }
 
 /** An event whose payload is typed by its type. Stored events keep a plain record payload. */

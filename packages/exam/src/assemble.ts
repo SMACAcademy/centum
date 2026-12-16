@@ -1,4 +1,4 @@
-import type { ChapterPack, LearningStage, NumericQuestion, Question } from '@centum/content-schema';
+import type { ChapterPack, LearningStage, NumericQuestion, Question } from '@centum/content-schema/lite';
 import { SeedRejectedError, buildQuestion, makeRng, type Template } from '@centum/generators';
 import { MCQ_SUFFIX, baseQuestionId, numericAsMcq } from './asMcq';
 import { NON_EXAM_KINDS, type ExamPattern, type SectionSpec } from './patterns';

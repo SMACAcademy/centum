@@ -1,4 +1,4 @@
-import type { Question } from '@centum/content-schema';
+import type { Question } from '@centum/content-schema/lite';
 
 /**
  * Exam patterns: the shape of a real paper, so a learner practises under its clock and marking (ported in idea from
