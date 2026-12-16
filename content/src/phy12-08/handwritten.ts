@@ -70,6 +70,13 @@ const long = (k: number, conceptId: string, difficulty: Question['difficulty'], 
   ...q,
 });
 
+/** Phase B W6: the case study shared by hw:phy12-08:29 to :31. */
+const RADAR = {
+  id: 'cs-weather-radar',
+  title: 'An airport weather radar',
+  text: 'A weather radar at an airport sends out short pulses of electromagnetic waves of frequency 10 GHz. A pulse reflected from a rain cloud comes back to the radar 200 µs after it was sent out. Take the speed of the waves in air as 3 × 10⁸ m/s.',
+};
+
 export const handwritten: Question[] = [
   ar(1, 'displacement-current', {
     assertion: 'While a capacitor is being charged, there is a magnetic field in the space between its plates.',
@@ -436,5 +443,185 @@ export const handwritten: Question[] = [
       ],
     },
     ENTRANCE,
+  ),
+  // Phase B W6: one item of each new kind (integer, Statement I/II, match, multi-correct), then a case study of three
+  // board MCQs. The entrance kinds sit in Entrance form, the case study in Mixed practice.
+  {
+    ...common(25, 'em-wave-speed', 'medium', 'entrance', 4, ['jee-main']),
+    kind: 'integer',
+    prompt: 'A plane electromagnetic wave travels through a non-magnetic dielectric of relative permittivity 4. In the dielectric, the amplitude of its magnetic field is 200 nT. What is the amplitude of its electric field there, in V/m?',
+    answer: 30,
+    unit: 'V/m',
+    conventions: ['Give a whole number of volts per metre.', 'Take c = 3 × 10⁸ m/s; non-magnetic means μ_r = 1.'],
+    hints: ['Find the speed in the dielectric first: v = c/√(ε_r μ_r).', 'In the wave, E₀ = vB₀.'],
+    working: [
+      { title: 'Speed in the dielectric', text: '$v = \\dfrac{c}{\\sqrt{\\varepsilon_r\\mu_r}} = \\dfrac{3\\times10^8\\,\\text{m s}^{-1}}{\\sqrt{4 \\times 1}} = 1.5\\times10^8\\,\\text{m s}^{-1}$' },
+      { title: 'Electric field', text: '$E_0 = vB_0 = 1.5\\times10^8\\,\\text{m s}^{-1} \\times 200\\times10^{-9}\\,\\text{T} = 30\\,\\text{V m}^{-1}$' },
+    ],
+    explanation: 'The ratio of the field amplitudes is the wave speed in the medium where they are measured, here c/2.',
+    errors: [
+      { value: 60, mistake: 'Used c in the dielectric', why: 'In the dielectric the wave moves at c/√ε_r = c/2, and E₀/B₀ is that speed.', misconceptionId: 'vacuum-speed-in-medium' },
+      { value: 15, mistake: 'Divided c by ε_r without the square root', why: 'v = c/√(ε_r μ_r) = c/2, not c/4.', misconceptionId: 'root-forgotten' },
+      { value: 120, mistake: 'Multiplied c by √ε_r', why: 'A medium slows the wave: divide by √ε_r.', misconceptionId: 'medium-multiplied' },
+      { value: 30000, mistake: 'Took nano as 10⁻⁶', why: 'Nano is 10⁻⁹, so 200 nT is 2 × 10⁻⁷ T.', misconceptionId: 'prefix-wrong' },
+    ],
+  },
+  {
+    ...common(26, 'em-wave-nature', 'medium', 'entrance', 4, ['neet', 'jee-main']),
+    kind: 'statements',
+    prompt: 'Read the two statements about a plane electromagnetic wave in vacuum, then choose.',
+    statements: [
+      'The electric and magnetic fields of the wave reach their peaks at the same points at the same instants.',
+      'The wave travels in the direction of B × E.',
+    ],
+    answer: 'C',
+    conventions: [],
+    hints: ['Are E and B in step, or a quarter cycle apart?', 'Try E along x and B along y for a wave going along +z.'],
+    working: [
+      { title: 'Statement I', text: 'Both fields go as $\\sin(kz - \\omega t)$, with the same phase: they peak and pass through zero together. True.' },
+      { title: 'Statement II', text: 'With $\\vec E$ along $\\hat i$ and $\\vec B$ along $\\hat j$, the wave goes along $+\\hat k = \\hat i \\times \\hat j$, the direction of $\\vec E \\times \\vec B$. $\\vec B \\times \\vec E$ points the opposite way. False.' },
+    ],
+    explanation: 'E and B oscillate in phase, at right angles to each other, and the wave travels along E × B.',
+    errors: [
+      { value: 'A', mistake: 'Took B × E as the direction of travel', why: 'The cross product taken the other way round points against the travel: the wave goes along E × B.', misconceptionId: 'cross-reversed' },
+      { value: 'D', mistake: 'Put the fields a quarter cycle apart', why: 'In a travelling plane wave E and B are in phase; B is not largest where E is zero.', misconceptionId: 'fields-out-of-phase' },
+      { value: 'B', mistake: 'Put the fields out of phase and reversed the cross product', why: 'The fields are in step, and the wave travels along E × B.', misconceptionId: 'fields-out-of-phase' },
+    ],
+  },
+  {
+    ...common(27, 'spectrum-uses', 'easy', 'entrance', 4, ['neet', 'jee-main']),
+    kind: 'match',
+    prompt: 'Match each band of the electromagnetic spectrum in List I with a use of it in List II.',
+    listI: [
+      { id: 'A', text: 'X-rays' },
+      { id: 'B', text: 'Ultraviolet rays' },
+      { id: 'C', text: 'Infrared rays' },
+      { id: 'D', text: 'Microwaves' },
+    ],
+    listII: [
+      { id: '1', text: 'The remote control of a television' },
+      { id: '2', text: 'Heating food in an oven' },
+      { id: '3', text: 'Imaging a fractured bone' },
+      { id: '4', text: 'Sterilising surgical instruments' },
+    ],
+    options: [
+      { id: 'a', pairs: { A: '4', B: '3', C: '1', D: '2' } },
+      { id: 'b', pairs: { A: '3', B: '4', C: '2', D: '1' } },
+      { id: 'c', pairs: { A: '4', B: '3', C: '2', D: '1' } },
+      { id: 'd', pairs: { A: '3', B: '4', C: '1', D: '2' } },
+    ],
+    answer: 'd',
+    conventions: [],
+    hints: ['Which band passes through flesh but is stopped by bone?', 'Which band is absorbed strongly by water molecules?'],
+    working: [
+      { title: 'X-rays and ultraviolet', text: 'X-rays pass through soft tissue but not bone, so they image fractures. Ultraviolet kills germs on surfaces, so it sterilises instruments.' },
+      { title: 'Infrared and microwaves', text: 'A remote sends coded pulses of infrared from an LED. Microwaves set water molecules in food rotating, and that motion becomes heat.' },
+    ],
+    explanation: 'A–3, B–4, C–1, D–2. Neighbouring bands are often swapped: X-rays with ultraviolet, and infrared with microwaves.',
+    errors: [
+      { value: 'a', mistake: 'Swapped the uses of X-rays and ultraviolet', why: 'Ultraviolet is stopped by skin; only the much shorter X-rays pass through the body to show the bone.', misconceptionId: 'uv-x-confused' },
+      { value: 'b', mistake: 'Gave the oven to infrared', why: 'A microwave oven uses microwaves, which water molecules absorb; the remote uses infrared.', misconceptionId: 'micro-ir-heating' },
+      { value: 'c', mistake: 'Swapped both pairs of neighbours', why: 'X-rays image bone, ultraviolet sterilises, infrared drives the remote and microwaves heat the food.', misconceptionId: 'band-use-mixed' },
+    ],
+  },
+  {
+    ...common(28, 'field-amplitudes', 'complex', 'entrance', 4, ['jee-adv']),
+    kind: 'multi',
+    prompt: 'The electric field of a plane electromagnetic wave in vacuum is $E_x = (60\\,\\text{V m}^{-1})\\sin\\left[\\left(\\tfrac{2\\pi}{3}\\,\\text{m}^{-1}\\right)z - \\left(2\\pi\\times10^{8}\\,\\text{s}^{-1}\\right)t\\right]$, with $E_y = E_z = 0$. Which statements are correct?',
+    options: [
+      { id: 'a', text: 'The wave travels along the +z direction.' },
+      { id: 'b', text: 'Where the electric field points along +x, the magnetic field points along +y, and its amplitude is 200 nT.' },
+      { id: 'c', text: 'The frequency of the wave is 2π × 10⁸ Hz.' },
+      { id: 'd', text: 'The wavelength of the wave is 3 m.' },
+    ],
+    answer: ['a', 'b', 'd'],
+    conventions: ['Take c = 3 × 10⁸ m/s.'],
+    hints: ['A wave in sin(kz − ωt) moves towards +z.', 'k = 2π/λ and ω = 2πν.', 'B₀ = E₀/c, and the wave travels along E × B.'],
+    working: [
+      { title: 'Direction', text: 'The phase $kz - \\omega t$ stays fixed when $z$ grows with $t$: the wave moves along $+z$.' },
+      { title: 'Magnetic field', text: '$B_0 = \\dfrac{E_0}{c} = \\dfrac{60}{3\\times10^8} = 2\\times10^{-7}\\,\\text{T} = 200\\,\\text{nT}$. For $\\vec E \\times \\vec B$ along $+\\hat k$ with $\\vec E$ along $+\\hat i$, $\\vec B$ is along $+\\hat j$.' },
+      { title: 'Frequency and wavelength', text: '$\\nu = \\dfrac{\\omega}{2\\pi} = 10^8\\,\\text{Hz}$, and $\\lambda = \\dfrac{2\\pi}{k} = 3\\,\\text{m}$. Check: $\\nu\\lambda = 3\\times10^8\\,\\text{m s}^{-1} = c$.' },
+    ],
+    explanation: 'a, b and d are correct. 2π × 10⁸ s⁻¹ is the angular frequency ω; the frequency is 10⁸ Hz.',
+    errors: [
+      { value: 'c', mistake: 'Read ω as the frequency', why: 'The number beside t is ω = 2πν; divide by 2π to get ν = 10⁸ Hz.', misconceptionId: 'omega-as-f' },
+      { value: 'b', mistake: 'Put B along −y', why: 'That makes E × B point along −z, against the travel. B must be along +y.', misconceptionId: 'b-direction-reversed' },
+      { value: 'd', mistake: 'Took λ as k/2π', why: 'k = 2π/λ, so λ = 2π/k = 3 m, not 1/3 m.', misconceptionId: 'lambda-k-inverted' },
+    ],
+  },
+  mcq(
+    29,
+    'em-wave-speed',
+    'board',
+    {
+      case: RADAR,
+      prompt: 'What is the wavelength of the radar waves?',
+      options: [
+        { id: 'a', text: '0.03 m' },
+        { id: 'b', text: '30 m' },
+        { id: 'c', text: '3 × 10⁷ m' },
+        { id: 'd', text: '33.3 m' },
+      ],
+      answer: 'a',
+      hints: ['λ = c/ν, with the frequency in hertz.', '1 GHz = 10⁹ Hz.'],
+      working: [{ title: 'Wavelength', text: '$\\lambda = \\dfrac{c}{\\nu} = \\dfrac{3\\times10^8\\,\\text{m s}^{-1}}{10\\times10^9\\,\\text{Hz}} = 0.03\\,\\text{m} = 3\\,\\text{cm}$' }],
+      explanation: 'A wavelength of a few centimetres is typical of radar.',
+      errors: [
+        { value: 'b', mistake: 'Took giga as 10⁶', why: 'Giga is 10⁹ (mega is 10⁶): 10 GHz = 10¹⁰ Hz.', misconceptionId: 'prefix-wrong', key: true },
+        { value: 'c', mistake: 'Left out the giga', why: '10 GHz is 10 × 10⁹ Hz, not 10 Hz.', misconceptionId: 'prefix-dropped' },
+        { value: 'd', mistake: 'Divided the frequency by c', why: 'λ = c/ν; ν/c is not a length at all.', misconceptionId: 'cf-inverted' },
+      ],
+    },
+    BOARD,
+  ),
+  mcq(
+    30,
+    'em-wave-speed',
+    'board',
+    {
+      case: RADAR,
+      prompt: 'How far from the radar is the rain cloud?',
+      options: [
+        { id: 'a', text: '3 × 10⁴ m' },
+        { id: 'b', text: '6 × 10⁴ m' },
+        { id: 'c', text: '30 m' },
+        { id: 'd', text: '3 × 10⁷ m' },
+      ],
+      answer: 'a',
+      hints: ['In 200 µs the pulse goes to the cloud and comes back.', '1 µs = 10⁻⁶ s.'],
+      working: [{ title: 'Distance', text: '$d = \\dfrac{ct}{2} = \\dfrac{3\\times10^8\\,\\text{m s}^{-1} \\times 200\\times10^{-6}\\,\\text{s}}{2} = 3\\times10^4\\,\\text{m} = 30\\,\\text{km}$' }],
+      explanation: 'The echo time covers the trip there and back, so it is halved.',
+      errors: [
+        { value: 'b', mistake: 'Used the whole echo time for one way', why: 'The pulse travels to the cloud and back, so the one-way distance is half of ct.', misconceptionId: 'echo-not-halved', key: true },
+        { value: 'c', mistake: 'Took micro as 10⁻⁹', why: 'Micro is 10⁻⁶ (nano is 10⁻⁹).', misconceptionId: 'prefix-wrong' },
+        { value: 'd', mistake: 'Took micro as 10⁻³', why: 'Micro is 10⁻⁶ (milli is 10⁻³).', misconceptionId: 'prefix-wrong' },
+      ],
+    },
+    BOARD,
+  ),
+  mcq(
+    31,
+    'em-spectrum',
+    'board',
+    {
+      case: RADAR,
+      prompt: 'To which part of the electromagnetic spectrum do the radar waves belong?',
+      options: [
+        { id: 'a', text: 'Microwaves' },
+        { id: 'b', text: 'Radio waves' },
+        { id: 'c', text: 'Infrared rays' },
+        { id: 'd', text: 'Gamma rays' },
+      ],
+      answer: 'a',
+      hints: ['Find the wavelength first: c/ν.', 'Microwaves run from about 1 mm to about 0.1 m.'],
+      working: [{ title: 'Band', text: '$\\lambda = 3\\,\\text{cm}$, well inside the microwave band (about 1 mm to 0.1 m): longer than infrared, shorter than radio waves.' }],
+      explanation: 'Radar uses microwaves: short enough to reflect from small targets, long enough to pass through cloud and haze.',
+      errors: [
+        { value: 'b', mistake: 'Put it in the neighbouring band of longer waves', why: 'Radio waves are longer than about 0.1 m; 3 cm is a microwave.', misconceptionId: 'band-neighbour', key: true },
+        { value: 'c', mistake: 'Put it in the neighbouring band of shorter waves', why: 'Infrared is shorter than about 1 mm; 3 cm is a microwave.', misconceptionId: 'band-neighbour' },
+        { value: 'd', mistake: 'Read “gigahertz” as the top of the spectrum', why: '10¹⁰ Hz is a low frequency on the scale of the spectrum: gamma rays are above 10¹⁹ Hz.', misconceptionId: 'order-by-frequency' },
+      ],
+    },
+    BOARD,
   ),
 ];
