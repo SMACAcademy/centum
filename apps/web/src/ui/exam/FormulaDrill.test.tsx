@@ -79,7 +79,7 @@ describe('FormulaDrill (Phase B W4 Task 4)', () => {
     expect(await ofType('xp')).toHaveLength(0);
     const href = screen.getByRole('link', { name: /see every formula/i }).getAttribute('href')!;
     expect(href).toMatch(/^\/exam\/result\/?\?id=/);
-    expect(href.endsWith(`?id=${encodeURIComponent(payload.examId)}`)).toBe(true);
+    expect(href.endsWith(`?id=${encodeURIComponent(payload.examId)}&fresh=1`)).toBe(true);
     expect(screen.queryByText(/XP/)).toBeNull();
   });
 

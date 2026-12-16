@@ -7,7 +7,7 @@ import type { EventPayloads } from '@centum/progress-store';
 import type { Template } from '@centum/generators';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useId, useMemo, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
 import { useChapterLoadFailures, useChapters, useLoadedChapters } from '@/content/chapters';
 import { useStore } from '@/state/StoreProvider';
 import { AnswerInput } from '@/ui/play/AnswerInput';
@@ -22,6 +22,9 @@ import './exam.css';
 import './exam-result.css';
 
 type ResultPayload = EventPayloads['exam_result'];
+
+/** How long a just-submitted result (`fresh=1`) is waited for before the page says it is not on this device. */
+const FRESH_WAIT_MS = 5000;
 type Row = ResultPayload['rows'][number];
 type Loaded = Record<string, { pack: ChapterPack; templates: Template[] }>;
 
@@ -361,6 +364,14 @@ export function ExamResult() {
   const params = useSearchParams();
   const examId = params.get('id') ?? '';
   const timeUp = params.get('timeup') === '1';
+  // Just submitted: the store may not have the new result yet, so wait for it (a while) before saying there is none.
+  const fresh = params.get('fresh') === '1';
+  const [waited, setWaited] = useState(false);
+  useEffect(() => {
+    if (!fresh) return;
+    const timer = setTimeout(() => setWaited(true), FRESH_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [fresh]);
   const { active, ready: storeReady, events } = useStore();
   const { chapters, ready } = useChapters();
   const mine = useMemo(() => chapters.filter((c) => c.classLevel === active?.classLevel && c.subject === active?.subject), [chapters, active]);
@@ -380,11 +391,11 @@ export function ExamResult() {
   const loading = !ready || needed.some((c) => !loaded[c.id] && !failed.some((f) => f.id === c.id));
 
   if (!active) return null;
-  if (!storeReady) {
+  if (!storeReady || (!result && fresh && !waited)) {
     return (
       <Page title="Test result">
         <p className="soft" role="status">
-          Loading…
+          {storeReady ? 'Loading your result…' : 'Loading…'}
         </p>
       </Page>
     );

@@ -175,7 +175,7 @@ export function FormulaDrill({ durationMs = DRILL_MS }: { durationMs?: number })
           )}
           <div className="row-wrap">
             {(end.saved === 'written' || end.saved === 'already') && (
-              <Link className="btn btn-secondary" href={`/exam/result/?id=${encodeURIComponent(end.examId)}`}>
+              <Link className="btn btn-secondary" href={`/exam/result/?id=${encodeURIComponent(end.examId)}&fresh=1`}>
                 See every formula
               </Link>
             )}

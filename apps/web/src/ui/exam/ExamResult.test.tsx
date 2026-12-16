@@ -177,6 +177,19 @@ describe('ExamResult (Phase B W4 Task 3)', () => {
     expect(screen.queryByRole('region', { name: 'Review every question' })).toBeNull();
   });
 
+  it('just after submitting (fresh=1), waits for the result to reach the store instead of saying there is none', async () => {
+    const t0 = Date.now() - 600_000;
+    const a = finishAttempt(setResponse(startAttempt(chapterTest, [{ question: hw('04'), section: 'Questions' }], t0), hw('04').id, { kind: 'mcq', option: 'b' }), t0 + 60_000);
+    params = new URLSearchParams(`id=${encodeURIComponent(a.id)}&fresh=1`);
+    show();
+    expect(await screen.findByText('Loading your result…')).toBeTruthy();
+    expect(screen.queryByText(/no result with this link/i)).toBeNull();
+    const events = eventsForExam(chapterTest, a, analyseAttempt(chapterTest, a));
+    await store.appendEvents(events.map((e) => ({ type: e.type, learnerId, at: Date.now(), payload: e.payload as unknown as Record<string, unknown> })));
+    expect(await screen.findByRole('heading', { level: 1, name: chapterTest.title })).toBeTruthy();
+    expect(screen.queryByText(/no result with this link/i)).toBeNull();
+  });
+
   it('says so when the result is not on this device', async () => {
     params = new URLSearchParams('id=exam:nothing:1');
     show();

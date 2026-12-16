@@ -75,7 +75,7 @@ describe('Home and the test in progress', () => {
     const [result] = await results();
     expect(result!.payload).toMatchObject({ examId: a.id, finishedAt: a.endsAt, score: 4 });
     expect(localStorage.getItem(savedKey(learnerId))).toBeNull();
-    expect(within(card).getByRole('link', { name: 'See your result' }).getAttribute('href')).toBe(`/exam/result?id=${encodeURIComponent(a.id)}&timeup=1`);
+    expect(within(card).getByRole('link', { name: 'See your result' }).getAttribute('href')).toBe(`/exam/result?id=${encodeURIComponent(a.id)}&fresh=1&timeup=1`);
   });
 
   it('a test submitted by hand whose result was not saved is saved from Home too, and says so in those words', async () => {
@@ -89,7 +89,7 @@ describe('Home and the test in progress', () => {
   it('Home and the exam page seeing the same expired test write one result between them', async () => {
     const a = saveTest(10 * 60_000, (x) => setResponse(x, questions[0]!.id, { kind: 'mcq', option: 'a' }));
     show(true);
-    await waitFor(() => expect(replace).toHaveBeenCalledWith(`/exam/result/?id=${encodeURIComponent(a.id)}&timeup=1`));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith(`/exam/result/?id=${encodeURIComponent(a.id)}&fresh=1&timeup=1`));
     await waitFor(() => expect(localStorage.getItem(savedKey(learnerId))).toBeNull());
     // Whichever got there first wrote it; the other found it written.
     await new Promise((r) => setTimeout(r, 100));

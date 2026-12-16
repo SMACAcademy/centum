@@ -174,7 +174,7 @@ describe('ExamRun (Phase B W4 Task 2)', () => {
     expect(results).toHaveLength(1);
     const examId = (results[0]!.payload as { examId: string }).examId;
     expect(examId).toMatch(/^exam:chapter:phy12-99:\d+$/);
-    expect(replace).toHaveBeenCalledWith(`/exam/result/?id=${encodeURIComponent(examId)}`);
+    expect(replace).toHaveBeenCalledWith(`/exam/result/?id=${encodeURIComponent(examId)}&fresh=1`);
     // One attempt, for the one answered question; it is wrong, so Mistakes will list it.
     const attempts = await ofType('attempt');
     expect(attempts).toHaveLength(1);
@@ -189,7 +189,7 @@ describe('ExamRun (Phase B W4 Task 2)', () => {
     await waitFor(() => expect(replace).toHaveBeenCalled());
     const [result] = await ofType('exam_result');
     expect(result!.payload).toMatchObject({ examId: a.id, finishedAt: a.endsAt, score: 4 });
-    expect(replace).toHaveBeenCalledWith(`/exam/result/?id=${encodeURIComponent(a.id)}&timeup=1`);
+    expect(replace).toHaveBeenCalledWith(`/exam/result/?id=${encodeURIComponent(a.id)}&fresh=1&timeup=1`);
     expect(localStorage.getItem(savedKey(learnerId))).toBeNull();
   });
 
@@ -207,7 +207,7 @@ describe('ExamRun (Phase B W4 Task 2)', () => {
     const a = saveTest(paperMsFor(3) - 1500);
     show();
     await screen.findByText('Question 1 of 3');
-    await waitFor(() => expect(replace).toHaveBeenCalledWith(`/exam/result/?id=${encodeURIComponent(a.id)}&timeup=1`), { timeout: 5000 });
+    await waitFor(() => expect(replace).toHaveBeenCalledWith(`/exam/result/?id=${encodeURIComponent(a.id)}&fresh=1&timeup=1`), { timeout: 5000 });
     expect(await ofType('exam_result')).toHaveLength(1);
   });
 

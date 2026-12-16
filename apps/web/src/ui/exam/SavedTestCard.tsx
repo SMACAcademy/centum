@@ -85,7 +85,7 @@ export function SavedTestCard() {
             {outcome.timeUp ? ': its time ran out while the app was closed, so it was submitted with the answers saved so far.' : ': its result is saved now.'}
           </p>
         </div>
-        <Link className="btn btn-primary" href={`/exam/result/?id=${encodeURIComponent(outcome.examId)}${outcome.timeUp ? '&timeup=1' : ''}`}>
+        <Link className="btn btn-primary" href={`/exam/result/?id=${encodeURIComponent(outcome.examId)}&fresh=1${outcome.timeUp ? '&timeup=1' : ''}`}>
           See your result
         </Link>
       </section>

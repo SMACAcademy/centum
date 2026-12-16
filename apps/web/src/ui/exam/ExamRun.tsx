@@ -124,7 +124,8 @@ function Run({ onRetry }: { onRetry(): void }) {
       return;
     }
     clearSaved(owner);
-    router.replace(`/exam/result/?id=${encodeURIComponent(finished.id)}${timeUp ? '&timeup=1' : ''}`);
+    // fresh=1: the result page waits for the store to have the new result rather than saying there is none.
+    router.replace(`/exam/result/?id=${encodeURIComponent(finished.id)}&fresh=1${timeUp ? '&timeup=1' : ''}`);
   }, [store, owner, titles, write, router]);
 
   // The clock: it ticks while the test is open, and the deadline submits it (also on opening after the deadline).
