@@ -8,10 +8,12 @@ import { ProfileGate } from '@/ui/learners/ProfileGate';
 import { ExamHome } from '@/ui/exam/ExamHome';
 import { ExamResult } from '@/ui/exam/ExamResult';
 import { ExamRun } from '@/ui/exam/ExamRun';
+import { FormulaDrill } from '@/ui/exam/FormulaDrill';
 import { ProgressPage } from '@/ui/progress/ProgressPage';
 import { AppShell } from '@/ui/shell/AppShell';
 import LandingPage from './page';
 import ExamRoute, { metadata as examMetadata } from './(app)/exam/page';
+import DrillRoute, { metadata as drillMetadata } from './(app)/exam/drill/page';
 import ExamResultRoute, { metadata as examResultMetadata } from './(app)/exam/result/page';
 import ExamRunRoute, { metadata as examRunMetadata } from './(app)/exam/run/page';
 import ProgressRoute, { metadata as progressMetadata } from './(app)/progress/page';
@@ -55,6 +57,11 @@ describe('routes', () => {
   it('serves a test result at /exam/result/, read from the query string inside Suspense', () => {
     expect(ExamResultRoute().props.children.type).toBe(ExamResult);
     expect(examResultMetadata.title).toBe('Test result · Centum');
+  });
+
+  it('serves the formula drill at /exam/drill/, its chapter read from the query string inside Suspense', () => {
+    expect(DrillRoute().props.children.type).toBe(FormulaDrill);
+    expect(drillMetadata.title).toBe('Formula drill · Centum');
   });
 
   it('sends a visitor with no active profile from an app page to the chooser, not to the landing', async () => {

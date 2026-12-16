@@ -12,3 +12,29 @@
   background: var(--surface-2);
   border-left: 4px solid var(--warn);
 }
+
+/* The countdown, in a test and in a drill. */
+.exam-clock {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: var(--r-ctl);
+  background: var(--surface-2);
+  border: 2px solid var(--line);
+}
+.exam-clock-value {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+/* Under five minutes the clock says so with its border and an underline, not by colour alone. */
+.exam-clock.low {
+  border-color: var(--warn);
+}
+.exam-clock.low .exam-clock-value {
+  text-decoration: underline wavy var(--warn) 2px;
+  text-underline-offset: 5px;
+}

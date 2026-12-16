@@ -25,7 +25,8 @@ afterEach(cleanup);
 function show() {
   render(
     <StoreProvider open={() => Promise.resolve(store)}>
-      <CardsRun pack={pack} levelId="phy12-99.L03" />
+      {/* The demo chapter's first three cards: these tests count them. */}
+      <CardsRun pack={{ ...pack, cards: pack.cards.slice(0, 3) }} levelId="phy12-99.L03" />
     </StoreProvider>,
   );
 }

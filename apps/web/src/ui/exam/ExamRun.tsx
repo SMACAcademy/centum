@@ -13,6 +13,7 @@ import { Button } from '@/ui/primitives/Button';
 import { Icon } from '@/ui/primitives/Icon';
 import { clearSaved, clockText, patternFor, questionMarks, readSaved, writeExamOnce, writeSaved } from './examRoom';
 import { Palette } from './Palette';
+import './exam.css';
 import './exam-run.css';
 
 type Phase = 'loading' | 'none' | 'broken' | 'running' | 'confirm' | 'submitting' | 'failed';
