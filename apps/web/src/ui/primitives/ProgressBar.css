@@ -1,0 +1,29 @@
+/*
+ * The segmented progress bar (plan Phase A, W4 Task 2). Each segment is outlined in --ink-soft and fills with
+ * --primary, both at least 3:1 on the page and on cards in every theme (ProgressBar.test.tsx checks the tokens).
+ */
+.progress-bar {
+  display: flex;
+  gap: 3px;
+  flex: 1;
+  min-width: 120px;
+  height: 10px;
+}
+.progress-bar-seg {
+  flex: 1 1 0;
+  min-width: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--ink-soft);
+}
+.progress-bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+  transition: width var(--dur-2) var(--ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress-bar-fill {
+    transition: none;
+  }
+}

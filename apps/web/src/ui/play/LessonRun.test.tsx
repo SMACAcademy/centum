@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { FIXTURE_CHAPTERS } from '@centum/content/fixtures';
 import type { ChapterPack } from '@centum/content-schema';
 import { eventsForReading } from '@centum/play';
@@ -95,6 +98,54 @@ describe('LessonRun', () => {
       fireEvent.click(await screen.findByRole('radio', { name: /the speed/i }));
       fireEvent.click(screen.getByRole('button', { name: /^check$/i }));
       await waitFor(() => expect(document.activeElement?.getAttribute('data-focus')).toBe('verdict'));
+    });
+  });
+
+  describe('page head and reading width (Phase A, W4 Task 2)', () => {
+    async function showLesson() {
+      render(
+        <StoreProvider open={() => Promise.resolve(store)}>
+          <LessonRun pack={pack} levelId="phy12-99.L02" />
+        </StoreProvider>,
+      );
+      await screen.findByRole('region', { name: 'Lesson' });
+    }
+    const stepCount = () => pack.lessons.reduce((n, l) => n + l.blocks.length, 0);
+
+    it('has an h1 with the level title, and the concept name as the subtitle', async () => {
+      await showLesson();
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Lesson: steady and average speed');
+      expect(screen.getByRole('heading', { level: 2 }).textContent).toContain('Steady speed');
+    });
+
+    // Next's <Link> drops the trailing slash under test (no next.config), so the slash is optional here.
+    it('links back to the chapter', async () => {
+      await showLesson();
+      expect(screen.getByRole('link', { name: `← ${pack.chapter.title}` }).getAttribute('href')).toMatch(new RegExp(`^/learn/chapter/?\\?id=${pack.chapter.id}$`));
+    });
+
+    it('shows a styled progress bar with the step and the total, in place of the native <progress>', async () => {
+      await showLesson();
+      const bar = screen.getByRole('progressbar', { name: /progress through the lesson/i });
+      expect(bar.getAttribute('aria-valuenow')).toBe('1');
+      expect(bar.getAttribute('aria-valuemax')).toBe(String(stepCount()));
+      expect(bar.getAttribute('aria-valuetext')).toBe(`Step 1 of ${stepCount()}`);
+      expect(document.querySelector('progress')).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: /^next$/i }));
+      await waitFor(() => expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('2'));
+    });
+
+    it('draws one bar segment per concept', async () => {
+      await showLesson();
+      expect(screen.getByRole('progressbar').querySelectorAll('.progress-bar-seg')).toHaveLength(pack.lessons.length);
+    });
+
+    it('sets lesson prose in a column of at most 66 characters', async () => {
+      await showLesson();
+      expect(document.querySelector('.lesson-run .lesson-text')).not.toBeNull();
+      const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'LessonRun.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+      const rule = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find((m) => (m[1] ?? '').split(',').map((x) => x.trim()).includes('.lesson-run .lesson-text'));
+      expect(rule?.[2]).toMatch(/max-width:\s*min\(66ch,\s*100%\)/);
     });
   });
 });
