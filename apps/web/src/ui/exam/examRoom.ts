@@ -1,4 +1,4 @@
-import { CHAPTER_TEST_PREFIX, JEE_MAIN_PHYSICS, MULTI_MARKS, NEET_PHYSICS, chapterTestPattern, saveAttempt, type Attempt, type ExamEvent, type ExamPattern, type SectionSpec } from '@centum/exam';
+import { CHAPTER_TEST_PREFIX, JEE_MAIN_PHYSICS, MULTI_MARKS, NEET_PHYSICS, TYPED_KINDS, chapterTestPattern, saveAttempt, type Attempt, type ExamEvent, type ExamPattern, type ExamQuestionKind, type SectionSpec } from '@centum/exam';
 import type { NewEvent, Store, TargetProfile } from '@centum/progress-store';
 
 /**
@@ -55,6 +55,14 @@ export function markingLines(pattern: ExamPattern): string[] {
     );
   }
   return lines;
+}
+
+/** One question's marks under its section, shown beside it during a test. */
+export function questionMarks(section: SectionSpec, kind: string): string {
+  const { correct, wrong, typedWrong } = section.marks;
+  if (kind === 'multi') return `${signed(correct)} exactly right, ${signed(MULTI_MARKS.perOption)} for each right option, ${signed(MULTI_MARKS.wrong)} if any wrong option is ticked`;
+  const lost = TYPED_KINDS.includes(kind as ExamQuestionKind) ? typedWrong : wrong;
+  return `${signed(correct)} right, ${lost === 0 ? 'nothing lost if wrong' : `${signed(lost)} wrong`}`;
 }
 
 /** A countdown clock: "4:05", "1:00:00". Rounds up, so it reads 0:00 only when the time is really up. */

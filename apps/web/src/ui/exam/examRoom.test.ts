@@ -1,7 +1,7 @@
 import { JEE_MAIN_PHYSICS, NEET_PHYSICS, chapterTestPattern, type Attempt } from '@centum/exam';
 import { openStore } from '@centum/progress-store';
 import { afterEach, describe, expect, it } from 'vitest';
-import { clearSaved, clockText, durationText, markingLines, markingShort, patternFor, readSaved, savedSummary, sectionalsFor, writeExamOnce, writeSaved } from './examRoom';
+import { clearSaved, clockText, durationText, markingLines, markingShort, patternFor, questionMarks, readSaved, savedSummary, sectionalsFor, writeExamOnce, writeSaved } from './examRoom';
 
 afterEach(() => localStorage.clear());
 
@@ -30,6 +30,15 @@ describe('the exam room helpers (Phase B W4)', () => {
     const chapter = markingLines(chapterTestPattern('phy12-99', 'Demo'));
     expect(chapter[0]).toBe('+4 for a right answer, −1 for a wrong choice, and nothing lost for a wrong typed answer.');
     expect(chapter[1]).toMatch(/one or more options/i);
+  });
+
+  it('gives one question\'s marks by its kind and section', () => {
+    const [a, b] = JEE_MAIN_PHYSICS.sections;
+    expect(questionMarks(a!, 'mcq')).toBe('+4 right, −1 wrong');
+    expect(questionMarks(b!, 'integer')).toBe('+4 right, −1 wrong');
+    const chapter = chapterTestPattern('phy12-99', 'Demo').sections[0]!;
+    expect(questionMarks(chapter, 'numeric')).toBe('+4 right, nothing lost if wrong');
+    expect(questionMarks(chapter, 'multi')).toBe('+4 exactly right, +1 for each right option, −2 if any wrong option is ticked');
   });
 
   it('writes times as a clock and as words', () => {

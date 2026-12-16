@@ -1,0 +1,170 @@
+/*
+ * The question palette (plan Phase B W4 Task 2). Five states, each with its own shape and glyph as well as a colour:
+ * not visited is a dashed square, not answered a square with a dash, answered a filled square with a tick, marked a
+ * circle with a flag, answered and marked a filled circle with a flag and a tick. On a phone the palette is a bottom
+ * sheet, opened from the run's toolbar; from 900 px it sits beside the question. Unlayered, beside its component.
+ */
+
+.palette {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.palette-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.palette-head h2 {
+  font-size: 16px;
+}
+.palette-head h2:focus {
+  outline: none;
+}
+.palette-head h2:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+}
+.palette-section {
+  display: grid;
+  gap: 6px;
+}
+.palette-section h3.label {
+  font-size: 12px;
+}
+.palette-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 44px);
+  gap: 8px;
+}
+
+.pal {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.pal[data-shape='dashed'] {
+  border-style: dashed;
+  color: var(--ink-soft);
+}
+.pal[data-shape='circle'] {
+  border-radius: 50%;
+}
+.pal-not-answered {
+  border-color: var(--bad);
+}
+.pal-answered {
+  border-color: var(--good);
+  background: color-mix(in oklab, var(--good) 22%, var(--surface));
+}
+.pal-marked {
+  border-color: var(--bio);
+}
+.pal-answered-marked {
+  border-color: var(--bio);
+  background: color-mix(in oklab, var(--bio) 22%, var(--surface));
+}
+.pal-current {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--primary);
+}
+.pal-glyph {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  padding: 1px 2px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  line-height: 0;
+}
+.pal-not-answered .pal-glyph {
+  color: var(--bad);
+}
+.pal-answered .pal-glyph {
+  color: var(--good);
+}
+.pal-marked .pal-glyph,
+.pal-answered-marked .pal-glyph {
+  color: var(--bio);
+}
+
+.palette-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+.palette-legend li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pal-sample {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  cursor: default;
+}
+.pal-sample .pal-glyph {
+  right: -8px;
+  bottom: -8px;
+}
+
+/* A phone: a sheet from the bottom, opened from the toolbar; closed, it is not shown at all. */
+.palette-close {
+  min-height: 44px;
+}
+.palette-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: color-mix(in oklab, var(--ink) 40%, transparent);
+}
+@media (max-width: 899px) {
+  .palette {
+    display: none;
+  }
+  .palette.open {
+    display: grid;
+    position: fixed;
+    z-index: 41;
+    inset: auto 0 0 0;
+    max-height: 75dvh;
+    overflow-y: auto;
+    border-radius: var(--r-panel) var(--r-panel) 0 0;
+    padding-bottom: calc(18px + env(safe-area-inset-bottom));
+  }
+}
+@media (min-width: 900px) {
+  .palette {
+    position: sticky;
+    top: 76px;
+  }
+  .palette-close,
+  .palette-backdrop {
+    display: none;
+  }
+}

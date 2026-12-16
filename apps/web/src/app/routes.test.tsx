@@ -6,10 +6,12 @@ import { Landing } from '@/ui/landing/Landing';
 import { landingStats } from '@/ui/landing/stats';
 import { ProfileGate } from '@/ui/learners/ProfileGate';
 import { ExamHome } from '@/ui/exam/ExamHome';
+import { ExamRun } from '@/ui/exam/ExamRun';
 import { ProgressPage } from '@/ui/progress/ProgressPage';
 import { AppShell } from '@/ui/shell/AppShell';
 import LandingPage from './page';
 import ExamRoute, { metadata as examMetadata } from './(app)/exam/page';
+import ExamRunRoute, { metadata as examRunMetadata } from './(app)/exam/run/page';
 import ProgressRoute, { metadata as progressMetadata } from './(app)/progress/page';
 import StartPage, { metadata as startMetadata } from './start/page';
 
@@ -41,6 +43,11 @@ describe('routes', () => {
   it('serves the exam room at /exam/, no longer a placeholder', () => {
     expect(ExamRoute().type).toBe(ExamHome);
     expect(examMetadata.title).toBe('Exam · Centum');
+  });
+
+  it('serves the test in progress at /exam/run/', () => {
+    expect(ExamRunRoute().type).toBe(ExamRun);
+    expect(examRunMetadata.title).toBe('Test · Centum');
   });
 
   it('sends a visitor with no active profile from an app page to the chooser, not to the landing', async () => {
