@@ -73,9 +73,9 @@ const ladder: LevelSpec[] = [
     count: 6,
     passMark: 0.6,
     optional: true,
-    source: { handwrittenIds: hw(35, 36, 37), templateIds: t('charge-sense', 'charge-radius', 'charge-period', 'helix', 'radius-from-voltage', 'solenoid-field') },
+    source: { handwrittenIds: hw(35, 36, 37, 38, 39, 40, 41), templateIds: t('charge-sense', 'charge-radius', 'charge-period', 'helix', 'radius-from-voltage', 'solenoid-field') },
   },
-  { id: `${CH}.L11`, kind: 'mixed', title: 'Mixed practice', count: 8, passMark: 0.7, source: { handwrittenIds: hw(5, 9), stages: ['practice', 'board'] } },
+  { id: `${CH}.L11`, kind: 'mixed', title: 'Mixed practice', count: 8, passMark: 0.7, source: { handwrittenIds: hw(5, 9, 42, 43, 44), stages: ['practice', 'board'] } },
   { id: `${CH}.L12`, kind: 'challenge', title: 'Challenge (45 s a question)', count: 6, passMark: 0.6, timerSeconds: 45, source: { stages: ['practice', 'board'], difficulty: ['medium', 'complex'], kinds: ['numeric', 'mcq'] } },
   {
     id: `${CH}.L13`,
