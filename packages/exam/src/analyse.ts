@@ -60,34 +60,14 @@ export interface Analysis {
 
 const round2 = (value: number) => Math.round(value * 100) / 100;
 
-/**
- * A multi-correct answer (W2's kind; written against its interface until it merges): correct only for the exact set;
- * the practice score is the right options ticked when no wrong one is, else 0.
- */
-function markMultiAnswer(q: Question, r: Response): { result: MarkResult; rightTicked: number; wrongTicked: boolean } {
-  const answer = (q as unknown as { answer: string[] }).answer;
-  const errors = ((q as unknown as { errors?: CommonError<string>[] }).errors ?? []) as CommonError<string>[];
-  const ticked = [...new Set((r as unknown as { options: string[] }).options)];
-  const wrong = ticked.filter((o) => !answer.includes(o));
-  const rightTicked = ticked.length - wrong.length;
-  const correct = wrong.length === 0 && rightTicked === answer.length;
-  const result: MarkResult = { correct, score: wrong.length === 0 ? rightTicked : 0, maxScore: answer.length };
-  const e = errors.find((x) => wrong.includes(x.value));
-  if (e) result.feedback = { mistake: e.mistake, why: e.why, misconceptionId: e.misconceptionId };
-  return { result, rightTicked, wrongTicked: wrong.length > 0 };
-}
-
 /** Status and exam marks of one answered question under its section's scheme. */
 function score(section: SectionSpec, q: Question, r: Response): { status: RowStatus; marks: number; result: MarkResult | null } {
-  if ((q.kind as string) === 'multi') {
-    const m = markMultiAnswer(q, r);
-    const marks = m.result.correct ? section.marks.correct : m.wrongTicked ? MULTI_MARKS.wrong : m.rightTicked * MULTI_MARKS.perOption;
-    return { status: m.result.correct ? 'correct' : 'wrong', marks, result: m.result };
-  }
   const result = mark(q, r) as MarkResult | undefined;
   // An unreadable typed answer is not an attempt, as in practice; nor is a kind this marker cannot read.
   if (!result || result.unreadable) return { status: 'unanswered', marks: 0, result: null };
   if (result.correct) return { status: 'correct', marks: section.marks.correct, result };
+  // Multi-correct (Ruling 5): +1 for each right option ticked when no wrong one is; any wrong one ticked costs 2.
+  if (q.kind === 'multi') return { status: 'wrong', marks: result.score > 0 ? result.score * MULTI_MARKS.perOption : MULTI_MARKS.wrong, result };
   return { status: 'wrong', marks: TYPED_KINDS.includes(q.kind) ? section.marks.typedWrong : section.marks.wrong, result };
 }
 
