@@ -1,0 +1,31 @@
+/*
+ * Checked options (Phase A W3 Task 1): the chosen and the right option each carry a glyph and words, so the state is
+ * never shown by colour alone. Unlayered on purpose: this file may load before or after app.css, and unlayered rules
+ * win over its `components` layer either way.
+ */
+
+.options .option > .option-mark {
+  flex: none;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.option-mark.right {
+  color: var(--good);
+}
+.option-mark.wrong {
+  color: var(--bad);
+}
+/* A narrow phone: the mark drops below the option's text instead of squeezing it. */
+.options .option:has(> .option-mark) {
+  flex-wrap: wrap;
+}
+.options .option:has(> .option-mark.right) {
+  border-color: var(--good);
+}
+.options .option:has(> .option-mark.wrong) {
+  border-color: var(--bad);
+}

@@ -14,6 +14,8 @@ export interface SessionAttempt {
   hintsUsed: number;
   ms: number;
   at: number;
+  /** The first answer was wrong and this is the second try (Phase A Ruling 4): no first-try bonus. */
+  retried?: boolean;
 }
 
 export interface SessionState {
@@ -29,6 +31,8 @@ export interface SessionState {
   unreadable: boolean;
   /** What to ask instead (for example, choose a unit); null means the default "couldn't read that number". */
   ask: string | null;
+  /** The wrong first answer's result while the learner tries once more; null when there is no retry pending. */
+  retry: MarkResult | null;
   /** "Try a similar question": never scored, never written. `unreadable` holds what to ask when its answer could not be read. */
   practice?: { question: Question; result?: MarkResult; unreadable?: string };
 }
@@ -53,6 +57,14 @@ export function starsFor(score: number, max: number, passMark: number): 0 | 1 | 
   if (share >= 1 - 1e-9) return 3;
   if (share >= 0.85 - 1e-9) return 2;
   return 1;
+}
+
+/** One more try before the reveal (Phase A Ruling 4): early levels only, and only kinds a second guess suits. */
+const RETRY_LEVELS: ReadonlySet<SessionPlan['levelKind']> = new Set(['recognition', 'easy', 'guided']);
+const RETRY_KINDS: ReadonlySet<Question['kind']> = new Set(['mcq', 'ar', 'numeric']);
+
+function mayRetry(s: SessionState, q: Question, result: MarkResult): boolean {
+  return !result.correct && s.retry === null && RETRY_LEVELS.has(s.plan.levelKind) && RETRY_KINDS.has(q.kind);
 }
 
 function timerFor(plan: SessionPlan, q: Question | undefined, enabled: boolean, now: number): SessionState['timer'] {
@@ -81,13 +93,17 @@ export function createSession(plan: SessionPlan, timerEnabled: boolean, now: num
     timerEnabled,
     unreadable: false,
     ask: null,
+    retry: null,
   };
 }
 
 function record(s: SessionState, response: Response, result: MarkResult, now: number): SessionState {
   const q = s.plan.questions[s.index]!;
-  const attempt: SessionAttempt = { questionId: q.id, response, result, hintsUsed: s.plan.hintsOpen ? 0 : s.hintsShown, ms: now - s.questionStartedAt, at: now };
-  return { ...s, attempts: [...s.attempts, attempt], phase: 'feedback', unreadable: false, ask: null, timer: s.timer ? { ...s.timer, running: false } : null };
+  // A retry counts as one hint, for XP and mastery alike (Phase A Ruling 4).
+  const retried = s.retry !== null;
+  const attempt: SessionAttempt = { questionId: q.id, response, result, hintsUsed: (s.plan.hintsOpen ? 0 : s.hintsShown) + (retried ? 1 : 0), ms: now - s.questionStartedAt, at: now };
+  if (retried) attempt.retried = true;
+  return { ...s, attempts: [...s.attempts, attempt], phase: 'feedback', unreadable: false, ask: null, retry: null, timer: s.timer ? { ...s.timer, running: false } : null };
 }
 
 export function reduce(s: SessionState, a: SessionAction): SessionState {
@@ -96,7 +112,10 @@ export function reduce(s: SessionState, a: SessionAction): SessionState {
     case 'answer': {
       if (s.phase !== 'answering' || !q) return s;
       const result = mark(q, a.response);
-      return result.unreadable ? { ...s, unreadable: true, ask: result.ask ?? null } : record(s, a.response, result, a.now);
+      if (result.unreadable) return { ...s, unreadable: true, ask: result.ask ?? null };
+      // A wrong first answer on an early level is not recorded yet: the learner tries once more.
+      if (mayRetry(s, q, result)) return { ...s, retry: result, unreadable: false, ask: null };
+      return record(s, a.response, result, a.now);
     }
     case 'timeout':
       return s.phase === 'answering' && q ? record(s, { kind: 'timeout' }, mark(q, { kind: 'timeout' }), a.now) : s;
@@ -106,7 +125,7 @@ export function reduce(s: SessionState, a: SessionAction): SessionState {
       if (s.phase !== 'feedback') return s;
       const index = s.index + 1;
       const done = index >= s.plan.questions.length;
-      const next: SessionState = { ...s, index, phase: done ? 'done' : 'answering', hintsShown: 0, questionStartedAt: a.now, timer: done ? null : timerFor(s.plan, s.plan.questions[index], s.timerEnabled, a.now) };
+      const next: SessionState = { ...s, index, phase: done ? 'done' : 'answering', hintsShown: 0, retry: null, questionStartedAt: a.now, timer: done ? null : timerFor(s.plan, s.plan.questions[index], s.timerEnabled, a.now) };
       delete next.practice;
       return next;
     }

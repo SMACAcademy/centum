@@ -27,8 +27,10 @@ beforeEach(async () => {
 });
 afterEach(cleanup);
 
-function planWith(question: Question): SessionPlan {
-  return { ...planSession(pack, templates, pack.ladder[4]!, learnerId, 1), questions: [question] };
+/** A one-question plan on the demo chapter's easy level, or on a level of another kind. */
+function planWith(question: Question, levelKind?: SessionPlan['levelKind']): SessionPlan {
+  const plan = { ...planSession(pack, templates, pack.ladder[4]!, learnerId, 1), questions: [question] };
+  return levelKind ? { ...plan, levelKind } : plan;
 }
 
 function show(plan: SessionPlan, withTemplates: Template[] = templates, startOnFirstAnswer = false) {
@@ -73,7 +75,7 @@ describe('QuestionRun start record (final review, re-graded Important 7)', () =>
 describe('QuestionRun', () => {
   it('a wrong MCQ answer shows the named mistake and why, and writes the attempt once', async () => {
     const mcq = pack.handwritten.find((q) => q.id === 'hw:phy12-99:04')!;
-    show(planWith(mcq));
+    show(planWith(mcq, 'medium'));
     fireEvent.click(await screen.findByRole('radio', { name: /the distance covered/i }));
     fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
     expect(await screen.findByText(/read the height of the line/i)).toBeTruthy();
@@ -126,13 +128,91 @@ describe('QuestionRun', () => {
   it('moves focus to the verdict after answering and to the next question after Next, and announces the verdict', async () => {
     const q1 = pack.handwritten.find((q) => q.id === 'hw:phy12-99:04')!;
     const q2 = buildQuestion(numericTemplate(), 5).question;
-    show({ ...planWith(q1), questions: [q1, q2] });
+    show({ ...planWith(q1, 'medium'), questions: [q1, q2] });
     fireEvent.click(await screen.findByRole('radio', { name: /the distance covered/i }));
     fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
     await waitFor(() => expect(document.activeElement?.textContent).toMatch(/not quite/i));
     expect(screen.getByRole('status').textContent).toMatch(/not quite/i);
     fireEvent.click(screen.getByRole('button', { name: /next question/i }));
     await waitFor(() => expect(document.activeElement?.classList.contains('question-prompt')).toBe(true));
+  });
+
+  describe('one more try on early levels (Phase A W3 Task 2, Ruling 4)', () => {
+    const slope = () => pack.handwritten.find((q) => q.id === 'hw:phy12-99:04')!;
+
+    it('on a recognition level a wrong MCQ says "Try once more", names the mistake and keeps the options open', async () => {
+      show(planWith(slope(), 'recognition'));
+      fireEvent.click(await screen.findByRole('radio', { name: /the distance covered/i }));
+      fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
+      const retry = await screen.findByTestId('retry');
+      expect(retry.textContent).toMatch(/not quite\. try once more/i);
+      expect(retry.textContent).toMatch(/read the height of the line/i);
+      expect(screen.getByRole('status').textContent).toMatch(/try once more/i);
+      const speed = screen.getByRole('radio', { name: /the speed/i }) as HTMLButtonElement;
+      expect(speed.disabled).toBe(false);
+      // The right option is not given away before the second try.
+      expect(screen.getAllByRole('radio').filter((r) => /answer/i.test(r.textContent ?? ''))).toHaveLength(0);
+      expect(screen.queryByRole('button', { name: /next question|see result/i })).toBeNull();
+      expect(await attempts()).toHaveLength(0);
+    });
+
+    it('a right second answer records one attempt, correct, with one hint', async () => {
+      show(planWith(slope(), 'recognition'));
+      fireEvent.click(await screen.findByRole('radio', { name: /the distance covered/i }));
+      fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
+      await screen.findByTestId('retry');
+      fireEvent.click(screen.getByRole('radio', { name: /the speed/i }));
+      fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
+      expect(await screen.findByRole('button', { name: /see result/i })).toBeTruthy();
+      await waitFor(async () => expect(await attempts()).toHaveLength(1));
+      const payload = (await attempts())[0]!.payload as { result: { correct: boolean }; hintsUsed: number };
+      expect(payload.result.correct).toBe(true);
+      expect(payload.hintsUsed).toBe(1);
+    });
+
+    it('on a medium level there is no retry', async () => {
+      show(planWith(slope(), 'medium'));
+      fireEvent.click(await screen.findByRole('radio', { name: /the distance covered/i }));
+      fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
+      expect(await screen.findByRole('button', { name: /see result/i })).toBeTruthy();
+      expect(screen.queryByTestId('retry')).toBeNull();
+      await waitFor(async () => expect(await attempts()).toHaveLength(1));
+    });
+  });
+
+  describe('board answers (Phase A W3 Task 3, Ruling 8)', () => {
+    it('the feedback lists each model point with its marks', async () => {
+      const long = pack.handwritten.find((q) => q.id === 'hw:phy12-99:03')!;
+      show(planWith(long, 'medium'));
+      fireEvent.click(await screen.findByRole('button', { name: /show the model answer/i }));
+      fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
+      await screen.findByRole('button', { name: /see result/i });
+      const points = [...document.querySelectorAll('.feedback .model-points li')].map((li) => li.textContent ?? '');
+      expect(points).toHaveLength(2);
+      expect(points[0]).toMatch(/Times:.*\(1 mark\)/);
+      expect(points[1]).toMatch(/Average speed.*\(1 mark\)/);
+    });
+  });
+
+  describe('right and wrong marked on the options (Phase A W3 Task 1)', () => {
+    it('after a wrong MCQ answer the options name the learner’s answer and the correct one', async () => {
+      const mcq = pack.handwritten.find((q) => q.id === 'hw:phy12-99:04')!;
+      show(planWith(mcq, 'medium'));
+      fireEvent.click(await screen.findByRole('radio', { name: /the distance covered/i }));
+      fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
+      expect(await screen.findByRole('radio', { name: /the distance covered.*your answer/i })).toBeTruthy();
+      expect(screen.getByRole('radio', { name: /the speed.*correct answer/i })).toBeTruthy();
+    });
+
+    it('AR feedback names the right option and its statement, not the letter alone', async () => {
+      const ar = pack.handwritten.find((q) => q.id === 'hw:phy12-99:01')!;
+      show(planWith(ar, 'medium'));
+      fireEvent.click(await screen.findByRole('radio', { name: /not the correct explanation/i }));
+      fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
+      await screen.findByRole('radio', { name: /your answer/i });
+      const feedback = document.querySelector('.feedback')!;
+      expect(feedback.textContent).toMatch(/Option A: Both A and R are true, and R is the correct explanation of A\./);
+    });
   });
 
   describe('Try a similar question (backlog 1B)', () => {

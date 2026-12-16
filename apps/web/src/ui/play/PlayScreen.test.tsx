@@ -59,6 +59,8 @@ describe('PlayScreen (backlog 1B)', () => {
     const model = screen.queryByRole('button', { name: /show the model answer/i });
     if (model) fireEvent.click(model);
     fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
+    // A wrong first answer on an early level gets one more try (Phase A Ruling 4); the second answer is the one written.
+    if (screen.queryByTestId('retry')) fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
     await waitFor(async () => expect(await ofType('attempt')).toHaveLength(1));
     const started = await ofType('session_started');
     expect(started).toHaveLength(1);

@@ -3,9 +3,11 @@
 import { AR_OPTIONS, type Question, type Response } from '@centum/content-schema/lite';
 import { makeRng } from '@centum/generators';
 import { Fragment, useId, useLayoutEffect, useRef, useState } from 'react';
+import { Icon } from '@/ui/primitives/Icon';
 import { RadioGroup } from '@/ui/primitives/RadioGroup';
 import { FigureView } from '@/ui/rich/FigureView';
 import { RichText } from '@/ui/rich/RichText';
+import './answer-input.css';
 
 /** The response a question starts with: nothing chosen, or (for ordering) a shuffled order that is never already right. */
 export function initialResponse(q: Question): Response | null {
@@ -25,10 +27,25 @@ interface Props {
   disabled?: boolean;
   /** For a long answer, the model steps show only after the learner has written their own answer. */
   revealed?: boolean;
+  /** The answer was checked: options show which was chosen and which is right, with a glyph and words. */
+  marked?: boolean;
+}
+
+/** A board answer's suggested writing time: about 1.8 minutes a mark, rounded, at least 2 (Phase A Ruling 8). */
+function writingMinutes(marks: number): number {
+  return Math.max(2, Math.round(1.8 * marks));
+}
+
+const marksText = (marks: number) => `${marks} ${marks === 1 ? 'mark' : 'marks'}`;
+
+/** After checking, an option's mark in words (never colour alone): null when it is neither chosen nor right. */
+function optionMark(id: string, chosen: string | null, answer: string): { right: boolean; words: string } | null {
+  if (id === answer) return { right: true, words: id === chosen ? 'Your answer, correct' : 'Correct answer' };
+  return id === chosen ? { right: false, words: 'Your answer' } : null;
 }
 
 /** One input per question kind. Every control works by touch, mouse and keyboard; nothing depends on hover. */
-export function AnswerInput({ question: q, value, onChange, disabled, revealed }: Props) {
+export function AnswerInput({ question: q, value, onChange, disabled, revealed, marked }: Props) {
   const name = useId();
   const [, rerender] = useState(0);
   // Ordering: the moved step keeps focus on the arrow that moved it, or on its other arrow once it reaches an end
@@ -55,17 +72,25 @@ export function AnswerInput({ question: q, value, onChange, disabled, revealed }
         disabled={disabled}
         optionClassName={(on) => (on ? 'option on' : 'option')}
         onChange={(id) => onChange(q.kind === 'mcq' ? { kind: 'mcq', option: id as 'a' } : { kind: 'ar', option: id as 'A' })}
-        options={options.map((o) => ({
-          id: o.id,
-          children: (
-            <>
-              <span className="option-key" aria-hidden="true">
-                {o.tag}
-              </span>
-              <RichText text={o.text} />
-            </>
-          ),
-        }))}
+        options={options.map((o) => {
+          const m = marked ? optionMark(o.id, chosen, q.answer) : null;
+          return {
+            id: o.id,
+            children: (
+              <>
+                <span className="option-key" aria-hidden="true">
+                  {o.tag}
+                </span>
+                <RichText text={o.text} />
+                {m && (
+                  <span className={m.right ? 'option-mark right' : 'option-mark wrong'}>
+                    <Icon name={m.right ? 'check' : 'cross'} size={18} /> {m.words}
+                  </span>
+                )}
+              </>
+            ),
+          };
+        })}
       />
     );
   }
@@ -154,7 +179,13 @@ export function AnswerInput({ question: q, value, onChange, disabled, revealed }
 
   // long: tick the model steps you wrote
   const ticked = value?.kind === 'long' ? value.ticked : [];
-  if (!revealed) return <p className="soft small">Write your answer on paper first, then show the model answer and tick the points you made.</p>;
+  if (!revealed) {
+    return (
+      <p className="soft small">
+        Write it on paper (about {writingMinutes(q.marks)} min for {marksText(q.marks)}), then show the model answer and tick the points you made.
+      </p>
+    );
+  }
   return (
     <fieldset className="long-steps">
       <legend>Tick each point your answer made</legend>
@@ -168,9 +199,7 @@ export function AnswerInput({ question: q, value, onChange, disabled, revealed }
               onChange={(e) => onChange({ kind: 'long', ticked: e.target.checked ? [...ticked, i] : ticked.filter((t) => t !== i) })}
             />
             <RichText text={step.text} />
-            <span className="soft small">
-              {step.marks} {step.marks === 1 ? 'mark' : 'marks'}
-            </span>
+            <span className="soft small">{marksText(step.marks)}</span>
           </label>
           {/* The sketch this point asks for, outside the label so tapping it does not tick the point. */}
           {step.figure && <FigureView figure={step.figure} />}

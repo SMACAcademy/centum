@@ -79,6 +79,37 @@ describe('AnswerInput accessibility (backlog 1B)', () => {
   });
 });
 
+describe('AnswerInput after checking: right and wrong marked in words (Phase A W3 Task 1)', () => {
+  const ar = () => pack.handwritten.find((q) => q.id === 'hw:phy12-99:01')!;
+  const checked = (question: Question, value: Response | null) => render(<AnswerInput question={question} value={value} onChange={() => {}} disabled marked />);
+
+  it('a wrong MCQ choice reads "Your answer" and the right option reads "Correct answer"', () => {
+    checked(mcq(), { kind: 'mcq', option: 'a' });
+    const wrong = screen.getByRole('radio', { name: /the distance covered/i });
+    expect(wrong.textContent).toMatch(/your answer/i);
+    expect(wrong.textContent).not.toMatch(/correct/i);
+    expect(screen.getByRole('radio', { name: /the speed.*correct answer/i })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: /the time taken/i }).textContent).not.toMatch(/answer/i);
+  });
+
+  it('a right MCQ choice reads "Your answer, correct"', () => {
+    checked(mcq(), { kind: 'mcq', option: 'b' });
+    expect(screen.getByRole('radio', { name: /the speed.*your answer, correct/i })).toBeTruthy();
+    expect(screen.getAllByRole('radio').filter((r) => /answer/i.test(r.textContent ?? ''))).toHaveLength(1);
+  });
+
+  it('an AR question marks its options the same way', () => {
+    checked(ar(), { kind: 'ar', option: 'B' });
+    expect(screen.getByRole('radio', { name: /not the correct explanation.*your answer/i })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: /R is the correct explanation of A\..*correct answer/i })).toBeTruthy();
+  });
+
+  it('before checking, no option carries a mark', () => {
+    render(<AnswerInput question={mcq()} value={{ kind: 'mcq', option: 'a' }} onChange={() => {}} />);
+    expect(screen.getAllByRole('radio').filter((r) => /answer/i.test(r.textContent ?? ''))).toHaveLength(0);
+  });
+});
+
 describe('AnswerInput long answers', () => {
   const sketch: Question = {
     id: 'hw:test:long',
@@ -104,6 +135,16 @@ describe('AnswerInput long answers', () => {
       { text: 'What it shows.', marks: 1 },
     ],
   };
+
+  it('suggests a writing time of about 1.8 min a mark, rounded, at least 2 (Phase A W3 Task 3)', () => {
+    const withMarks = (marks: number): Question => ({ ...sketch, marks });
+    const { rerender } = render(<AnswerInput question={withMarks(3)} value={initialResponse(sketch)} onChange={() => {}} />);
+    expect(screen.getByText(/write it on paper \(about 5 min for 3 marks\)/i)).toBeTruthy();
+    rerender(<AnswerInput question={withMarks(5)} value={initialResponse(sketch)} onChange={() => {}} />);
+    expect(screen.getByText(/write it on paper \(about 9 min for 5 marks\)/i)).toBeTruthy();
+    rerender(<AnswerInput question={withMarks(1)} value={initialResponse(sketch)} onChange={() => {}} />);
+    expect(screen.getByText(/write it on paper \(about 2 min for 1 mark\)/i)).toBeTruthy();
+  });
 
   it('draws a model point’s figure once the model answer is revealed, and not before', () => {
     const { rerender } = render(<AnswerInput question={sketch} value={initialResponse(sketch)} onChange={() => {}} />);

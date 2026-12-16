@@ -7,6 +7,7 @@ import { createSession, eventsForAttempt, eventsForCompletion, eventsForStart, r
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { REMOVED_ELSEWHERE, useStore } from '@/state/StoreProvider';
 import { Button } from '@/ui/primitives/Button';
+import { Icon } from '@/ui/primitives/Icon';
 import { AnswerInput, initialResponse } from './AnswerInput';
 import { clearClock, restoreClock, saveClock } from './challengeClock';
 import { Countdown } from './Countdown';
@@ -14,8 +15,10 @@ import { Feedback, verdictText } from './Feedback';
 import { HintPanel } from './HintPanel';
 import { LevelResult } from './LevelResult';
 import { QuestionView } from './QuestionView';
+import './question-run.css';
 
 const UNREADABLE = "Couldn't read that number. Type it like 36, 0.036, 3.6e-2 or 3.6 × 10^-2.";
+const TRY_AGAIN = 'Not quite. Try once more.';
 
 interface Props {
   pack: ChapterPack;
@@ -190,7 +193,7 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
   return (
     <section ref={region} className="question-run" aria-label={`Question ${s.index + 1} of ${s.plan.questions.length}`}>
       <p className="sr-only" role="status" aria-live="polite">
-        {last ? verdictText(last.result) : ''}
+        {last ? verdictText(last.result) : s.retry ? TRY_AGAIN : ''}
       </p>
       {notice && (
         <p className="field-error" role="alert">
@@ -205,15 +208,29 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
         {s.timer && s.phase === 'answering' && <Countdown remainingMs={s.timer.remainingMs} />}
       </div>
       <QuestionView question={q} />
-      <AnswerInput question={q} value={draft} onChange={setDraft} disabled={s.phase !== 'answering'} revealed={revealed || s.phase !== 'answering'} />
+      <AnswerInput question={q} value={draft} onChange={setDraft} disabled={s.phase !== 'answering'} revealed={revealed || s.phase !== 'answering'} marked={s.phase !== 'answering'} />
       {s.unreadable && (
         <p className="field-error" role="alert">
           {s.ask ?? UNREADABLE}
         </p>
       )}
+      {s.phase === 'answering' && s.retry && (
+        <div className="retry" data-testid="retry">
+          <p className="retry-head">
+            <Icon name="cross" /> {TRY_AGAIN}
+          </p>
+          {s.retry.feedback && <p className="retry-mistake">{s.retry.feedback.mistake}</p>}
+        </div>
+      )}
       {s.phase === 'answering' && (
         <>
-          <HintPanel hints={q.hints} shown={s.hintsShown} open={s.plan.hintsOpen} onHint={() => dispatch({ type: 'hint', now: Date.now() })} />
+          <HintPanel
+            hints={q.hints}
+            shown={s.hintsShown}
+            used={(s.plan.hintsOpen ? 0 : s.hintsShown) + (s.retry ? 1 : 0)}
+            open={s.plan.hintsOpen}
+            onHint={() => dispatch({ type: 'hint', now: Date.now() })}
+          />
           <div className="row-wrap">
             {q.kind === 'long' && !revealed ? (
               <Button variant="primary" onClick={() => setRevealed(true)}>
@@ -234,7 +251,7 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
             <div className="similar card" data-testid="similar-question">
               <p className="label">Similar question (not scored)</p>
               <QuestionView question={s.practice.question} />
-              <AnswerInput question={s.practice.question} value={similarDraft} onChange={setSimilarDraft} disabled={Boolean(s.practice.result)} revealed />
+              <AnswerInput question={s.practice.question} value={similarDraft} onChange={setSimilarDraft} disabled={Boolean(s.practice.result)} revealed marked={Boolean(s.practice.result)} />
               {s.practice.unreadable !== undefined && (
                 <p className="field-error" role="alert">
                   {s.practice.unreadable || UNREADABLE}

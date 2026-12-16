@@ -1,0 +1,10 @@
+/*
+ * The question's one meta line, "Board · JEE Main · 2 marks · Medium" (Phase A W4 Task 4): plain text that wraps on a
+ * narrow phone. Unlayered on purpose: this file may load before or after app.css, and unlayered rules win over its
+ * `components` layer either way.
+ */
+
+.question-meta {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
