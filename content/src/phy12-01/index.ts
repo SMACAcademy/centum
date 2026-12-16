@@ -75,7 +75,9 @@ const ladder: LevelSpec[] = [
     optional: true,
     source: { handwrittenIds: hw(31, 32, 33, 34), templateIds: t('electron-count', 'ring-axis', 'plate-deflection') },
   },
-  { id: `${CH}.L11`, kind: 'mixed', title: 'Mixed practice', count: 8, passMark: 0.7, source: { handwrittenIds: hw(4, 7, 11, 13, 17, 39, 40, 41), stages: ['practice', 'board'] } },
+  // The case study (hw 39–41) is not in Mixed practice: with it the level would be all hand-written and never draw
+  // generated practice (content/src/ladderMix.test.ts). Chapter tests draw it.
+  { id: `${CH}.L11`, kind: 'mixed', title: 'Mixed practice', count: 8, passMark: 0.7, source: { handwrittenIds: hw(4, 7, 11, 13, 17), stages: ['practice', 'board'] } },
   { id: `${CH}.L12`, kind: 'challenge', title: 'Challenge (45 s a question)', count: 6, passMark: 0.6, timerSeconds: 45, source: { stages: ['practice', 'board'], difficulty: ['medium', 'complex'], kinds: ['numeric', 'mcq'] } },
   {
     id: `${CH}.L13`,
