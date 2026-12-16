@@ -75,6 +75,20 @@ describe('ChapterPage ladder (Phase A Rulings 1–2: no locks, test-out)', () =>
     expect(screen.getByRole('link', { name: /test out: take the checkpoint/i }).getAttribute('href')).toMatch(new RegExp(`/play/?\\?level=${CH}\\.L13$`));
   });
 
+  it('shows the six-item Full-Marks checklist as text, each item saying whether it is done (Ruling 7)', async () => {
+    await show(passed(['L02']));
+    const checklist = screen.getByRole('region', { name: /full-marks checklist/i });
+    const items = within(checklist).getAllByRole('listitem');
+    expect(items.map((i) => i.textContent?.trim())).toEqual([
+      'Finish the lesson (done)',
+      'Review every card at least once (not yet)',
+      'Pass the board-form level (not yet)',
+      'Pass the mastery checkpoint (80% or more) (not yet)',
+      'No open mistakes in this chapter (done)',
+      'Read the quick sheet (not yet)',
+    ]);
+  });
+
   it('an old store with unlockAll on and levels passed under the old locks still loads and shows them done', async () => {
     await store.setSettings({ unlockAll: true });
     await show(passed(['L01', 'L02', 'L03', 'L04', 'L05']));

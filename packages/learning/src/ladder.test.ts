@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import type { LevelSpec } from '@centum/content-schema';
 import { isUnlocked, planSession, rebuildQuestions, resumePlan, testedOut } from './ladder';
 import type { Progress } from './progress';
-import { recommendNext } from './recommend';
+import { practiceLevel, practiseNow, recommendNext } from './recommend';
 
 let pack: Awaited<ReturnType<(typeof FIXTURE_CHAPTERS)[number]['load']>>['pack'];
 let templates: Template[];
@@ -152,6 +152,62 @@ describe('recommendNext', () => {
 
   it('always says why', () => {
     for (const chs of [chapters(), []]) expect(recommendNext({ progress: empty(), chapters: chs, now }).why.trim()).not.toBe('');
+  });
+});
+
+describe('practiceLevel (Phase A Ruling 3)', () => {
+  it("is the chapter's mixed level", () => {
+    expect(practiceLevel(ladderOf('phy12-03'))?.id).toBe('phy12-03.L06');
+  });
+
+  it('falls back to the first question level when the chapter has no mixed level', () => {
+    expect(practiceLevel(pack.ladder)?.id).toBe('phy12-99.L04');
+  });
+
+  it('is undefined for a ladder of reading levels only', () => {
+    expect(practiceLevel(ladderOf('phy12-03').slice(0, 3))).toBeUndefined();
+  });
+});
+
+describe('practiseNow (Phase A Ruling 3)', () => {
+  const now = Date.UTC(2026, 10, 28);
+  const fresh = (over: Partial<Progress> = {}): Progress => ({
+    xpTotal: 0,
+    xpToday: 0,
+    xpByDay: [],
+    streak: { current: 0, best: 0, freezes: 1, usedFreezeDays: [], repair: null },
+    levels: {},
+    concepts: {},
+    cards: {},
+    openSession: null,
+    openSessions: {},
+    mistakes: [],
+    mistakesCorrected: 0,
+    ...over,
+  });
+  const two = [
+    { id: 'phy12-03', title: 'A', ladder: ladderOf('phy12-03') },
+    { id: 'phy12-04', title: 'B', ladder: ladderOf('phy12-04') },
+  ];
+  const go = (progress: Progress, chapters = two) => practiseNow({ progress, chapters }, recommendNext({ progress, chapters, now }));
+
+  it("opens the recommended chapter's mixed level", () => {
+    expect(go(fresh())).toMatchObject({ chapterId: 'phy12-03', title: 'A', href: '/play/?level=phy12-03.L06' });
+  });
+
+  it('moves to the next chapter when the first is tested out', () => {
+    expect(go(fresh({ levels: passedLevels(['phy12-03.L07']) }))).toMatchObject({ chapterId: 'phy12-04', href: '/play/?level=phy12-04.L06' });
+  });
+
+  it('follows a resumed session into its chapter', () => {
+    const openSession = { sessionId: 's', levelId: 'phy12-04.L04', questionIds: ['q'], answered: 0 };
+    expect(go(fresh({ openSession }))).toMatchObject({ chapterId: 'phy12-04', href: '/play/?level=phy12-04.L06' });
+  });
+
+  it('uses the first chapter when every chapter is done, and is null with no chapters', () => {
+    const all = passedLevels(two.flatMap((c) => c.ladder.map((l) => l.id)));
+    expect(go(fresh({ levels: all }))).toMatchObject({ chapterId: 'phy12-03' });
+    expect(go(fresh(), [])).toBeNull();
   });
 });
 

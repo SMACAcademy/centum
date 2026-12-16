@@ -11,13 +11,14 @@ import { Chip } from '@/ui/primitives/Chip';
 import { Icon } from '@/ui/primitives/Icon';
 import { Ring } from '@/ui/primitives/Ring';
 import { chapterMastery } from './LearnPage';
+import { FullMarksChecklist } from './QuickSheet';
 import './chapter.css';
 
 const STATE_TAG = { done: 'Done', tested: 'Tested out', next: 'Next' } as const;
 
 const EXAM_LABEL: Record<ExamTag, string> = { cbse11: 'Board', cbse12: 'Board', 'jee-main': 'JEE Main', 'jee-adv': 'JEE Adv', neet: 'NEET', cuet: 'CUET', other: 'Entrance' };
 
-/** `/learn/chapter/?id=`: the chapter header, concept rings and the ladder of levels (mockup frame 2). */
+/** `/learn/chapter/?id=`: the chapter header, the ladder of levels, the Full-Marks checklist and the concept rings (mockup frame 2). */
 export function ChapterPage() {
   const id = useSearchParams().get('id') ?? '';
   const { progress } = useStore();
@@ -104,6 +105,9 @@ export function ChapterPage() {
           </p>
         )}
       </Card>
+
+      {/* The same six-item checklist as the quick sheet, ticked from progress (Ruling 7, master prompt §7.8). */}
+      <FullMarksChecklist pack={pack} />
 
       <Card>
         <h2>Concepts</h2>

@@ -1,11 +1,13 @@
 'use client';
 
-import { levelsPassedPercent, recommendNext, rankFor } from '@centum/learning';
+import { levelsPassedPercent, practiseNow, recommendNext, rankFor } from '@centum/learning';
 import { SUBJECTS } from '@centum/progress-store';
 import Link from 'next/link';
 import { useChapters, useLoadedChapters } from '@/content/chapters';
 import { useStore } from '@/state/StoreProvider';
 import { BackupReminder } from './BackupReminder';
+import { fullMarksPercent } from './fullMarksPercent';
+import './home.css';
 import { Card } from '@/ui/primitives/Card';
 import { Chip } from '@/ui/primitives/Chip';
 import { Ring } from '@/ui/primitives/Ring';
@@ -19,20 +21,25 @@ const TARGET_CHIPS = {
 
 const STATUS_NOTE = { open: 'Building now', next: 'Coming after Physics', later: 'Coming later' } as const;
 
-/** Home: what to do next and why, today's goal, and the subjects (mockup frame 1). Nothing links to unbuilt pages. */
+/** Home: what to do next and why, practice in one tap, today's goal, and the subjects (mockup frame 1). Nothing links to unbuilt pages. */
 export function HomePage() {
-  const { active, progress } = useStore();
+  const { active, progress, events } = useStore();
   const { chapters, ready } = useChapters();
   const loaded = useLoadedChapters(chapters);
   if (!active || !progress) return null;
 
   const classLabel = active.classLevel === 'XII' ? 'Class 12' : 'Class 11';
   const mine = chapters.filter((c) => c.classLevel === active.classLevel && loaded[c.id]);
-  const next = recommendNext({
+  const ladders = mine.map((c) => ({ id: c.id, title: c.title, ladder: loaded[c.id]!.pack.ladder }));
+  const next = recommendNext({ progress, chapters: ladders, now: Date.now() });
+  // One tap to practice (Phase A Ruling 3): the recommended chapter's mixed level.
+  const practise = practiseNow({ progress, chapters: ladders }, next);
+  // The Full-Marks ring (Ruling 7): the mean share of each chapter's Full-Marks checklist ticked.
+  const fullMarks = fullMarksPercent(
+    mine.map((c) => loaded[c.id]!.pack),
     progress,
-    chapters: mine.map((c) => ({ id: c.id, title: c.title, ladder: loaded[c.id]!.pack.ladder })),
-    now: Date.now(),
-  });
+    events,
+  );
   // The open subject's ring: levels passed over the levels of the learner's registered chapters (backlog 1B).
   const subjectPercent = levelsPassedPercent(
     mine.map((c) => loaded[c.id]!.pack),
@@ -76,8 +83,8 @@ export function HomePage() {
             </p>
           )}
         </div>
-        <Ring value={0} size={120} stroke={12} hue="phy" label="Physics Full-Marks progress">
-          <span className="c-ring-big">0</span>
+        <Ring value={fullMarks} size={120} stroke={12} hue="phy" label="Physics Full-Marks progress">
+          <span className="c-ring-big">{fullMarks}</span>
           <span className="c-ring-small">of 100</span>
         </Ring>
       </Card>
@@ -95,6 +102,19 @@ export function HomePage() {
           </p>
         </div>
       </Card>
+
+      {practise && (
+        <Card className="span-12 practise-now">
+          <div>
+            <p className="label">Practice</p>
+            <h2>{practise.title ?? 'Mixed practice'}</h2>
+            <p className="soft">Mixed questions from the whole chapter. Every level is open, so practise any time.</p>
+          </div>
+          <Link className="btn btn-primary" href={practise.href}>
+            Practise now
+          </Link>
+        </Card>
+      )}
 
       <BackupReminder />
 

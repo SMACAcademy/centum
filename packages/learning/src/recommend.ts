@@ -1,5 +1,6 @@
 import type { LevelSpec } from '@centum/content-schema';
 import { LEARNING_CONFIG } from './config';
+import { isReadingLevel } from './ladder';
 import type { LevelProgress, Progress } from './progress';
 
 /** What to do next, always with a reason the learner can read (master prompt §7.1). After CA_Foundation recommend.ts. */
@@ -49,4 +50,29 @@ export function recommendNext(input: { progress: Progress; chapters: { id: strin
 export function nextInChapter(ladder: LevelSpec[], levels: Record<string, LevelProgress>): LevelSpec | undefined {
   if (ladder.some((l) => l.kind === 'checkpoint' && levels[l.id]?.passed)) return undefined;
   return ladder.find((l) => !levels[l.id]?.passed);
+}
+
+/** The level "Practise" opens in a chapter (Phase A Ruling 3): its mixed level, else its first question level. */
+export function practiceLevel(ladder: LevelSpec[]): LevelSpec | undefined {
+  return ladder.find((l) => l.kind === 'mixed') ?? ladder.find((l) => !isReadingLevel(l.kind));
+}
+
+/**
+ * Where Home's "Practise now" goes (Phase A Ruling 3): the practice level of the recommended chapter. That is the
+ * chapter the next step points into (a level, a resumed try, cards), else the first chapter not yet finished or tested
+ * out, else the first chapter. Null when no chapter has a question level.
+ */
+export function practiseNow(
+  input: { progress: Progress; chapters: { id: string; title?: string; ladder: LevelSpec[] }[] },
+  next: NextStep,
+): { chapterId: string; title?: string; href: string } | null {
+  const { progress, chapters } = input;
+  const pointed = /[?&]level=([^&]+)/.exec(next.href)?.[1];
+  const chapter =
+    chapters.find((c) => pointed !== undefined && c.ladder.some((l) => l.id === pointed)) ??
+    chapters.find((c) => nextInChapter(c.ladder, progress.levels) !== undefined) ??
+    chapters[0];
+  const level = chapter && practiceLevel(chapter.ladder);
+  if (!chapter || !level) return null;
+  return { chapterId: chapter.id, ...(chapter.title !== undefined ? { title: chapter.title } : {}), href: `/play/?level=${level.id}` };
 }

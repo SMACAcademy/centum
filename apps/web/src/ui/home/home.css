@@ -1,0 +1,39 @@
+/* Home's "Practise now" card (Phase A Ruling 3): the text and its one button side by side, wrapping on a phone. */
+.practise-now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+.practise-now > div {
+  flex: 1 1 240px;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.practise-now h2 {
+  font-size: 19px;
+}
+.practice-chapters {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.practice-chapter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 8px 10px;
+  border-radius: var(--r-card);
+  background: var(--surface-2);
+}
+.practice-chapter > span {
+  flex: 1 1 180px;
+  min-width: 0;
+  font-weight: 600;
+}
