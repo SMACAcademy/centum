@@ -16,3 +16,4 @@ export {
   type SectionSpec,
 } from './patterns';
 export { assemblePaper, examPool, type ExamItem } from './assemble';
+export { counts, expired, finishAttempt, goTo, isAnswered, paletteState, setResponse, startAttempt, toggleMark, type Attempt, type PaletteState } from './attempt';
