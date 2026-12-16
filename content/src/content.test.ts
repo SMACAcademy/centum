@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PACK_RULES, validatePack } from '@centum/content-schema';
+import { PACK_RULES, validatePack, type Question } from '@centum/content-schema';
 import { checkLab } from '@centum/lab/spec';
 import {
   acCircuitModel,
@@ -245,5 +245,20 @@ describe('hand-written exam tags follow the question form (Phase A Ruling 6)', (
     const { pack } = await entry.load();
     const board = pack.handwritten.filter((q) => q.kind === 'ar' && q.exams.includes('cbse12'));
     expect(board.filter((q) => q.exams.join() !== 'cbse12,neet').map((q) => `${q.id}: ${q.exams.join()}`)).toEqual([]);
+  });
+});
+
+// Phase A Ruling 10: a question may point at a picture only when it carries one. hw:phy12-04:02 named a diagram of a
+// wire with ⊙ that no scene draws; it now describes the set-up in words.
+describe('no question refers to a diagram it does not show (Phase A Ruling 10)', () => {
+  const POINTS_AT_PICTURE = /diagram shows|the diagram|the figure/i;
+  const shownText = (q: Question) => [q.prompt, ...(q.kind === 'ar' ? [q.assertion, q.reason] : []), ...(q.kind === 'mcq' ? q.options.map((o) => o.text) : [])].join('\n');
+
+  it.each(REAL.map((c) => [c.id, c] as const))('%s: no hand-written prompt or lesson check names a diagram unless the item has a figure', async (_id, entry) => {
+    const { pack } = await entry.load();
+    // A lesson check may point at the figure block just above it (chk:phy12-07:04 does), so that counts as shown.
+    const checks = pack.lessons.flatMap((l) => l.blocks.flatMap((b, i) => (b.type === 'check' ? [{ q: b.question, shown: l.blocks[i - 1]?.type === 'figure' }] : [])));
+    const items = [...pack.handwritten.map((q) => ({ q, shown: false })), ...checks];
+    expect(items.filter(({ q, shown }) => !q.figure && !shown && POINTS_AT_PICTURE.test(shownText(q))).map(({ q }) => q.id)).toEqual([]);
   });
 });

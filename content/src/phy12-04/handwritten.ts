@@ -83,7 +83,7 @@ export const handwritten: Question[] = [
     errors: [{ value: 'B', mistake: 'Missed the link', why: 'The needle follows the field, and the field follows the current.', misconceptionId: 'reverse-no-change' }],
   }),
   mcq(2, 'magnetic-field', 'foundation', {
-    prompt: 'A diagram shows a small ⊙ with circular magnetic field lines round it. What does the ⊙ stand for?',
+    prompt: 'A long straight wire runs at right angles through the page. Where it crosses the page it is marked with a small ⊙, and its magnetic field lines are drawn as circles around it. What does the ⊙ stand for?',
     options: [
       { id: 'a', text: 'A current coming out of the page' },
       { id: 'b', text: 'A current going into the page' },
