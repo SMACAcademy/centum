@@ -205,7 +205,7 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
         {s.timer && s.phase === 'answering' && <Countdown remainingMs={s.timer.remainingMs} />}
       </div>
       <QuestionView question={q} />
-      <AnswerInput question={q} value={draft} onChange={setDraft} disabled={s.phase !== 'answering'} revealed={revealed || s.phase !== 'answering'} />
+      <AnswerInput question={q} value={draft} onChange={setDraft} disabled={s.phase !== 'answering'} revealed={revealed || s.phase !== 'answering'} marked={s.phase !== 'answering'} />
       {s.unreadable && (
         <p className="field-error" role="alert">
           {s.ask ?? UNREADABLE}
@@ -234,7 +234,7 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
             <div className="similar card" data-testid="similar-question">
               <p className="label">Similar question (not scored)</p>
               <QuestionView question={s.practice.question} />
-              <AnswerInput question={s.practice.question} value={similarDraft} onChange={setSimilarDraft} disabled={Boolean(s.practice.result)} revealed />
+              <AnswerInput question={s.practice.question} value={similarDraft} onChange={setSimilarDraft} disabled={Boolean(s.practice.result)} revealed marked={Boolean(s.practice.result)} />
               {s.practice.unreadable !== undefined && (
                 <p className="field-error" role="alert">
                   {s.practice.unreadable || UNREADABLE}

@@ -1,6 +1,7 @@
 'use client';
 
 import type { MarkResult, Question } from '@centum/content-schema';
+import { AR_OPTIONS } from '@centum/content-schema/lite';
 import { Icon } from '@/ui/primitives/Icon';
 import { RichText } from '@/ui/rich/RichText';
 
@@ -9,7 +10,7 @@ function answerText(q: Question): string {
     case 'mcq':
       return `(${q.answer.toUpperCase()}) ${q.options.find((o) => o.id === q.answer)?.text ?? ''}`;
     case 'ar':
-      return `Option ${q.answer}`;
+      return `Option ${q.answer}: ${AR_OPTIONS[q.answer]}`;
     case 'numeric':
       return `${q.display}${q.unit && q.unit !== '1' ? ` ${q.unit}` : ''}`;
     case 'order':

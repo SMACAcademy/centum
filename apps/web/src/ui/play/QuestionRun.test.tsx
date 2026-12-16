@@ -27,8 +27,10 @@ beforeEach(async () => {
 });
 afterEach(cleanup);
 
-function planWith(question: Question): SessionPlan {
-  return { ...planSession(pack, templates, pack.ladder[4]!, learnerId, 1), questions: [question] };
+/** A one-question plan on the demo chapter's easy level, or on a level of another kind. */
+function planWith(question: Question, levelKind?: SessionPlan['levelKind']): SessionPlan {
+  const plan = { ...planSession(pack, templates, pack.ladder[4]!, learnerId, 1), questions: [question] };
+  return levelKind ? { ...plan, levelKind } : plan;
 }
 
 function show(plan: SessionPlan, withTemplates: Template[] = templates, startOnFirstAnswer = false) {
@@ -133,6 +135,27 @@ describe('QuestionRun', () => {
     expect(screen.getByRole('status').textContent).toMatch(/not quite/i);
     fireEvent.click(screen.getByRole('button', { name: /next question/i }));
     await waitFor(() => expect(document.activeElement?.classList.contains('question-prompt')).toBe(true));
+  });
+
+  describe('right and wrong marked on the options (Phase A W3 Task 1)', () => {
+    it('after a wrong MCQ answer the options name the learner’s answer and the correct one', async () => {
+      const mcq = pack.handwritten.find((q) => q.id === 'hw:phy12-99:04')!;
+      show(planWith(mcq, 'medium'));
+      fireEvent.click(await screen.findByRole('radio', { name: /the distance covered/i }));
+      fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
+      expect(await screen.findByRole('radio', { name: /the distance covered.*your answer/i })).toBeTruthy();
+      expect(screen.getByRole('radio', { name: /the speed.*correct answer/i })).toBeTruthy();
+    });
+
+    it('AR feedback names the right option and its statement, not the letter alone', async () => {
+      const ar = pack.handwritten.find((q) => q.id === 'hw:phy12-99:01')!;
+      show(planWith(ar, 'medium'));
+      fireEvent.click(await screen.findByRole('radio', { name: /not the correct explanation/i }));
+      fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
+      await screen.findByRole('radio', { name: /your answer/i });
+      const feedback = document.querySelector('.feedback')!;
+      expect(feedback.textContent).toMatch(/Option A: Both A and R are true, and R is the correct explanation of A\./);
+    });
   });
 
   describe('Try a similar question (backlog 1B)', () => {

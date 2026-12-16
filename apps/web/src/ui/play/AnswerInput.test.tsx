@@ -79,6 +79,37 @@ describe('AnswerInput accessibility (backlog 1B)', () => {
   });
 });
 
+describe('AnswerInput after checking: right and wrong marked in words (Phase A W3 Task 1)', () => {
+  const ar = () => pack.handwritten.find((q) => q.id === 'hw:phy12-99:01')!;
+  const checked = (question: Question, value: Response | null) => render(<AnswerInput question={question} value={value} onChange={() => {}} disabled marked />);
+
+  it('a wrong MCQ choice reads "Your answer" and the right option reads "Correct answer"', () => {
+    checked(mcq(), { kind: 'mcq', option: 'a' });
+    const wrong = screen.getByRole('radio', { name: /the distance covered/i });
+    expect(wrong.textContent).toMatch(/your answer/i);
+    expect(wrong.textContent).not.toMatch(/correct/i);
+    expect(screen.getByRole('radio', { name: /the speed.*correct answer/i })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: /the time taken/i }).textContent).not.toMatch(/answer/i);
+  });
+
+  it('a right MCQ choice reads "Your answer, correct"', () => {
+    checked(mcq(), { kind: 'mcq', option: 'b' });
+    expect(screen.getByRole('radio', { name: /the speed.*your answer, correct/i })).toBeTruthy();
+    expect(screen.getAllByRole('radio').filter((r) => /answer/i.test(r.textContent ?? ''))).toHaveLength(1);
+  });
+
+  it('an AR question marks its options the same way', () => {
+    checked(ar(), { kind: 'ar', option: 'B' });
+    expect(screen.getByRole('radio', { name: /not the correct explanation.*your answer/i })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: /R is the correct explanation of A\..*correct answer/i })).toBeTruthy();
+  });
+
+  it('before checking, no option carries a mark', () => {
+    render(<AnswerInput question={mcq()} value={{ kind: 'mcq', option: 'a' }} onChange={() => {}} />);
+    expect(screen.getAllByRole('radio').filter((r) => /answer/i.test(r.textContent ?? ''))).toHaveLength(0);
+  });
+});
+
 describe('AnswerInput long answers', () => {
   const sketch: Question = {
     id: 'hw:test:long',
