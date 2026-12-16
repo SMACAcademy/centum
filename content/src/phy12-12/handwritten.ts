@@ -76,8 +76,9 @@ const long = (k: number, conceptId: string, difficulty: Question['difficulty'], 
 /**
  * Phase B (plan W5–W7): the new kinds. Each is an entrance form worth 4 marks, tagged as the form is set
  * (content.test.ts): an integer answer by JEE Main, Statement I/II and match by NEET and JEE Main, one-or-more-correct
- * by JEE Advanced. They carry no cbse12, so only the Entrance form level draws them. The case study (items 30–32) is a
- * board form: three 1-mark MCQs on one passage, using level energies only (no series wavelengths).
+ * by JEE Advanced. They carry no cbse12 and sit in no ladder level: chapter tests and the sectionals draw them. The
+ * case study (items 30–32) is a board form: three 1-mark MCQs on one passage, using level energies only (no series
+ * wavelengths).
  */
 type Own = Exclude<Fixed, 'conventions'>;
 const JEE_MAIN: ExamTag[] = ['jee-main'];
