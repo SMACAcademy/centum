@@ -1,7 +1,7 @@
 import type { Response } from '@centum/content-schema';
 import { describe, expect, it } from 'vitest';
 import type { ExamItem } from './assemble';
-import { counts, expired, finishAttempt, goTo, isAnswered, paletteState, setResponse, startAttempt, toggleMark, unreadableAnswer } from './attempt';
+import { counts, expired, finishAttempt, goTo, isAnswered, paletteState, resumeAttempt, setResponse, startAttempt, toggleMark, unreadableAnswer } from './attempt';
 import { JEE_MAIN_PHYSICS, type ExamPattern } from './patterns';
 import { loose, mcq, numeric } from './test-fixtures';
 
@@ -133,6 +133,25 @@ describe('the attempt', () => {
     expect(goTo(done, 2, T0 + 9_000)).toBe(done);
     expect(setResponse(done, 'q1', pick('a'))).toBe(done);
     expect(toggleMark(done, 'q1')).toBe(done);
+  });
+
+  it('resumed after the app was closed, charges the shown question only up to the last save, then restarts its clock; the deadline stays', () => {
+    let a = goTo(startAttempt(pattern, items, T0), 1, T0 + 5_000);
+    // Last saved 20 s after q2 was shown; reopened 3 minutes later.
+    const back = resumeAttempt(a, T0 + 25_000, T0 + 205_000);
+    expect(back.timeMs).toEqual({ q1: 5_000, q2: 20_000 });
+    expect(back.shownAt).toBe(T0 + 205_000);
+    expect(back.endsAt).toBe(a.endsAt);
+    expect(back.current).toBe(1);
+    // Moving on later charges only the time since reopening.
+    expect(goTo(back, 2, T0 + 215_000).timeMs).toEqual({ q1: 5_000, q2: 30_000 });
+    // After the deadline nothing more is charged, and finishing stops at the deadline.
+    a = resumeAttempt(a, T0 + 25_000, a.endsAt + 60_000);
+    expect(finishAttempt(a, a.endsAt + 60_000)).toMatchObject({ finishedAt: a.endsAt, timeMs: { q1: 5_000, q2: 20_000 } });
+    // A save time before the question was shown (or none known) charges nothing more; a finished attempt is left alone.
+    expect(resumeAttempt(goTo(startAttempt(pattern, items, T0), 1, T0 + 5_000), T0, T0 + 9_000).timeMs).toEqual({ q1: 5_000 });
+    const done = finishAttempt(startAttempt(pattern, items, T0), T0 + 1_000);
+    expect(resumeAttempt(done, T0 + 1_000, T0 + 99_000)).toBe(done);
   });
 
   it('is expired from the deadline on', () => {

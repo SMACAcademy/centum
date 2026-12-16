@@ -1,7 +1,7 @@
 'use client';
 
 import type { Response } from '@centum/content-schema/lite';
-import { analyseAttempt, counts, eventsForExam, expired, finishAttempt, goTo, loadAttempt, setResponse, toggleMark, unreadableAnswer, type Attempt } from '@centum/exam';
+import { analyseAttempt, counts, eventsForExam, expired, finishAttempt, goTo, loadAttempt, resumeAttempt, setResponse, toggleMark, unreadableAnswer, type Attempt } from '@centum/exam';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -83,7 +83,8 @@ function Run({ onRetry }: { onRetry(): void }) {
     );
     if (!got.ok && got.reason === 'unavailable') return setPhase('unavailable');
     if (!got.ok || got.attempt.items.length === 0 || !patternFor(got.attempt.patternId, titles)) return setPhase('broken');
-    const saved = got.attempt;
+    // The time away is not charged to the question shown: only up to the last save (the deadline stays).
+    const saved = resumeAttempt(got.attempt, got.savedAt, Date.now());
     setRemoved(got.removed);
     latest.current = saved;
     setOwner(active.id);
@@ -104,6 +105,26 @@ function Run({ onRetry }: { onRetry(): void }) {
   useEffect(() => {
     if (a && owner && !switched && a.finishedAt === null) writeSaved(owner, a);
   }, [a, owner, switched]);
+
+  // Saved also on leaving (hidden or closed) and every 15 s while open, so a resume knows when the learner left.
+  useEffect(() => {
+    if (!owner || switched || (phase !== 'running' && phase !== 'confirm')) return;
+    const keep = () => {
+      const cur = latest.current;
+      if (cur && cur.finishedAt === null) writeSaved(owner, cur);
+    };
+    const onHide = () => {
+      if (document.visibilityState === 'hidden') keep();
+    };
+    document.addEventListener('visibilitychange', onHide);
+    window.addEventListener('pagehide', keep);
+    const every = setInterval(keep, 15_000);
+    return () => {
+      document.removeEventListener('visibilitychange', onHide);
+      window.removeEventListener('pagehide', keep);
+      clearInterval(every);
+    };
+  }, [owner, switched, phase]);
 
   const submit = useCallback(async () => {
     const current = latest.current;

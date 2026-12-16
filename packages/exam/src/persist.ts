@@ -41,10 +41,13 @@ export function rebuildPaper(chapters: Chapters, ids: string[]): Question[] {
 interface Saved extends Omit<Attempt, 'items'> {
   v: 1;
   items: { id: string; section: string }[];
+  /** When it was saved: the last activity, or leaving the app. Saves from before this was kept have none. */
+  savedAt?: number;
 }
 
-export function saveAttempt(a: Attempt): string {
-  const saved: Saved = { v: 1, ...a, items: a.items.map((i) => ({ id: i.question.id, section: i.section })) };
+/** The attempt as JSON, its questions by id, with the time of the save (`at`, now by default). */
+export function saveAttempt(a: Attempt, at: number = Date.now()): string {
+  const saved: Saved = { v: 1, ...a, items: a.items.map((i) => ({ id: i.question.id, section: i.section })), savedAt: at };
   return JSON.stringify(saved);
 }
 
@@ -69,7 +72,8 @@ function isSaved(x: unknown): x is Saved {
     isNumber(x.startedAt) &&
     isNumber(x.shownAt) &&
     isNumber(x.endsAt) &&
-    (x.finishedAt === null || isNumber(x.finishedAt))
+    (x.finishedAt === null || isNumber(x.finishedAt)) &&
+    (x.savedAt === undefined || isNumber(x.savedAt))
   );
 }
 
@@ -85,9 +89,10 @@ export function questionChapterId(id: string): string | null {
  * A saved test read back. `removed` questions could not be rebuilt because the content changed (a question removed,
  * or its template's version moved on): they are left out with their answers, so the paper is shorter and its maximum
  * lower. `unavailable`: a question that could not be rebuilt belongs to a chapter that could not be loaded, so nothing
- * is left out and the saved test should be kept for another try. `invalid`: the text is not a saved test.
+ * is left out and the saved test should be kept for another try. `invalid`: the text is not a saved test. `savedAt` is
+ * when it was last saved (null for an older save), for resumeAttempt.
  */
-export type LoadedAttempt = { ok: true; attempt: Attempt; removed: number } | { ok: false; reason: 'invalid' | 'unavailable' };
+export type LoadedAttempt = { ok: true; attempt: Attempt; removed: number; savedAt: number | null } | { ok: false; reason: 'invalid' | 'unavailable' };
 
 /** The saved attempt, its questions rebuilt from the chapters given; `unavailable` names chapters that failed to load. */
 export function loadAttempt(text: string, chapters: Chapters, unavailable: readonly string[] = []): LoadedAttempt {
@@ -102,7 +107,7 @@ export function loadAttempt(text: string, chapters: Chapters, unavailable: reado
   const missing = raw.items.filter((_, n) => questions[n] === null);
   if (missing.some((i) => unavailable.includes(questionChapterId(i.id) ?? ''))) return { ok: false, reason: 'unavailable' };
 
-  const { v: _v, items: savedItems, ...rest } = raw;
+  const { v: _v, items: savedItems, savedAt, ...rest } = raw;
   const items = savedItems.flatMap((i, n) => (questions[n] ? [{ question: questions[n], section: i.section }] : []));
   const kept = new Set(items.map((i) => i.question.id));
   const keep = <T>(record: Record<string, T>) => Object.fromEntries(Object.entries(record).filter(([id]) => kept.has(id)));
@@ -111,6 +116,7 @@ export function loadAttempt(text: string, chapters: Chapters, unavailable: reado
   return {
     ok: true,
     removed: missing.length,
+    savedAt: savedAt ?? null,
     attempt: {
       ...rest,
       items,

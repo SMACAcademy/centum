@@ -1,6 +1,6 @@
 'use client';
 
-import { analyseAttempt, eventsForExam, finishAttempt, loadAttempt } from '@centum/exam';
+import { analyseAttempt, eventsForExam, finishAttempt, loadAttempt, resumeAttempt } from '@centum/exam';
 import Link from 'next/link';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useChapterLoadFailures, useChapters, useLoadedChapters } from '@/content/chapters';
@@ -61,7 +61,8 @@ export function SavedTestCard() {
     const pattern = got.ok ? patternFor(got.attempt.patternId, titles) : null;
     // Not readable here (a chapter failed to load, or the content changed past repair): the exam page explains.
     if (!got.ok || !pattern || got.attempt.id !== saved.examId || got.attempt.items.length === 0) return setOutcome({ kind: 'not-saved' });
-    const finished = finishAttempt(got.attempt, Date.now());
+    // The time away is not charged to the question that was shown (resumeAttempt), then the deadline ends it.
+    const finished = finishAttempt(resumeAttempt(got.attempt, got.savedAt, Date.now()), Date.now());
     writeSaved(owner, finished);
     setOutcome({ kind: 'submitting' });
     void writeExamOnce(store, write, owner, eventsForExam(pattern, finished, analyseAttempt(pattern, finished))).then((result) => {

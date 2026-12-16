@@ -55,12 +55,20 @@ describe('saveAttempt and loadAttempt', () => {
     const a = sat();
     const text = saveAttempt(a);
     expect(text).not.toContain(genNumeric.prompt);
-    expect(loadAttempt(text, chapters)).toEqual({ ok: true, attempt: a, removed: 0 });
+    expect(loadAttempt(text, chapters)).toEqual({ ok: true, attempt: a, removed: 0, savedAt: expect.any(Number) });
+  });
+
+  it('keeps the time of the save, for resuming without charging the time away', () => {
+    const a = sat();
+    expect(loadAttempt(saveAttempt(a, T0 + 30_000), chapters)).toMatchObject({ ok: true, savedAt: T0 + 30_000 });
+    // A test saved before this was kept has no save time.
+    const { savedAt: _s, ...older } = JSON.parse(saveAttempt(a)) as Record<string, unknown>;
+    expect(loadAttempt(JSON.stringify(older), chapters)).toMatchObject({ ok: true, savedAt: null });
   });
 
   it('keeps a finished attempt finished', () => {
     const a = { ...sat(), finishedAt: T0 + 20_000 };
-    expect(loadAttempt(saveAttempt(a), chapters)).toEqual({ ok: true, attempt: a, removed: 0 });
+    expect(loadAttempt(saveAttempt(a), chapters)).toEqual({ ok: true, attempt: a, removed: 0, savedAt: expect.any(Number) });
   });
 
   it('when content changed, keeps every question that rebuilds with its answer and leaves out the rest, saying how many', () => {

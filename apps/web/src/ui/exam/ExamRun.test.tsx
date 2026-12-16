@@ -137,6 +137,33 @@ describe('ExamRun (Phase B W4 Task 2)', () => {
     expect(paletteButton(3).getAttribute('aria-label')).toBe('Question 3, answered, current');
   });
 
+  it('time away from the app is not charged to the question shown: only the time up to the last save, then from reopening', async () => {
+    const a = startAttempt(pattern, questions.map((question) => ({ question, section: 'Questions' })), Date.now() - 120_000);
+    // Question 1 was shown at the start and last saved 10 s later; the app was then closed for almost 2 minutes.
+    localStorage.setItem(savedKey(learnerId), saveAttempt(a, a.startedAt + 10_000));
+    show();
+    await screen.findByText('Question 1 of 3');
+    fireEvent.click(screen.getByRole('button', { name: 'Save & next' }));
+    await waitFor(() => expect(saved()?.current).toBe(1));
+    const spent = saved()!.timeMs[questions[0]!.id]!;
+    expect(spent).toBeGreaterThanOrEqual(10_000);
+    expect(spent).toBeLessThan(15_000);
+    // The deadline did not move.
+    expect(saved()!.endsAt).toBe(a.endsAt);
+  });
+
+  it('saves when the app is hidden, so the time of leaving is known', async () => {
+    saveTest();
+    show();
+    await screen.findByText('Question 1 of 3');
+    const before = (saved() as { savedAt?: number } | null)?.savedAt ?? 0;
+    await new Promise((r) => setTimeout(r, 20));
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' });
+    document.dispatchEvent(new Event('visibilitychange'));
+    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' });
+    expect((saved() as { savedAt?: number } | null)?.savedAt).toBeGreaterThan(before);
+  });
+
   it('opens the palette as a sheet from the toolbar, and choosing a question closes it', async () => {
     saveTest();
     show();
@@ -250,11 +277,12 @@ describe('ExamRun (Phase B W4 Task 2)', () => {
   });
 
   it('a chapter that could not load keeps the saved test, says so, and tries again', async () => {
-    const a = saveTest();
+    saveTest();
+    const kept = localStorage.getItem(savedKey(learnerId));
     offline.on = true;
     show();
     expect(await screen.findByText("Couldn't load part of this test. Check your connection and try again.")).toBeTruthy();
-    expect(localStorage.getItem(savedKey(learnerId))).toBe(saveAttempt(a));
+    expect(localStorage.getItem(savedKey(learnerId))).toBe(kept);
     offline.on = false;
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByText('Question 1 of 3')).toBeTruthy();

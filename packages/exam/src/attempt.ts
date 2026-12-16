@@ -133,3 +133,17 @@ export function finishAttempt(a: Attempt, now: number): Attempt {
 export function expired(a: Attempt, now: number): boolean {
   return now >= a.endsAt;
 }
+
+/**
+ * Opens a saved attempt again. The time away from the app is not charged to the question that was shown: it is charged
+ * only up to `savedAt` (the last save, made at the last activity or on leaving), and its clock restarts at `now`. The
+ * deadline does not move: the clock never pauses (Ruling 1). Unknown `savedAt` (an older save) leaves it as saved.
+ */
+export function resumeAttempt(a: Attempt, savedAt: number | null, now: number): Attempt {
+  if (a.finishedAt !== null || savedAt === null) return a;
+  const timeMs = { ...a.timeMs };
+  const shown = a.items[a.current]?.question.id;
+  const charge = Math.max(0, Math.min(savedAt, a.endsAt) - a.shownAt);
+  if (shown !== undefined && charge > 0) timeMs[shown] = (timeMs[shown] ?? 0) + charge;
+  return { ...a, timeMs, shownAt: now };
+}
