@@ -31,6 +31,13 @@ interface Props {
   marked?: boolean;
 }
 
+/** A board answer's suggested writing time: about 1.8 minutes a mark, rounded, at least 2 (Phase A Ruling 8). */
+function writingMinutes(marks: number): number {
+  return Math.max(2, Math.round(1.8 * marks));
+}
+
+const marksText = (marks: number) => `${marks} ${marks === 1 ? 'mark' : 'marks'}`;
+
 /** After checking, an option's mark in words (never colour alone): null when it is neither chosen nor right. */
 function optionMark(id: string, chosen: string | null, answer: string): { right: boolean; words: string } | null {
   if (id === answer) return { right: true, words: id === chosen ? 'Your answer, correct' : 'Correct answer' };
@@ -172,7 +179,13 @@ export function AnswerInput({ question: q, value, onChange, disabled, revealed, 
 
   // long: tick the model steps you wrote
   const ticked = value?.kind === 'long' ? value.ticked : [];
-  if (!revealed) return <p className="soft small">Write your answer on paper first, then show the model answer and tick the points you made.</p>;
+  if (!revealed) {
+    return (
+      <p className="soft small">
+        Write it on paper (about {writingMinutes(q.marks)} min for {marksText(q.marks)}), then show the model answer and tick the points you made.
+      </p>
+    );
+  }
   return (
     <fieldset className="long-steps">
       <legend>Tick each point your answer made</legend>
@@ -186,9 +199,7 @@ export function AnswerInput({ question: q, value, onChange, disabled, revealed, 
               onChange={(e) => onChange({ kind: 'long', ticked: e.target.checked ? [...ticked, i] : ticked.filter((t) => t !== i) })}
             />
             <RichText text={step.text} />
-            <span className="soft small">
-              {step.marks} {step.marks === 1 ? 'mark' : 'marks'}
-            </span>
+            <span className="soft small">{marksText(step.marks)}</span>
           </label>
           {/* The sketch this point asks for, outside the label so tapping it does not tick the point. */}
           {step.figure && <FigureView figure={step.figure} />}

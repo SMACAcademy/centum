@@ -136,6 +136,16 @@ describe('AnswerInput long answers', () => {
     ],
   };
 
+  it('suggests a writing time of about 1.8 min a mark, rounded, at least 2 (Phase A W3 Task 3)', () => {
+    const withMarks = (marks: number): Question => ({ ...sketch, marks });
+    const { rerender } = render(<AnswerInput question={withMarks(3)} value={initialResponse(sketch)} onChange={() => {}} />);
+    expect(screen.getByText(/write it on paper \(about 5 min for 3 marks\)/i)).toBeTruthy();
+    rerender(<AnswerInput question={withMarks(5)} value={initialResponse(sketch)} onChange={() => {}} />);
+    expect(screen.getByText(/write it on paper \(about 9 min for 5 marks\)/i)).toBeTruthy();
+    rerender(<AnswerInput question={withMarks(1)} value={initialResponse(sketch)} onChange={() => {}} />);
+    expect(screen.getByText(/write it on paper \(about 2 min for 1 mark\)/i)).toBeTruthy();
+  });
+
   it('draws a model point’s figure once the model answer is revealed, and not before', () => {
     const { rerender } = render(<AnswerInput question={sketch} value={initialResponse(sketch)} onChange={() => {}} />);
     expect(screen.queryByRole('img', { name: 'Two photocurrent curves with one stopping potential.' })).toBeNull();

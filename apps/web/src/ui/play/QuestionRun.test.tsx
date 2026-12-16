@@ -180,6 +180,20 @@ describe('QuestionRun', () => {
     });
   });
 
+  describe('board answers (Phase A W3 Task 3, Ruling 8)', () => {
+    it('the feedback lists each model point with its marks', async () => {
+      const long = pack.handwritten.find((q) => q.id === 'hw:phy12-99:03')!;
+      show(planWith(long, 'medium'));
+      fireEvent.click(await screen.findByRole('button', { name: /show the model answer/i }));
+      fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
+      await screen.findByRole('button', { name: /see result/i });
+      const points = [...document.querySelectorAll('.feedback .model-points li')].map((li) => li.textContent ?? '');
+      expect(points).toHaveLength(2);
+      expect(points[0]).toMatch(/Times:.*\(1 mark\)/);
+      expect(points[1]).toMatch(/Average speed.*\(1 mark\)/);
+    });
+  });
+
   describe('right and wrong marked on the options (Phase A W3 Task 1)', () => {
     it('after a wrong MCQ answer the options name the learner’s answer and the correct one', async () => {
       const mcq = pack.handwritten.find((q) => q.id === 'hw:phy12-99:04')!;
