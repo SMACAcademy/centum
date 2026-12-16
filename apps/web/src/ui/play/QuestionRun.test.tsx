@@ -75,7 +75,7 @@ describe('QuestionRun start record (final review, re-graded Important 7)', () =>
 describe('QuestionRun', () => {
   it('a wrong MCQ answer shows the named mistake and why, and writes the attempt once', async () => {
     const mcq = pack.handwritten.find((q) => q.id === 'hw:phy12-99:04')!;
-    show(planWith(mcq));
+    show(planWith(mcq, 'medium'));
     fireEvent.click(await screen.findByRole('radio', { name: /the distance covered/i }));
     fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
     expect(await screen.findByText(/read the height of the line/i)).toBeTruthy();
@@ -128,13 +128,56 @@ describe('QuestionRun', () => {
   it('moves focus to the verdict after answering and to the next question after Next, and announces the verdict', async () => {
     const q1 = pack.handwritten.find((q) => q.id === 'hw:phy12-99:04')!;
     const q2 = buildQuestion(numericTemplate(), 5).question;
-    show({ ...planWith(q1), questions: [q1, q2] });
+    show({ ...planWith(q1, 'medium'), questions: [q1, q2] });
     fireEvent.click(await screen.findByRole('radio', { name: /the distance covered/i }));
     fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
     await waitFor(() => expect(document.activeElement?.textContent).toMatch(/not quite/i));
     expect(screen.getByRole('status').textContent).toMatch(/not quite/i);
     fireEvent.click(screen.getByRole('button', { name: /next question/i }));
     await waitFor(() => expect(document.activeElement?.classList.contains('question-prompt')).toBe(true));
+  });
+
+  describe('one more try on early levels (Phase A W3 Task 2, Ruling 4)', () => {
+    const slope = () => pack.handwritten.find((q) => q.id === 'hw:phy12-99:04')!;
+
+    it('on a recognition level a wrong MCQ says "Try once more", names the mistake and keeps the options open', async () => {
+      show(planWith(slope(), 'recognition'));
+      fireEvent.click(await screen.findByRole('radio', { name: /the distance covered/i }));
+      fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
+      const retry = await screen.findByTestId('retry');
+      expect(retry.textContent).toMatch(/not quite\. try once more/i);
+      expect(retry.textContent).toMatch(/read the height of the line/i);
+      expect(screen.getByRole('status').textContent).toMatch(/try once more/i);
+      const speed = screen.getByRole('radio', { name: /the speed/i }) as HTMLButtonElement;
+      expect(speed.disabled).toBe(false);
+      // The right option is not given away before the second try.
+      expect(screen.getAllByRole('radio').filter((r) => /answer/i.test(r.textContent ?? ''))).toHaveLength(0);
+      expect(screen.queryByRole('button', { name: /next question|see result/i })).toBeNull();
+      expect(await attempts()).toHaveLength(0);
+    });
+
+    it('a right second answer records one attempt, correct, with one hint', async () => {
+      show(planWith(slope(), 'recognition'));
+      fireEvent.click(await screen.findByRole('radio', { name: /the distance covered/i }));
+      fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
+      await screen.findByTestId('retry');
+      fireEvent.click(screen.getByRole('radio', { name: /the speed/i }));
+      fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
+      expect(await screen.findByRole('button', { name: /see result/i })).toBeTruthy();
+      await waitFor(async () => expect(await attempts()).toHaveLength(1));
+      const payload = (await attempts())[0]!.payload as { result: { correct: boolean }; hintsUsed: number };
+      expect(payload.result.correct).toBe(true);
+      expect(payload.hintsUsed).toBe(1);
+    });
+
+    it('on a medium level there is no retry', async () => {
+      show(planWith(slope(), 'medium'));
+      fireEvent.click(await screen.findByRole('radio', { name: /the distance covered/i }));
+      fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
+      expect(await screen.findByRole('button', { name: /see result/i })).toBeTruthy();
+      expect(screen.queryByTestId('retry')).toBeNull();
+      await waitFor(async () => expect(await attempts()).toHaveLength(1));
+    });
   });
 
   describe('right and wrong marked on the options (Phase A W3 Task 1)', () => {

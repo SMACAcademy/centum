@@ -48,7 +48,8 @@ export function eventsForAttempt(s: SessionState, learnerId: string, index: numb
       },
     },
   ];
-  const amount = xpForAttempt(a.result.correct, a.hintsUsed, opts.firstTry);
+  // A second try earns no first-try bonus (Phase A Ruling 4).
+  const amount = xpForAttempt(a.result.correct, a.hintsUsed, opts.firstTry && !a.retried);
   if (amount > 0) out.push(xp(learnerId, a.at, amount, 'answer'));
   if (a.result.correct && opts.fixesMistake) out.push(xp(learnerId, a.at, LEARNING_CONFIG.xp.mistakeFixed, 'mistake_fixed'));
   return out;

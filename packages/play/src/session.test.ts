@@ -190,3 +190,86 @@ describe('review fixes: asking instead of counting', () => {
     expect(s.ask).toBe('Choose a unit for your answer.');
   });
 });
+
+describe('one more try on early levels (Phase A W3 Task 2, Ruling 4)', () => {
+  /** A one-question plan on the demo chapter's recognition level (4), or on a level of another kind. */
+  const single = (q: Question, levelKind?: ReturnType<typeof plan>['levelKind']) => {
+    const p = { ...plan(4), questions: [q] };
+    return levelKind ? { ...p, levelKind } : p;
+  };
+  const slope = () => pack.handwritten.find((q) => q.id === 'hw:phy12-99:04')!;
+  const wrongSlope: Response = { kind: 'mcq', option: 'a' };
+
+  it('a wrong first MCQ answer on a recognition level asks again and records nothing yet', () => {
+    let s = createSession(single(slope()), false, 0);
+    s = reduce(s, { type: 'answer', response: wrongSlope, now: 1 });
+    expect(s.phase).toBe('answering');
+    expect(s.attempts).toHaveLength(0);
+    expect(s.retry?.correct).toBe(false);
+    expect(s.retry?.feedback?.mistake).toBe('Read the height of the line');
+  });
+
+  it('the final answer is recorded once: correct is its result, and the retry counts as one hint', () => {
+    let s = createSession(single(slope()), false, 0);
+    s = reduce(s, { type: 'answer', response: wrongSlope, now: 1 });
+    s = reduce(s, { type: 'answer', response: right(slope()), now: 2 });
+    expect(s.phase).toBe('feedback');
+    expect(s.attempts).toHaveLength(1);
+    expect(s.attempts[0]).toMatchObject({ result: { correct: true }, hintsUsed: 1, retried: true });
+    expect(s.retry).toBeNull();
+  });
+
+  it('a second wrong answer is recorded as wrong; there is no third try', () => {
+    let s = createSession(single(slope()), false, 0);
+    s = reduce(s, { type: 'answer', response: wrongSlope, now: 1 });
+    s = reduce(s, { type: 'answer', response: { kind: 'mcq', option: 'd' }, now: 2 });
+    expect(s.phase).toBe('feedback');
+    expect(s.attempts).toHaveLength(1);
+    expect(s.attempts[0]?.result.correct).toBe(false);
+  });
+
+  it('easy and guided levels retry too; medium, challenge and mixed levels do not', () => {
+    for (const kind of ['easy', 'guided'] as const) {
+      expect(reduce(createSession(single(slope(), kind), false, 0), { type: 'answer', response: wrongSlope, now: 1 }).phase).toBe('answering');
+    }
+    for (const kind of ['medium', 'challenge', 'mixed'] as const) {
+      expect(reduce(createSession(single(slope(), kind), false, 0), { type: 'answer', response: wrongSlope, now: 1 }).phase).toBe('feedback');
+    }
+  });
+
+  it('only MCQ, AR and numeric questions retry; ordering and long answers do not', () => {
+    const order = pack.handwritten.find((q) => q.id === 'hw:phy12-99:02')!;
+    const wrongOrder = reduce(createSession(single(order), false, 0), { type: 'answer', response: { kind: 'order', ids: ['answer', 'formula', 'substitute'] }, now: 1 });
+    expect(wrongOrder.phase).toBe('feedback');
+    const numeric = plan(6).questions[0]!;
+    const wrongNumber = reduce(createSession(single(numeric), false, 0), { type: 'answer', response: { kind: 'numeric', text: '1' }, now: 1 });
+    expect(wrongNumber.phase).toBe('answering');
+    const ar = pack.handwritten.find((q) => q.id === 'hw:phy12-99:01')!;
+    expect(reduce(createSession(single(ar), false, 0), { type: 'answer', response: { kind: 'ar', option: 'B' }, now: 1 }).phase).toBe('answering');
+  });
+
+  it('a right first answer is recorded at once, with no retry', () => {
+    const s = reduce(createSession(single(slope()), false, 0), { type: 'answer', response: right(slope()), now: 1 });
+    expect(s.attempts[0]).toMatchObject({ hintsUsed: 0 });
+    expect(s.attempts[0]?.retried).toBeFalsy();
+  });
+
+  it('a retried attempt earns no first-try bonus; with hints too, XP is never negative (Review Focus 3)', () => {
+    let s = createSession(single(slope()), false, 0);
+    s = reduce(s, { type: 'answer', response: wrongSlope, now: 1 });
+    s = reduce(s, { type: 'answer', response: right(slope()), now: 2 });
+    const amount = (x: typeof s) => eventsForAttempt(x, 'L', 0, { fixesMistake: false, firstTry: true }).find((e) => e.type === 'xp')?.payload.amount ?? 0;
+    expect(amount(s)).toBe(10);
+    let hinted = createSession(single(slope()), false, 0);
+    hinted = reduce(hinted, { type: 'hint', now: 1 });
+    hinted = reduce(hinted, { type: 'answer', response: wrongSlope, now: 2 });
+    hinted = reduce(hinted, { type: 'answer', response: right(slope()), now: 3 });
+    expect(hinted.attempts[0]?.hintsUsed).toBe(2);
+    expect(amount(hinted)).toBe(8);
+    let lost = createSession(single(slope()), false, 0);
+    lost = reduce(lost, { type: 'hint', now: 1 });
+    lost = reduce(lost, { type: 'answer', response: wrongSlope, now: 2 });
+    lost = reduce(lost, { type: 'answer', response: wrongSlope, now: 3 });
+    expect(eventsForAttempt(lost, 'L', 0, { fixesMistake: false, firstTry: true }).map((e) => e.type)).toEqual(['attempt']);
+  });
+});

@@ -1,5 +1,6 @@
 import type { StoredEvent } from '@centum/progress-store';
 import { describe, expect, it, vi } from 'vitest';
+import { LEARNING_CONFIG } from './config';
 import { applyAttempt, decay, masteryLabel } from './mastery';
 import { deriveMistakes } from './mistakes';
 import { chapterPrefixFor, deriveProgress } from './progress';
@@ -122,8 +123,19 @@ describe('mastery', () => {
 describe('xp', () => {
   it('pays for correct answers, first tries, and charges for hints', () => {
     expect(xpForAttempt(true, 0, true)).toBe(15);
-    expect(xpForAttempt(true, 1, false)).toBe(8);
+    expect(xpForAttempt(true, 2, false)).toBe(8);
     expect(xpForAttempt(false, 3, true)).toBe(0);
+  });
+
+  it('the first hint is free; each later hint costs xp.hint; never below 0 (Phase A Ruling 5)', () => {
+    const hint = LEARNING_CONFIG.xp.hint;
+    expect(xpForAttempt(true, 1, false)).toBe(xpForAttempt(true, 0, false));
+    expect(xpForAttempt(true, 1, true)).toBe(xpForAttempt(true, 0, true));
+    expect(xpForAttempt(true, 2, false)).toBe(xpForAttempt(true, 0, false) + hint);
+    expect(xpForAttempt(true, 3, false)).toBe(xpForAttempt(true, 0, false) + 2 * hint);
+    expect(xpForAttempt(true, 50, true)).toBe(0);
+    expect(xpForAttempt(false, 1, false)).toBe(0);
+    expect(xpForAttempt(false, 4, false)).toBe(0);
   });
 
   it('pays card XP once per card per day, so grading Again over and over earns nothing more (backlog 1B)', () => {

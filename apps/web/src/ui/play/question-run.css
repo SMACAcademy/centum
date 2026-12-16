@@ -1,0 +1,26 @@
+/*
+ * "Not quite. Try once more" on early levels (Phase A W3 Task 2): a cross and words, never colour alone. Unlayered on
+ * purpose: this file may load before or after app.css, and unlayered rules win over its `components` layer either way.
+ */
+
+.retry {
+  display: grid;
+  gap: 2px;
+  padding: 10px 14px;
+  border-radius: var(--r-card);
+  border: 2px solid var(--bad);
+  background: var(--surface);
+}
+.retry p {
+  margin: 0;
+}
+.retry-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--bad);
+}
+.retry-mistake {
+  font-weight: 600;
+}
