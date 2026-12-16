@@ -1,7 +1,7 @@
 'use client';
 
 import type { Response } from '@centum/content-schema/lite';
-import { analyseAttempt, counts, eventsForExam, expired, finishAttempt, goTo, loadAttempt, setResponse, toggleMark, type Attempt } from '@centum/exam';
+import { analyseAttempt, counts, eventsForExam, expired, finishAttempt, goTo, loadAttempt, setResponse, toggleMark, unreadableAnswer, type Attempt } from '@centum/exam';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -9,6 +9,7 @@ import { useChapterLoadFailures, useChapters, useLoadedChapters } from '@/conten
 import { REMOVED_ELSEWHERE, useStore } from '@/state/StoreProvider';
 import { AnswerInput } from '@/ui/play/AnswerInput';
 import { QuestionView } from '@/ui/play/QuestionView';
+import { UNREADABLE } from '@/ui/play/unreadable';
 import { Button } from '@/ui/primitives/Button';
 import { Icon } from '@/ui/primitives/Icon';
 import { clearSaved, clockText, patternFor, questionMarks, readSaved, writeExamOnce, writeSaved } from './examRoom';
@@ -234,6 +235,8 @@ export function ExamRun() {
   const q = item.question;
   const section = pattern.sections.find((s) => s.label === item.section);
   const isMarked = a.marked.includes(q.id);
+  // An answer the marker cannot read is not counted: say what to type, and nothing of right or wrong.
+  const problem = unreadableAnswer(a, q);
   const c = counts(a);
   const paletteId = `${ids}-palette`;
   const questionHeading = `${ids}-q`;
@@ -303,6 +306,9 @@ export function ExamRun() {
             </div>
             <QuestionView key={q.id} question={q} meta={false} />
             <AnswerInput key={`${q.id}-answer`} question={q} value={a.responses[q.id] ?? null} onChange={(r: Response) => update((cur) => setResponse(cur, q.id, r))} />
+            <div className="exam-ask" role="status">
+              {problem && <p className="field-error">{problem.ask ?? UNREADABLE}</p>}
+            </div>
             <div className="exam-actions">
               <Button variant="ghost" disabled={a.current === 0} onClick={() => go(a.current - 1)}>
                 Previous

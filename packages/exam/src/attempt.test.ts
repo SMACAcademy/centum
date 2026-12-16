@@ -1,7 +1,7 @@
 import type { Response } from '@centum/content-schema';
 import { describe, expect, it } from 'vitest';
 import type { ExamItem } from './assemble';
-import { counts, expired, finishAttempt, goTo, isAnswered, paletteState, setResponse, startAttempt, toggleMark } from './attempt';
+import { counts, expired, finishAttempt, goTo, isAnswered, paletteState, setResponse, startAttempt, toggleMark, unreadableAnswer } from './attempt';
 import { JEE_MAIN_PHYSICS, type ExamPattern } from './patterns';
 import { loose, mcq, numeric } from './test-fixtures';
 
@@ -9,7 +9,7 @@ const pattern: ExamPattern = { ...JEE_MAIN_PHYSICS, minutes: 10, sections: [{ ..
 const items: ExamItem[] = [
   { question: mcq('q1'), section: 'Section A' },
   { question: numeric({ id: 'q2' }), section: 'Section A' },
-  { question: loose('q3', 'multi', { options: [], answer: ['a', 'b'] }), section: 'Section A' },
+  { question: loose('q3', 'multi', { options: [], answer: ['a', 'b'], errors: [] }), section: 'Section A' },
   { question: mcq('q4'), section: 'Section A' },
 ];
 const T0 = 1_000_000;
@@ -89,6 +89,32 @@ describe('the attempt', () => {
   it('a response of another kind does not count as an answer', () => {
     const a = setResponse(startAttempt(pattern, items, T0), 'q1', { kind: 'numeric', text: '3' });
     expect(isAnswered(a, items[0]!.question)).toBe(false);
+  });
+
+  it('an answer the marker cannot read is not answered, and says what to ask: integer 12.0 and 12 m, numeric 3,2', () => {
+    const integer = loose('q5', 'integer', { answer: 12, unit: 'm', errors: [] });
+    const paper: ExamItem[] = [...items, { question: integer, section: 'Section A' }];
+    let a = startAttempt(pattern, paper, T0);
+    for (const text of ['12.0', '12 m']) {
+      a = setResponse(a, 'q5', { kind: 'integer', text } as unknown as Response);
+      expect(isAnswered(a, integer)).toBe(false);
+      expect(paletteState(a, integer)).toBe('not-visited');
+      expect(unreadableAnswer(a, integer)).toEqual({ ask: 'Type a whole number, such as 12.' });
+    }
+    a = goTo(a, 1, T0 + 1);
+    a = setResponse(a, 'q2', { kind: 'numeric', text: '3,2' });
+    expect(isAnswered(a, items[1]!.question)).toBe(false);
+    expect(paletteState(a, items[1]!.question)).toBe('not-answered');
+    expect(unreadableAnswer(a, items[1]!.question)).toEqual({ ask: null });
+    expect(counts(a)).toEqual({ answered: 0, notAnswered: 2, marked: 0, notVisited: 3 });
+
+    a = setResponse(a, 'q2', { kind: 'numeric', text: '3.2' });
+    a = setResponse(a, 'q5', { kind: 'integer', text: '12' } as unknown as Response);
+    expect(isAnswered(a, items[1]!.question)).toBe(true);
+    expect(unreadableAnswer(a, items[1]!.question)).toBeNull();
+    expect(unreadableAnswer(a, integer)).toBeNull();
+    expect(unreadableAnswer(a, items[0]!.question)).toBeNull();
+    expect(counts(a).answered).toBe(2);
   });
 
   it('finishes with the time added; after the deadline it stops at the deadline', () => {

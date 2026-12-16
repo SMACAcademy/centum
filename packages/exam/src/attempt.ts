@@ -1,4 +1,5 @@
-import type { Question, Response } from '@centum/content-schema/lite';
+import type { MarkResult, Question, Response } from '@centum/content-schema/lite';
+import { mark } from '@centum/play';
 import type { ExamItem } from './assemble';
 import { paperMs, type ExamPattern } from './patterns';
 
@@ -80,10 +81,28 @@ export function toggleMark(a: Attempt, questionId: string): Attempt {
   return { ...a, marked: a.marked.includes(questionId) ? a.marked.filter((id) => id !== questionId) : [...a.marked, questionId] };
 }
 
-/** True when the question has a non-empty answer of its own kind. */
-export function isAnswered(a: Attempt, q: Question): boolean {
+/** The saved answer when it is non-empty and of the question's own kind (whether or not it can be read). */
+function given(a: Attempt, q: Question): Response | null {
   const r = a.responses[q.id];
-  return r !== undefined && r.kind === q.kind && !isEmpty(r);
+  return r !== undefined && r.kind === q.kind && !isEmpty(r) ? r : null;
+}
+
+/**
+ * When the saved answer cannot be read as the marker reads it (an integer typed as 12.0 or 12 m, a number typed as
+ * 3,2): what to ask, the marker's own words, or null for the screen's usual "couldn't read that number". Null when the
+ * answer can be read or there is none. Says nothing of right or wrong.
+ */
+export function unreadableAnswer(a: Attempt, q: Question): { ask: string | null } | null {
+  const r = given(a, q);
+  if (r === null) return null;
+  // A kind the marker does not know (none in content) cannot be read either.
+  const result = mark(q, r) as MarkResult | undefined;
+  return !result || result.unreadable ? { ask: result?.ask ?? null } : null;
+}
+
+/** True when the question has a non-empty answer of its own kind that the marker can read: only such an answer is scored. */
+export function isAnswered(a: Attempt, q: Question): boolean {
+  return given(a, q) !== null && unreadableAnswer(a, q) === null;
 }
 
 export function paletteState(a: Attempt, q: Question): PaletteState {

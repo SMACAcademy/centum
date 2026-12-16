@@ -106,6 +106,16 @@ describe('ExamResult (Phase B W4 Task 3)', () => {
     expect(screen.queryByRole('table')).toBeNull();
   });
 
+  it('an answer that could not be read reads "Not counted" with what to type, not a bare "Not answered"', async () => {
+    await finished(chapterTest, [{ question: hw('06'), section: 'Questions' }], (a) => setResponse(a, hw('06').id, { kind: 'integer', text: '5.0' }));
+    show();
+    const review = await screen.findByRole('region', { name: 'Review every question' });
+    const [article] = await within(review).findAllByRole('article');
+    expect(within(article!).getAllByRole('heading', { level: 3 })[0]!.textContent).toBe('Question 1 · Not counted · 0');
+    expect(await within(article!).findByRole('heading', { name: 'Not counted: Type a whole number, such as 12.' })).toBeTruthy();
+    expect(within(article!).queryByText('Not answered')).toBeNull();
+  });
+
   it('says when the time ran out', async () => {
     await finished(chapterTest, [{ question: hw('04'), section: 'Questions' }], (a) => a, '&timeup=1');
     show();

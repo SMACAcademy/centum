@@ -16,9 +16,9 @@ import { HintPanel } from './HintPanel';
 import { ProgressBar } from '@/ui/primitives/ProgressBar';
 import { LevelResult } from './LevelResult';
 import { QuestionView } from './QuestionView';
+import { UNREADABLE } from './unreadable';
 import './question-run.css';
 
-const UNREADABLE = "Couldn't read that number. Type it like 36, 0.036, 3.6e-2 or 3.6 × 10^-2.";
 const TRY_AGAIN = 'Not quite. Try once more.';
 
 interface Props {

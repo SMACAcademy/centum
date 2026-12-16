@@ -1,6 +1,6 @@
 import { FIXTURE_CHAPTERS } from '@centum/content/fixtures';
 import type { Question } from '@centum/content-schema/lite';
-import { chapterTestPattern, saveAttempt, setResponse, startAttempt, type Attempt } from '@centum/exam';
+import { chapterTestPattern, goTo, saveAttempt, setResponse, startAttempt, type Attempt } from '@centum/exam';
 import { openStore, type Store } from '@centum/progress-store';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -111,6 +111,21 @@ describe('ExamRun (Phase B W4 Task 2)', () => {
     await waitFor(() => expect(saved()?.responses[questions[2]!.id]).toEqual({ kind: 'integer', text: '5' }));
     fireEvent.click(screen.getByRole('button', { name: 'Previous' }));
     expect(await screen.findByText('Question 2 of 3')).toBeTruthy();
+  });
+
+  it('an answer it cannot read is not answered: it says what to type, under the box, and nothing of right or wrong', async () => {
+    saveTest(60_000, (a) => goTo(a, 2, Date.now()));
+    show();
+    await screen.findByText('Question 3 of 3');
+    const box = screen.getByRole('textbox', { name: /your answer/i });
+    fireEvent.change(box, { target: { value: '5.0' } });
+    expect(await screen.findByText('Type a whole number, such as 12.')).toBeTruthy();
+    expect(paletteButton(3).getAttribute('aria-label')).toBe('Question 3, not answered, current');
+    expect(screen.queryByText(/not quite|correct answer|your answer, correct/i)).toBeNull();
+    expect(document.querySelector('.feedback, .option-mark')).toBeNull();
+    fireEvent.change(box, { target: { value: '5' } });
+    await waitFor(() => expect(screen.queryByText('Type a whole number, such as 12.')).toBeNull());
+    expect(paletteButton(3).getAttribute('aria-label')).toBe('Question 3, answered, current');
   });
 
   it('opens the palette as a sheet from the toolbar, and choosing a question closes it', async () => {

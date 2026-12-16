@@ -13,6 +13,7 @@ import { useStore } from '@/state/StoreProvider';
 import { AnswerInput } from '@/ui/play/AnswerInput';
 import { Feedback } from '@/ui/play/Feedback';
 import { QuestionView } from '@/ui/play/QuestionView';
+import { UNREADABLE } from '@/ui/play/unreadable';
 import { Icon, type IconName } from '@/ui/primitives/Icon';
 import { RichText } from '@/ui/rich/RichText';
 import { DRILL_PREFIX } from './drill';
@@ -29,6 +30,7 @@ const STATUS: Record<Row['status'], { words: string; icon: IconName }> = {
   wrong: { words: 'Wrong', icon: 'cross' },
   unanswered: { words: 'Not answered', icon: 'dash' },
 };
+const NOT_COUNTED: { words: string; icon: IconName } = { words: 'Not counted', icon: 'dash' };
 
 /** Headline figures, as a list of labelled values. */
 function Glance({ stats }: { stats: { label: string; value: string }[] }) {
@@ -258,9 +260,12 @@ function TestResult({ result, titles, loaded, loading, timeUp }: { result: Resul
 
 function ReviewItem({ n, row, question }: { n: number; row: Row; question: Question | null }) {
   const id = useId();
-  const status = STATUS[row.status];
   const response = (row.response ?? null) as Response | null;
-  const result: MarkResult = question && response && row.status !== 'unanswered' ? (mark(question, response) as MarkResult) : { correct: false, score: 0, maxScore: 1 };
+  const marked = question && response ? (mark(question, response) as MarkResult | undefined) : undefined;
+  // An answer given but not readable (an integer typed as 5.0) was not counted: say so, and what to type.
+  const notCounted = row.status === 'unanswered' && marked?.unreadable ? (marked.ask ?? UNREADABLE) : null;
+  const status = notCounted !== null ? NOT_COUNTED : STATUS[row.status];
+  const result: MarkResult = marked && row.status !== 'unanswered' ? marked : { correct: false, score: 0, maxScore: 1 };
   return (
     <article id={`q-${n}`} className={`review-item review-${row.status}`} aria-labelledby={id} tabIndex={-1}>
       <h3 id={id} className="review-head">
@@ -271,7 +276,7 @@ function ReviewItem({ n, row, question }: { n: number; row: Row; question: Quest
         <>
           <QuestionView question={question} meta={false} />
           <AnswerInput question={question} value={response} onChange={() => undefined} disabled marked revealed />
-          <Feedback question={question} result={result} unanswered={row.status === 'unanswered'} />
+          <Feedback question={question} result={result} unanswered={row.status === 'unanswered'} {...(notCounted !== null ? { notCounted } : {})} />
         </>
       ) : (
         <p className="soft">This question has changed since the test, so it cannot be shown here.</p>
