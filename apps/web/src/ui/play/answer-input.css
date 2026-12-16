@@ -29,3 +29,60 @@
 .options .option:has(> .option-mark.wrong) {
   border-color: var(--bad);
 }
+
+/*
+ * The new kinds (Phase B W2 Task 3). Statement I/II sit above their four fixed options; a match shows List I beside
+ * List II, then options that read "A–3, B–1, C–4, D–2"; multi-correct options are checkboxes inside the same option
+ * boxes as a radio group, so a whole box is the tap target.
+ */
+.statements {
+  margin: 0 0 10px;
+  padding-left: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+.match-answer,
+.statements-answer {
+  display: grid;
+  gap: 10px;
+}
+.match-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.match-table th,
+.match-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+}
+.match-key {
+  font-weight: 700;
+  margin-right: 4px;
+}
+.multi-options {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.multi-options > legend {
+  padding: 0;
+  margin-bottom: 8px;
+}
+.multi-options .option > input[type='checkbox'] {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+.multi-options .option:has(> input:disabled) {
+  cursor: default;
+}
+.multi-options .option:has(> input:focus-visible) {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}

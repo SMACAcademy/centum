@@ -1,7 +1,7 @@
 import type { MarkResult, Question, Response } from '@centum/content-schema';
 import type { SessionPlan } from '@centum/learning';
 import { PLAY_CONFIG } from './config';
-import { mark } from './marking';
+import { mark, maxScoreOf } from './marking';
 
 /**
  * One try at a level, as a pure reducer (ported in structure from CA_Foundation src/play/session.ts). Screens dispatch
@@ -63,7 +63,7 @@ export function starsFor(score: number, max: number, passMark: number): 0 | 1 | 
 
 /** One more try before the reveal (Phase A Ruling 4): early levels only, and only kinds a second guess suits. */
 const RETRY_LEVELS: ReadonlySet<SessionPlan['levelKind']> = new Set(['recognition', 'easy', 'guided']);
-const RETRY_KINDS: ReadonlySet<Question['kind']> = new Set(['mcq', 'ar', 'numeric']);
+const RETRY_KINDS: ReadonlySet<Question['kind']> = new Set(['mcq', 'ar', 'numeric', 'integer', 'statements', 'match']);
 
 function mayRetry(s: SessionState, q: Question, result: MarkResult): boolean {
   return !result.correct && s.retry === null && RETRY_LEVELS.has(s.plan.levelKind) && RETRY_KINDS.has(q.kind);
@@ -168,7 +168,8 @@ export function reduce(s: SessionState, a: SessionAction): SessionState {
 
 export function summary(s: SessionState): { score: number; max: number; passed: boolean; stars: 0 | 1 | 2 | 3 } {
   const score = s.attempts.reduce((sum, a) => sum + a.result.score, 0);
-  const max = s.plan.questions.reduce((sum, q) => sum + q.marks, 0);
+  // A multi-correct question counts out of its correct options, as markMulti scores it (maxScoreOf).
+  const max = s.plan.questions.reduce((sum, q) => sum + maxScoreOf(q), 0);
   const passed = max === 0 || score / max >= s.plan.passMark - 1e-9;
   return { score, max, passed, stars: starsFor(score, max, s.plan.passMark) };
 }

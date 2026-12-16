@@ -1,4 +1,18 @@
-import type { ArQuestion, CommonError, LongQuestion, MarkResult, McqQuestion, NumericQuestion, OrderQuestion, Question, Response } from '@centum/content-schema';
+import type {
+  ArQuestion,
+  CommonError,
+  IntegerQuestion,
+  LongQuestion,
+  MarkResult,
+  MatchQuestion,
+  McqQuestion,
+  MultiQuestion,
+  NumericQuestion,
+  OrderQuestion,
+  Question,
+  Response,
+  StatementsQuestion,
+} from '@centum/content-schema';
 import { parseNumber } from '@centum/units';
 import { PLAY_CONFIG } from './config';
 
@@ -16,11 +30,29 @@ export function mark(q: Question, r: Response): MarkResult {
       return markOrder(q, r as Extract<Response, { kind: 'order' }>);
     case 'long':
       return markLong(q, r as Extract<Response, { kind: 'long' }>);
+    case 'integer':
+      return markInteger(q, r as Extract<Response, { kind: 'integer' }>);
+    case 'statements':
+      return markStatements(q, r as Extract<Response, { kind: 'statements' }>);
+    case 'match':
+      return markMatch(q, r as Extract<Response, { kind: 'match' }>);
+    case 'multi':
+      return markMulti(q, r as Extract<Response, { kind: 'multi' }>);
   }
 }
 
+/**
+ * The most a question can score in practice: its marks, except a long answer (its model points' marks, which the
+ * rules make equal) and a multi-correct question (one for each correct option, as markMulti scores it).
+ */
+export function maxScoreOf(q: Question): number {
+  if (q.kind === 'multi') return q.answer.length;
+  if (q.kind === 'long') return q.model.reduce((s, m) => s + m.marks, 0);
+  return q.marks;
+}
+
 function zero(q: Question): MarkResult {
-  return { correct: false, score: 0, maxScore: q.marks };
+  return { correct: false, score: 0, maxScore: maxScoreOf(q) };
 }
 
 function feedbackOf<V>(errors: CommonError<V>[], match: (v: V) => boolean): MarkResult['feedback'] {
@@ -91,6 +123,45 @@ export function markOrder(q: OrderQuestion, r: Extract<Response, { kind: 'order'
     maxScore: q.marks,
     feedback: listed ?? { mistake: `Step ${at + 1} is out of order`, why: `Step ${at + 1} should be: ${expected}`, misconceptionId: 'order' },
   };
+}
+
+/** A whole number, with an optional sign (a typed minus or the minus sign −), and nothing else. */
+const WHOLE_NUMBER = /^[+\-−]?\d+$/;
+export const INTEGER_ASK = 'Type a whole number, such as 12.';
+
+/** Exact after trimming. Text that is not a whole number is not counted: the learner is asked again. */
+export function markInteger(q: IntegerQuestion, r: Extract<Response, { kind: 'integer' }>): MarkResult {
+  const text = r.text.trim();
+  if (!WHOLE_NUMBER.test(text)) return { correct: false, score: 0, maxScore: q.marks, unreadable: true, ask: INTEGER_ASK };
+  const value = Number(text.replace('−', '-'));
+  return choice(q, value);
+}
+
+export function markStatements(q: StatementsQuestion, r: Extract<Response, { kind: 'statements' }>): MarkResult {
+  return choice(q, r.option);
+}
+
+export function markMatch(q: MatchQuestion, r: Extract<Response, { kind: 'match' }>): MarkResult {
+  return choice(q, r.option);
+}
+
+export const MULTI_ASK = 'Choose at least one option.';
+
+/**
+ * Correct is the exact set. The score is the number of correct options chosen when no wrong one is chosen, else 0,
+ * out of the number of correct options. The named mistake is a chosen wrong option's, or else a missed right one's.
+ */
+export function markMulti(q: MultiQuestion, r: Extract<Response, { kind: 'multi' }>): MarkResult {
+  const chosen = new Set(r.options);
+  const maxScore = q.answer.length;
+  if (chosen.size === 0) return { correct: false, score: 0, maxScore, unreadable: true, ask: MULTI_ASK };
+  const right = new Set(q.answer);
+  const wrong = [...chosen].filter((id) => !right.has(id));
+  const missed = q.answer.filter((id) => !chosen.has(id));
+  if (wrong.length === 0 && missed.length === 0) return { correct: true, score: maxScore, maxScore };
+  const score = wrong.length > 0 ? 0 : maxScore - missed.length;
+  const feedback = feedbackOf(q.errors, (v) => wrong.includes(v)) ?? feedbackOf(q.errors, (v) => missed.includes(v));
+  return feedback ? { correct: false, score, maxScore, feedback } : { correct: false, score, maxScore };
 }
 
 export function markLong(q: LongQuestion, r: Extract<Response, { kind: 'long' }>): MarkResult {

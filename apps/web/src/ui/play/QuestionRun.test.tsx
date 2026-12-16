@@ -343,3 +343,69 @@ describe('QuestionRun', () => {
     });
   });
 });
+
+describe('QuestionRun: the new kinds answer and mark (Phase B W2 Task 3)', () => {
+  const hw = (n: number) => pack.handwritten.find((q) => q.id === `hw:phy12-99:${String(n).padStart(2, '0')}`)!;
+  const check = () => fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
+  const verdict = async () => (await screen.findByRole('heading', { level: 3 })).textContent;
+  const recorded = async () => {
+    await waitFor(async () => expect(await attempts()).toHaveLength(1));
+    return (await attempts())[0]!.payload as { kind: string; response: unknown; result: { correct: boolean; score: number; maxScore: number } };
+  };
+
+  it('integer: a right whole number is correct', async () => {
+    show(planWith(hw(6), 'medium'));
+    fireEvent.change(await screen.findByRole('textbox', { name: 'Your answer' }), { target: { value: ' 5 ' } });
+    check();
+    expect(await verdict()).toMatch(/correct/i);
+    expect(await recorded()).toMatchObject({ kind: 'integer', response: { kind: 'integer', text: ' 5 ' }, result: { correct: true } });
+  });
+
+  it('integer: text that is not a whole number asks again and writes nothing', async () => {
+    show(planWith(hw(6), 'medium'));
+    fireEvent.change(await screen.findByRole('textbox', { name: 'Your answer' }), { target: { value: '5.5' } });
+    check();
+    expect((await screen.findByRole('alert')).textContent).toMatch(/whole number/i);
+    expect(await attempts()).toHaveLength(0);
+  });
+
+  it('statements: a wrong choice names its mistake and gives the answer', async () => {
+    show(planWith(hw(7), 'medium'));
+    fireEvent.click(await screen.findByRole('radio', { name: /both statement i and statement ii are true/i }));
+    check();
+    expect(await verdict()).toMatch(/not quite/i);
+    expect(screen.getByText('Averaged the two speeds')).toBeTruthy();
+    expect(screen.getByText(/option c: statement i is true, but statement ii is false/i)).toBeTruthy();
+    expect(await recorded()).toMatchObject({ kind: 'statements', result: { correct: false } });
+  });
+
+  it('match: the right pairing is correct, and the options show their marks', async () => {
+    show(planWith(hw(8), 'medium'));
+    fireEvent.click(await screen.findByRole('radio', { name: /A–2, B–4, C–1, D–3/ }));
+    check();
+    expect(await verdict()).toMatch(/correct/i);
+    expect(screen.getByRole('radio', { name: /A–2, B–4, C–1, D–3.*your answer, correct/i })).toBeTruthy();
+    expect(await recorded()).toMatchObject({ kind: 'match', response: { kind: 'match', option: 'c' }, result: { correct: true } });
+  });
+
+  it('multi: Check stays off until an option is ticked; two of three right is partly right', async () => {
+    show(planWith(hw(9), 'medium'));
+    const first = await screen.findByRole('checkbox', { name: /the first part takes 6 s/i });
+    expect((screen.getByRole('button', { name: /check answer/i }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(first);
+    fireEvent.click(screen.getByRole('checkbox', { name: /the whole trip takes 9 s/i }));
+    check();
+    expect(await verdict()).toMatch(/partly right: 2 of 3/i);
+    expect(screen.getByRole('checkbox', { name: /below 15 m\/s.*correct answer/i })).toBeTruthy();
+    expect(await recorded()).toMatchObject({ kind: 'multi', response: { kind: 'multi', options: ['a', 'c'] }, result: { correct: false, score: 2, maxScore: 3 } });
+  });
+
+  it('a case-study MCQ shows its case above the prompt and marks as an MCQ', async () => {
+    show(planWith(hw(11), 'medium'));
+    const box = await screen.findByRole('group', { name: 'Case study: A train between two stations' });
+    expect(box.textContent).toMatch(/last 1000 m in 100 s/);
+    fireEvent.click(screen.getByRole('radio', { name: /16 m\/s/ }));
+    check();
+    expect(await verdict()).toMatch(/correct/i);
+  });
+});

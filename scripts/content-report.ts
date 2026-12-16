@@ -12,11 +12,19 @@ import { STAGED } from '../content/src/staged';
 function render(q: Question): string {
   const lines = [`**${q.id}** · ${q.kind} · ${q.difficulty} · ${q.learningStage} · ${q.marks} mark(s) · ${q.exams.join(', ')}`, '', q.prompt, ''];
   if (q.conventions.length) lines.push(`Conventions: ${q.conventions.join(' ')}`, '');
+  if (q.case) lines.push(`Case study ${q.case.id}: ${q.case.title}. ${q.case.text}`, '');
   if (q.kind === 'mcq') for (const o of q.options) lines.push(`- ${o.id === q.answer ? '✓' : ' '} (${o.id}) ${o.text}`);
   if (q.kind === 'ar') lines.push(`A: ${q.assertion}`, `R: ${q.reason}`, `Answer: ${q.answer}`);
   if (q.kind === 'numeric') lines.push(`Answer: ${q.display} ${q.unit}${q.sigFigs ? ` (${q.sigFigs} s.f.)` : ''}`);
   if (q.kind === 'order') lines.push(`Order: ${q.answer.join(' → ')}`);
   if (q.kind === 'long') for (const m of q.model) lines.push(`- [${m.marks}] ${m.text}`);
+  if (q.kind === 'integer') lines.push(`Answer: ${q.answer} ${q.unit}`);
+  if (q.kind === 'statements') lines.push(`I: ${q.statements[0]}`, `II: ${q.statements[1]}`, `Answer: ${q.answer}`);
+  if (q.kind === 'match') {
+    lines.push(...q.listI.map((i) => `List I ${i.id}: ${i.text}`), ...q.listII.map((i) => `List II ${i.id}: ${i.text}`));
+    for (const o of q.options) lines.push(`- ${o.id === q.answer ? '✓' : ' '} (${o.id}) ${q.listI.map((i) => `${i.id}–${o.pairs[i.id] ?? '?'}`).join(', ')}`);
+  }
+  if (q.kind === 'multi') for (const o of q.options) lines.push(`- ${q.answer.includes(o.id) ? '✓' : ' '} (${o.id}) ${o.text}`);
   if ('errors' in q) for (const e of q.errors) lines.push(`  - wrong ${String(e.value)}: ${e.mistake} — ${e.why} (${e.misconceptionId})${e.key ? ' [key]' : ''}`);
   lines.push('', `Hints: ${q.hints.join(' | ')}`, `Working: ${q.working.map((w) => `${w.title}: ${w.text}`).join(' | ')}`, '', '---', '');
   return lines.join('\n');

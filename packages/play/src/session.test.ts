@@ -26,6 +26,14 @@ function right(q: Question): Response {
       return { kind: 'order', ids: q.answer };
     case 'long':
       return { kind: 'long', ticked: q.model.map((_, i) => i) };
+    case 'integer':
+      return { kind: 'integer', text: String(q.answer) };
+    case 'statements':
+      return { kind: 'statements', option: q.answer };
+    case 'match':
+      return { kind: 'match', option: q.answer };
+    case 'multi':
+      return { kind: 'multi', options: q.answer };
   }
 }
 
@@ -281,5 +289,37 @@ describe('one more try on early levels (Phase A W3 Task 2, Ruling 4)', () => {
     lost = reduce(lost, { type: 'answer', response: wrongSlope, now: 2 });
     lost = reduce(lost, { type: 'answer', response: { kind: 'mcq', option: 'd' }, now: 3 });
     expect(eventsForAttempt(lost, 'L', 0, { fixesMistake: false, firstTry: true }).map((e) => e.type)).toEqual(['attempt']);
+  });
+});
+
+describe('the new kinds in a session (Phase B W2 Task 2)', () => {
+  const single = (q: Question, levelKind: ReturnType<typeof plan>['levelKind'] = 'recognition') => ({ ...plan(4), questions: [q], levelKind });
+  const hw = (n: number) => pack.handwritten.find((q) => q.id === `hw:phy12-99:${String(n).padStart(2, '0')}`)!;
+
+  it('integer, statements and match answers retry once on early levels; multi-correct answers do not', () => {
+    const first = (q: Question, response: Response) => reduce(createSession(single(q), false, 0), { type: 'answer', response, now: 1 });
+    expect(first(hw(6), { kind: 'integer', text: '4500' }).phase).toBe('answering');
+    expect(first(hw(7), { kind: 'statements', option: 'A' }).phase).toBe('answering');
+    expect(first(hw(8), { kind: 'match', option: 'b' }).phase).toBe('answering');
+    expect(first(hw(9), { kind: 'multi', options: ['b'] }).phase).toBe('feedback');
+  });
+
+  it('an integer answer that is not a whole number is asked again, not counted', () => {
+    const s = reduce(createSession(single(hw(6), 'medium'), false, 0), { type: 'answer', response: { kind: 'integer', text: '5.5' }, now: 1 });
+    expect(s.attempts).toHaveLength(0);
+    expect(s.unreadable).toBe(true);
+    expect(s.ask).toMatch(/whole number/i);
+  });
+
+  it('the summary counts a multi-correct question out of its number of correct options', () => {
+    let s = createSession({ ...single(hw(9), 'medium'), questions: [hw(9), hw(6)] }, false, 0);
+    s = reduce(s, { type: 'answer', response: { kind: 'multi', options: ['a', 'c'] }, now: 1 });
+    s = reduce(s, { type: 'next', now: 2 });
+    s = reduce(s, { type: 'answer', response: right(hw(6)), now: 3 });
+    expect(summary(s)).toMatchObject({ score: 2 + 4, max: 3 + 4 });
+  });
+
+  it('every new kind has a challenge countdown', () => {
+    for (const n of [6, 7, 8, 9]) expect(createSession(single(hw(n), 'challenge'), true, 0).timer?.remainingMs, String(n)).toBeGreaterThan(0);
   });
 });

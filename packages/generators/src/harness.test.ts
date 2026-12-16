@@ -1,4 +1,4 @@
-import type { NumericQuestion } from '@centum/content-schema';
+import type { NumericQuestion, Question } from '@centum/content-schema';
 import { describe, expect, it } from 'vitest';
 import { buildQuestion, type Template } from './api';
 import { mcqFromErrors } from './errors';
@@ -422,5 +422,76 @@ describe('review fixes: displays and hand-written questions', () => {
     const q = buildQuestion(speed(), 4).question;
     expect(checkQuestion(q)).toEqual([]);
     expect(checkQuestion({ ...q, hints: [] }).map((i) => i.rule)).toContain('hints');
+  });
+});
+
+describe('the new question kinds and the case study (Phase B W2)', () => {
+  const base = {
+    id: 'hw:phy12-99:20',
+    templateId: null,
+    chapterId: 'phy12-99',
+    conceptId: 'speed',
+    difficulty: 'medium' as const,
+    learningStage: 'entrance' as const,
+    exams: ['jee-main' as const],
+    marks: 4,
+    prompt: 'Read and answer.',
+    conventions: [],
+    hints: ['Think about the totals.'],
+    working: [{ title: 'Totals', text: 'Distance over time.' }],
+    explanation: 'Speed is distance over time.',
+  };
+  const err = <V,>(value: V) => ({ value, mistake: 'Inverted the ratio', why: 'Distance goes on top.', misconceptionId: 'speed-inverted' });
+  const integer: Question = { ...base, kind: 'integer', answer: 12, unit: 'm/s', errors: [err(0)] };
+  const statements: Question = { ...base, kind: 'statements', statements: ['Statement one text.', 'Statement two text.'], answer: 'C', errors: [err('A' as const)] };
+  const match: Question = {
+    ...base,
+    kind: 'match',
+    listI: ['A', 'B', 'C', 'D'].map((id) => ({ id, text: `Left ${id}` })),
+    listII: ['1', '2', '3', '4'].map((id) => ({ id, text: `Right ${id}` })),
+    options: [
+      { id: 'a', pairs: { A: '3', B: '1', C: '4', D: '2' } },
+      { id: 'b', pairs: { A: '1', B: '3', C: '4', D: '2' } },
+      { id: 'c', pairs: { A: '3', B: '1', C: '2', D: '4' } },
+      { id: 'd', pairs: { A: '2', B: '4', C: '1', D: '3' } },
+    ],
+    answer: 'a',
+    errors: [err('b' as const)],
+  };
+  const multi: Question = { ...base, kind: 'multi', options: ['a', 'b', 'c', 'd'].map((id) => ({ id: id as 'a', text: `Claim ${id}` })), answer: ['a', 'c'], errors: [err('b' as const)] };
+
+  it('a well-made question of each new kind passes', async () => {
+    const { checkQuestion } = await import('./harness');
+    for (const q of [integer, statements, match, multi]) expect(checkQuestion(q), q.kind).toEqual([]);
+  });
+
+  it('visibleStrings reads the statements, both lists, the options, the mistakes and the case study', async () => {
+    const { visibleStrings } = await import('./harness');
+    expect(visibleStrings(statements)).toEqual(expect.arrayContaining(['Statement one text.', 'Statement two text.', 'Inverted the ratio', 'Distance goes on top.']));
+    expect(visibleStrings(match)).toEqual(expect.arrayContaining(['Left A', 'Right 4', 'Inverted the ratio']));
+    expect(visibleStrings(multi)).toEqual(expect.arrayContaining(['Claim a', 'Claim d', 'Inverted the ratio']));
+    expect(visibleStrings(integer)).toEqual(expect.arrayContaining(['Inverted the ratio']));
+    const study = { id: 'cs', title: 'A bus ride', text: 'A bus covers 120 m in 12 s.', figure: { type: 'circuit' as const, scene: 'series', params: {}, labels: { R1: '4 Ω' }, ariaSummary: 'Three resistors.' } };
+    expect(visibleStrings({ ...integer, case: study })).toEqual(expect.arrayContaining(['A bus ride', 'A bus covers 120 m in 12 s.', 'Three resistors.', '4 Ω']));
+  });
+
+  it('the prose rules cover the new text: a pronoun in a statement is found', async () => {
+    const { checkQuestion } = await import('./harness');
+    const q = { ...statements, statements: ['She rides at a steady speed.', 'Statement two text.'] } as Question;
+    expect(checkQuestion(q).map((i) => i.rule)).toContain('text:pronoun');
+  });
+
+  it('an integer answer needs a unit, and options and list items must differ', async () => {
+    const { checkQuestion } = await import('./harness');
+    expect(checkQuestion({ ...integer, unit: ' ' } as Question).map((i) => i.rule)).toContain('unit-missing');
+    expect(checkQuestion({ ...multi, options: multi.kind === 'multi' ? multi.options.map((o) => ({ ...o, text: 'Same' })) : [] } as Question).map((i) => i.rule)).toContain('options-distinct');
+    expect(checkQuestion({ ...match, listII: match.kind === 'match' ? match.listII.map((o) => ({ ...o, text: 'Same' })) : [] } as Question).map((i) => i.rule)).toContain('options-distinct');
+  });
+
+  it('a case study’s figure is checked like a prompt figure', async () => {
+    const { checkQuestion } = await import('./harness');
+    const bad = { id: 'cs', title: 'T', text: 'Text.', figure: { type: 'circuit' as const, scene: 'ghost', params: {}, labels: {}, ariaSummary: 'A circuit.' } };
+    expect(checkQuestion({ ...integer, case: bad }).map((i) => i.rule)).toContain('figure-scene');
+    expect(checkQuestion({ ...integer, case: { ...bad, figure: { ...bad.figure, scene: 'series', ariaSummary: ' ' } } }).map((i) => i.rule)).toContain('figure-aria');
   });
 });

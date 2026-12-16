@@ -154,3 +154,91 @@ describe('AnswerInput long answers', () => {
     expect(screen.getAllByRole('checkbox')).toHaveLength(2);
   });
 });
+
+describe('AnswerInput: the new kinds (Phase B W2 Task 3)', () => {
+  const hw = (n: number) => pack.handwritten.find((q) => q.id === `hw:phy12-99:${String(n).padStart(2, '0')}`)!;
+  const checked = (question: Question, v: Response | null) => render(<AnswerInput question={question} value={v} onChange={() => {}} disabled marked />);
+
+  it('integer: a number-pad text box named "Your answer", linked to its unit', () => {
+    render(<Harness question={hw(6)} />);
+    const box = screen.getByRole('textbox', { name: 'Your answer' });
+    expect(box.getAttribute('inputmode')).toBe('numeric');
+    const ids = (box.getAttribute('aria-describedby') ?? '').split(' ').filter(Boolean);
+    expect(ids.map((id) => document.getElementById(id)?.textContent).join(' ')).toContain('m/s');
+    fireEvent.change(box, { target: { value: '5' } });
+    expect(value()).toEqual({ kind: 'integer', text: '5' });
+  });
+
+  it('statements: both statements, then the four fixed options as radios', () => {
+    render(<Harness question={hw(7)} />);
+    expect(screen.getByText(/statement i:/i).closest('li')?.textContent).toMatch(/equal distances in equal intervals/);
+    expect(screen.getByText(/statement ii:/i).closest('li')?.textContent).toMatch(/mean of the two speeds/);
+    const radios = screen.getAllByRole('radio');
+    expect(radios.map((r) => r.textContent)).toEqual([
+      expect.stringMatching(/Both Statement I and Statement II are true/),
+      expect.stringMatching(/Both Statement I and Statement II are false/),
+      expect.stringMatching(/Statement I is true, but Statement II is false/),
+      expect.stringMatching(/Statement I is false, but Statement II is true/),
+    ]);
+    fireEvent.click(screen.getByRole('radio', { name: /statement i is true, but statement ii is false/i }));
+    expect(value()).toEqual({ kind: 'statements', option: 'C' });
+  });
+
+  it('statements: after checking, the chosen and the right option are marked in words', () => {
+    checked(hw(7), { kind: 'statements', option: 'A' });
+    expect(screen.getByRole('radio', { name: /are true\..*your answer/i }).textContent).not.toMatch(/correct/i);
+    expect(screen.getByRole('radio', { name: /statement i is true, but statement ii is false.*correct answer/i })).toBeTruthy();
+  });
+
+  it('match: a List I and List II table, then options that read like "A–2, B–4, C–1, D–3"', () => {
+    render(<Harness question={hw(8)} />);
+    const table = screen.getByRole('table', { name: /list i and list ii/i });
+    expect(screen.getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['List I', 'List II']);
+    expect(table.textContent).toMatch(/A.*100 m in 20 s/);
+    expect(table.textContent).toMatch(/4.*10 m\/s/);
+    expect(screen.getAllByRole('radio').map((r) => r.getAttribute('aria-label') ?? r.textContent)).toEqual([
+      expect.stringContaining('A–2, B–4, C–3, D–1'),
+      expect.stringContaining('A–3, B–1, C–2, D–4'),
+      expect.stringContaining('A–2, B–4, C–1, D–3'),
+      expect.stringContaining('A–1, B–3, C–2, D–4'),
+    ]);
+    fireEvent.click(screen.getByRole('radio', { name: /A–2, B–4, C–1, D–3/ }));
+    expect(value()).toEqual({ kind: 'match', option: 'c' });
+  });
+
+  it('match: after checking, options are marked in words', () => {
+    checked(hw(8), { kind: 'match', option: 'b' });
+    expect(screen.getByRole('radio', { name: /A–3, B–1, C–2, D–4.*your answer/i })).toBeTruthy();
+    expect(screen.getByRole('radio', { name: /A–2, B–4, C–1, D–3.*correct answer/i })).toBeTruthy();
+  });
+
+  it('multi: checkboxes under the note "One or more options are correct"', () => {
+    render(<Harness question={hw(9)} />);
+    expect(initialResponse(hw(9))).toBeNull();
+    const group = screen.getByRole('group', { name: 'One or more options are correct' });
+    expect(group.querySelectorAll('input[type="checkbox"]')).toHaveLength(4);
+    fireEvent.click(screen.getByRole('checkbox', { name: /the first part takes 6 s/i }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /the whole trip takes 9 s/i }));
+    expect(value()).toEqual({ kind: 'multi', options: ['a', 'c'] });
+    fireEvent.click(screen.getByRole('checkbox', { name: /the first part takes 6 s/i }));
+    expect(value()).toEqual({ kind: 'multi', options: ['c'] });
+  });
+
+  it('multi: after checking, each chosen, wrong or missed option is marked in words', () => {
+    checked(hw(9), { kind: 'multi', options: ['a', 'b'] });
+    expect(screen.getByRole('checkbox', { name: /first part takes 6 s.*your answer, correct/i })).toBeTruthy();
+    const wrong = screen.getByRole('checkbox', { name: /average speed is 15 m\/s.*your answer/i });
+    expect(wrong.closest('label')?.textContent).not.toMatch(/correct/i);
+    expect(screen.getByRole('checkbox', { name: /whole trip takes 9 s.*correct answer/i })).toBeTruthy();
+    expect(screen.getByRole('checkbox', { name: /below 15 m\/s.*correct answer/i })).toBeTruthy();
+    expect(screen.getAllByRole('checkbox').every((c) => (c as HTMLInputElement).disabled)).toBe(true);
+  });
+
+  it('before checking, no new-kind option carries a mark', () => {
+    render(<AnswerInput question={hw(9)} value={{ kind: 'multi', options: ['a'] }} onChange={() => {}} />);
+    expect(screen.getAllByRole('checkbox').filter((c) => /answer/i.test(c.closest('label')?.textContent ?? ''))).toHaveLength(0);
+    cleanup();
+    render(<AnswerInput question={hw(8)} value={{ kind: 'match', option: 'a' }} onChange={() => {}} />);
+    expect(screen.getAllByRole('radio').filter((r) => /answer/i.test(r.textContent ?? ''))).toHaveLength(0);
+  });
+});

@@ -71,6 +71,8 @@ const figure = z.discriminatedUnion('type', [graph, circuit, optics, charges, le
 const error = <T extends z.ZodType>(value: T) =>
   z.strictObject({ value, mistake: text, why: text, misconceptionId: text, key: z.literal(true).optional() });
 
+const caseStudy = z.strictObject({ id: text, title: text, text, figure: figure.optional() });
+
 const base = {
   id: text,
   templateId: z.string().nullable(),
@@ -82,6 +84,7 @@ const base = {
   marks: z.number().positive(),
   prompt: text,
   figure: figure.optional(),
+  case: caseStudy.optional(),
   conventions: z.array(z.string()),
   hints: z.array(text),
   working: z.array(z.strictObject({ title: text, text })),
@@ -120,7 +123,28 @@ export const questionSchema = z.discriminatedUnion('kind', [
     errors: z.array(error(text)),
   }),
   z.strictObject({ ...base, kind: z.literal('long'), model: z.array(z.strictObject({ text, marks: z.number().positive(), figure: figure.optional() })).min(1) }),
+  z.strictObject({ ...base, kind: z.literal('integer'), answer: z.number().int(), unit: z.string(), errors: z.array(error(z.number().int())) }),
+  z.strictObject({ ...base, kind: z.literal('statements'), statements: z.tuple([text, text]), answer: arOption, errors: z.array(error(arOption)) }),
+  z.strictObject({
+    ...base,
+    kind: z.literal('match'),
+    listI: z.array(z.strictObject({ id: text, text })).length(4, 'a match needs exactly 4 items in listI'),
+    listII: z.array(z.strictObject({ id: text, text })).length(4, 'a match needs exactly 4 items in listII'),
+    options: z.array(z.strictObject({ id: optionId, pairs: z.record(z.string(), text) })).length(4, 'a match needs exactly 4 options'),
+    answer: optionId,
+    errors: z.array(error(optionId)),
+  }),
+  z.strictObject({
+    ...base,
+    kind: z.literal('multi'),
+    options: z.array(z.strictObject({ id: optionId, text })).length(4, 'a multi-correct question needs exactly 4 options'),
+    answer: z.array(optionId).min(1, 'a multi-correct answer needs at least one option').max(4),
+    errors: z.array(error(optionId)),
+  }),
 ]);
+
+/** The question kinds, for a level's `source.kinds`. */
+const questionKind = z.enum(['mcq', 'ar', 'numeric', 'order', 'long', 'integer', 'statements', 'match', 'multi']);
 
 const lessonBlock = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('text'), md: text }),
@@ -149,7 +173,7 @@ const level = z.strictObject({
   source: z.strictObject({
     templateIds: z.array(text).optional(),
     difficulty: z.array(difficulty).optional(),
-    kinds: z.array(z.enum(['mcq', 'ar', 'numeric', 'order', 'long'])).optional(),
+    kinds: z.array(questionKind).optional(),
     conceptIds: z.array(text).optional(),
     handwrittenIds: z.array(text).optional(),
     stages: z.array(stage).optional(),

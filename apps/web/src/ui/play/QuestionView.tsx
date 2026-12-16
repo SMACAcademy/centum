@@ -1,6 +1,7 @@
 'use client';
 
-import type { ExamTag, Question } from '@centum/content-schema';
+import type { ExamTag, Question } from '@centum/content-schema/lite';
+import { useId } from 'react';
 import { FigureView } from '@/ui/rich/FigureView';
 import { RichText } from '@/ui/rich/RichText';
 import './question-view.css';
@@ -23,13 +24,26 @@ function questionMeta(q: Question): string {
   return [...exams, marks, difficulty].join(' · ');
 }
 
-/** The question itself: one meta line, the prompt with maths, figure and the conventions it relies on. */
+/**
+ * The question itself: one meta line, its case study (a box above the prompt, with the case's figure), the prompt
+ * with maths, figure and the conventions it relies on.
+ */
 export function QuestionView({ question: q }: { question: Question }) {
+  const caseTitle = useId();
   return (
     <div className="question" data-testid="question" data-question-id={q.id}>
       <p className="question-meta soft small" data-testid="question-meta">
         {questionMeta(q)}
       </p>
+      {q.case && (
+        <div className="case-study" role="group" aria-labelledby={caseTitle}>
+          <p id={caseTitle} className="case-study-title">
+            Case study: {q.case.title}
+          </p>
+          <RichText as="div" text={q.case.text} />
+          {q.case.figure && <FigureView figure={q.case.figure} />}
+        </div>
+      )}
       <div className="question-prompt" tabIndex={-1}>
         <RichText as="div" text={q.prompt} />
       </div>

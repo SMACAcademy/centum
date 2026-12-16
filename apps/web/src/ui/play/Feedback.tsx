@@ -1,9 +1,9 @@
 'use client';
 
-import type { MarkResult, Question } from '@centum/content-schema';
-import { AR_OPTIONS } from '@centum/content-schema/lite';
+import { AR_OPTIONS, STATEMENT_OPTIONS, type MarkResult, type Question } from '@centum/content-schema/lite';
 import { Icon } from '@/ui/primitives/Icon';
 import { RichText } from '@/ui/rich/RichText';
+import { matchPairsText } from './AnswerInput';
 
 
 function answerText(q: Question): string {
@@ -18,6 +18,19 @@ function answerText(q: Question): string {
       return q.answer.map((id, i) => `${i + 1}. ${q.items.find((x) => x.id === id)?.text ?? ''}`).join('\n');
     case 'long':
       return q.model.map((m) => m.text).join('\n');
+    case 'integer':
+      return `${q.answer}${q.unit && q.unit !== '1' ? ` ${q.unit}` : ''}`;
+    case 'statements':
+      return `Option ${q.answer}: ${STATEMENT_OPTIONS[q.answer]}`;
+    case 'match': {
+      const right = q.options.find((o) => o.id === q.answer);
+      return `(${q.answer}) ${right ? matchPairsText(q, right.pairs) : ''}`;
+    }
+    case 'multi':
+      return q.options
+        .filter((o) => q.answer.includes(o.id))
+        .map((o) => `(${o.id.toUpperCase()}) ${o.text}`)
+        .join('\n');
   }
 }
 

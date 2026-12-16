@@ -8,3 +8,18 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
+
+/* A case study (Phase B W2 Task 3): the shared passage, in a box above the prompt, with its figure. */
+.case-study {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--r-card);
+  background: var(--surface-2);
+}
+.case-study-title {
+  margin: 0;
+  font-weight: 700;
+}

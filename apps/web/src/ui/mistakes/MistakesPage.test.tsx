@@ -121,3 +121,31 @@ describe('MistakesPage review fixes', () => {
     expect(await screen.findByText(/no mistakes to clear/i)).toBeTruthy();
   });
 });
+
+describe('MistakesPage: answers of the new kinds read in words (Phase B W2)', () => {
+  const yourAnswer = async () => (await screen.findByText('Your answer')).parentElement!.textContent;
+
+  it('an integer answer as typed', async () => {
+    await store.appendEvents([wrong('hw:phy12-99:06', { kind: 'integer', text: '4500' })]);
+    show();
+    expect(await yourAnswer()).toMatch(/4500/);
+  });
+
+  it('a Statement I/II answer as its fixed wording', async () => {
+    await store.appendEvents([wrong('hw:phy12-99:07', { kind: 'statements', option: 'A' })]);
+    show();
+    expect(await yourAnswer()).toMatch(/Option A: Both Statement I and Statement II are true\./);
+  });
+
+  it('a match answer as its pairs', async () => {
+    await store.appendEvents([wrong('hw:phy12-99:08', { kind: 'match', option: 'b' })]);
+    show();
+    expect(await yourAnswer()).toMatch(/\(b\) A–3, B–1, C–2, D–4/);
+  });
+
+  it('a multi-correct answer as each option chosen', async () => {
+    await store.appendEvents([wrong('hw:phy12-99:09', { kind: 'multi', options: ['a', 'b'] })]);
+    show();
+    expect(await yourAnswer()).toMatch(/\(A\) The first part takes 6 s\..*\(B\) The average speed is 15 m\/s\./);
+  });
+});

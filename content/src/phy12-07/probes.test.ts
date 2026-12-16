@@ -537,7 +537,16 @@ describe('phy12-07 probes: scope (content-plan §3.2 row 7)', () => {
     for (const lesson of pack.lessons) for (const b of lesson.blocks) if (b.type === 'check' && b.question.exams.includes('cbse12')) cbse.push(b.question);
     for (const t of templates.filter((x) => x.exams.includes('cbse12'))) for (const seed of SEEDS.slice(0, 30)) cbse.push(buildQuestion(t, seed).question);
     for (const q of cbse) {
-      const text = [q.prompt, ...q.hints, q.explanation, ...q.working.map((w) => w.text), ...('options' in q ? q.options.map((o) => o.text) : [])].join(' ');
+      const text = [
+        q.prompt,
+        ...q.hints,
+        q.explanation,
+        ...q.working.map((w) => w.text),
+        ...(q.kind === 'mcq' || q.kind === 'multi' ? q.options.map((o) => o.text) : []),
+        ...(q.kind === 'statements' ? q.statements : []),
+        ...(q.kind === 'match' ? [...q.listI, ...q.listII].map((i) => i.text) : []),
+        ...(q.case ? [q.case.text] : []),
+      ].join(' ');
       expect(ENTRANCE_WORDS.test(text), `${q.id}: ${text.slice(0, 160)}`).toBe(false);
     }
   });

@@ -1,6 +1,6 @@
-import type { ArQuestion, LongQuestion, McqQuestion, NumericQuestion, OrderQuestion, QuestionBase } from '@centum/content-schema';
+import type { ArQuestion, IntegerQuestion, LongQuestion, MatchQuestion, McqQuestion, MultiQuestion, NumericQuestion, OrderQuestion, QuestionBase, StatementsQuestion } from '@centum/content-schema';
 import { describe, expect, it } from 'vitest';
-import { mark, markLong, markNumeric, markOrder, toleranceFor } from './marking';
+import { mark, markInteger, markLong, markMatch, markMulti, markNumeric, markOrder, markStatements, maxScoreOf, toleranceFor } from './marking';
 
 const base: Omit<QuestionBase, 'kind'> = {
   id: 'q',
@@ -164,5 +164,107 @@ describe('review fixes: tolerance from the display', () => {
   it('a correct value with no unit chosen asks for the unit instead of counting a mistake', () => {
     const r = markNumeric(numeric({ unitChoices: ['m/s', 'km/h'] }), { kind: 'numeric', text: '36', unit: '' });
     expect(r).toMatchObject({ correct: false, score: 0, unreadable: true });
+  });
+});
+
+describe('the new kinds (Phase B W2 Task 2)', () => {
+  const integer: IntegerQuestion = { ...base, kind: 'integer', marks: 4, answer: 12, unit: 'm/s', errors: [{ value: 6, mistake: 'Halved it', why: 'Nothing is shared.', misconceptionId: 'half' }, { value: -12, mistake: 'Lost the sign', why: 'W', misconceptionId: 'sign' }] };
+  const statements: StatementsQuestion = { ...base, kind: 'statements', statements: ['I', 'II'], answer: 'C', errors: [{ value: 'A', mistake: 'Took II as true', why: 'II fails for unequal times.', misconceptionId: 'm4' }] };
+  const match: MatchQuestion = {
+    ...base,
+    kind: 'match',
+    listI: ['A', 'B', 'C', 'D'].map((id) => ({ id, text: id })),
+    listII: ['1', '2', '3', '4'].map((id) => ({ id, text: id })),
+    options: [
+      { id: 'a', pairs: { A: '1', B: '2', C: '3', D: '4' } },
+      { id: 'b', pairs: { A: '2', B: '1', C: '3', D: '4' } },
+      { id: 'c', pairs: { A: '1', B: '2', C: '4', D: '3' } },
+      { id: 'd', pairs: { A: '4', B: '3', C: '2', D: '1' } },
+    ],
+    answer: 'd',
+    errors: [{ value: 'b', mistake: 'Swapped A and B', why: 'W', misconceptionId: 'm5' }],
+  };
+  const multi: MultiQuestion = {
+    ...base,
+    kind: 'multi',
+    marks: 4,
+    options: mcq.options,
+    answer: ['a', 'c', 'd'],
+    errors: [
+      { value: 'b', mistake: 'Averaged the speeds', why: 'Time counts.', misconceptionId: 'm6' },
+      { value: 'd', mistake: 'Missed that the average is lower', why: 'More time at the lower speed.', misconceptionId: 'm7' },
+    ],
+  };
+
+  describe('markInteger', () => {
+    it('is exact after trimming', () => {
+      expect(markInteger(integer, { kind: 'integer', text: ' 12 ' })).toEqual({ correct: true, score: 4, maxScore: 4 });
+      expect(markInteger(integer, { kind: 'integer', text: '+12' }).correct).toBe(true);
+      expect(markInteger(integer, { kind: 'integer', text: '13' })).toMatchObject({ correct: false, score: 0, maxScore: 4 });
+    });
+
+    it('maps a listed wrong value to its mistake, with a typed minus sign of either kind', () => {
+      expect(markInteger(integer, { kind: 'integer', text: '6' }).feedback).toEqual({ mistake: 'Halved it', why: 'Nothing is shared.', misconceptionId: 'half' });
+      expect(markInteger(integer, { kind: 'integer', text: '−12' }).feedback?.mistake).toBe('Lost the sign');
+      expect(markInteger(integer, { kind: 'integer', text: '-12' }).feedback?.mistake).toBe('Lost the sign');
+      expect(markInteger(integer, { kind: 'integer', text: '7' }).feedback).toBeUndefined();
+    });
+
+    it('does not count text that is not a whole number, and says what to type', () => {
+      for (const text of ['', '  ', '12.5', '12.0', '1e1', 'twelve', '12 m/s', '1,2']) {
+        const r = markInteger(integer, { kind: 'integer', text });
+        expect(r, text).toMatchObject({ correct: false, score: 0, unreadable: true });
+        expect(r.ask, text).toMatch(/whole number/i);
+      }
+    });
+  });
+
+  it('markStatements and markMatch are choices', () => {
+    expect(markStatements(statements, { kind: 'statements', option: 'C' })).toEqual({ correct: true, score: 1, maxScore: 1 });
+    expect(markStatements(statements, { kind: 'statements', option: 'A' })).toMatchObject({ correct: false, score: 0, feedback: { mistake: 'Took II as true' } });
+    expect(markStatements(statements, { kind: 'statements', option: 'B' }).feedback).toBeUndefined();
+    expect(markMatch(match, { kind: 'match', option: 'd' })).toEqual({ correct: true, score: 1, maxScore: 1 });
+    expect(markMatch(match, { kind: 'match', option: 'b' })).toMatchObject({ correct: false, score: 0, feedback: { mistake: 'Swapped A and B', misconceptionId: 'm5' } });
+  });
+
+  describe('markMulti', () => {
+    it('the exact set is correct, in any order, and scores every option', () => {
+      expect(markMulti(multi, { kind: 'multi', options: ['d', 'a', 'c'] })).toEqual({ correct: true, score: 3, maxScore: 3 });
+    });
+
+    it('some right options and no wrong one score one each, and are not correct', () => {
+      expect(markMulti(multi, { kind: 'multi', options: ['a', 'c'] })).toMatchObject({ correct: false, score: 2, maxScore: 3 });
+      expect(markMulti(multi, { kind: 'multi', options: ['a', 'a'] })).toMatchObject({ correct: false, score: 1, maxScore: 3 });
+    });
+
+    it('any wrong option scores 0', () => {
+      expect(markMulti(multi, { kind: 'multi', options: ['a', 'b', 'c', 'd'] })).toMatchObject({ correct: false, score: 0, maxScore: 3 });
+      expect(markMulti(multi, { kind: 'multi', options: ['b'] })).toMatchObject({ correct: false, score: 0, maxScore: 3 });
+    });
+
+    it('names a chosen wrong option’s mistake first, then a missed right option’s', () => {
+      expect(markMulti(multi, { kind: 'multi', options: ['a', 'b'] }).feedback?.mistake).toBe('Averaged the speeds');
+      expect(markMulti(multi, { kind: 'multi', options: ['a', 'c'] }).feedback?.mistake).toBe('Missed that the average is lower');
+      expect(markMulti(multi, { kind: 'multi', options: ['a', 'd'] }).feedback).toBeUndefined();
+    });
+
+    it('nothing chosen is not counted, and asks for a choice', () => {
+      expect(markMulti(multi, { kind: 'multi', options: [] })).toMatchObject({ correct: false, score: 0, unreadable: true, ask: expect.stringMatching(/choose at least one/i) });
+    });
+
+    it('a timeout or skip scores 0 out of the same maximum', () => {
+      expect(mark(multi, { kind: 'timeout' })).toEqual({ correct: false, score: 0, maxScore: 3 });
+      expect(maxScoreOf(multi)).toBe(3);
+      expect(maxScoreOf(integer)).toBe(4);
+    });
+  });
+
+  it('mark sends each new kind to its marker, and refuses another kind of response', () => {
+    expect(mark(integer, { kind: 'integer', text: '12' }).correct).toBe(true);
+    expect(mark(statements, { kind: 'statements', option: 'C' }).correct).toBe(true);
+    expect(mark(match, { kind: 'match', option: 'd' }).correct).toBe(true);
+    expect(mark(multi, { kind: 'multi', options: ['a', 'c', 'd'] }).correct).toBe(true);
+    expect(mark(integer, { kind: 'numeric', text: '12' })).toMatchObject({ correct: false, score: 0 });
+    expect(mark(match, { kind: 'mcq', option: 'd' })).toMatchObject({ correct: false, score: 0 });
   });
 });

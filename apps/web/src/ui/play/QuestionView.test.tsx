@@ -39,3 +39,26 @@ describe('QuestionView meta line (Phase A W4 Task 4, done by W3)', () => {
     expect(screen.getByTestId('question').querySelectorAll('.chip')).toHaveLength(0);
   });
 });
+
+describe('QuestionView case study (Phase B W2 Task 3)', () => {
+  const study = {
+    id: 'cs-train',
+    title: 'A train between two stations',
+    text: 'A train runs the first 3000 m at a steady 20 m/s.',
+    figure: { type: 'circuit' as const, scene: 'series', params: {}, labels: { R1: '2 Ω' }, ariaSummary: 'Three resistors in series across a cell.' },
+  };
+
+  it('shows the case in a box above the prompt, titled "Case study: <title>", with its figure', () => {
+    render(<QuestionView question={{ ...sample, case: study }} />);
+    const box = screen.getByRole('group', { name: 'Case study: A train between two stations' });
+    expect(box.textContent).toContain('A train runs the first 3000 m at a steady 20 m/s.');
+    expect(screen.getByRole('img', { name: 'Three resistors in series across a cell.' }).closest('[role="group"]')).toBe(box);
+    const prompt = screen.getByText('State the rule.');
+    expect(box.compareDocumentPosition(prompt) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('shows no case box for a question without one', () => {
+    render(<QuestionView question={sample} />);
+    expect(screen.queryByRole('group', { name: /case study/i })).toBeNull();
+  });
+});
