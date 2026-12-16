@@ -218,15 +218,27 @@ describe('phy12-14 depth (modern-authoring, CBSE depth)', () => {
     }
   });
 
-  it('the rectifier values are Entrance only, for JEE Main and Advanced', () => {
+  it('the rectifier values are Entrance only, for JEE Main', () => {
     const c = pack.concepts.find((x) => x.id === 'rectifier-values')!;
-    expect(c.exams).toEqual(['jee-main', 'jee-adv']);
+    expect(c.exams).toEqual(['jee-main']);
+  });
+
+  it('nothing in the chapter claims JEE Advanced, whose syllabus has no semiconductor devices (Phase B examiner, rulings-b-3)', () => {
+    const tagged: string[] = [];
+    const check = (where: string, exams: readonly string[] | undefined) => exams?.includes('jee-adv') && tagged.push(where);
+    check('chapter', pack.chapter.exams);
+    for (const c of pack.concepts) check(c.id, c.exams);
+    for (const q of pack.handwritten) check(q.id, q.exams);
+    for (const t of templates) check(t.id, t.exams);
+    for (const l of pack.lessons) for (const b of l.blocks) if (b.type === 'check') check(`${l.id} check`, b.question.exams);
+    for (const line of pack.syllabus) check(line.line, line.exams);
+    expect(tagged).toEqual([]);
   });
 
   it('the half-wave breakdown rating is CBSE (rulings-2-phy12-14 R2-06); the average output and the centre-tap PIV are Entrance; the chapter map and hand-written header say so', () => {
     const tagOf = (name: string) => templates.find((t) => t.id === `${CH}.${name}`)!;
-    expect(tagOf('breakdown-rating')).toMatchObject({ conceptId: 'half-wave', learningStage: 'board', exams: ['cbse12', 'jee-main', 'jee-adv', 'neet'] });
-    for (const name of ['average-output', 'centre-tap-piv']) expect(tagOf(name), name).toMatchObject({ conceptId: 'rectifier-values', learningStage: 'entrance', exams: ['jee-main', 'jee-adv'] });
+    expect(tagOf('breakdown-rating')).toMatchObject({ conceptId: 'half-wave', learningStage: 'board', exams: ['cbse12', 'jee-main', 'neet'] });
+    for (const name of ['average-output', 'centre-tap-piv']) expect(tagOf(name), name).toMatchObject({ conceptId: 'rectifier-values', learningStage: 'entrance', exams: ['jee-main'] });
     const map = readFileSync(fileURLToPath(new URL('../../../docs/chapters/physics-12-14.md', import.meta.url)), 'utf8');
     const header = readFileSync(fileURLToPath(new URL('./handwritten.ts', import.meta.url)), 'utf8').split('*/')[0]!;
     for (const [name, text] of [['chapter map', map], ['hand-written header', header]] as const) {

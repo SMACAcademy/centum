@@ -9,7 +9,7 @@ import { CH } from './concepts';
  */
 
 type CheckBody = Omit<McqQuestion, 'id' | 'templateId' | 'chapterId' | 'conceptId' | 'kind' | 'difficulty' | 'learningStage' | 'exams' | 'marks'>;
-const check = (k: number, conceptId: string, q: CheckBody, exams: ExamTag[] = ['cbse12', 'jee-main', 'jee-adv', 'neet']): { type: 'check'; question: McqQuestion } => ({
+const check = (k: number, conceptId: string, q: CheckBody, exams: ExamTag[] = ['cbse12', 'jee-main', 'neet']): { type: 'check'; question: McqQuestion } => ({
   type: 'check',
   question: {
     id: `chk:${CH}:${String(k).padStart(2, '0')}`,

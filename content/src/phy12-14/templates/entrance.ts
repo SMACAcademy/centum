@@ -4,7 +4,7 @@ import { diodeCircuit, rectifier } from '@centum/modern-sim';
 import { CHAPTER, ENTRANCE, IDEAL, IDEAL_ALL, agrees, numeric, readNumbers, show } from './kit';
 
 /**
- * Entrance extras (concept `rectifier-values`, JEE Main and Advanced only): the average (dc) output of an ideal
+ * Entrance extras (concept `rectifier-values`, JEE Main only; JEE Advanced has no semiconductor devices): the average (dc) output of an ideal
  * rectifier, V_m/π half-wave and 2V_m/π full-wave, and the largest reverse voltage a centre-tap diode must stand,
  * twice the half-secondary's peak. Neither is in the CBSE syllabus. `rectifier` averages the output over a cycle;
  * `diodeCircuit` solves the centre-tap circuit at the input's peak.

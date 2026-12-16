@@ -548,7 +548,7 @@ describe('phy12-14 probes: hand-written items', () => {
 
   it('items 27 and 28 (average output and PIV) are Entrance, for JEE only', () => {
     for (const k of [27, 28]) {
-      expect(hw(k).exams, String(k)).toEqual(['jee-main', 'jee-adv']);
+      expect(hw(k).exams, String(k)).toEqual(['jee-main']);
       expect(hw(k).learningStage).toBe('entrance');
     }
     expect(chosen(hw(27))).toBe('2');

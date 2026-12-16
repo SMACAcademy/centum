@@ -11,11 +11,11 @@ import { CH } from './concepts';
  * reprint's rectifier section states it (rulings-2-phy12-14 R2-06). Original wording (ADR 0005).
  */
 
-const CBSE: ExamTag[] = ['cbse12', 'jee-main', 'jee-adv', 'neet'];
+const CBSE: ExamTag[] = ['cbse12', 'jee-main', 'neet'];
 /** Phase A Ruling 6: long answers and steps in order are board forms; assertion–reason is set by the board and NEET. */
 const BOARD: ExamTag[] = ['cbse12'];
 const BOARD_NEET: ExamTag[] = ['cbse12', 'neet'];
-const JEE: ExamTag[] = ['jee-main', 'jee-adv'];
+const JEE: ExamTag[] = ['jee-main'];
 const id = (k: number) => `hw:${CH}:${String(k).padStart(2, '0')}`;
 const common = (k: number, conceptId: string, difficulty: Question['difficulty'], learningStage: Question['learningStage'], marks: number, exams: ExamTag[] = CBSE) => ({
   id: id(k),

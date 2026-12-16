@@ -149,8 +149,8 @@ export const agrees = (q: NumericQuestion, x: number, rel = 1e-6) => q.exact !==
 export const chosen = (q: McqQuestion) => q.options.find((o) => o.id === q.answer)?.text ?? '';
 
 /** Exam tags. CBSE-stage templates carry cbse12; entrance extras never do (content-plan §3.3). */
-export const CBSE_ADV: ExamTag[] = ['cbse12', 'jee-main', 'jee-adv', 'neet'];
-export const ENTRANCE: ExamTag[] = ['jee-main', 'jee-adv'];
+export const CBSE_ADV: ExamTag[] = ['cbse12', 'jee-main', 'neet'];
+export const ENTRANCE: ExamTag[] = ['jee-main'];
 
 export const CHAPTER = 'phy12-14';
 

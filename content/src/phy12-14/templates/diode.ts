@@ -474,7 +474,7 @@ export const parallelBranches: Template<NumericQuestion> = {
   ...meta('parallel-branches', 'diode-circuits', 'complex'),
   // v2 (rulings-2-phy12-14 R2-01): Entrance. Two conducting branches whose diodes fix equal voltages on their resistors
   // is a network beyond any loop the reprint or the CBSE papers work; JEE and NEET set it.
-  exams: ['jee-main', 'jee-adv', 'neet'],
+  exams: ['jee-main', 'neet'],
   learningStage: 'entrance',
   version: 2,
   kind: 'numeric',

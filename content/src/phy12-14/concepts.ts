@@ -15,10 +15,10 @@ export const chapter: ChapterPack['chapter'] = {
   title: 'Semiconductor Electronics: Materials, Devices and Simple Circuits',
   summary: 'Solids sort into conductors, semiconductors and insulators by their energy bands. Pure silicon has equal numbers of free electrons and holes; a trace of a pentavalent or trivalent impurity makes it n-type or p-type. Where p meets n a depletion layer and a barrier form, so the junction diode conducts one way: forward biased it passes milliamperes, reverse biased only microamperes. One diode makes a half-wave rectifier, two on a centre-tapped transformer a full-wave one, and a capacitor smooths the output.',
   unitTitle: 'Unit IX: Electronic Devices',
-  exams: ['cbse12', 'jee-main', 'jee-adv', 'neet'],
+  exams: ['cbse12', 'jee-main', 'neet'],
 };
 
-const ALL: ExamTag[] = ['cbse12', 'jee-main', 'jee-adv', 'neet'];
+const ALL: ExamTag[] = ['cbse12', 'jee-main', 'neet'];
 
 export const concepts: Concept[] = [
   {
@@ -220,7 +220,7 @@ export const concepts: Concept[] = [
     title: 'Entrance extra: average output and the centre-tap peak inverse voltage',
     oneLiner: 'For ideal diodes the dc (average) output is V_m/π half-wave and 2V_m/π full-wave, where V_m is the output peak. The peak inverse voltage on a diode is 2V_m (the whole secondary) in the centre-tap circuit. JEE only; the half-wave condition, a breakdown voltage above V_m, is in the CBSE text.',
     buildsOn: ['half-wave', 'full-wave'],
-    exams: ['jee-main', 'jee-adv'],
+    exams: ['jee-main'],
     depth: 'full',
     ncertSection: 'none',
     misconceptions: [

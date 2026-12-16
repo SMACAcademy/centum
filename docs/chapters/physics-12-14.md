@@ -13,8 +13,8 @@ These are plain curriculum facts (master prompt §5.2). The source text is not q
 - energy bands are **qualitative only**: no generator or calculation item is on them;
 - neither the diode current equation nor a depletion-width formula appears anywhere;
 - the average (dc) output of a rectifier (V_m/π half-wave, 2V_m/π full-wave) and the peak inverse voltage of the
-  centre-tap rectifier (2V_m, the whole secondary) are not in the reprint; they are an **Entrance extra** (JEE Main,
-  JEE Advanced);
+  centre-tap rectifier (2V_m, the whole secondary) are not in the reprint; they are an **Entrance extra** (JEE Main;
+  JEE Advanced has no semiconductor devices);
 - the half-wave breakdown-rating condition is **CBSE**: the reprint's rectifier section states that the diode's
   reverse breakdown voltage must exceed the secondary's peak, which the blocking diode faces (template
   `breakdown-rating`, concept `half-wave`, board stage; rulings-2-phy12-14 R2-06).
@@ -45,7 +45,7 @@ Choices the chapter makes:
 | `half-wave` | The half-wave rectifier | `diode-bias`, XII-7 `alternating`, `transformer` | all | full | 14.7 | 2–3 |
 | `full-wave` | The centre-tap full-wave rectifier | `half-wave` | all | full | 14.7 | 3–5 |
 | `filter` | The capacitor filter | `full-wave`, XII-2 `capacitance` | all | qualitative | 14.7 | 1–2 |
-| `rectifier-values` | Average output and centre-tap peak inverse voltage (Entrance) | `half-wave`, `full-wave` | jee-main, jee-adv | full | none | — |
+| `rectifier-values` | Average output and centre-tap peak inverse voltage (Entrance) | `half-wave`, `full-wave` | jee-main | full | none | — |
 
 **Misconceptions to target:**
 - semiconductors' resistance rises on warming, as a metal's does; only Si and Ge are semiconductors;
