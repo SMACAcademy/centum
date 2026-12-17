@@ -6,8 +6,10 @@ import Link from 'next/link';
 import { useChapters, useLoadedChapters } from '@/content/chapters';
 import { useStore } from '@/state/StoreProvider';
 import { ComingSoon } from '@/ui/home/ComingSoon';
+import { simulationsOf } from '@/ui/lab/catalog';
 import { Card } from '@/ui/primitives/Card';
 import { Ring } from '@/ui/primitives/Ring';
+import { Simulations } from './Simulations';
 
 /** A chapter's Full-Marks progress for now: the mean mastery of its concepts (unstarted concepts count as 0). */
 export function chapterMastery(pack: ChapterPack, progress: Progress | null): number {
@@ -16,7 +18,10 @@ export function chapterMastery(pack: ChapterPack, progress: Progress | null): nu
   return Math.round(sum / pack.concepts.length);
 }
 
-/** Learn: the chapters that are ready, by class, each with its progress ring. Honest "coming soon" when none are. */
+/**
+ * Learn: the simulations first (root-cause panel S1), then the chapters that are ready, by class, each with its
+ * progress ring. Honest "coming soon" when none are.
+ */
 export function LearnPage() {
   const { progress } = useStore();
   const { chapters, ready } = useChapters();
@@ -25,9 +30,11 @@ export function LearnPage() {
   if (chapters.length === 0) return <ComingSoon area="learn" />;
 
   const byClass = (['XII', 'XI'] as const).map((cls) => ({ cls, list: chapters.filter((c) => c.classLevel === cls).sort((a, b) => a.number - b.number) }));
+  const sims = simulationsOf(byClass.flatMap((g) => g.list.flatMap((c) => loaded[c.id]?.pack ?? [])));
   return (
     <div className="page-stack">
       <h1>Learn</h1>
+      <Simulations sims={sims} />
       {byClass
         .filter((g) => g.list.length > 0)
         .map((g) => (

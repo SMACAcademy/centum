@@ -1,0 +1,49 @@
+import type { LabSpec } from '@centum/content-schema/lite';
+import type { CSSProperties } from 'react';
+
+/** A circle as a path: centre (x, y), radius r. */
+const o = (x: number, y: number, r: number) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
+
+/**
+ * A small drawing of what each lab model shows (a circuit, a lens, two slits…), for cards that must stay light: no
+ * canvas, no lab code. Two strokes, coloured from the lab's own colour roles (--lab-*), so every theme works.
+ */
+const ART: Record<string, [main: string, accent: string]> = {
+  dccircuit: ['M21 10H8v28h32V10H27M17 38l2-4 3 8 3-8 3 8 2-4', 'M21 4v12M27 7v6'],
+  rayoptics: ['M24 6c6 7 6 29 0 36c-6-7-6-29 0-36z', 'M3 15h21l21 18M3 33h21l21-18'],
+  waveoptics: ['M12 4v15M12 23v2M12 29v15', 'M18 15a9 9 0 0 1 0 18M24 10a15 15 0 0 1 0 28M30 5a21 21 0 0 1 0 38'],
+  lorentz: [o(24, 24, 14), 'M8 8l4 4M12 8l-4 4M36 36l4 4M40 36l-4 4M36 8l4 4M40 8l-4 4M24 10h6M27 7l3 3-3 3'],
+  magmatter: ['M14 20h20v8H14zM24 20v8', 'M14 24C2 8 46 8 34 24M14 24C2 40 46 40 34 24'],
+  induction: ['M8 30c4 0 4-14 8-14s4 14 8 14 4-14 8-14 4 14 8 14', 'M20 4v8M28 4v8M20 8h8M24 38v8M20 42l4 4 4-4'],
+  accircuit: ['M3 26c5-16 10-16 15 0s10 16 15 0 9-12 12-6', 'M24 24l10-10M24 24h12'],
+  efield: [`${o(14, 24, 4)}${o(34, 24, 4)}M12 24h4M32 24h4M34 22v4`, 'M18 21c3-7 9-7 12 0M18 27c3 7 9 7 12 0M14 20C14 8 34 8 34 20M14 28c0 12 20 12 20 0'],
+  capacitor: ['M20 8v32M28 8v32M4 24h16M28 24h16', 'M22 14h4M22 34h4'],
+  photoelectric: ['M32 6v36', `M4 12c2-3 4 3 6 0s4 3 6 0 4 3 6 0l7 5${o(38, 26, 2)}M40 25l6-4`],
+  hydrogen: [`${o(24, 24, 3)}${o(24, 24, 10)}${o(24, 24, 18)}`, 'M33 15c1-3 4-1 5-4s4-1 5-4'],
+  nucleus: [`${o(19, 20, 5)}${o(29, 22, 5)}${o(22, 30, 5)}`, `${o(31, 32, 5)}${o(25, 13, 4)}`],
+  semiconductor: ['M16 14l16 10-16 10zM32 14v20', 'M4 24h12M32 24h12'],
+};
+const FALLBACK: [string, string] = ['M6 38l10-20 8 12 6-8 12 16z', o(34, 12, 4)];
+
+/** The lab's two colour roles: the first variable's, then the first different one among its quantities. */
+function rolesOf(spec: LabSpec): [string, string] {
+  const first = spec.variables.find((v) => v.color && v.color !== 'neutral')?.color ?? 'curve';
+  const second = [...spec.quantities, ...spec.variables].find((q) => q.color && q.color !== first && q.color !== 'neutral')?.color ?? 'vector';
+  return [first, second];
+}
+
+/** The card colours of a lab, as CSS variables for its card (--sim-a, --sim-b). */
+export function labColours(spec: LabSpec): CSSProperties {
+  const [a, b] = rolesOf(spec);
+  return { '--sim-a': `var(--lab-${a})`, '--sim-b': `var(--lab-${b})` } as CSSProperties;
+}
+
+export function LabArt({ spec, size = 72 }: { spec: LabSpec; size?: number }) {
+  const [main, accent] = ART[spec.simulation.model] ?? FALLBACK;
+  return (
+    <svg className="lab-art" width={size} height={size} viewBox="0 0 48 48" fill="none" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d={main} stroke="var(--sim-a)" />
+      <path d={accent} stroke="var(--sim-b)" />
+    </svg>
+  );
+}

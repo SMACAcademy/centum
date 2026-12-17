@@ -1,0 +1,25 @@
+/* The full-screen lab page (root-cause panel S1): the chapter's other simulations and its levels as wrapping pills. */
+.lab-screen-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lab-screen-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: var(--r-ctl);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.lab-screen-links a:hover {
+  border-color: var(--primary);
+}
