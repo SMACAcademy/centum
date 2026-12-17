@@ -31,7 +31,11 @@ function errorsOf(page: Page): string[] {
 const LABS = ['phy12-01', 'phy12-02', 'phy12-03', 'phy12-04', 'phy12-05', 'phy12-06', 'phy12-07', 'phy12-09', 'phy12-10', 'phy12-11', 'phy12-12', 'phy12-13', 'phy12-14'];
 
 for (const chapter of LABS) {
+  // Heavy: each test draws every mode of a full simulation. On the emulated phone, beside three other browsers, page
+  // loads time out on a busy machine (root-cause panel, 17 Dec, D5). The phone layout of every page is still checked
+  // by the narrow-screen page test; the lab drawing is checked here once, on the laptop.
   test(`${chapter}: the Discover lab draws every mode with live values and no errors`, async ({ page }) => {
+    test.skip(test.info().project.name === 'phone', 'labs are drawn on the laptop only (D5)');
     const errors = errorsOf(page);
     await seed(page);
     await page.goto(`./play/?level=${chapter}.L01`);
