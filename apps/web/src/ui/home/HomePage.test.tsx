@@ -1,11 +1,13 @@
 import { CHAPTERS } from '@centum/content';
 import { openStore, type ClassLevel, type NewEvent } from '@centum/progress-store';
-import { cleanup, render, screen } from '@testing-library/react';
+import { dayKey } from '@centum/learning';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { StoreProvider } from '@/state/StoreProvider';
+import { simulationOfTheDay, simulationsOf } from '@/ui/lab/catalog';
 import { HomePage } from './HomePage';
 
-async function renderFor(classLevel: ClassLevel, history: (learnerId: string) => NewEvent[] = () => []) {
+async function renderFor(classLevel: ClassLevel, history: (learnerId: string) => NewEvent[] = () => []): Promise<string> {
   const store = await openStore({ forceMemory: true });
   const learner = await store.createLearner({ nickname: 'Asha', classLevel, subject: 'physics', target: 'board', dailyGoalXp: 50, avatar: 0 });
   await store.setSettings({ activeLearnerId: learner.id });
@@ -17,6 +19,7 @@ async function renderFor(classLevel: ClassLevel, history: (learnerId: string) =>
     </StoreProvider>,
   );
   await screen.findByRole('heading', { name: /hello, asha/i });
+  return learner.id;
 }
 
 describe('HomePage copy follows the learner class', () => {
@@ -95,5 +98,26 @@ describe('HomePage links to Progress (Phase B W3)', () => {
   it('has a "Your progress" link to the Progress page', async () => {
     await renderFor('XII');
     expect(screen.getByRole('link', { name: 'Your progress' }).getAttribute('href')).toMatch(/\/progress\/?$/);
+  });
+});
+
+describe('HomePage simulation of the day (root-cause panel S3)', () => {
+  afterEach(cleanup);
+
+  it('shows one mode of one of the learner’s labs, what to look for, and a button to it', async () => {
+    const learnerId = await renderFor('XII');
+    const packs = await Promise.all(CHAPTERS.filter((c) => c.classLevel === 'XII').map(async (c) => (await c.load()).pack));
+    const { sim, mode } = simulationOfTheDay(simulationsOf(packs), dayKey(Date.now()), learnerId)!;
+    const card = await screen.findByRole('region', { name: /try a simulation/i });
+    expect(within(card).getByRole('heading', { name: mode.label })).toBeTruthy();
+    expect(within(card).getByText(mode.description)).toBeTruthy();
+    const href = within(card).getByRole('link', { name: /open the simulation/i }).getAttribute('href');
+    // Outside the Next build, Link drops the trailing slash that trailingSlash: true adds in the export.
+    expect(href?.replace('/lab?', '/lab/?')).toBe(`/lab/?chapter=${sim.chapterId}&lab=${sim.spec.id}&mode=${mode.id}`);
+  }, 30_000);
+
+  it('a Class 11 learner, with no chapters yet, gets no simulation card', async () => {
+    await renderFor('XI');
+    expect(screen.queryByRole('region', { name: /try a simulation/i })).toBeNull();
   });
 });
