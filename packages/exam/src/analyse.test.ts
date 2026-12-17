@@ -133,6 +133,18 @@ describe('analyseAttempt: groups, time and advice', () => {
     expect(r.advice.some((line) => line.includes('1 easy question was left unanswered'))).toBe(true);
   });
 
+  it('a partly right multi-correct answer (wrong, with marks) is never in "Skip next time"', () => {
+    const budget2 = budgetMs(chapterTestPattern('phy12-99', 'Demo'));
+    const pattern = chapterTestPattern('phy12-99', 'Demo');
+    const items = [multiQ('partly', ['a', 'b']), multiQ('all-wrong', ['a', 'b']), mcq('left-1'), mcq('left-2')].map((question) => ({ question, section: 'Questions' }));
+    const r = analyseAttempt(pattern, sit(pattern, items, [ticks('a'), ticks('d')], [budget2 + 1, budget2 + 1, 1, 1]));
+    expect(r.rows.slice(0, 2).map((x) => [x.status, x.marks, x.timeMs > budget2])).toEqual([
+      ['wrong', 1, true],
+      ['wrong', -2, true],
+    ]);
+    expect(r.skipNextTime.map((x) => x.question.id)).toEqual(['all-wrong']);
+  });
+
   it('advice under negative marking names the marks lost when accuracy is low', () => {
     const items = [A(mcq('c1')), A(mcq('c2')), A(mcq('c3')), A(mcq('c4')), A(mcq('c5'))];
     const r = analyseAttempt(JEE_MAIN_PHYSICS, sit(JEE_MAIN_PHYSICS, items, [pick('b'), pick('a'), pick('a'), pick('c'), null]));

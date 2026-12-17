@@ -1,4 +1,5 @@
-import { CHAPTER_TEST_PREFIX, JEE_MAIN_PHYSICS, MULTI_MARKS, NEET_PHYSICS, TYPED_KINDS, chapterTestPattern, saveAttempt, type Attempt, type ExamEvent, type ExamPattern, type ExamQuestionKind, type SectionSpec } from '@centum/exam';
+import type { Question } from '@centum/content-schema/lite';
+import { CHAPTER_TEST_PREFIX, JEE_MAIN_PHYSICS, MULTI_MARKS, NEET_PHYSICS, TYPED_KINDS, chapterTestPattern, saveAttempt, type Attempt, type ExamEvent, type ExamPattern, type SectionSpec } from '@centum/exam';
 import type { NewEvent, Store, TargetProfile } from '@centum/progress-store';
 
 /**
@@ -63,10 +64,10 @@ export function markingLines(pattern: ExamPattern): string[] {
 }
 
 /** One question's marks under its section, shown beside it during a test. */
-export function questionMarks(section: SectionSpec, kind: string): string {
+export function questionMarks(section: SectionSpec, kind: Question['kind']): string {
   const { correct, wrong, typedWrong } = section.marks;
   if (kind === 'multi') return `${signed(correct)} exactly right, ${signed(MULTI_MARKS.perOption)} for each right option, ${signed(MULTI_MARKS.wrong)} if any wrong option is ticked`;
-  const lost = TYPED_KINDS.includes(kind as ExamQuestionKind) ? typedWrong : wrong;
+  const lost = TYPED_KINDS.includes(kind) ? typedWrong : wrong;
   return `${signed(correct)} right, ${lost === 0 ? 'nothing lost if wrong' : `${signed(lost)} wrong`}`;
 }
 
@@ -114,12 +115,16 @@ export function clearSaved(learnerId: string): void {
   }
 }
 
-/** What Exam home needs to offer "Continue your test", read without rebuilding the questions. */
-export function savedSummary(text: string): { examId: string; patternId: string; endsAt: number; finished: boolean } | null {
+/**
+ * What Exam home needs to offer "Continue your test", read without rebuilding the questions. `finished`: submitted, its
+ * result not yet saved; `timeUp`: it finished because its time ran out (not submitted by hand).
+ */
+export function savedSummary(text: string): { examId: string; patternId: string; endsAt: number; finished: boolean; timeUp: boolean } | null {
   try {
     const raw = JSON.parse(text) as { id?: unknown; patternId?: unknown; endsAt?: unknown; finishedAt?: unknown };
     if (typeof raw.id !== 'string' || typeof raw.patternId !== 'string' || typeof raw.endsAt !== 'number') return null;
-    return { examId: raw.id, patternId: raw.patternId, endsAt: raw.endsAt, finished: raw.finishedAt !== null && raw.finishedAt !== undefined };
+    const finished = typeof raw.finishedAt === 'number';
+    return { examId: raw.id, patternId: raw.patternId, endsAt: raw.endsAt, finished, timeUp: finished && (raw.finishedAt as number) >= raw.endsAt };
   } catch {
     return null;
   }

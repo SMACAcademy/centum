@@ -1,32 +1,8 @@
 import { deriveProgress, masteryLabel, type MasteryLabel } from '@centum/learning';
-import type { StoredEvent } from '@centum/progress-store';
+import type { EventPayloads, StoredEvent } from '@centum/progress-store';
 
-/**
- * The `exam_result` payload (plan Phase B, the binding Interfaces block). W1 adds the type to @centum/progress-store;
- * until then the summary reads such events from the log by their type, so this page works the day W1 merges.
- */
-export interface ExamResultPayload {
-  examId: string;
-  patternId: string;
-  title: string;
-  startedAt: number;
-  finishedAt: number;
-  score: number;
-  maxScore: number;
-  /** The time budget per question (Ruling 6: minutes × 60 000 / questions). */
-  budgetMs: number;
-  rows: {
-    questionId: string;
-    templateId: string | null;
-    chapterId: string;
-    conceptId: string;
-    section: string;
-    status: 'correct' | 'wrong' | 'unanswered';
-    marks: number;
-    timeMs: number;
-    response: unknown;
-  }[];
-}
+/** A finished test's or drill's result (plan Phase B, the binding Interfaces block), as the store types it. */
+export type ExamResultPayload = EventPayloads['exam_result'];
 
 /** A chapter the page reports on: its id, title and concept ids (from its pack). */
 export interface SummaryChapter {
@@ -85,8 +61,8 @@ export function progressSummary(events: readonly StoredEvent[], chapters: readon
   const byChapter = new Map(chapters.map((c) => [c.id, { answered: 0, correct: 0 }]));
   const results = new Map<string, { at: number; payload: ExamResultPayload }>();
   for (const e of events) {
-    if ((e.type as string) !== 'exam_result') continue;
-    const p = e.payload as unknown as ExamResultPayload;
+    if (e.type !== 'exam_result') continue;
+    const p = e.payload as ExamResultPayload;
     // One result per exam, should it ever be written twice (events are keyed by examId).
     if (typeof p.examId === 'string' && !results.has(p.examId)) results.set(p.examId, { at: e.at, payload: p });
   }

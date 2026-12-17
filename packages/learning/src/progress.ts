@@ -100,6 +100,12 @@ export function deriveProgress(all: StoredEvent[], now: number, opts: { chapterP
     }
     if (e.type === 'attempt') touch(day).answers += 1;
     if (e.type === 'level_result' && p.passed) touch(day).finishedLevel = true;
+    // A finished test or drill keeps the streak as a passed level does (it gives no XP): on the day it finished, which
+    // is earlier than its event when a test whose time ran out is submitted on the next opening.
+    if (e.type === 'exam_result') {
+      const finishedAt = Number(p.finishedAt);
+      touch(Number.isFinite(finishedAt) ? dayKey(finishedAt, opts.tz) : day).finishedLevel = true;
+    }
     if (!inScope(e)) continue;
 
     if (e.type === 'level_result') {

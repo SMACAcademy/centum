@@ -61,9 +61,11 @@
 .exam-question-head p {
   margin: 0;
 }
+.exam-question-head h2:focus,
 .exam-submit h2:focus {
   outline: none;
 }
+.exam-question-head h2:focus-visible,
 .exam-submit h2:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 4px;
@@ -88,4 +90,12 @@
   display: grid;
   gap: 4px;
   font-variant-numeric: tabular-nums;
+}
+
+/* What to type when an answer cannot be read; empty, it takes no room (it cancels the grid gap above it). */
+.exam-ask p {
+  margin: 0;
+}
+.exam-ask:empty {
+  margin-top: -14px;
 }

@@ -1,7 +1,7 @@
 import type { Response } from '@centum/content-schema';
 import { describe, expect, it } from 'vitest';
 import type { ExamItem } from './assemble';
-import { counts, expired, finishAttempt, goTo, isAnswered, paletteState, setResponse, startAttempt, toggleMark } from './attempt';
+import { counts, expired, finishAttempt, goTo, isAnswered, paletteState, resumeAttempt, setResponse, startAttempt, toggleMark, unreadableAnswer } from './attempt';
 import { JEE_MAIN_PHYSICS, type ExamPattern } from './patterns';
 import { loose, mcq, numeric } from './test-fixtures';
 
@@ -9,7 +9,7 @@ const pattern: ExamPattern = { ...JEE_MAIN_PHYSICS, minutes: 10, sections: [{ ..
 const items: ExamItem[] = [
   { question: mcq('q1'), section: 'Section A' },
   { question: numeric({ id: 'q2' }), section: 'Section A' },
-  { question: loose('q3', 'multi', { options: [], answer: ['a', 'b'] }), section: 'Section A' },
+  { question: loose('q3', 'multi', { options: [], answer: ['a', 'b'], errors: [] }), section: 'Section A' },
   { question: mcq('q4'), section: 'Section A' },
 ];
 const T0 = 1_000_000;
@@ -91,6 +91,32 @@ describe('the attempt', () => {
     expect(isAnswered(a, items[0]!.question)).toBe(false);
   });
 
+  it('an answer the marker cannot read is not answered, and says what to ask: integer 12.0 and 12 m, numeric 3,2', () => {
+    const integer = loose('q5', 'integer', { answer: 12, unit: 'm', errors: [] });
+    const paper: ExamItem[] = [...items, { question: integer, section: 'Section A' }];
+    let a = startAttempt(pattern, paper, T0);
+    for (const text of ['12.0', '12 m']) {
+      a = setResponse(a, 'q5', { kind: 'integer', text } as unknown as Response);
+      expect(isAnswered(a, integer)).toBe(false);
+      expect(paletteState(a, integer)).toBe('not-visited');
+      expect(unreadableAnswer(a, integer)).toEqual({ ask: 'Type a whole number, such as 12.' });
+    }
+    a = goTo(a, 1, T0 + 1);
+    a = setResponse(a, 'q2', { kind: 'numeric', text: '3,2' });
+    expect(isAnswered(a, items[1]!.question)).toBe(false);
+    expect(paletteState(a, items[1]!.question)).toBe('not-answered');
+    expect(unreadableAnswer(a, items[1]!.question)).toEqual({ ask: null });
+    expect(counts(a)).toEqual({ answered: 0, notAnswered: 2, marked: 0, notVisited: 3 });
+
+    a = setResponse(a, 'q2', { kind: 'numeric', text: '3.2' });
+    a = setResponse(a, 'q5', { kind: 'integer', text: '12' } as unknown as Response);
+    expect(isAnswered(a, items[1]!.question)).toBe(true);
+    expect(unreadableAnswer(a, items[1]!.question)).toBeNull();
+    expect(unreadableAnswer(a, integer)).toBeNull();
+    expect(unreadableAnswer(a, items[0]!.question)).toBeNull();
+    expect(counts(a).answered).toBe(2);
+  });
+
   it('finishes with the time added; after the deadline it stops at the deadline', () => {
     const a = goTo(startAttempt(pattern, items, T0), 1, T0 + 1_000);
     const done = finishAttempt(a, T0 + 4_000);
@@ -107,6 +133,25 @@ describe('the attempt', () => {
     expect(goTo(done, 2, T0 + 9_000)).toBe(done);
     expect(setResponse(done, 'q1', pick('a'))).toBe(done);
     expect(toggleMark(done, 'q1')).toBe(done);
+  });
+
+  it('resumed after the app was closed, charges the shown question only up to the last save, then restarts its clock; the deadline stays', () => {
+    let a = goTo(startAttempt(pattern, items, T0), 1, T0 + 5_000);
+    // Last saved 20 s after q2 was shown; reopened 3 minutes later.
+    const back = resumeAttempt(a, T0 + 25_000, T0 + 205_000);
+    expect(back.timeMs).toEqual({ q1: 5_000, q2: 20_000 });
+    expect(back.shownAt).toBe(T0 + 205_000);
+    expect(back.endsAt).toBe(a.endsAt);
+    expect(back.current).toBe(1);
+    // Moving on later charges only the time since reopening.
+    expect(goTo(back, 2, T0 + 215_000).timeMs).toEqual({ q1: 5_000, q2: 30_000 });
+    // After the deadline nothing more is charged, and finishing stops at the deadline.
+    a = resumeAttempt(a, T0 + 25_000, a.endsAt + 60_000);
+    expect(finishAttempt(a, a.endsAt + 60_000)).toMatchObject({ finishedAt: a.endsAt, timeMs: { q1: 5_000, q2: 20_000 } });
+    // A save time before the question was shown (or none known) charges nothing more; a finished attempt is left alone.
+    expect(resumeAttempt(goTo(startAttempt(pattern, items, T0), 1, T0 + 5_000), T0, T0 + 9_000).timeMs).toEqual({ q1: 5_000 });
+    const done = finishAttempt(startAttempt(pattern, items, T0), T0 + 1_000);
+    expect(resumeAttempt(done, T0 + 1_000, T0 + 99_000)).toBe(done);
   });
 
   it('is expired from the deadline on', () => {

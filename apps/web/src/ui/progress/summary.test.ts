@@ -1,15 +1,25 @@
-import type { StoredEvent } from '@centum/progress-store';
-import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { EventPayloads, StoredEvent } from '@centum/progress-store';
+import { describe, expect, expectTypeOf, it } from 'vitest';
 import { progressSummary, type ExamResultPayload, type SummaryChapter } from './summary';
 
 const NOW = Date.UTC(2026, 11, 16, 12);
 const DAY = 86_400_000;
 let uid = 0;
 
-function event(type: string, at: number, payload: Record<string, unknown>): StoredEvent {
-  // `exam_result` joins EVENT_TYPES with W1; until then the summary reads it as a stored event by its type.
-  return { type: type as StoredEvent['type'], learnerId: 'L1', at, uid: `u${++uid}`, payload };
+function event(type: StoredEvent['type'], at: number, payload: Record<string, unknown>): StoredEvent {
+  return { type, learnerId: 'L1', at, uid: `u${++uid}`, payload };
 }
+
+describe('progressSummary reads exam results', () => {
+  it('through the store’s own exam_result payload type, not a copy, and with no cast', () => {
+    expectTypeOf<ExamResultPayload>().toEqualTypeOf<EventPayloads['exam_result']>();
+    const source = readFileSync(join(import.meta.dirname, 'summary.ts'), 'utf8');
+    expect(source).not.toMatch(/interface ExamResultPayload/);
+    expect(source).not.toMatch(/as unknown as|as string\)/);
+  });
+});
 
 function attempt(at: number, o: { chapterId: string; conceptId: string; correct: boolean; ms?: number; levelId?: string; sessionId?: string; difficulty?: string }): StoredEvent {
   return event('attempt', at, {

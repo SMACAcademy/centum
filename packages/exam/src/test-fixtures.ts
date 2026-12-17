@@ -55,7 +55,7 @@ export const mcq = (id: string, over: Partial<McqQuestion> = {}): McqQuestion =>
   ...over,
 });
 
-/** A question of a kind this branch's schema does not have yet (W2 adds them); the engine treats it by `kind` only. */
+/** A question with only the fields a test needs, of any kind (even one the marker does not know); the engine reads it by `kind`. */
 export const loose = (id: string, kind: string, over: Record<string, unknown> = {}): Question => ({ ...base(), id, kind, ...over }) as unknown as Question;
 
 /** A template that builds `make(seed)`; versioned like a real one. */

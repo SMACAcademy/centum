@@ -61,9 +61,34 @@ describe('Palette (Phase B W4 Task 2)', () => {
     render(<Palette attempt={attemptInEveryState()} id="p" open onGo={onGo} onClose={onClose} />);
     fireEvent.click(screen.getByRole('button', { name: 'Question 5, not visited' }));
     expect(onGo).toHaveBeenCalledWith(4);
-    fireEvent.keyDown(screen.getByRole('region', { name: 'Question palette' }), { key: 'Escape' });
+    fireEvent.keyDown(screen.getByRole('dialog', { name: 'Question palette' }), { key: 'Escape' });
     expect(onClose).toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: /close the palette/i }));
     expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it('open as the phone sheet, it is a modal dialog: labelled, focus inside it, and Tab kept inside', () => {
+    render(<Palette attempt={attemptInEveryState()} id="p" open onGo={vi.fn()} onClose={vi.fn()} />);
+    const dialog = screen.getByRole('dialog', { name: 'Question palette' });
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    const buttons = [...dialog.querySelectorAll<HTMLButtonElement>('button')];
+    const first = buttons[0]!;
+    const last = buttons[buttons.length - 1]!;
+    last.focus();
+    fireEvent.keyDown(last, { key: 'Tab' });
+    expect(document.activeElement).toBe(first);
+    fireEvent.keyDown(first, { key: 'Tab', shiftKey: true });
+    expect(document.activeElement).toBe(last);
+    // From the heading (focused on opening), Shift+Tab goes round to the last button too.
+    screen.getByRole('heading', { name: 'Question palette' }).focus();
+    fireEvent.keyDown(document.activeElement!, { key: 'Tab', shiftKey: true });
+    expect(document.activeElement).toBe(last);
+  });
+
+  it('closed (or beside the question on a laptop), it is a plain region, not a dialog', () => {
+    render(<Palette attempt={attemptInEveryState()} id="p" open={false} onGo={vi.fn()} onClose={vi.fn()} />);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('region', { name: 'Question palette' })).toBeTruthy();
   });
 });

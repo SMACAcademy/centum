@@ -2,6 +2,7 @@ import { parseGenId, type ChapterPack, type NumericQuestion, type Question } fro
 import { SeedRejectedError, buildQuestion, type Template } from '@centum/generators';
 import { MCQ_SUFFIX, baseQuestionId, numericAsMcq } from './asMcq';
 import type { Attempt } from './attempt';
+import { forPaper } from './forPaper';
 
 /**
  * Saving a test in progress (Phase B Ruling 1: in localStorage on this device, never in the event log). Questions are
@@ -28,7 +29,7 @@ function rebuildOne(chapters: Chapters, id: string): Question | null {
     q = chapters.flatMap((c) => c.pack.handwritten).find((x) => x.id === base) ?? null;
   }
   if (!q || q.id !== base) return null;
-  if (id === base) return q;
+  if (id === base) return forPaper(q);
   return q.kind === 'numeric' && id === `${base}${MCQ_SUFFIX}` ? numericAsMcq(q as NumericQuestion) : null;
 }
 
@@ -40,10 +41,13 @@ export function rebuildPaper(chapters: Chapters, ids: string[]): Question[] {
 interface Saved extends Omit<Attempt, 'items'> {
   v: 1;
   items: { id: string; section: string }[];
+  /** When it was saved: the last activity, or leaving the app. Saves from before this was kept have none. */
+  savedAt?: number;
 }
 
-export function saveAttempt(a: Attempt): string {
-  const saved: Saved = { v: 1, ...a, items: a.items.map((i) => ({ id: i.question.id, section: i.section })) };
+/** The attempt as JSON, its questions by id, with the time of the save (`at`, now by default). */
+export function saveAttempt(a: Attempt, at: number = Date.now()): string {
+  const saved: Saved = { v: 1, ...a, items: a.items.map((i) => ({ id: i.question.id, section: i.section })), savedAt: at };
   return JSON.stringify(saved);
 }
 
@@ -68,21 +72,59 @@ function isSaved(x: unknown): x is Saved {
     isNumber(x.startedAt) &&
     isNumber(x.shownAt) &&
     isNumber(x.endsAt) &&
-    (x.finishedAt === null || isNumber(x.finishedAt))
+    (x.finishedAt === null || isNumber(x.finishedAt)) &&
+    (x.savedAt === undefined || isNumber(x.savedAt))
   );
 }
 
-/** The saved attempt, its questions rebuilt; null when the text is not a saved attempt or any of its questions is gone. */
-export function loadAttempt(text: string, chapters: Chapters): Attempt | null {
+/** The chapter a question id belongs to: `hw:<chapterId>:<nn>`, or a generated id whose template is `<chapterId>.<name>`; twins as their numeric. */
+export function questionChapterId(id: string): string | null {
+  const base = baseQuestionId(id);
+  const gen = parseGenId(base);
+  if (gen) return gen.templateId.split('.')[0] || null;
+  return /^hw:([^:]+):/.exec(base)?.[1] ?? null;
+}
+
+/**
+ * A saved test read back. `removed` questions could not be rebuilt because the content changed (a question removed,
+ * or its template's version moved on): they are left out with their answers, so the paper is shorter and its maximum
+ * lower. `unavailable`: a question that could not be rebuilt belongs to a chapter that could not be loaded, so nothing
+ * is left out and the saved test should be kept for another try. `invalid`: the text is not a saved test. `savedAt` is
+ * when it was last saved (null for an older save), for resumeAttempt.
+ */
+export type LoadedAttempt = { ok: true; attempt: Attempt; removed: number; savedAt: number | null } | { ok: false; reason: 'invalid' | 'unavailable' };
+
+/** The saved attempt, its questions rebuilt from the chapters given; `unavailable` names chapters that failed to load. */
+export function loadAttempt(text: string, chapters: Chapters, unavailable: readonly string[] = []): LoadedAttempt {
   let raw: unknown;
   try {
     raw = JSON.parse(text);
   } catch {
-    return null;
+    return { ok: false, reason: 'invalid' };
   }
-  if (!isSaved(raw)) return null;
+  if (!isSaved(raw)) return { ok: false, reason: 'invalid' };
   const questions = raw.items.map((i) => rebuildOne(chapters, i.id));
-  if (questions.some((q) => q === null)) return null;
-  const { v: _v, items, ...rest } = raw;
-  return { ...rest, items: items.map((i, n) => ({ question: questions[n]!, section: i.section })) };
+  const missing = raw.items.filter((_, n) => questions[n] === null);
+  if (missing.some((i) => unavailable.includes(questionChapterId(i.id) ?? ''))) return { ok: false, reason: 'unavailable' };
+
+  const { v: _v, items: savedItems, savedAt, ...rest } = raw;
+  const items = savedItems.flatMap((i, n) => (questions[n] ? [{ question: questions[n], section: i.section }] : []));
+  const kept = new Set(items.map((i) => i.question.id));
+  const keep = <T>(record: Record<string, T>) => Object.fromEntries(Object.entries(record).filter(([id]) => kept.has(id)));
+  // The question shown, or the last one kept before it (the first, when none was).
+  const keptBefore = questions.slice(0, rest.current + 1).filter((q) => q !== null).length;
+  return {
+    ok: true,
+    removed: missing.length,
+    savedAt: savedAt ?? null,
+    attempt: {
+      ...rest,
+      items,
+      current: Math.max(0, Math.min(keptBefore - 1, items.length - 1)),
+      responses: keep(rest.responses),
+      marked: rest.marked.filter((id) => kept.has(id)),
+      visited: rest.visited.filter((id) => kept.has(id)),
+      timeMs: keep(rest.timeMs),
+    },
+  };
 }

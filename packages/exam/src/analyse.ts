@@ -51,7 +51,7 @@ export interface Analysis {
   rows: AnalysisRow[];
   sections: GroupScore[];
   chapters: GroupScore[];
-  /** Wrong after more than one budget of time, longest first. */
+  /** Wrong (and not partly right) after more than one budget of time, longest first. */
   skipNextTime: AnalysisRow[];
   /** Easy questions left unanswered. */
   missedEasy: AnalysisRow[];
@@ -107,7 +107,8 @@ export function analyseAttempt(pattern: ExamPattern, a: Attempt): Analysis {
   const wrong = rows.filter((r) => r.status === 'wrong');
   const attempted = correct.length + wrong.length;
   const lost = round2(-rows.reduce((sum, r) => sum + Math.min(0, r.marks), 0));
-  const skipNextTime = wrong.filter((r) => r.timeMs > budget).sort((x, y) => y.timeMs - x.timeMs);
+  // A partly right multi-correct answer (wrong, but with marks) earned its time: it is not one to skip.
+  const skipNextTime = wrong.filter((r) => r.marks <= 0 && r.timeMs > budget).sort((x, y) => y.timeMs - x.timeMs);
   const missedEasy = rows.filter((r) => r.status === 'unanswered' && r.question.difficulty === 'easy');
   const accuracy = attempted ? Math.round((correct.length / attempted) * 100) : 0;
   const negative = pattern.sections.some((s) => s.marks.wrong < 0 || s.marks.typedWrong < 0);

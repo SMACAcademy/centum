@@ -87,6 +87,8 @@ export function ExamHome() {
   const titles = mine.map((c) => ({ id: c.id, title: c.title }));
   const inProgress = saved !== null;
   const timeUp = saved !== null && (saved.finished || saved.endsAt <= now);
+  // Submitted by hand, but its result could not be saved: say so, not that the time is up.
+  const handedIn = saved !== null && saved.finished && !saved.timeUp;
   const savedTitle = saved ? (patternFor(saved.patternId, titles)?.title ?? 'Your test') : '';
 
   const resume = saved && (
@@ -94,7 +96,11 @@ export function ExamHome() {
       <h2 id={`${ids}-resume`}>Continue your test</h2>
       <p>
         <strong>{savedTitle}</strong>
-        {timeUp ? '. Time is up, so it is submitted with the answers saved so far when you open it.' : `, ${durationText(saved.endsAt - now)} left.`}
+        {handedIn
+          ? '. You submitted it, but its result is not saved yet. Open it to save the result.'
+          : timeUp
+            ? '. Time is up, so it is submitted with the answers saved so far when you open it.'
+            : `, ${durationText(saved.endsAt - now)} left.`}
       </p>
       <Link className="btn btn-primary" href="/exam/run/">
         {timeUp ? 'Continue to your result' : 'Continue the test'}

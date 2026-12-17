@@ -1,6 +1,7 @@
 import type { ChapterPack, LearningStage, NumericQuestion, Question } from '@centum/content-schema/lite';
 import { SeedRejectedError, buildQuestion, makeRng, type Template } from '@centum/generators';
 import { MCQ_SUFFIX, baseQuestionId, numericAsMcq } from './asMcq';
+import { forPaper } from './forPaper';
 import { NON_EXAM_KINDS, type ExamPattern, type SectionSpec } from './patterns';
 
 /**
@@ -30,7 +31,7 @@ function seedFor(seed: number, templateId: string): number {
 export function examPool(chapters: { pack: ChapterPack; templates: Template[] }[], seed: number): Question[] {
   const out: Question[] = [];
   const add = (q: Question) => {
-    out.push(q);
+    out.push(forPaper(q));
     if (q.kind === 'numeric') {
       const twin = numericAsMcq(q as NumericQuestion);
       if (twin) out.push(twin);
@@ -50,16 +51,15 @@ export function examPool(chapters: { pack: ChapterPack; templates: Template[] }[
   return out;
 }
 
-/** The case study a question belongs to (W2 adds `case` to every question), scoped to its chapter. */
+/** The case study a question belongs to, scoped to its chapter. */
 function caseKey(q: Question): string | null {
-  const id = (q as unknown as { case?: { id?: unknown } }).case?.id;
-  return typeof id === 'string' ? `${q.chapterId}|${id}` : null;
+  return q.case ? `${q.chapterId}|${q.case.id}` : null;
 }
 
 /** True when the section may hold this question: its kind, or an MCQ twin where the section takes them. */
 function fits(section: SectionSpec, q: Question): boolean {
   if (q.id.endsWith(MCQ_SUFFIX)) return section.asMcq && section.kinds.includes('mcq');
-  return (section.kinds as string[]).includes(q.kind);
+  return section.kinds.includes(q.kind);
 }
 
 /**

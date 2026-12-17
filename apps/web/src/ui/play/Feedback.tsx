@@ -3,7 +3,7 @@
 import { AR_OPTIONS, STATEMENT_OPTIONS, type MarkResult, type Question } from '@centum/content-schema/lite';
 import { Icon } from '@/ui/primitives/Icon';
 import { RichText } from '@/ui/rich/RichText';
-import { matchPairsText } from './AnswerInput';
+import { matchOptionName, matchPairsText } from './AnswerInput';
 
 
 function answerText(q: Question): string {
@@ -23,8 +23,8 @@ function answerText(q: Question): string {
     case 'statements':
       return `Option ${q.answer}: ${STATEMENT_OPTIONS[q.answer]}`;
     case 'match': {
-      const right = q.options.find((o) => o.id === q.answer);
-      return `(${q.answer}) ${right ? matchPairsText(q, right.pairs) : ''}`;
+      const at = q.options.findIndex((o) => o.id === q.answer);
+      return at < 0 ? '' : `${matchOptionName(at)}: ${matchPairsText(q, q.options[at]!.pairs)}`;
     }
     case 'multi':
       return q.options
@@ -42,13 +42,15 @@ export function verdictText(result: MarkResult): string {
 /**
  * After an answer: the verdict with a glyph and words (never colour alone), the named mistake and why it happens,
  * the right answer, and the working in the form the examiner marks. An exam question left blank (`unanswered`) reads
- * "Not answered" and still gets the answer and the working.
+ * "Not answered", or "Not counted: <what to type>" when its answer could not be read (`notCounted`), and still gets
+ * the answer and the working.
  */
-export function Feedback({ question: q, result, unanswered = false }: { question: Question; result: MarkResult; unanswered?: boolean }) {
+export function Feedback({ question: q, result, unanswered = false, notCounted }: { question: Question; result: MarkResult; unanswered?: boolean; notCounted?: string }) {
   return (
     <section className={result.correct ? 'feedback good' : unanswered ? 'feedback' : 'feedback bad'}>
       <h3 className="feedback-verdict" tabIndex={-1} data-focus="verdict">
-        <Icon name={result.correct ? 'check' : unanswered ? 'dash' : 'cross'} /> {unanswered ? 'Not answered' : verdictText(result)}
+        <Icon name={result.correct ? 'check' : unanswered ? 'dash' : 'cross'} />{' '}
+        {unanswered ? (notCounted !== undefined ? `Not counted: ${notCounted}` : 'Not answered') : verdictText(result)}
       </h3>
       {result.feedback && (
         <div className="feedback-mistake">

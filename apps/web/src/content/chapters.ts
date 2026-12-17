@@ -59,6 +59,11 @@ export function useChapterLoadFailures(): { id: string; title: string }[] {
   );
 }
 
+/** Forgets the failures of these chapters, before loading them again (a "Try again"). */
+export function forgetChapterLoadFailures(ids: readonly string[]): void {
+  if (failures.some((f) => ids.includes(f.id))) setFailures(failures.filter((f) => !ids.includes(f.id)));
+}
+
 /** Forgets every failure (tests). */
 export function clearChapterLoadFailures(): void {
   setFailures([]);

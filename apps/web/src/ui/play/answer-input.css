@@ -86,3 +86,10 @@
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
+
+/* A match option's name in words ("Option 1"), in the key's place: as wide as its words. */
+.option-key.option-key-word {
+  width: auto;
+  padding: 0 8px;
+  white-space: nowrap;
+}

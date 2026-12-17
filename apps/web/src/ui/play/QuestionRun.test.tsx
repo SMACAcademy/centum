@@ -1,7 +1,7 @@
 import { FIXTURE_CHAPTERS } from '@centum/content/fixtures';
 import type { ChapterPack, Question } from '@centum/content-schema';
 import { buildQuestion, type Template } from '@centum/generators';
-import { planSession, type SessionPlan } from '@centum/learning';
+import { LEARNING_CONFIG, planSession, type SessionPlan } from '@centum/learning';
 import { openStore, type Store } from '@centum/progress-store';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -73,6 +73,37 @@ describe('QuestionRun start record (final review, re-graded Important 7)', () =>
 });
 
 describe('QuestionRun', () => {
+  it('a question first met in a test still earns the first-try bonus in practice; one met in practice does not', async () => {
+    const mcq = pack.handwritten.find((q) => q.id === 'hw:phy12-99:04')!;
+    const earlier = (levelId: string, sessionId: string) => ({
+      type: 'attempt' as const,
+      learnerId,
+      at: Date.now() - 60_000,
+      payload: { sessionId, levelId, chapterId: 'phy12-99', questionId: mcq.id, templateId: null, conceptId: mcq.conceptId, kind: 'mcq', difficulty: mcq.difficulty, response: { kind: 'mcq', option: 'a' }, result: { correct: false, score: 0, maxScore: 1 }, hintsUsed: 0, ms: 1000 },
+    });
+    const xpFor = async () =>
+      (await store.eventsFor(learnerId))
+        .filter((e) => e.type === 'xp' && (e.payload as { reason: string }).reason === 'answer')
+        .map((e) => (e.payload as { amount: number }).amount);
+    const { xp } = LEARNING_CONFIG;
+
+    await store.appendEvents([earlier('exam:chapter:phy12-99', 'exam:chapter:phy12-99:1')]);
+    show(planWith(mcq, 'medium'));
+    fireEvent.click(await screen.findByRole('radio', { name: /the speed/i }));
+    fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
+    await waitFor(async () => expect(await xpFor()).toEqual([xp.answer + xp.firstTry]));
+
+    cleanup();
+    store = await openStore({ forceMemory: true });
+    learnerId = (await store.createLearner({ nickname: 'Asha', classLevel: 'XII', subject: 'physics', target: 'board', dailyGoalXp: 50, avatar: 0 })).id;
+    await store.setSettings({ activeLearnerId: learnerId });
+    await store.appendEvents([earlier('phy12-99.L05', 'practice-1')]);
+    show(planWith(mcq, 'medium'));
+    fireEvent.click(await screen.findByRole('radio', { name: /the speed/i }));
+    fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
+    await waitFor(async () => expect(await xpFor()).toEqual([xp.answer]));
+  });
+
   it('a wrong MCQ answer shows the named mistake and why, and writes the attempt once', async () => {
     const mcq = pack.handwritten.find((q) => q.id === 'hw:phy12-99:04')!;
     show(planWith(mcq, 'medium'));

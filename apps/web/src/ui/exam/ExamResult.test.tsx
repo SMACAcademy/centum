@@ -106,6 +106,44 @@ describe('ExamResult (Phase B W4 Task 3)', () => {
     expect(screen.queryByRole('table')).toBeNull();
   });
 
+  it('an answer that could not be read reads "Not counted" with what to type, not a bare "Not answered"', async () => {
+    await finished(chapterTest, [{ question: hw('06'), section: 'Questions' }], (a) => setResponse(a, hw('06').id, { kind: 'integer', text: '5.0' }));
+    show();
+    const review = await screen.findByRole('region', { name: 'Review every question' });
+    const [article] = await within(review).findAllByRole('article');
+    expect(within(article!).getAllByRole('heading', { level: 3 })[0]!.textContent).toBe('Question 1 · Not counted · 0');
+    expect(await within(article!).findByRole('heading', { name: 'Not counted: Type a whole number, such as 12.' })).toBeTruthy();
+    expect(within(article!).queryByText('Not answered')).toBeNull();
+  });
+
+  it('a partly right multi-correct answer reads "Partly right", stays out of "Skip next time", and is named in the counts', async () => {
+    // The multi (answer a, c, d) ticked a and c in 75 s, over the 72 s budget; the MCQ wrong in 75 s too; two left.
+    await finished(chapterTest, ['09', '05', '04', '06'].map((n) => ({ question: hw(n), section: 'Questions' })), (a) => {
+      const x = setResponse(a, hw('09').id, { kind: 'multi', options: ['a', 'c'] });
+      return setResponse(goTo(x, 1, a.startedAt + 75_000), hw('05').id, { kind: 'mcq', option: 'b' });
+    });
+    show();
+    const review = await screen.findByRole('region', { name: 'Review every question' });
+    const articles = await within(review).findAllByRole('article');
+    expect(within(articles[0]!).getAllByRole('heading', { level: 3 })[0]!.textContent).toBe('Question 1 · Partly right · +2');
+    const glance = screen.getByRole('region', { name: 'Your marks' });
+    const stat = (label: string) => within(glance).getByText(label).closest('li')!.textContent;
+    expect(stat('Correct')).toContain('0');
+    expect(stat('Partly right')).toContain('1');
+    expect(stat('Wrong')).toContain('1');
+    // Accuracy stays exactly-right over attempted.
+    expect(stat('Accuracy')).toContain('0%');
+    const skip = within(screen.getByRole('region', { name: 'What to change next time' })).getByRole('list', { name: 'Skip next time' });
+    expect(within(skip).getAllByRole('listitem').map((li) => li.textContent)).toEqual([expect.stringMatching(/^Question 2/)]);
+  });
+
+  it('with no partly right answers, the counts do not mention them', async () => {
+    await finished(chapterTest, [{ question: hw('04'), section: 'Questions' }], (a) => setResponse(a, hw('04').id, { kind: 'mcq', option: 'a' }));
+    show();
+    const glance = await screen.findByRole('region', { name: 'Your marks' });
+    expect(within(glance).queryByText('Partly right')).toBeNull();
+  });
+
   it('says when the time ran out', async () => {
     await finished(chapterTest, [{ question: hw('04'), section: 'Questions' }], (a) => a, '&timeup=1');
     show();
@@ -165,6 +203,19 @@ describe('ExamResult (Phase B W4 Task 3)', () => {
     expect(items[0]!.textContent).toContain('Right');
     expect(items[1]!.textContent).toContain('Not reached');
     expect(screen.queryByRole('region', { name: 'Review every question' })).toBeNull();
+  });
+
+  it('just after submitting (fresh=1), waits for the result to reach the store instead of saying there is none', async () => {
+    const t0 = Date.now() - 600_000;
+    const a = finishAttempt(setResponse(startAttempt(chapterTest, [{ question: hw('04'), section: 'Questions' }], t0), hw('04').id, { kind: 'mcq', option: 'b' }), t0 + 60_000);
+    params = new URLSearchParams(`id=${encodeURIComponent(a.id)}&fresh=1`);
+    show();
+    expect(await screen.findByText('Loading your result…')).toBeTruthy();
+    expect(screen.queryByText(/no result with this link/i)).toBeNull();
+    const events = eventsForExam(chapterTest, a, analyseAttempt(chapterTest, a));
+    await store.appendEvents(events.map((e) => ({ type: e.type, learnerId, at: Date.now(), payload: e.payload as unknown as Record<string, unknown> })));
+    expect(await screen.findByRole('heading', { level: 1, name: chapterTest.title })).toBeTruthy();
+    expect(screen.queryByText(/no result with this link/i)).toBeNull();
   });
 
   it('says so when the result is not on this device', async () => {

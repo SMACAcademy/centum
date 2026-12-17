@@ -1,14 +1,15 @@
 'use client';
 
 import type { Response } from '@centum/content-schema/lite';
-import { analyseAttempt, counts, eventsForExam, expired, finishAttempt, goTo, loadAttempt, setResponse, toggleMark, type Attempt } from '@centum/exam';
+import { analyseAttempt, counts, eventsForExam, expired, finishAttempt, goTo, loadAttempt, resumeAttempt, setResponse, toggleMark, unreadableAnswer, type Attempt } from '@centum/exam';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { useChapterLoadFailures, useChapters, useLoadedChapters } from '@/content/chapters';
+import { forgetChapterLoadFailures, useChapterLoadFailures, useChapters, useLoadedChapters } from '@/content/chapters';
 import { REMOVED_ELSEWHERE, useStore } from '@/state/StoreProvider';
 import { AnswerInput } from '@/ui/play/AnswerInput';
 import { QuestionView } from '@/ui/play/QuestionView';
+import { UNREADABLE } from '@/ui/play/unreadable';
 import { Button } from '@/ui/primitives/Button';
 import { Icon } from '@/ui/primitives/Icon';
 import { clearSaved, clockText, patternFor, questionMarks, readSaved, writeExamOnce, writeSaved } from './examRoom';
@@ -16,7 +17,7 @@ import { Palette } from './Palette';
 import './exam.css';
 import './exam-run.css';
 
-type Phase = 'loading' | 'none' | 'broken' | 'running' | 'confirm' | 'submitting' | 'failed';
+type Phase = 'loading' | 'none' | 'broken' | 'unavailable' | 'running' | 'confirm' | 'submitting' | 'failed';
 
 /** Polite announcements as the time runs down (plan W4 Task 2): each once, and never late for a moment already past. */
 const WARNINGS = [
@@ -33,6 +34,12 @@ const LOW_MS = 5 * 60_000;
  * saved so far. The result is written once per examId, however the submits race.
  */
 export function ExamRun() {
+  // "Try again" after a chapter failed to load mounts the run afresh, so its chapters load again.
+  const [tries, setTries] = useState(0);
+  return <Run key={tries} onRetry={() => setTries((n) => n + 1)} />;
+}
+
+function Run({ onRetry }: { onRetry(): void }) {
   const { active, ready: storeReady, store, write } = useStore();
   const router = useRouter();
   const { chapters, ready } = useChapters();
@@ -49,13 +56,15 @@ export function ExamRun() {
   const [now, setNow] = useState(() => Date.now());
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [announcement, setAnnouncement] = useState('');
+  // Questions left out of the saved test because the content was updated since it began.
+  const [removed, setRemoved] = useState(0);
   const latest = useRef<Attempt | null>(null);
   const submitting = useRef(false);
   const announced = useRef<Set<number> | null>(null);
   const moved = useRef(false);
-  const region = useRef<HTMLElement>(null);
   const confirmHeading = useRef<HTMLHeadingElement>(null);
   const paletteToggle = useRef<HTMLButtonElement>(null);
+  const questionHeadingRef = useRef<HTMLHeadingElement>(null);
   const ids = useId();
 
   const pattern = a ? patternFor(a.patternId, titles) : null;
@@ -66,14 +75,23 @@ export function ExamRun() {
     if (phase !== 'loading' || !storeReady || !active || loading) return;
     const text = readSaved(active.id);
     if (!text) return setPhase('none');
-    const saved = loadAttempt(text, Object.values(loaded));
-    if (!saved || !patternFor(saved.patternId, titles)) return setPhase('broken');
+    // A chapter that failed to load is not a change of content: the saved test is kept for another try.
+    const got = loadAttempt(
+      text,
+      Object.values(loaded),
+      mine.filter((c) => !loaded[c.id]).map((c) => c.id),
+    );
+    if (!got.ok && got.reason === 'unavailable') return setPhase('unavailable');
+    if (!got.ok || got.attempt.items.length === 0 || !patternFor(got.attempt.patternId, titles)) return setPhase('broken');
+    // The time away is not charged to the question shown: only up to the last save (the deadline stays).
+    const saved = resumeAttempt(got.attempt, got.savedAt, Date.now());
+    setRemoved(got.removed);
     latest.current = saved;
     setOwner(active.id);
     setA(saved);
     setNow(Date.now());
     setPhase('running');
-  }, [phase, storeReady, active, loading, loaded, titles]);
+  }, [phase, storeReady, active, loading, loaded, titles, mine]);
 
   const update = useCallback((change: (cur: Attempt) => Attempt) => {
     setA((cur) => {
@@ -87,6 +105,26 @@ export function ExamRun() {
   useEffect(() => {
     if (a && owner && !switched && a.finishedAt === null) writeSaved(owner, a);
   }, [a, owner, switched]);
+
+  // Saved also on leaving (hidden or closed) and every 15 s while open, so a resume knows when the learner left.
+  useEffect(() => {
+    if (!owner || switched || (phase !== 'running' && phase !== 'confirm')) return;
+    const keep = () => {
+      const cur = latest.current;
+      if (cur && cur.finishedAt === null) writeSaved(owner, cur);
+    };
+    const onHide = () => {
+      if (document.visibilityState === 'hidden') keep();
+    };
+    document.addEventListener('visibilitychange', onHide);
+    window.addEventListener('pagehide', keep);
+    const every = setInterval(keep, 15_000);
+    return () => {
+      document.removeEventListener('visibilitychange', onHide);
+      window.removeEventListener('pagehide', keep);
+      clearInterval(every);
+    };
+  }, [owner, switched, phase]);
 
   const submit = useCallback(async () => {
     const current = latest.current;
@@ -107,7 +145,8 @@ export function ExamRun() {
       return;
     }
     clearSaved(owner);
-    router.replace(`/exam/result/?id=${encodeURIComponent(finished.id)}${timeUp ? '&timeup=1' : ''}`);
+    // fresh=1: the result page waits for the store to have the new result rather than saying there is none.
+    router.replace(`/exam/result/?id=${encodeURIComponent(finished.id)}&fresh=1${timeUp ? '&timeup=1' : ''}`);
   }, [store, owner, titles, write, router]);
 
   // The clock: it ticks while the test is open, and the deadline submits it (also on opening after the deadline).
@@ -136,12 +175,20 @@ export function ExamRun() {
     }
   }, [live, a, now, submit]);
 
-  // Keyboard and screen-reader users keep their place: a new question takes focus at its prompt.
+  // Keyboard and screen-reader users keep their place: a new question takes focus at its heading, so a case study
+  // above its prompt is read first.
   useEffect(() => {
     if (!moved.current) return;
     moved.current = false;
-    region.current?.querySelector<HTMLElement>('.question-prompt')?.focus();
+    questionHeadingRef.current?.focus();
   }, [a?.current]);
+  // Closing the phone sheet returns focus to its toggle, once the run behind it is no longer inert.
+  const returnToToggle = useRef(false);
+  useEffect(() => {
+    if (paletteOpen || !returnToToggle.current) return;
+    returnToToggle.current = false;
+    paletteToggle.current?.focus();
+  }, [paletteOpen]);
   useEffect(() => {
     if (phase === 'confirm') confirmHeading.current?.focus();
   }, [phase]);
@@ -188,12 +235,33 @@ export function ExamRun() {
       </div>
     );
   }
+  if (phase === 'unavailable') {
+    return (
+      <div className="page-stack">
+        {roomHeading}
+        <section className="card">
+          <p className="field-error" role="alert">
+            Couldn&apos;t load part of this test. Check your connection and try again.
+          </p>
+          <Button
+            variant="primary"
+            onClick={() => {
+              forgetChapterLoadFailures(mine.map((c) => c.id));
+              onRetry();
+            }}
+          >
+            Try again
+          </Button>
+        </section>
+      </div>
+    );
+  }
   if (phase === 'broken' || !a || !pattern) {
     return (
       <div className="page-stack">
         {roomHeading}
         <section className="card">
-          <p>Your saved test could not be resumed: a question in it has changed or been removed since the test began.</p>
+          <p>Your saved test could not be resumed: its questions have changed or been removed since the test began.</p>
           <Button
             variant="primary"
             onClick={() => {
@@ -234,6 +302,8 @@ export function ExamRun() {
   const q = item.question;
   const section = pattern.sections.find((s) => s.label === item.section);
   const isMarked = a.marked.includes(q.id);
+  // An answer the marker cannot read is not counted: say what to type, and nothing of right or wrong.
+  const problem = unreadableAnswer(a, q);
   const c = counts(a);
   const paletteId = `${ids}-palette`;
   const questionHeading = `${ids}-q`;
@@ -243,7 +313,7 @@ export function ExamRun() {
       <p className="sr-only" role="status" aria-live="polite" data-testid="exam-announce">
         {announcement}
       </p>
-      <header className="card exam-bar">
+      <header className="card exam-bar" inert={paletteOpen}>
         <h1>{pattern.title}</h1>
         <p className={left <= LOW_MS ? 'exam-clock low' : 'exam-clock'}>
           <span className="label">Time left</span>{' '}
@@ -268,9 +338,14 @@ export function ExamRun() {
         </div>
       </header>
 
+      {removed > 0 && (
+        <p className="exam-note" role="status" inert={paletteOpen}>
+          {removed === 1 ? '1 question was' : `${removed} questions were`} removed from this test because the content was updated.
+        </p>
+      )}
       <div className="exam-body">
         {phase === 'confirm' ? (
-          <section className="card exam-submit" aria-labelledby={`${ids}-submit`}>
+          <section className="card exam-submit" aria-labelledby={`${ids}-submit`} inert={paletteOpen}>
             <h2 id={`${ids}-submit`} ref={confirmHeading} tabIndex={-1}>
               Submit the test?
             </h2>
@@ -291,9 +366,9 @@ export function ExamRun() {
             </div>
           </section>
         ) : (
-          <section ref={region} className="card exam-question" aria-labelledby={questionHeading}>
+          <section className="card exam-question" aria-labelledby={questionHeading} inert={paletteOpen}>
             <div className="exam-question-head">
-              <h2 id={questionHeading}>
+              <h2 id={questionHeading} ref={questionHeadingRef} tabIndex={-1}>
                 Question {a.current + 1} of {a.items.length}
               </h2>
               <p className="soft small">
@@ -303,6 +378,9 @@ export function ExamRun() {
             </div>
             <QuestionView key={q.id} question={q} meta={false} />
             <AnswerInput key={`${q.id}-answer`} question={q} value={a.responses[q.id] ?? null} onChange={(r: Response) => update((cur) => setResponse(cur, q.id, r))} />
+            <div className="exam-ask" role="status">
+              {problem && <p className="field-error">{problem.ask ?? UNREADABLE}</p>}
+            </div>
             <div className="exam-actions">
               <Button variant="ghost" disabled={a.current === 0} onClick={() => go(a.current - 1)}>
                 Previous
@@ -325,8 +403,8 @@ export function ExamRun() {
           open={paletteOpen}
           onGo={go}
           onClose={() => {
+            returnToToggle.current = true;
             setPaletteOpen(false);
-            paletteToggle.current?.focus();
           }}
         />
       </div>
