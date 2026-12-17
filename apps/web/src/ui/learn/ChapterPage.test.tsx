@@ -1,7 +1,8 @@
 import { openStore, type NewEvent, type Store } from '@centum/progress-store';
 import { cleanup, render, screen, within } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { StoreProvider } from '@/state/StoreProvider';
+import { stubCanvas } from '@/ui/lab/testing';
 import { ChapterPage } from './ChapterPage';
 
 const CH = 'phy12-01';
@@ -19,6 +20,7 @@ beforeEach(async () => {
   learnerId = l.id;
   await store.setSettings({ activeLearnerId: l.id });
 });
+beforeAll(stubCanvas);
 afterEach(cleanup);
 
 const passed = (levels: string[]): NewEvent[] =>
@@ -41,6 +43,8 @@ async function show(events: NewEvent[] = []) {
 
 /** The ladder row of a level, found by its link. */
 const row = (name: RegExp) => screen.getByRole('link', { name }).closest('li')!;
+/** The ladder alone: the chapter's lab above it has its own Next button (S2). */
+const ladder = () => within(screen.getByRole('list', { name: /ladder/i }));
 
 describe('ChapterPage ladder (Phase A Rulings 1–2: no locks, test-out)', () => {
   it('every level is a link to play it, for a new learner, and nothing says locked', async () => {
@@ -57,7 +61,7 @@ describe('ChapterPage ladder (Phase A Rulings 1–2: no locks, test-out)', () =>
   it('marks the recommended level "Next" and only that one', async () => {
     await show(passed(['L01', 'L02']));
     expect(within(row(/^cards$/i)).getByText(/^next$/i)).toBeTruthy();
-    expect(screen.getAllByText(/^next$/i)).toHaveLength(1);
+    expect(ladder().getAllByText(/^next$/i)).toHaveLength(1);
     expect(within(row(/^lesson$/i)).getByText(/^done$/i)).toBeTruthy();
   });
 
@@ -66,8 +70,8 @@ describe('ChapterPage ladder (Phase A Rulings 1–2: no locks, test-out)', () =>
     expect(within(row(/recognise the idea/i)).getByText(/^done$/i)).toBeTruthy();
     expect(within(row(/mixed practice/i)).getByText(/^tested out$/i)).toBeTruthy();
     expect(within(row(/complex problems/i)).getByText(/^tested out$/i)).toBeTruthy();
-    expect(screen.getAllByText(/^tested out$/i)).toHaveLength(8);
-    expect(screen.queryByText(/^next$/i)).toBeNull();
+    expect(ladder().getAllByText(/^tested out$/i)).toHaveLength(8);
+    expect(ladder().queryByText(/^next$/i)).toBeNull();
   });
 
   it('offers "Test out: take the checkpoint" under the ladder', async () => {
@@ -93,7 +97,19 @@ describe('ChapterPage ladder (Phase A Rulings 1–2: no locks, test-out)', () =>
     await store.setSettings({ unlockAll: true });
     await show(passed(['L01', 'L02', 'L03', 'L04', 'L05']));
     for (const name of [/^lesson$/i, /^cards$/i, /recognise the idea/i]) expect(within(row(name)).getByText(/^done$/i)).toBeTruthy();
-    expect(screen.getAllByText(/^done$/i)).toHaveLength(5);
-    expect(screen.getAllByText(/^next$/i)).toHaveLength(1);
+    expect(ladder().getAllByText(/^done$/i)).toHaveLength(5);
+    expect(ladder().getAllByText(/^next$/i)).toHaveLength(1);
+  });
+});
+
+describe('ChapterPage simulation (root-cause panel S2)', () => {
+  it('opens with the chapter lab, live in Play with its mode picker, above the levels, and offers it full screen', async () => {
+    await show();
+    const hero = screen.getByRole('region', { name: /chapter simulation/i });
+    expect(await within(hero).findByRole('tab', { name: 'Play', selected: true })).toBeTruthy();
+    expect(within(hero).getByRole('heading', { name: /coulomb’s law/i })).toBeTruthy();
+    expect(within(within(hero).getByRole('group', { name: 'What to show' })).getAllByRole('button').length).toBeGreaterThan(1);
+    expect(within(hero).getByRole('link', { name: /open full screen/i }).getAttribute('href')).toMatch(/\/lab\/?\?chapter=phy12-01&lab=phy12-01\.lab\.fields&mode=[a-z-]+$/);
+    expect(hero.compareDocumentPosition(screen.getByRole('list', { name: /ladder/i })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

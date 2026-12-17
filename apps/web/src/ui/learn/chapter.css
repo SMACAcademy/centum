@@ -35,3 +35,24 @@
 .ladder-testout a {
   font-weight: 600;
 }
+
+/* The chapter's simulation, live above the levels (root-cause panel S2). */
+.chapter-sim {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border-radius: var(--r-panel);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.chapter-sim > * {
+  min-width: 0;
+}
+.chapter-sim-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
