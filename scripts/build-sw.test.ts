@@ -57,7 +57,8 @@ afterEach(async () => {
   await rm(outDir, { recursive: true, force: true });
 });
 
-describe('buildServiceWorker', () => {
+// Each test builds a whole service worker from files on disk; under a full parallel run that can pass 5 s (D5, 17 Dec).
+describe('buildServiceWorker', { timeout: 30_000 }, () => {
   it('serves under a base path: fills BASE, keeps the list as exported, and gets its own version', async () => {
     const { version: rootVersion, files: rootFiles } = await buildServiceWorker(outDir);
     const { version, files } = await buildServiceWorker(outDir, { basePath: '/centum' });
@@ -184,7 +185,7 @@ const PLAY_LOADER =
   'load(["static/chunks/p03.js","static/chunks/p03-more.js","static/chunks/shared.js"]);load(["static/chunks/shared.js","static/chunks/p04.js"])';
 const SHARED_CODE = 'function sharedByChapters(){}';
 
-describe('buildServiceWorker: chapter chunks', () => {
+describe('buildServiceWorker: chapter chunks', { timeout: 30_000 }, () => {
   beforeEach(async () => {
     // The play page names its own chunks; the chapter chunks are named only by the registry's loader inside them.
     await put('play/index.html', '<script src="/_next/static/chunks/play.js"></script>');
@@ -370,7 +371,7 @@ describe('shell markers', () => {
 /** A lab module's chunk (each carries its marker in the object the registry returns). */
 const labChunk = (id: string, pad = 0) => `({model:{},renderer:{},marker:"${LAB_MARKER_PREFIX}${id}"})${' '.repeat(pad)}`;
 
-describe('buildServiceWorker: lab chunks (plan 2B Task 1)', () => {
+describe('buildServiceWorker: lab chunks (plan 2B Task 1)', { timeout: 30_000 }, () => {
   beforeEach(async () => {
     await put('play/index.html', '<script src="/_next/static/chunks/play.js"></script>');
     await put('_next/static/chunks/play.js', 'load(["static/chunks/lab-ray.js","static/chunks/lab-ray-draw.js"]);load(["static/chunks/lab-wave.js"])');
@@ -420,7 +421,7 @@ describe('registryLabIds', () => {
 /** The landing world's own chunk (the scene module carries its marker in the scene it returns). */
 const worldChunk = (pad = 0) => `({frame(){},marker:"${WORLD_MARKER_PREFIX}landing"})${' '.repeat(pad)}`;
 
-describe('buildServiceWorker: the landing world (three.js)', () => {
+describe('buildServiceWorker: the landing world (three.js)', { timeout: 30_000 }, () => {
   beforeEach(async () => {
     // The landing page names its own chunk; that chunk loads the scene and three.js together with import().
     await put('index.html', '<html><script src="/_next/static/chunks/landing.js"></script></html>');
