@@ -41,3 +41,34 @@
 .home-progress-link {
   margin-top: 14px;
 }
+/* Home's simulation of the day (root-cause panel S3): a static card in the lab's own colours, no canvas. */
+.sim-today {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
+  background:
+    radial-gradient(520px 200px at 0% 50%, color-mix(in oklab, var(--sim-a) 18%, transparent), transparent 70%),
+    var(--surface);
+}
+.sim-today-art {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 108px;
+  height: 108px;
+  border-radius: var(--r-panel);
+  background:
+    radial-gradient(circle at 30% 30%, color-mix(in oklab, var(--sim-a) 30%, transparent), transparent 65%),
+    radial-gradient(circle at 80% 85%, color-mix(in oklab, var(--sim-b) 26%, transparent), transparent 60%),
+    var(--surface-2);
+}
+.sim-today-text {
+  flex: 1 1 220px;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.sim-today h2 {
+  font-size: 21px;
+}

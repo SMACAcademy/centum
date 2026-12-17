@@ -1,11 +1,13 @@
 'use client';
 
-import { levelsPassedPercent, practiseNow, recommendNext, rankFor } from '@centum/learning';
+import { dayKey, levelsPassedPercent, practiseNow, recommendNext, rankFor } from '@centum/learning';
 import { SUBJECTS } from '@centum/progress-store';
 import Link from 'next/link';
 import { useChapters, useLoadedChapters } from '@/content/chapters';
 import { useStore } from '@/state/StoreProvider';
 import { SavedTestCard } from '@/ui/exam/SavedTestCard';
+import { labHref, simulationOfTheDay, simulationsOf } from '@/ui/lab/catalog';
+import { LabArt, labColours } from '@/ui/lab/LabArt';
 import { BackupReminder } from './BackupReminder';
 import { fullMarksPercent } from './fullMarksPercent';
 import './home.css';
@@ -45,6 +47,12 @@ export function HomePage() {
   const subjectPercent = levelsPassedPercent(
     mine.map((c) => loaded[c.id]!.pack),
     progress.levels,
+  );
+  // A simulation to try today (root-cause panel S3): a static card, so Home never loads lab code.
+  const toTry = simulationOfTheDay(
+    simulationsOf(mine.map((c) => loaded[c.id]!.pack)),
+    dayKey(Date.now()),
+    active.id,
   );
   const goal = active.dailyGoalXp;
   const today = progress.xpToday;
@@ -108,6 +116,25 @@ export function HomePage() {
       </Card>
 
       <SavedTestCard />
+
+      {toTry && (
+        <section className="card span-12 sim-today" style={labColours(toTry.sim.spec)} aria-label="Try a simulation">
+          <div className="sim-today-art">
+            <LabArt spec={toTry.sim.spec} size={84} />
+          </div>
+          <div className="sim-today-text">
+            <p className="label">Try a simulation · Chapter {toTry.sim.chapterNumber}</p>
+            <h2>{toTry.mode.label}</h2>
+            <p className="soft small">{toTry.sim.spec.title}</p>
+            <p>
+              <strong>Look for:</strong> <span>{toTry.mode.description}</span>
+            </p>
+          </div>
+          <Link className="btn btn-primary" href={labHref(toTry.sim.chapterId, toTry.sim.spec.id, toTry.mode.id)}>
+            Open the simulation
+          </Link>
+        </section>
+      )}
 
       {practise && (
         <Card className="span-12 practise-now">

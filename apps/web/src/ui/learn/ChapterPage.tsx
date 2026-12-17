@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useChapters, useLoadedChapters } from '@/content/chapters';
 import { useStore } from '@/state/StoreProvider';
+import { labHref } from '@/ui/lab/catalog';
+import { LazyLab } from '@/ui/lab/LazyLab';
 import { Card } from '@/ui/primitives/Card';
 import { Chip } from '@/ui/primitives/Chip';
 import { Icon } from '@/ui/primitives/Icon';
@@ -18,7 +20,10 @@ const STATE_TAG = { done: 'Done', tested: 'Tested out', next: 'Next' } as const;
 
 const EXAM_LABEL: Record<ExamTag, string> = { cbse11: 'Board', cbse12: 'Board', 'jee-main': 'JEE Main', 'jee-adv': 'JEE Adv', neet: 'NEET', cuet: 'CUET', other: 'Entrance' };
 
-/** `/learn/chapter/?id=`: the chapter header, the ladder of levels, the Full-Marks checklist and the concept rings (mockup frame 2). */
+/**
+ * `/learn/chapter/?id=`: the chapter header, the chapter's simulation live in Play (root-cause panel S2), the ladder of
+ * levels, the Full-Marks checklist and the concept rings (mockup frame 2).
+ */
 export function ChapterPage() {
   const id = useSearchParams().get('id') ?? '';
   const { progress } = useStore();
@@ -43,6 +48,7 @@ export function ChapterPage() {
   const out = testedOut(pack.ladder, progress.levels);
   const next = nextInChapter(pack.ladder, progress.levels);
   const checkpoint = pack.ladder.find((l) => l.kind === 'checkpoint');
+  const lab = pack.labs[0];
   return (
     <div className="page-stack">
       <header className="chapter-head">
@@ -63,6 +69,19 @@ export function ChapterPage() {
           </div>
         </div>
       </header>
+
+      {lab && (
+        <section className="chapter-sim" aria-label="Chapter simulation">
+          <div className="chapter-sim-head">
+            <p className="label">Play with it first</p>
+            <Link className="btn btn-secondary" href={labHref(pack.chapter.id, lab.id, lab.defaultMode)}>
+              Open full screen
+            </Link>
+          </div>
+          {/* LazyLab fetches the lab's code in its own chunks after the page has drawn, so the levels never wait for it. */}
+          <LazyLab key={lab.id} spec={lab} initialTab="play" />
+        </section>
+      )}
 
       <div className="row-wrap">
         <Link className="btn btn-secondary" href={`/learn/sheet/?id=${pack.chapter.id}`}>
