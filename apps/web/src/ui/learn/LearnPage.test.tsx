@@ -57,4 +57,13 @@ describe('LearnPage', () => {
     expect(within(card).getByText(/chapter 3 · current electricity/i)).toBeTruthy();
     expect(within(within(card).getByRole('list', { name: /things to try/i })).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['One cell', 'Two cells']);
   }, 30_000); // loads every registered chapter
+
+  it('counts the simulations and the things to try in them, from the loaded labs (S4)', async () => {
+    vi.stubEnv('NEXT_PUBLIC_TEST_MODE', '');
+    show();
+    const labs = (await Promise.all(CHAPTERS.map(async (c) => (await c.load()).pack))).flatMap((p) => p.labs);
+    const modes = labs.reduce((n, l) => n + l.modes.length, 0);
+    const section = await screen.findByRole('region', { name: /^simulations/i });
+    expect(within(section).getByText(`${labs.length} simulations · ${modes} things to try`)).toBeTruthy();
+  }, 30_000);
 });

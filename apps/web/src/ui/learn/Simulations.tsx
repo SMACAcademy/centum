@@ -11,10 +11,15 @@ import './simulations.css';
  */
 export function Simulations({ sims }: { sims: Simulation[] }) {
   if (sims.length === 0) return null;
+  // Lumen-style counts (S4), from the loaded specs: each mode is a different view of the lab to try.
+  const modes = sims.reduce((n, s) => n + s.spec.modes.length, 0);
   return (
-    <section className="sims" aria-labelledby="sims-heading">
+    <section className="sims" aria-labelledby="sims-heading sims-count">
       <div className="sims-head">
         <h2 id="sims-heading">Simulations</h2>
+        <p id="sims-count" className="sims-count">
+          {plural(sims.length, 'simulation')} · {plural(modes, 'thing')} to try
+        </p>
         <p className="soft">Play first: move a slider, drag a ray, and watch the physics answer.</p>
       </div>
       <ul className="sim-grid">
@@ -25,6 +30,8 @@ export function Simulations({ sims }: { sims: Simulation[] }) {
     </section>
   );
 }
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 function SimCard({ sim }: { sim: Simulation }) {
   const { spec } = sim;

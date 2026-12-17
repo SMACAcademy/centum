@@ -11,6 +11,16 @@
 .sims-head h2 {
   font-size: 24px;
 }
+.sims-count {
+  justify-self: start;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--phy) 16%, var(--surface));
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 600;
+}
 .sim-grid {
   list-style: none;
   margin: 0;
