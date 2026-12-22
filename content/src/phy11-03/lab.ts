@@ -1034,10 +1034,11 @@ const circularLab: LabSpec = {
     { narration: 'So the stone accelerates, towards the centre: a_c = v²/r = 2 m/s². Double ω and a_c is four times as big, 8 m/s².', set: { omega: 2 } },
   ],
   examForm: [
-    { title: 'Formula', md: 'Path straight across: $\\sin\\theta = \\dfrac{v_r}{v_b}$ upstream, $t = \\dfrac{d}{v_b\\cos\\theta}$' },
-    { title: 'Substitution', md: '$\\sin\\theta = \\dfrac{2}{4} = 0.5$, so $\\theta = 30^\\circ$; $t = \\dfrac{100}{4\\times0.866}$' },
-    { title: 'Answer', md: 'Head $30^\\circ$ upstream of straight across; the crossing takes $28.9$ s' },
-    { title: 'Circular motion', md: '$v = \\omega r = 1\\times2 = 2$ m/s, $a_c = \\dfrac{v^2}{r} = \\dfrac{4}{2} = 2$ m/s² towards the centre' },
+    { title: 'Formula', modes: ['relative'], md: 'Path straight across: $\\sin\\theta = \\dfrac{v_r}{v_b}$ upstream, $t = \\dfrac{d}{v_b\\cos\\theta}$' },
+    { title: 'Substitution', modes: ['relative'], md: '$\\sin\\theta = \\dfrac{2}{4} = 0.5$, so $\\theta = 30^\\circ$; $t = \\dfrac{100}{4\\times0.866}$' },
+    { title: 'Answer', modes: ['relative'], md: 'Head $30^\\circ$ upstream of straight across; the crossing takes $28.9$ s' },
+    { title: 'Circular motion', modes: ['circular'], md: '$v = \\omega r = 1\\times2 = 2$ m/s, $a_c = \\dfrac{v^2}{r} = \\dfrac{4}{2} = 2$ m/s² towards the centre' },
+    { title: 'Rain', modes: ['rain'], md: 'Walking at $3$ m/s through rain falling at $4$ m/s: the rain meets you at $v_{rain,p} = \\sqrt{4^2 + 3^2} = 5$ m/s, slanting towards you at $\\tan\\theta = \\dfrac{3}{4}$ from the vertical, so tilt the umbrella forward by $\\theta = 36.9^\\circ$' },
   ],
 };
 

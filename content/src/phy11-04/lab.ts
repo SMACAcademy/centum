@@ -455,11 +455,11 @@ const forcesLab: LabSpec = {
     { narration: 'Take the table away and keep the arrows: the weight, the normal force and friction, all drawn from the block. That is its free-body diagram, and their resultant gives the acceleration.', set: {}, mode: 'bare' },
   ],
   examForm: [
-    { title: 'Formula', md: 'Level surface, push $F$: the block moves only if $F > \\mu_s mg$; then $a = \\dfrac{F - \\mu_k mg}{m}$' },
-    { title: 'Substitution', md: '$m = 2$ kg, $F = 10$ N, $\\mu_s = 0.4$, $\\mu_k = 0.3$: $\\mu_s mg = 0.4 \\times 2 \\times 9.8 = 7.84$ N $< 10$ N, so $a = \\dfrac{10 - 0.3 \\times 2 \\times 9.8}{2}$' },
-    { title: 'Answer', md: '$a = 2.06$ m/s², in the direction of the push' },
-    { title: 'On a slope', md: 'Left alone on a $25^\\circ$ slope with $\\mu_s = 0.4$, $\\mu_k = 0.3$: $\\tan 25^\\circ = 0.466 > 0.4$, so it slides; $a = g(\\sin\\theta - \\mu_k\\cos\\theta) = 9.8(0.423 - 0.3 \\times 0.906) = 1.48$ m/s² down the slope' },
-    { title: 'Free-body diagram', md: 'Labels that earn marks: $mg$ vertically down, $N$ perpendicular to the surface, $f$ along the surface opposing the motion, $F$ the applied force, each drawn from the body' },
+    { title: 'Formula', modes: ['push'], md: 'Level surface, push $F$: the block moves only if $F > \\mu_s mg$; then $a = \\dfrac{F - \\mu_k mg}{m}$' },
+    { title: 'Substitution', modes: ['push'], md: '$m = 2$ kg, $F = 10$ N, $\\mu_s = 0.4$, $\\mu_k = 0.3$: $\\mu_s mg = 0.4 \\times 2 \\times 9.8 = 7.84$ N $< 10$ N, so $a = \\dfrac{10 - 0.3 \\times 2 \\times 9.8}{2}$' },
+    { title: 'Answer', modes: ['push'], md: '$a = 2.06$ m/s², in the direction of the push' },
+    { title: 'On a slope', modes: ['slope'], md: 'Left alone on a $25^\\circ$ slope with $\\mu_s = 0.4$, $\\mu_k = 0.3$: $\\tan 25^\\circ = 0.466 > 0.4$, so it slides; $a = g(\\sin\\theta - \\mu_k\\cos\\theta) = 9.8(0.423 - 0.3 \\times 0.906) = 1.48$ m/s² down the slope' },
+    { title: 'Free-body diagram', modes: ['bare'], md: 'Labels that earn marks: $mg$ vertically down, $N$ perpendicular to the surface, $f$ along the surface opposing the motion, $F$ the applied force, each drawn from the body' },
   ],
 };
 
@@ -990,13 +990,13 @@ const stringsLab: LabSpec = {
     { narration: 'From inside the car the bob hangs still, so the forces on it must balance: T, mg and a pseudo force $ma = 1.5$ N backwards. No body exerts the pseudo force; it comes from working in an accelerating frame.', set: { view: 'car' } },
   ],
   examForm: [
-    { title: 'Formula', md: 'Atwood machine: $m_1g - T = m_1a$ and $T - m_2g = m_2a$, so $a = \\dfrac{(m_1 - m_2)g}{m_1 + m_2}$, $T = \\dfrac{2m_1m_2g}{m_1 + m_2}$' },
-    { title: 'Substitution', md: '$m_1 = 3$ kg, $m_2 = 2$ kg, $g = 9.8$ m/s²: $a = \\dfrac{(3 - 2)(9.8)}{5}$, $T = \\dfrac{2(3)(2)(9.8)}{5}$' },
-    { title: 'Answer', md: '$a = 1.96$ m/s², $T = 23.52$ N' },
-    { title: 'Lift', md: 'Accelerating up at $2$ m/s²: $N = m(g + a) = 50(9.8 + 2) = 590$ N; the scale reads $\\dfrac{590}{9.8} = 60.2$ kg' },
-    { title: 'Banked curve', md: 'No friction needed at $v_0 = \\sqrt{rg\\tan\\theta} = \\sqrt{50 \\times 9.8 \\times \\tan 15^\\circ} = 11.5$ m/s' },
-    { title: 'Conical pendulum', md: '$L = 1$ m, $\\theta = 60^\\circ$: time for one turn $= 2\\pi\\sqrt{\\dfrac{L\\cos\\theta}{g}} = 2\\pi\\sqrt{\\dfrac{0.5}{9.8}} = 1.42$ s' },
-    { title: 'Accelerating car (JEE Advanced)', md: '$\\tan\\theta = \\dfrac{a}{g} = \\dfrac{3}{9.8}$, so $\\theta = 17.0^\\circ$; $T = m\\sqrt{g^2 + a^2} = 0.5\\sqrt{9.8^2 + 3^2} = 5.12$ N' },
+    { title: 'Formula', modes: ['strings'], md: 'Atwood machine: $m_1g - T = m_1a$ and $T - m_2g = m_2a$, so $a = \\dfrac{(m_1 - m_2)g}{m_1 + m_2}$, $T = \\dfrac{2m_1m_2g}{m_1 + m_2}$' },
+    { title: 'Substitution', modes: ['strings'], md: '$m_1 = 3$ kg, $m_2 = 2$ kg, $g = 9.8$ m/s²: $a = \\dfrac{(3 - 2)(9.8)}{5}$, $T = \\dfrac{2(3)(2)(9.8)}{5}$' },
+    { title: 'Answer', modes: ['strings'], md: '$a = 1.96$ m/s², $T = 23.52$ N' },
+    { title: 'Lift', modes: ['lift'], md: 'Accelerating up at $2$ m/s²: $N = m(g + a) = 50(9.8 + 2) = 590$ N; the scale reads $\\dfrac{590}{9.8} = 60.2$ kg' },
+    { title: 'Banked curve', modes: ['banking'], md: 'No friction needed at $v_0 = \\sqrt{rg\\tan\\theta} = \\sqrt{50 \\times 9.8 \\times \\tan 15^\\circ} = 11.5$ m/s' },
+    { title: 'Conical pendulum', modes: ['conical'], md: '$L = 1$ m, $\\theta = 60^\\circ$: time for one turn $= 2\\pi\\sqrt{\\dfrac{L\\cos\\theta}{g}} = 2\\pi\\sqrt{\\dfrac{0.5}{9.8}} = 1.42$ s' },
+    { title: 'Accelerating car (JEE Advanced)', modes: ['car'], md: '$\\tan\\theta = \\dfrac{a}{g} = \\dfrac{3}{9.8}$, so $\\theta = 17.0^\\circ$; $T = m\\sqrt{g^2 + a^2} = 0.5\\sqrt{9.8^2 + 3^2} = 5.12$ N' },
   ],
 };
 

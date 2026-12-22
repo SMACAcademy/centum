@@ -62,3 +62,19 @@ describe('a mode that lists its readouts (XI-2, 23 Dec)', () => {
     for (const q of dropped) expect(values).not.toContain(q.name);
   });
 });
+
+describe('exam form items that name their modes (XI-4, 23 Dec)', () => {
+  it('shows a mode only its own items and the shared ones', () => {
+    const [first, second] = spec.modes;
+    const examForm = [
+      { title: 'Shared', md: 'everywhere' },
+      { title: 'Formula', md: 'first scene', modes: [first!.id] },
+      { title: 'Formula', md: 'second scene', modes: [second!.id] },
+    ];
+    const { container } = render(<LabView spec={{ ...spec, examForm }} lab={lab} initialTab="play" initialMode={first!.id} />);
+    const exam = container.querySelector('.lab-exam')!.textContent ?? '';
+    expect(exam).toContain('everywhere');
+    expect(exam).toContain('first scene');
+    expect(exam).not.toContain('second scene');
+  });
+});

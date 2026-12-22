@@ -108,6 +108,10 @@ export function checkLabReferences(concept: Concept, model: AnySimulationModel):
     for (const q of m.quantities ?? []) if (!quantityIds.has(q)) report(path, `unknown quantity "${q}"`);
   });
 
+  concept.examForm.forEach((item, i) => {
+    for (const m of item.modes ?? []) if (!modeIds.has(m)) report(`examForm[${i}] (${item.title})`, `unknown mode "${m}"`);
+  });
+
   concept.graphs.forEach((g, i) => {
     const path = `graphs[${i}] (${g.id})`;
     for (const s of g.series) {

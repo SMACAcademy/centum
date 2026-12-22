@@ -358,7 +358,8 @@ export const LabSpecSchema = z.object({
   activities: ActivitiesSchema,
   watch: z.array(WatchStepSchema).min(1),
   /** The exam form beside the picture: formula, substitution and answer with unit, or the labelled diagram. */
-  examForm: z.array(z.object({ title: Text, md: Text })).min(1),
+  /** Worked exam forms. An item that names `modes` shows only in those modes; one that names none shows in every mode. */
+  examForm: z.array(z.object({ title: Text, md: Text, modes: z.array(Id).optional() })).min(1),
 });
 
 export type LabSpec = z.infer<typeof LabSpecSchema>;

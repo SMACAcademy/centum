@@ -816,10 +816,10 @@ const relativeLab: LabSpec = {
     { narration: 'If B comes the other way at 15 m/s, $v_{BA} = -15 - 20 = -35$ m/s: the speeds add, and the gap closes in under 1.5 s.', set: { vB: -15, t: 1 } },
   ],
   examForm: [
-    { title: 'Formula', md: 'Up positive, $a = -g$: $v = u - gt$; at the top $v = 0$, so $t = \\dfrac{u}{g}$ and $H = \\dfrac{u^2}{2g}$' },
-    { title: 'Substitution', md: '$u = 19.6$ m/s, $g = 9.8$ m/s²: $t = \\dfrac{19.6}{9.8}$, $H = \\dfrac{19.6^2}{2 \\times 9.8}$' },
-    { title: 'Answer', md: '$t = 2$ s to the top, $H = 19.6$ m; back to the hand after $4$ s' },
-    { title: 'Relative velocity', md: '$v_{BA} = v_B - v_A = 15 - 20 = -5$ m/s; the $50$ m gap closes in $\\dfrac{50}{5} = 10$ s' },
+    { title: 'Formula', modes: ['freefall'], md: 'Up positive, $a = -g$: $v = u - gt$; at the top $v = 0$, so $t = \\dfrac{u}{g}$ and $H = \\dfrac{u^2}{2g}$' },
+    { title: 'Substitution', modes: ['freefall'], md: '$u = 19.6$ m/s, $g = 9.8$ m/s²: $t = \\dfrac{19.6}{9.8}$, $H = \\dfrac{19.6^2}{2 \\times 9.8}$' },
+    { title: 'Answer', modes: ['freefall'], md: '$t = 2$ s to the top, $H = 19.6$ m; back to the hand after $4$ s' },
+    { title: 'Relative velocity', modes: ['cars'], md: '$v_{BA} = v_B - v_A = 15 - 20 = -5$ m/s; the $50$ m gap closes in $\\dfrac{50}{5} = 10$ s' },
   ],
 };
 

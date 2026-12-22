@@ -22,6 +22,12 @@ describe('checkLab', () => {
     expect(checkLab(l, model).join('\n')).toMatch(/unknown quantity "nope"/);
   });
 
+  it('flags an exam form item that names a mode the lab does not have', () => {
+    const l = lab();
+    l.examForm = [{ title: 'Formula', md: 'x', modes: ['nope'] }];
+    expect(checkLab(l, model).join('\n')).toMatch(/unknown mode "nope"/);
+  });
+
   it('flags a challenge no slider setting reaches', () => {
     const l = lab();
     l.activities.challenges[0]!.goal = { type: 'compare', quantity: 'y', op: 'gt', value: 31 };
