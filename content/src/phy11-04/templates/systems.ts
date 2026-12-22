@@ -23,15 +23,20 @@ const LIFT_CASES: Record<LiftCase, { text: (a: number) => string; up: number }> 
 
 export const liftReading: Template<NumericQuestion> = {
   ...meta('lift-reading', 'connected-bodies', 'easy'),
+  version: 2,
   kind: 'numeric',
   marks: 1,
   generate(rng) {
     const m = rng.pick([45, 50, 55, 60, 65, 75, 80] as const);
     const kase = rng.pick(Object.keys(LIFT_CASES) as LiftCase[]);
-    const a = rng.pick(kase === 'steady' ? ([1.5, 2, 2.5, 3] as const) : ([0.8, 1.2, 1.5, 2, 2.2, 2.5] as const));
+    // No 2 m/s² while accelerating: the lift lab's exam form, watch and predictions work 50 and 60 kg at ±2 m/s².
+    const a = rng.pick(kase === 'steady' ? ([1.5, 2, 2.5, 3] as const) : ([0.8, 1.2, 1.5, 2.2, 2.5] as const));
     const { text, up } = LIFT_CASES[kase];
     const N = m * (G + up * a);
     const who = rng.pick(NAMES);
+    // Slowing down, the acceleration is against the motion, so the wrong sign is the one the motion suggests; speeding
+    // up, the motion and the acceleration agree, and the wrong sign is a plain sign slip.
+    const slowing = kase === 'up-slower' || kase === 'down-slower';
     const errors: CommonError<number>[] =
       kase === 'steady'
         ? [
@@ -39,7 +44,9 @@ export const liftReading: Template<NumericQuestion> = {
             { value: m, mistake: 'Gave the mass instead of the weight', why: `The scale reads a force in newtons: mg = ${n(m * G, 1)} N.`, misconceptionId: 'mass-for-weight' },
           ]
         : [
-            { value: m * (G - up * a), mistake: 'Took the sign of a from the direction of motion', why: up > 0 ? 'The acceleration points upwards here, so the floor must push harder than mg.' : 'The acceleration points downwards here, so the floor pushes less than mg.', key: true, misconceptionId: 'lift-direction' },
+            slowing
+              ? { value: m * (G - up * a), mistake: 'Took the sign of a from the direction of motion', why: up > 0 ? 'The lift is slowing on the way down, so the acceleration points upwards and the floor must push harder than mg.' : 'The lift is slowing on the way up, so the acceleration points downwards and the floor pushes less than mg.', key: true, misconceptionId: 'lift-direction' }
+              : { value: m * (G - up * a), mistake: 'Gave the acceleration the wrong sign', why: up > 0 ? 'Speeding up on the way up, the acceleration points upwards, so the floor must push harder than mg.' : 'Speeding up on the way down, the acceleration points downwards, so the floor pushes less than mg.', key: true, misconceptionId: 'lift-sign' },
             { value: m * G, mistake: 'Gave the weight', why: 'The lift is accelerating, so the normal force is not mg.', misconceptionId: 'acceleration-ignored' },
             { value: m * a, mistake: 'Gave only ma', why: 'The floor must also hold up the weight: N − mg = ma (up positive).', misconceptionId: 'weight-dropped' },
           ];
@@ -117,7 +124,8 @@ export const contactForce: Template<NumericQuestion> = {
 const ATWOOD: { m1: number; m2: number }[] = [];
 for (const m1 of [2, 3, 4, 5, 6, 7, 9, 10])
   for (const m2 of [1, 2, 3, 4, 5, 6])
-    if (m1 > m2) {
+    // Not 3 kg and 2 kg: the strings lab opens on that machine and its exam form works it (a = 1.96 m/s², T = 23.52 N).
+    if (m1 > m2 && !(m1 === 3 && m2 === 2)) {
       const a = (G * (m1 - m2)) / (m1 + m2);
       const T = (2 * m1 * m2 * G) / (m1 + m2);
       if (tidy(a, 2) && farFrom(a, [G * (m1 - m2) / m1, G]) && farFrom(T, [m1 * G, m2 * G, (m1 * m2 * G) / (m1 + m2), ((m1 + m2) * G) / 2])) ATWOOD.push({ m1, m2 });
@@ -125,6 +133,7 @@ for (const m1 of [2, 3, 4, 5, 6, 7, 9, 10])
 
 export const atwood: Template<NumericQuestion> = {
   ...meta('atwood', 'connected-bodies', 'medium'),
+  version: 2,
   kind: 'numeric',
   marks: 2,
   generate(rng) {
@@ -252,10 +261,12 @@ export const tablePulley: Template<NumericQuestion> = {
 
 export const pendulumCar: Template<NumericQuestion> = {
   ...meta('pendulum-car', 'pseudo-force', 'medium', true),
+  version: 2,
   kind: 'numeric',
   marks: 4,
   generate(rng) {
-    const m = rng.pick([0.1, 0.2, 0.25, 0.5] as const);
+    // Not 0.5 kg: the car lab's bob is 0.5 kg, and its tension readout and exam form (5.12 N at 3 m/s²) would answer it.
+    const m = rng.pick([0.1, 0.2, 0.25] as const);
     const a = rng.pick([1.5, 2, 2.5, 3, 3.5, 4, 5] as const);
     const T = m * Math.hypot(G, a);
     return numeric({

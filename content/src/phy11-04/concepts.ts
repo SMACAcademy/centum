@@ -143,6 +143,7 @@ export const concepts: Concept[] = [
     ncertSection: '4.9',
     misconceptions: [
       { id: 'normal-is-weight', text: 'Takes the normal force as equal to the weight in every situation.' },
+      { id: 'whole-weight-along', text: 'Takes the whole weight as the force pulling a body down a slope, instead of mg sin θ.' },
       { id: 'sin-cos-swap', text: 'Uses sin θ for the component into the surface, or cos θ for the one along the slope.' },
       { id: 'mass-for-weight', text: 'Uses the mass in kilograms where the weight in newtons is needed.' },
       { id: 'push-subtracted', text: 'Subtracts a downward push from the weight instead of adding it.' },
@@ -247,6 +248,7 @@ export const concepts: Concept[] = [
       { id: 'friction-wrong-mass', text: 'Uses the hanging block’s weight for the friction on the block on the table.' },
       { id: 'tension-is-friction', text: 'Takes the tension as just the friction on the table block, leaving out its acceleration.' },
       { id: 'lift-direction', text: 'Uses m(g − a) for an upward acceleration or m(g + a) for a downward one, going by the direction of motion.' },
+      { id: 'lift-sign', text: 'Gives the lift’s acceleration the wrong sign in N − mg = ma, so the scale reads less while speeding up on the way up, or more on the way down.' },
       { id: 'acceleration-ignored', text: 'Gives the weight mg as the reading in an accelerating lift.' },
       { id: 'weight-dropped', text: 'Gives only ma as the reading, leaving out the weight.' },
       { id: 'velocity-for-acceleration', text: 'Puts the lift’s speed into m(g + a) as if it were an acceleration.' },
