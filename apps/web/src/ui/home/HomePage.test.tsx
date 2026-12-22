@@ -116,8 +116,9 @@ describe('HomePage simulation of the day (root-cause panel S3)', () => {
     expect(href?.replace('/lab?', '/lab/?')).toBe(`/lab/?chapter=${sim.chapterId}&lab=${sim.spec.id}&mode=${mode.id}`);
   }, 30_000);
 
-  it('a Class 11 learner, with no chapters yet, gets no simulation card', async () => {
+  it('a Class 11 learner gets a simulation from a Class 11 chapter (XI-3, 23 Dec)', async () => {
     await renderFor('XI');
-    expect(screen.queryByRole('region', { name: /try a simulation/i })).toBeNull();
-  });
+    const card = await screen.findByRole('region', { name: /try a simulation/i });
+    expect(within(card).getByRole('link', { name: /open the simulation/i }).getAttribute('href')).toMatch(/chapter=phy11-/);
+  }, 30_000);
 });

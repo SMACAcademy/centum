@@ -21,7 +21,8 @@ describe('landingStats', () => {
   it('splits the counts by subject, with every subject in the table, and names the first and last live chapter', async () => {
     const stats = await landingStats();
     expect(Object.keys(stats.subjects).sort()).toEqual(SUBJECTS.map((s) => s.id).sort());
-    const physics = CHAPTERS.filter((c) => c.subject === 'physics').sort((a, b) => a.number - b.number);
+    // Book order: Class 11 before Class 12, then by number.
+    const physics = CHAPTERS.filter((c) => c.subject === 'physics').sort((a, b) => (a.classLevel === b.classLevel ? a.number - b.number : a.classLevel === 'XI' ? -1 : 1));
     expect(stats.subjects.physics.chapters).toBe(physics.length);
     const packs = await Promise.all(physics.map((c) => c.load()));
     expect(stats.subjects.physics.withLabs).toBe(packs.filter(({ pack }) => pack.labs.length > 0).length);
@@ -41,7 +42,7 @@ describe('landingStats', () => {
   });
 
   it('works the numbers out from whatever the registry holds, rather than knowing them', async () => {
-    const real = CHAPTERS.slice(0, 2);
+    const real = CHAPTERS.filter((c) => c.classLevel === 'XII').slice(0, 2);
     const fake: ChapterEntry[] = [real[0]!, { ...real[1]!, subject: 'chemistry', classLevel: 'XI' } as ChapterEntry];
     const [a, b] = await Promise.all(real.map((c) => c.load()));
     const stats = await landingStats(fake);

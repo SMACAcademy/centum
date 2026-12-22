@@ -15,8 +15,10 @@ export interface ChapterEntry {
  * Chapters that ship to students. A chapter is added here only after its independent examiner has signed it off
  * (master prompt §2.3, §10). XII-3 was examined in Phase 1C: "sound after corrections" (docs/plans/rulings-1.md).
  * XII-4 to XII-10 were examined in Phases 2A and 2B: each "sound after corrections" (docs/plans/rulings-2-<id>.md).
+ * XI-3, the first Class 11 chapter, was examined once on 23 Dec 2026: READY (docs/plans/rulings-xi-3.md).
  */
 export const CHAPTERS: ChapterEntry[] = [
+  { id: 'phy11-03', subject: 'physics', classLevel: 'XI', number: 3, title: 'Motion in a Plane', load: () => import('./phy11-03') },
   { id: 'phy12-01', subject: 'physics', classLevel: 'XII', number: 1, title: 'Electric Charges and Fields', load: () => import('./phy12-01') },
   { id: 'phy12-02', subject: 'physics', classLevel: 'XII', number: 2, title: 'Electrostatic Potential and Capacitance', load: () => import('./phy12-02') },
   { id: 'phy12-03', subject: 'physics', classLevel: 'XII', number: 3, title: 'Current Electricity', load: () => import('./phy12-03') },

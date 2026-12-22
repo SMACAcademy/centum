@@ -32,6 +32,8 @@ test('a Class 11 learner can browse it under Class 12, but Home never sends them
   await page.goto('./home/');
   await expect(page.getByRole('heading', { name: /hello, asha/i })).toBeVisible();
   for (const link of await page.getByRole('link').all()) expect(await link.getAttribute('href')).not.toMatch(/phy12-03/);
+  // Home leads them into their own Class 11 chapter instead (XI-3, 23 Dec).
+  await expect(page.locator('a[href*="phy11-03"]').first()).toBeVisible();
   await page.goto('./learn/');
   await expect(page.getByRole('link', { name: /current electricity/i })).toBeVisible();
 });
