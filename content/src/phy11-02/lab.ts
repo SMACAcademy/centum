@@ -21,7 +21,7 @@ const CH = 'phy11-02';
 const G = fact('g').value;
 
 const CONCEPTS = {
-  motion: ['position-displacement', 'average-velocity', 'instantaneous-velocity', 'acceleration', 'kinematic-equations', 'graphs'],
+  motion: ['frame-position', 'average-velocity', 'x-t-graphs', 'instantaneous-velocity', 'acceleration', 'v-t-graphs', 'calculus-motion', 'kinematic-equations', 'stopping-distance'],
   relative: ['free-fall', 'relative-velocity-1d'],
 };
 
