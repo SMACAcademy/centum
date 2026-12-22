@@ -2,7 +2,7 @@
 // side bar only (text stays in ink), and the polite announcement speaks at most once a second (plan 1C §8.5).
 'use client';
 
-import type { Quantity } from '@centum/lab';
+import type { LabSpec, Mode, Quantity } from '@centum/lab';
 import { useEffect, useRef, useState } from 'react';
 import { formatQuantity } from './format';
 import { useLab } from './lab-context';
@@ -23,10 +23,15 @@ export function useHighlight(quantity: Quantity | undefined) {
   };
 }
 
+/** The quantities a mode reads out: the ones it names, or all of them. A lab with several scenes names each scene's own. */
+export function modeQuantities(spec: LabSpec, mode: Mode): Quantity[] {
+  return mode.quantities ? spec.quantities.filter((q) => mode.quantities!.includes(q.id)) : spec.quantities;
+}
+
 /** The big, always-visible readouts. */
 export function LiveValues() {
-  const { spec } = useLab();
-  const headline = spec.quantities.filter((q) => q.headline);
+  const { spec, mode } = useLab();
+  const headline = modeQuantities(spec, mode).filter((q) => q.headline);
   return (
     <>
       <div className="lab-values" aria-label="Live values" role="group">
@@ -97,9 +102,9 @@ function HeadlineValue({ quantity }: { quantity: Quantity }) {
 
 /** Secondary measurements, from the spec's other quantities. */
 export function ResultsPanel() {
-  const { spec, session, ui } = useLab();
+  const { spec, session, ui, mode } = useLab();
   const snap = useLabSnapshot(session);
-  const others = spec.quantities.filter((q) => !q.headline);
+  const others = modeQuantities(spec, mode).filter((q) => !q.headline);
   if (others.length === 0) return null;
   return (
     <dl className="lab-results" aria-label="Measurements">

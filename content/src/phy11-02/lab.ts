@@ -599,6 +599,7 @@ const relativeLab: LabSpec = {
   modes: [
     {
       id: 'freefall',
+      quantities: ['fallY', 'fallV', 'fallA', 'fallDisp', 'fallDistance', 'tTop', 'hMax', 'tGround', 'vGround'],
       label: 'Free fall',
       description: `A ball dropped or thrown up, g = ${G} m/s² downwards, with its v–t and height–t graphs`,
       variables: ['t', 'u', 'h0'],
@@ -612,6 +613,7 @@ const relativeLab: LabSpec = {
     },
     {
       id: 'cars',
+      quantities: ['xA', 'xB', 'vBA', 'separation', 'tMeet'],
       label: 'Two cars',
       description: 'Two cars on a straight road: the velocity of B relative to A, and the gap between them',
       variables: ['t', 'vA', 'vB', 'gap'],

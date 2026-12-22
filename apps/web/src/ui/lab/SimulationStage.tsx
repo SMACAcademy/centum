@@ -6,6 +6,7 @@ import type { VariableWriteMode } from '@centum/lab';
 import { type GraphDescriptor, type LabTheme, type PickResult, colorForRole, fallbackTheme, fitCanvas, readTheme } from '@centum/lab-render';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { formatQuantity } from './format';
+import { modeQuantities } from './LiveValues';
 import { useLab } from './lab-context';
 import { useLabSelector } from './useLabSession';
 
@@ -141,7 +142,7 @@ export function SimulationStage({ interactive = true }: { interactive?: boolean 
   };
 
   // Text alternative for screen readers, at a readable granularity.
-  const headline = useMemo(() => spec.quantities.filter((q) => q.headline), [spec.quantities]);
+  const headline = useMemo(() => modeQuantities(spec, mode).filter((q) => q.headline), [spec, mode]);
   const summary = useLabSelector(session, (snap) => headline.map((q) => `${q.symbol} = ${formatQuantity(q, snap.results, ui.angleUnit)}`).join(', '));
 
   return (

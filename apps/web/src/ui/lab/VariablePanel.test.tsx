@@ -50,3 +50,15 @@ describe('a mode that lists its variables (XI-3, 23 Dec)', () => {
     for (const v of rest) expect(names).not.toContain(v.name);
   });
 });
+
+describe('a mode that lists its readouts (XI-2, 23 Dec)', () => {
+  it('shows only those quantities in the live values', () => {
+    const headline = spec.quantities.filter((q) => q.headline);
+    const [kept, ...dropped] = headline;
+    const modes = spec.modes.map((m, i) => (i === 0 ? { ...m, quantities: [kept!.id] } : m));
+    const { container } = render(<LabView spec={{ ...spec, modes }} lab={lab} initialTab="play" initialMode={spec.modes[0]!.id} />);
+    const values = container.querySelector('.lab-values')!.textContent ?? '';
+    expect(values).toContain(kept!.name);
+    for (const q of dropped) expect(values).not.toContain(q.name);
+  });
+});

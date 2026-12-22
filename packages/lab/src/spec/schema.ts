@@ -212,6 +212,8 @@ export const ModeSchema = z.object({
   equations: z.array(Id),
   /** The variables this mode shows, in spec order; every variable when absent (XI-3, 23 Dec). */
   variables: z.array(Id).optional(),
+  /** The quantities this mode reads out, in spec order; every quantity when absent (XI-2, 23 Dec). */
+  quantities: z.array(Id).optional(),
   /** Small line samples shown on the mode button (colour + dash, never colour alone). */
   swatches: z.array(z.object({ color: ColorRoleSchema, dash: DashSchema })).optional(),
 });

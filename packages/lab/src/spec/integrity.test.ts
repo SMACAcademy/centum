@@ -16,6 +16,12 @@ describe('checkLab', () => {
     expect(checkLab(l, model).join('\n')).toMatch(/unknown variable "nope"/);
   });
 
+  it('flags a mode that lists a quantity the lab does not have', () => {
+    const l = lab();
+    l.modes[0]!.quantities = ['nope'];
+    expect(checkLab(l, model).join('\n')).toMatch(/unknown quantity "nope"/);
+  });
+
   it('flags a challenge no slider setting reaches', () => {
     const l = lab();
     l.activities.challenges[0]!.goal = { type: 'compare', quantity: 'y', op: 'gt', value: 31 };
