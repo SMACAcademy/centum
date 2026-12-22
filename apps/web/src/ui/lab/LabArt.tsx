@@ -27,6 +27,8 @@ const ART: Record<string, [main: string, accent: string]> = {
   'vector-2d': ['M6 40l24-12M30 28l8-20', 'M6 40L38 8M31 9l7-1-1 7'],
   'forces-block': ['M4 40h40V14zM19.8 29.7l8.4-5.4-5.5-8.4-8.3 5.4z', 'M21 23v12M18 32l3 3 3-3M30 22l8-5M34 16l4 1-1 4'],
   pulleys: [`${o(24, 10, 6)}M18 10v16M30 10v22`, 'M14 26h8v10h-8zM26 32h8v8h-8z'],
+  'energy-track': ['M4 40h24M4 40l24-16M13 32.7l5-3.3 3.3 5-5 3.3z', 'M33 40V30M38 40V22M43 40V14'],
+  collisions: ['M4 38h40M7 26h12v10H7zM29 28h10v8H29z', 'M9 19h9M15 16l3 3-3 3M37 19h-6M34 16l-3 3 3 3'],
   'kinematics-1d': ['M6 4v30h38M6 30C20 29 30 18 40 6', `${o(7, 42, 2)}${o(13, 42, 2)}${o(21, 42, 2)}${o(31, 42, 2)}${o(43, 42, 2)}`],
 };
 const FALLBACK: [string, string] = ['M6 38l10-20 8 12 6-8 12 16z', o(34, 12, 4)];

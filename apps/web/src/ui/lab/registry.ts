@@ -33,4 +33,6 @@ export const LAB_MODELS: Record<string, () => Promise<LabModule>> = {
   'kinematics-1d': () => import('./models/kinematics').then((m) => m.kinematicsLab),
   'forces-block': () => import('./models/forces').then((m) => m.forcesLab),
   pulleys: () => import('./models/pulleys').then((m) => m.pulleysLab),
+  'energy-track': () => import('./models/energy').then((m) => m.energyLab),
+  collisions: () => import('./models/collisions').then((m) => m.collisionsLab),
 };

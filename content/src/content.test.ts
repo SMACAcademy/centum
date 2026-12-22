@@ -6,8 +6,10 @@ import { checkLab } from '@centum/lab/spec';
 import {
   acCircuitModel,
   capacitorModel,
+  collisionModel,
   dcCircuitModel,
   efieldModel,
+  energyModel,
   forcesModel,
   hydrogenModel,
   inductionModel,
@@ -58,6 +60,8 @@ const LAB_MODELS = {
   'kinematics-1d': kinematicsModel,
   'forces-block': forcesModel,
   pulleys: pulleysModel,
+  'energy-track': energyModel,
+  collisions: collisionModel,
 } as const;
 
 describe('real chapters (registered and staged)', () => {

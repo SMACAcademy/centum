@@ -38,3 +38,5 @@ export { vectorRenderer, computeVectorLayout, type VectorLayout } from './vector
 export { kinematicsRenderer, computeKinematicsLayout, type KinematicsLayout } from './kinematics/renderer';
 export { forcesRenderer, computeForcesLayout, type ForcesLayout } from './forces/renderer';
 export { pulleysRenderer, computePulleysLayout, type PulleysLayout } from './pulleys/renderer';
+export { energyRenderer, computeEnergyLayout, type EnergyLayout } from './energy/renderer';
+export { collisionsRenderer, computeCollisionsLayout, type CollisionsLayout } from './collisions/renderer';
