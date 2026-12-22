@@ -14,3 +14,4 @@ export * from "./semiconductor";
 export * from "./projectile";
 export * from "./relmotion";
 export * from "./vector";
+export * from "./kinematics";
