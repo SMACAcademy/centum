@@ -1,6 +1,6 @@
 import type { CommonError, McqQuestion, NumericQuestion, OptionId } from '@centum/content-schema/lite';
 import { HARNESS_DEFAULTS, makeRng } from '@centum/generators';
-import { numberText } from '@centum/play';
+import { minusSign, numberText } from '@centum/play';
 
 /**
  * A numeric question shown as a multiple-choice one (Phase B Ruling 3: only in exam papers). The wrong options are the
@@ -19,7 +19,8 @@ export function baseQuestionId(id: string): string {
 
 /** A value with its unit, as Feedback writes a numeric answer: no unit for a dimensionless '1'. */
 function withUnit(text: string, unit: string): string {
-  return unit && unit !== '1' ? `${text} ${unit}` : text;
+  const shown = minusSign(text);
+  return unit && unit !== '1' ? `${shown} ${unit}` : shown;
 }
 
 /** The misconception id of the power-of-ten slip added when a question names only two mistakes. */

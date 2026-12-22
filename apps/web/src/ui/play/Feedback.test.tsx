@@ -1,5 +1,5 @@
 import { FIXTURE_CHAPTERS } from '@centum/content/fixtures';
-import type { ChapterPack, MarkResult } from '@centum/content-schema/lite';
+import type { ChapterPack, MarkResult, Question } from '@centum/content-schema/lite';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { Feedback, verdictText } from './Feedback';
@@ -45,5 +45,11 @@ describe('Feedback: the answer for each new kind (Phase B W2 Task 3)', () => {
 
   it('a multi-correct partial score reads as partly right', () => {
     expect(verdictText({ correct: false, score: 2, maxScore: 3 })).toBe('Partly right: 2 of 3');
+  });
+
+  it('writes a negative numeric answer with a minus sign, not a hyphen', () => {
+    const q = { ...hw(6), kind: 'numeric', answer: -0.9, display: '-0.900', unit: 'm/s', sigFigs: 3, errors: [] } as unknown as Question;
+    render(<Feedback question={q} result={wrong} />);
+    expect(answerShown()).toBe('−0.900 m/s');
   });
 });

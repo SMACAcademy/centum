@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { numberText } from './numberText';
+import { minusSign, numberText } from './numberText';
 
 describe('numberText (the chapter kits’ show(), shared)', () => {
   it('rounds to the significant figures and keeps trailing zeros', () => {
@@ -17,5 +17,14 @@ describe('numberText (the chapter kits’ show(), shared)', () => {
   it('writes negative values and zero', () => {
     expect(numberText(-3.456, 3).display).toBe('-3.46');
     expect(numberText(0, 3).display).toBe('0.00');
+  });
+});
+
+describe('minusSign', () => {
+  it('writes a leading hyphen as a minus sign, for the screen, and leaves everything else alone', () => {
+    expect(minusSign('-0.900')).toBe('−0.900');
+    expect(minusSign('-1.20 × 10⁻³')).toBe('−1.20 × 10⁻³');
+    expect(minusSign('3.46')).toBe('3.46');
+    expect(minusSign('anti-clockwise')).toBe('anti-clockwise');
   });
 });

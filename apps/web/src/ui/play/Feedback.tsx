@@ -1,6 +1,7 @@
 'use client';
 
 import { AR_OPTIONS, STATEMENT_OPTIONS, type MarkResult, type Question } from '@centum/content-schema/lite';
+import { minusSign } from '@centum/play';
 import { Icon } from '@/ui/primitives/Icon';
 import { RichText } from '@/ui/rich/RichText';
 import { matchOptionName, matchPairsText } from './AnswerInput';
@@ -13,13 +14,13 @@ function answerText(q: Question): string {
     case 'ar':
       return `Option ${q.answer}: ${AR_OPTIONS[q.answer]}`;
     case 'numeric':
-      return `${q.display}${q.unit && q.unit !== '1' ? ` ${q.unit}` : ''}`;
+      return `${minusSign(q.display)}${q.unit && q.unit !== '1' ? ` ${q.unit}` : ''}`;
     case 'order':
       return q.answer.map((id, i) => `${i + 1}. ${q.items.find((x) => x.id === id)?.text ?? ''}`).join('\n');
     case 'long':
       return q.model.map((m) => m.text).join('\n');
     case 'integer':
-      return `${q.answer}${q.unit && q.unit !== '1' ? ` ${q.unit}` : ''}`;
+      return `${minusSign(String(q.answer))}${q.unit && q.unit !== '1' ? ` ${q.unit}` : ''}`;
     case 'statements':
       return `Option ${q.answer}: ${STATEMENT_OPTIONS[q.answer]}`;
     case 'match': {

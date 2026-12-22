@@ -111,6 +111,13 @@ describe('numericAsMcq', () => {
     expect(baseQuestionId('gen:t:1:5~mcq')).toBe('gen:t:1:5');
     expect(baseQuestionId('hw:phy12-99:04')).toBe('hw:phy12-99:04');
   });
+
+  it('writes negative values with a minus sign, not a hyphen', () => {
+    const m = numericAsMcq(numeric({ answer: -10, display: '-10.0', errors: [err(-20, 'a'), err(30, 'b'), err(-40, 'c')] }))!;
+    const texts = m.options.map((o) => o.text);
+    expect(texts.filter((t) => t.startsWith('−'))).toHaveLength(3);
+    expect(texts.some((t) => t.includes('-'))).toBe(false);
+  });
 });
 
 /** The text the default fixture's wrong values show at 3 significant figures. */

@@ -30,3 +30,11 @@ export function numberText(x: number, sig: number): { value: number; display: st
   const text = value.toFixed(digits);
   return { value, display: text, tex: text };
 }
+
+/**
+ * A stored number's text as the screen writes it: a leading hyphen becomes a minus sign (−). Stored answers keep the
+ * hyphen, so released questions and their pinned hashes do not change.
+ */
+export function minusSign(text: string): string {
+  return text.replace(/^-(?=\d)/, '−');
+}
