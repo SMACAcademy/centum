@@ -32,3 +32,6 @@ export { photoelectricRenderer, computePhotoelectricLayout, photoElectronPositio
 export { hydrogenRenderer, computeHydrogenLayout, levelY, wavelengthX, wavelengthColor, SPECTRUM_NM, type HydrogenLayout } from './hydrogen/renderer';
 export { nucleusRenderer, computeNucleusLayout, nuclideName, scientific, type NucleusLayout } from './nucleus/renderer';
 export { semiconductorRenderer, computeSemiconductorLayout, semiPowerOfTen, semiWavelengthColour, type SemiconductorLayout } from './semiconductor/renderer';
+export { projectileRenderer, computeProjectileLayout, velocityAt, type ProjectileLayout } from './projectile/renderer';
+export { relmotionRenderer, computeRelmotionLayout, type RelmotionLayout } from './relmotion/renderer';
+export { vectorRenderer, computeVectorLayout, type VectorLayout } from './vector/renderer';

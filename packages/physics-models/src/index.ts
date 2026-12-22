@@ -11,3 +11,6 @@ export * from "./photoelectric";
 export * from "./hydrogen";
 export * from "./nucleus";
 export * from "./semiconductor";
+export * from "./projectile";
+export * from "./relmotion";
+export * from "./vector";

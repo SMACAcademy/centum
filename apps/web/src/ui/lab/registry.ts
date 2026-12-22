@@ -27,4 +27,7 @@ export const LAB_MODELS: Record<string, () => Promise<LabModule>> = {
   hydrogen: () => import('./models/hydrogen').then((m) => m.hydrogenLab),
   nucleus: () => import('./models/nucleus').then((m) => m.nucleusLab),
   semiconductor: () => import('./models/semiconductor').then((m) => m.semiconductorLab),
+  projectile: () => import('./models/projectile').then((m) => m.projectileLab),
+  relmotion: () => import('./models/relmotion').then((m) => m.relmotionLab),
+  'vector-2d': () => import('./models/vector').then((m) => m.vectorLab),
 };
