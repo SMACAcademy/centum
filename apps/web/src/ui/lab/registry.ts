@@ -30,4 +30,5 @@ export const LAB_MODELS: Record<string, () => Promise<LabModule>> = {
   projectile: () => import('./models/projectile').then((m) => m.projectileLab),
   relmotion: () => import('./models/relmotion').then((m) => m.relmotionLab),
   'vector-2d': () => import('./models/vector').then((m) => m.vectorLab),
+  'kinematics-1d': () => import('./models/kinematics').then((m) => m.kinematicsLab),
 };

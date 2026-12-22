@@ -10,6 +10,7 @@ import {
   efieldModel,
   hydrogenModel,
   inductionModel,
+  kinematicsModel,
   lorentzModel,
   magMatterModel,
   nucleusModel,
@@ -52,6 +53,7 @@ const LAB_MODELS = {
   projectile: projectileModel,
   relmotion: relmotionModel,
   'vector-2d': vectorModel,
+  'kinematics-1d': kinematicsModel,
 } as const;
 
 describe('real chapters (registered and staged)', () => {

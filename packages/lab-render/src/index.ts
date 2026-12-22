@@ -35,3 +35,4 @@ export { semiconductorRenderer, computeSemiconductorLayout, semiPowerOfTen, semi
 export { projectileRenderer, computeProjectileLayout, velocityAt, type ProjectileLayout } from './projectile/renderer';
 export { relmotionRenderer, computeRelmotionLayout, type RelmotionLayout } from './relmotion/renderer';
 export { vectorRenderer, computeVectorLayout, type VectorLayout } from './vector/renderer';
+export { kinematicsRenderer, computeKinematicsLayout, type KinematicsLayout } from './kinematics/renderer';
