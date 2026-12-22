@@ -53,7 +53,7 @@ export const lessons: ChapterPack['lessons'] = [
       {
         type: 'example',
         title: 'Worked examples',
-        md: '**At an angle.** A suitcase is pulled 10 m along a level airport floor by a strap at 60° to the floor, with a steady pull of 50 N: $W = 50\\times10\\times\\cos60^\\circ = 250$ J. Only the forward part of the pull, $F\\cos\\theta = 25$ N, does work.\n\n**In components.** A force $\\vec{F} = (3\\hat{i} + 4\\hat{j})$ N acts while a body moves by $\\vec{d} = (5\\hat{i} - 2\\hat{j})$ m: $W = F_xd_x + F_yd_y = 15 - 8 = 7$ J. Multiply matching components, keep their signs, then add.',
+        md: '**At an angle.** A suitcase is pulled 10 m along a level airport floor by a strap at 60° to the floor, with a steady pull of 30 N: $W = 30\\times10\\times\\cos60^\\circ = 150$ J. Only the forward part of the pull, $F\\cos\\theta = 15$ N, does work.\n\n**In components.** A force $\\vec{F} = (3\\hat{i} + 4\\hat{j})$ N acts while a body moves by $\\vec{d} = (5\\hat{i} - 2\\hat{j})$ m: $W = F_xd_x + F_yd_y = 15 - 8 = 7$ J. Multiply matching components, keep their signs, then add.',
       },
       {
         type: 'why',
@@ -131,7 +131,7 @@ export const lessons: ChapterPack['lessons'] = [
       {
         type: 'example',
         title: 'Worked example',
-        md: 'A 0.16 kg cricket ball leaves the bat at 25 m/s: $K = \\tfrac{1}{2}\\times0.16\\times25^2 = 50$ J, and $p = 0.16\\times25 = 4$ kg m/s. Check: $p^2/(2m) = 16/0.32 = 50$ J.\n\nTwo bodies with the same momentum: the lighter one has more kinetic energy, since K = p²/(2m). Two bodies with the same kinetic energy: the heavier one has more momentum, since p = √(2mK).',
+        md: 'A 0.4 kg football is kicked off at 15 m/s: $K = \\tfrac{1}{2}\\times0.4\\times15^2 = 45$ J, and $p = 0.4\\times15 = 6$ kg m/s. Check: $p^2/(2m) = 36/0.8 = 45$ J.\n\nTwo bodies with the same momentum: the lighter one has more kinetic energy, since K = p²/(2m). Two bodies with the same kinetic energy: the heavier one has more momentum, since p = √(2mK).',
       },
       {
         type: 'why',
@@ -311,22 +311,22 @@ export const lessons: ChapterPack['lessons'] = [
         md: '**Only the drop matters.** On a smooth slide, curved or straight, the normal force is at right angles to the motion and does no work, so the speed at the bottom is $\\sqrt{2gh}$ for a drop h, whatever the shape. A ball thrown from a cliff with speed u at any angle lands with the same speed, $\\sqrt{u^2 + 2gh}$, because only its height changes, not where it points.',
       },
       check(7, 'energy-conservation', {
-        prompt: 'A child starts from rest at the top of a smooth playground slide 1.5 m long whose top is 0.9 m above its bottom. Ignoring air resistance, with what speed does the child reach the bottom?',
+        prompt: 'A child starts from rest at the top of a smooth playground slide 1.2 m long whose top is 0.4 m above its bottom. Ignoring air resistance, with what speed does the child reach the bottom?',
         options: [
-          { id: 'a', text: '4.2 m/s' },
-          { id: 'b', text: '2.97 m/s' },
-          { id: 'c', text: '17.6 m/s' },
-          { id: 'd', text: '5.42 m/s' },
+          { id: 'a', text: '2.8 m/s' },
+          { id: 'b', text: '1.98 m/s' },
+          { id: 'c', text: '7.84 m/s' },
+          { id: 'd', text: '4.85 m/s' },
         ],
         answer: 'a',
         conventions: [G_NOTE, 'Take the bottom of the slide as the zero of gravitational potential energy.'],
         hints: ['mgh at the top becomes ½mv² at the bottom; h is the height, not the length.'],
-        working: [{ title: 'Energy', text: '$v = \\sqrt{2gh} = \\sqrt{2\\times9.8\\times0.9} = \\sqrt{17.64} = 4.2$ m/s.' }],
+        working: [{ title: 'Energy', text: '$v = \\sqrt{2gh} = \\sqrt{2\\times9.8\\times0.4} = \\sqrt{7.84} = 2.8$ m/s.' }],
         explanation: 'The mass cancels, and on a smooth slide only the drop in height matters.',
         errors: [
-          { value: 'b', mistake: 'Left out the ½ in the kinetic energy', why: '√(gh) = 2.97 m/s comes from mgh = mv²; the kinetic energy is ½mv².', misconceptionId: 'half-dropped', key: true },
-          { value: 'c', mistake: 'Forgot the square root', why: '17.6 m²/s² is v².', misconceptionId: 'root-forgotten' },
-          { value: 'd', mistake: 'Used the length of the slide for the height', why: '√(2 × 9.8 × 1.5) uses the 1.5 m along the slide; gravity’s work depends on the 0.9 m drop.', misconceptionId: 'length-for-height' },
+          { value: 'b', mistake: 'Left out the ½ in the kinetic energy', why: '√(gh) = 1.98 m/s comes from mgh = mv²; the kinetic energy is ½mv².', misconceptionId: 'half-dropped', key: true },
+          { value: 'c', mistake: 'Forgot the square root', why: '7.84 m²/s² is v².', misconceptionId: 'root-forgotten' },
+          { value: 'd', mistake: 'Used the length of the slide for the height', why: '√(2 × 9.8 × 1.2) uses the 1.2 m along the slide; gravity’s work depends on the 0.4 m drop.', misconceptionId: 'length-for-height' },
         ],
       }),
       { type: 'exam', md: 'A 3-mark item asks you to show that the mechanical energy of a freely falling body is the same at the top, part-way down and at the ground. Numericals give the zero of potential energy; write the energy at two points and set them equal, or set the difference equal to the work done by friction.' },
@@ -350,21 +350,21 @@ export const lessons: ChapterPack['lessons'] = [
         md: '**What the electricity bill counts.** A 2 kW heater left on for 3 hours uses $2\\times3 = 6$ kWh, six “units”, whatever happens in between. Power says how fast energy is used; kilowatt hours say how much. A strong machine does the same work as a weak one, only in less time.',
       },
       check(8, 'power', {
-        prompt: 'An electric motor lifts a 50 kg load 6 m straight up at a steady speed in 10 s. What power does the motor deliver to the load?',
+        prompt: 'An electric motor lifts a 60 kg load 5 m straight up at a steady speed in 12 s. What power does the motor deliver to the load?',
         options: [
-          { id: 'a', text: '294 W' },
+          { id: 'a', text: '245 W' },
           { id: 'b', text: '2940 W' },
-          { id: 'c', text: '30 W' },
-          { id: 'd', text: '29400 W' },
+          { id: 'c', text: '25 W' },
+          { id: 'd', text: '35280 W' },
         ],
         answer: 'a',
         conventions: [G_NOTE],
         hints: ['The motor does work mgh against gravity; power is that work divided by the time.'],
-        working: [{ title: 'Power', text: '$W = mgh = 50\\times9.8\\times6 = 2940$ J; $P = W/t = 2940/10 = 294$ W.' }],
+        working: [{ title: 'Power', text: '$W = mgh = 60\\times9.8\\times5 = 2940$ J; $P = W/t = 2940/12 = 245$ W.' }],
         explanation: 'At a steady speed the load’s kinetic energy does not change, so all the work goes into potential energy.',
         errors: [
-          { value: 'b', mistake: 'Gave the work done as the power', why: '2940 J is the work; divide by the 10 s.', misconceptionId: 'energy-for-power', key: true },
-          { value: 'c', mistake: 'Used the mass instead of the weight', why: '50 × 6/10 leaves out g: the lifting force is mg = 490 N.', misconceptionId: 'g-dropped' },
+          { value: 'b', mistake: 'Gave the work done as the power', why: '2940 J is the work; divide by the 12 s.', misconceptionId: 'energy-for-power', key: true },
+          { value: 'c', mistake: 'Used the mass instead of the weight', why: '60 × 5/12 leaves out g: the lifting force is mg = 588 N.', misconceptionId: 'g-dropped' },
           { value: 'd', mistake: 'Multiplied by the time', why: 'Power is work per second, so divide by the time.', misconceptionId: 'time-multiplied' },
         ],
       }),
@@ -437,21 +437,21 @@ export const lessons: ChapterPack['lessons'] = [
         md: '**Where the energy goes.** Squash a ball of clay against another and both warm slightly; a car crash crumples metal and makes a loud bang. The crumple zone of a car is built to take up kinetic energy by deforming, so less of it reaches the people inside. Momentum cannot be lost this way, since every push inside the system has an equal and opposite push.',
       },
       check(10, 'collisions-inelastic', {
-        prompt: 'A 4 kg lump of clay sliding at 5 m/s on a smooth floor hits a 1 kg lump at rest and the two stick together. What is their common velocity just after the collision?',
+        prompt: 'A 3 kg lump of clay sliding at 6 m/s on a smooth floor hits a 1 kg lump at rest and the two stick together. What is their common velocity just after the collision?',
         options: [
-          { id: 'a', text: '4 m/s' },
-          { id: 'b', text: '2.5 m/s' },
-          { id: 'c', text: '5 m/s' },
-          { id: 'd', text: '4.47 m/s' },
+          { id: 'a', text: '4.5 m/s' },
+          { id: 'b', text: '3 m/s' },
+          { id: 'c', text: '6 m/s' },
+          { id: 'd', text: '5.2 m/s' },
         ],
         answer: 'a',
         conventions: [],
         hints: ['Total momentum before = (combined mass) × common velocity.'],
-        working: [{ title: 'Momentum', text: '$4\\times5 = (4 + 1)v$, so $v = 4$ m/s.' }],
-        explanation: 'Kinetic energy falls from 50 J to 40 J; momentum stays 20 kg m/s.',
+        working: [{ title: 'Momentum', text: '$3\\times6 = (3 + 1)v$, so $v = 4.5$ m/s.' }],
+        explanation: 'Kinetic energy falls from 54 J to 40.5 J; momentum stays 18 kg m/s.',
         errors: [
-          { value: 'b', mistake: 'Averaged the two velocities', why: '(5 + 0)/2 ignores the masses; the heavier lump counts for more.', misconceptionId: 'average-velocities', key: true },
-          { value: 'c', mistake: 'Divided by one mass only', why: '20/4 = 5 m/s leaves out the 1 kg lump that now moves too.', misconceptionId: 'one-mass-only' },
+          { value: 'b', mistake: 'Averaged the two velocities', why: '(6 + 0)/2 ignores the masses; the heavier lump counts for more.', misconceptionId: 'average-velocities', key: true },
+          { value: 'c', mistake: 'Divided by one mass only', why: '18/3 = 6 m/s leaves out the 1 kg lump that now moves too.', misconceptionId: 'one-mass-only' },
           { value: 'd', mistake: 'Used conservation of kinetic energy', why: 'Kinetic energy is not conserved when bodies stick; only momentum is.', misconceptionId: 'ke-conserved-inelastic' },
         ],
       }),
@@ -501,7 +501,7 @@ export const lessons: ChapterPack['lessons'] = [
     blocks: [
       {
         type: 'text',
-        md: 'Whirl a bob on a string in a **vertical** circle of radius r and its speed does not stay the same: gravity has a part along the path, slowing the bob as it rises and speeding it up as it falls. The tension, along the radius, is always at right angles to the motion and does no work, so energy conservation links the speeds: $v_{\\text{bottom}}^2 = v_{\\text{top}}^2 + 4gr$.\n\n- At the **bottom** the centre is above: $T - mg = \\dfrac{mv^2}{r}$, the tension is greatest.\n- At the **top** the centre is below: $T + mg = \\dfrac{mv^2}{r}$, the tension is least.\n- A string can only pull, $T \\ge 0$, so at the top $v^2 \\ge gr$.',
+        md: 'Whirl a bob on a string in a **vertical** circle of radius r and its speed does not stay the same: gravity has a part along the path, slowing the bob as it rises and speeding it up as it falls. The tension, along the radius, is always at right angles to the motion and does no work, so energy conservation links the speeds: $v_{\\text{bottom}}^2 = v_{\\text{top}}^2 + 4gr$.\n\n- At the **bottom** the centre is above: $T - mg = \\dfrac{mv^2}{r}$, the tension is greatest.\n- At the **top** the centre is below: $T + mg = \\dfrac{mv^2}{r}$, the tension is least.\n- A string can only pull, $T \\ge 0$, so at the top $v^2 \\ge gr$.\n- On the inside of a loop of track the normal force takes the place of the tension: the track can only push, $N \\ge 0$, so the same least speeds hold. A rigid **rod** can push as well as pull, so a body on a rod need only reach the top: $\\sqrt{4gr}$ at the bottom is enough.\n- On a string, a body given more than $\\sqrt{2gr}$ but less than $\\sqrt{5gr}$ at the bottom rises above the level of the centre and the string goes slack before the top; with $\\sqrt{2gr}$ or less it only swings to and fro below the centre.',
       },
       {
         type: 'storyboard',
@@ -519,7 +519,7 @@ export const lessons: ChapterPack['lessons'] = [
       {
         type: 'example',
         title: 'Worked example',
-        md: 'A stone on a string 0.8 m long is to go round a complete vertical circle (g = 9.8 m/s²).\n\nTop: $v_t = \\sqrt{9.8\\times0.8} = \\sqrt{7.84} = 2.8$ m/s at least.\n\nBottom: $v_b = \\sqrt{5\\times9.8\\times0.8} = \\sqrt{39.2} \\approx 6.26$ m/s at least. Any slower, and the string goes slack before the stone reaches the top.',
+        md: 'A stone on a string 0.5 m long is to go round a complete vertical circle (g = 9.8 m/s²).\n\nTop: $v_t = \\sqrt{9.8\\times0.5} = \\sqrt{4.9} \\approx 2.21$ m/s at least.\n\nBottom: $v_b = \\sqrt{5\\times9.8\\times0.5} = \\sqrt{24.5} \\approx 4.95$ m/s at least. Any slower, and the string goes slack before the stone reaches the top.',
       },
       check(12, 'vertical-circle', {
         prompt: 'A bob on a string passes the highest point of a vertical circle at exactly the least speed it can have there. Which force supplies the centripetal force at that point?',
