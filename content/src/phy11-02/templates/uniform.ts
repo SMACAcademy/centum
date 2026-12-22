@@ -522,6 +522,8 @@ for (const V1 of [30, 40, 50, 60])
 
 export const stoppingRatio: Template<McqQuestion> = {
   ...meta('stopping-ratio', 'stopping-distance', 'medium'),
+  // v2 (examiner, XI-2): the "same distance" error explains a slower start as well as a faster one.
+  version: 2,
   kind: 'mcq',
   marks: 1,
   generate(rng) {
@@ -541,7 +543,7 @@ export const stoppingRatio: Template<McqQuestion> = {
         correct: m(k * k * d),
         errors: [
           { value: m(k * d), mistake: 'Scaled the distance with the speed', why: 'd = u²/(2a): the distance goes as the square of the speed.', key: true, misconceptionId: 'stopping-linear' },
-          { value: m(d), mistake: 'Kept the same distance', why: 'The same brakes need more distance to stop a faster car.', misconceptionId: 'stopping-fixed' },
+          { value: m(d), mistake: 'Kept the same distance', why: `With the same brakes, the distance still depends on the speed: a ${k > 1 ? 'faster car needs more' : 'slower car needs less'} distance to stop.`, misconceptionId: 'stopping-fixed' },
           { value: m(Math.sqrt(k) * d), mistake: 'Scaled with the square root of the speed', why: 'It is the speed that goes as the square root of the distance, not the other way.', misconceptionId: 'stopping-root' },
         ],
       },
