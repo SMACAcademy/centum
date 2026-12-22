@@ -25,6 +25,8 @@ for (const u of [2, 4, 5, 6, 8, 10, 12])
 
 export const forceFromAccel: Template<NumericQuestion> = {
   ...meta('force-from-accel', 'second-law', 'easy'),
+  // v2: answers from 10⁴ N are written as powers of ten, in the house style (23 Dec).
+  version: 2,
   kind: 'numeric',
   marks: 1,
   generate(rng) {

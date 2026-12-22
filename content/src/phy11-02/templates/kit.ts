@@ -43,6 +43,17 @@ export const meta = (name: string, conceptId: string, difficulty: Difficulty, en
 /** A value rounded to `sig` significant figures, as plain text (display) and as TeX. */
 export function show(x: number, sig: number): { value: number; display: string; tex: string } {
   const value = roundSig(x, sig);
+  // House style, as the shared numberText writes it (a content test pins the two): powers of ten below 0.01 or from 10⁴.
+  if (value !== 0 && (Math.abs(value) < 0.01 || Math.abs(value) >= 1e4)) {
+    let e = Math.floor(Math.log10(Math.abs(value)));
+    let mantissa = (value / 10 ** e).toFixed(sig - 1);
+    if (Math.abs(Number(mantissa)) >= 10) {
+      e += 1;
+      mantissa = (value / 10 ** e).toFixed(sig - 1);
+    }
+    const sup = String(e).replace(/[-0-9]/g, (c) => '⁻⁰¹²³⁴⁵⁶⁷⁸⁹'['-0123456789'.indexOf(c)]!);
+    return { value, display: `${mantissa} × 10${sup}`, tex: `${mantissa}\\times10^{${e}}` };
+  }
   const digits = Math.max(0, sig - 1 - Math.floor(Math.log10(Math.abs(value) || 1)));
   const text = value.toFixed(digits);
   return { value, display: text, tex: text };
