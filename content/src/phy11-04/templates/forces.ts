@@ -70,6 +70,7 @@ const BOXES = [
 
 export const inclineNormal: Template<NumericQuestion> = {
   ...meta('incline-normal', 'common-forces', 'easy'),
+  version: 2,
   kind: 'numeric',
   marks: 1,
   generate(rng) {
@@ -86,7 +87,7 @@ export const inclineNormal: Template<NumericQuestion> = {
           { value: m * cosD(th), mistake: 'Used the mass instead of the weight', why: `The weight is mg = ${n(W, 2)} N, not ${m}.`, misconceptionId: 'mass-for-weight' },
         ]
       : [
-          { value: W, mistake: 'Gave the whole weight', why: 'Only the part of the weight along the slope, mg sin θ, pulls the body down it.', key: true, misconceptionId: 'normal-is-weight' },
+          { value: W, mistake: 'Gave the whole weight', why: 'Only the part of the weight along the slope, mg sin θ, pulls the body down it.', key: true, misconceptionId: 'whole-weight-along' },
           { value: m * sinD(th), mistake: 'Used the mass instead of the weight', why: `The weight is mg = ${n(W, 2)} N, not ${m}.`, misconceptionId: 'mass-for-weight' },
         ];
     if (th !== 45) {

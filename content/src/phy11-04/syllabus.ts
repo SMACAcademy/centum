@@ -25,6 +25,6 @@ export const syllabus: SyllabusLine[] = [
   { line: 'lubrication', exams: CBSE, covers: ['friction', L(2), L(3)] },
   { line: 'Dynamics of uniform circular motion: Centripetal force', exams: CBSE, covers: ['circular-dynamics', L(2), L(4), L(5), L(7)] },
   { line: 'examples of circular motion (vehicle on a level circular road, vehicle on a banked road)', exams: CBSE, covers: ['circular-dynamics', 'banked-road', 'sb-level-road', 'sb-banked', L(2), L(7), L(8), L(9)] },
-  { line: 'Solving problems in mechanics: free-body diagrams, connected bodies and apparent weight', exams: CBSE, covers: ['common-forces', 'connected-bodies', L(2), L(5), L(7), L(8)] },
+  { line: 'Applying the laws (reprint 4.11, not a separate CBSE line): free-body diagrams, connected bodies and apparent weight', exams: CBSE, covers: ['common-forces', 'connected-bodies', L(2), L(5), L(7), L(8)] },
   { line: 'Pseudo forces in accelerating frames (Entrance: JEE Advanced; not in the CBSE syllabus)', exams: ['jee-adv'], covers: ['pseudo-force', L(2), L(10)] },
 ];
