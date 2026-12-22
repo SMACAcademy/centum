@@ -29,6 +29,9 @@ const ART: Record<string, [main: string, accent: string]> = {
   pulleys: [`${o(24, 10, 6)}M18 10v16M30 10v22`, 'M14 26h8v10h-8zM26 32h8v8h-8z'],
   'energy-track': ['M4 40h24M4 40l24-16M13 32.7l5-3.3 3.3 5-5 3.3z', 'M33 40V30M38 40V22M43 40V14'],
   collisions: ['M4 38h40M7 26h12v10H7zM29 28h10v8H29z', 'M9 19h9M15 16l3 3-3 3M37 19h-6M34 16l-3 3 3 3'],
+  cmass: [`M8 22h32${o(8, 22, 3)}${o(38, 22, 6)}`, 'M31 24l-6 14h12z'],
+  rotation: [`${o(24, 26, 14)}M24 26l10-10`, 'M34 16V4M31 7l3-3 3 3M22 26h4'],
+  rolling: [`M4 14l40 26H4z${o(21, 14, 7)}`, 'M21 14l5 3M32 16l9 6M41 17v5h-5'],
   'kinematics-1d': ['M6 4v30h38M6 30C20 29 30 18 40 6', `${o(7, 42, 2)}${o(13, 42, 2)}${o(21, 42, 2)}${o(31, 42, 2)}${o(43, 42, 2)}`],
 };
 const FALLBACK: [string, string] = ['M6 38l10-20 8 12 6-8 12 16z', o(34, 12, 4)];

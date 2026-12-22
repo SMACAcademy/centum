@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { LAB_MODELS } from './registry';
 
 describe('LAB_MODELS', () => {
-  it('registers the circuit lab, the two optics labs (plan 2A Task 1), the four magnetism, induction and AC labs (plan 2B Task 2), the two electrostatics labs (plan 2C Task 1) and the four modern-physics labs (plan 2D Task 1) the three XI-3 motion-in-a-plane labs the XI-2 straight-line lab the two XI-4 laws-of-motion labs and the two XI-5 work-energy labs', () => {
+  it('registers the circuit lab, the two optics labs (plan 2A Task 1), the four magnetism, induction and AC labs (plan 2B Task 2), the two electrostatics labs (plan 2C Task 1) and the four modern-physics labs (plan 2D Task 1) the three XI-3 motion-in-a-plane labs the XI-2 straight-line lab the two XI-4 laws-of-motion labs the two XI-5 work-energy labs and the three XI-6 rotation labs', () => {
     expect(Object.keys(LAB_MODELS).sort()).toEqual([
       'accircuit',
       'capacitor',
+      'cmass',
       'collisions',
       'dccircuit',
       'efield',
@@ -22,6 +23,8 @@ describe('LAB_MODELS', () => {
       'pulleys',
       'rayoptics',
       'relmotion',
+      'rolling',
+      'rotation',
       'semiconductor',
       'vector-2d',
       'waveoptics',
