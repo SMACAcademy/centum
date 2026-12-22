@@ -8,6 +8,7 @@ import {
   capacitorModel,
   dcCircuitModel,
   efieldModel,
+  forcesModel,
   hydrogenModel,
   inductionModel,
   kinematicsModel,
@@ -16,6 +17,7 @@ import {
   nucleusModel,
   photoelectricModel,
   projectileModel,
+  pulleysModel,
   rayOpticsModel,
   relmotionModel,
   semiconductorModel,
@@ -54,6 +56,8 @@ const LAB_MODELS = {
   relmotion: relmotionModel,
   'vector-2d': vectorModel,
   'kinematics-1d': kinematicsModel,
+  'forces-block': forcesModel,
+  pulleys: pulleysModel,
 } as const;
 
 describe('real chapters (registered and staged)', () => {

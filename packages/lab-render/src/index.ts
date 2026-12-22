@@ -36,3 +36,5 @@ export { projectileRenderer, computeProjectileLayout, velocityAt, type Projectil
 export { relmotionRenderer, computeRelmotionLayout, type RelmotionLayout } from './relmotion/renderer';
 export { vectorRenderer, computeVectorLayout, type VectorLayout } from './vector/renderer';
 export { kinematicsRenderer, computeKinematicsLayout, type KinematicsLayout } from './kinematics/renderer';
+export { forcesRenderer, computeForcesLayout, type ForcesLayout } from './forces/renderer';
+export { pulleysRenderer, computePulleysLayout, type PulleysLayout } from './pulleys/renderer';
