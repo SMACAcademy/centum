@@ -40,3 +40,6 @@ export { forcesRenderer, computeForcesLayout, type ForcesLayout } from './forces
 export { pulleysRenderer, computePulleysLayout, type PulleysLayout } from './pulleys/renderer';
 export { energyRenderer, computeEnergyLayout, type EnergyLayout } from './energy/renderer';
 export { collisionsRenderer, computeCollisionsLayout, type CollisionsLayout } from './collisions/renderer';
+export { cmassRenderer, computeCmassLayout, type CmassLayout } from './cmass/renderer';
+export { rotationRenderer, computeRotationLayout, type RotationLayout } from './rotation/renderer';
+export { rollingRenderer, computeRollingLayout, type RollingLayout } from './rolling/renderer';

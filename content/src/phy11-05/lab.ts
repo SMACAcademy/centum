@@ -2,8 +2,8 @@ import type { LabSpec } from '@centum/content-schema';
 import { fact } from '@centum/facts';
 
 /**
- * The XI-5 Work, Energy and Power Discover labs, on two models ported from Lumen (physics-models: `energy-track`,
- * `collisions`), with the lab copy rewritten for Centum.
+ * The XI-5 Work, Energy and Power Discover labs, on three models ported from Lumen (physics-models: `energy-track`,
+ * `collisions`, `cmass`), with the lab copy rewritten for Centum.
  *
  * - Energy on a ramp (`energy-track`): a block sent up a ramp, or placed on it and let go, with bars for its kinetic
  *   and potential energy, the heat friction makes and the total. Its scenes: energy (kinetic and potential trading, the
@@ -14,10 +14,15 @@ import { fact } from '@centum/facts';
  * - Collisions on a track (`collisions`): two carts on a smooth track. Its scenes: elastic (e = 1, momentum and kinetic
  *   energy both kept), inelastic (e below 1, down to sticking together at e = 0: momentum kept, kinetic energy lost)
  *   and the bare carts. Each scene shows its own readouts; the sliders are shared, as it is one pair of carts.
+ * - Springs, vertical circles and glancing collisions (`cmass`): three separate scenes, each with its own sliders and
+ *   readouts: spring (a block pulled out by hand and let go), loop (a ball on a string in a vertical circle) and glance
+ *   (one puck striking another off-centre). Its numbers are kept clear of the chapter's questions, lesson examples and
+ *   template tables: check those before changing a default, a prediction, a challenge or an exam example here.
  *
  * Simplifications, said in the copy where they matter: the block is a point on a straight ramp, one coefficient μk for
  * friction while it slides (it also holds the block still when μk N is enough); the carts move on a smooth level track
- * and the collision is instantaneous; g = 9.8 m/s² (fact g).
+ * and the collision is instantaneous; the spring and the string have no mass, and the ice
+ * and the floor under the spring are smooth; g = 9.8 m/s² (fact g).
  *
  * The concept ids below must match the chapter's concepts (concepts.ts, written by the chapter author): if they
  * differ, change them here.
@@ -30,6 +35,7 @@ const G = fact('g').value;
 const CONCEPTS = {
   energy: ['work-constant', 'variable-force', 'kinetic-energy', 'work-energy-theorem', 'potential-energy', 'energy-conservation', 'power'],
   collisions: ['collisions-elastic', 'collisions-inelastic'],
+  scenes: ['spring', 'vertical-circle', 'collisions-2d'],
 };
 
 type Variable = LabSpec['variables'][number];
@@ -919,4 +925,429 @@ const collisionsLab: LabSpec = {
   ],
 };
 
-export const labs: LabSpec[] = [energyLab, collisionsLab];
+// ── Springs, circles and glancing collisions ─────────────────────────────────────────────────────────────────────────
+
+/** Readouts of the top of the circle mean nothing for a ball that does not get there. */
+const NOT_ROUND: Quantity['unavailable'] = [{ when: compare('loopFate', 'neq', 2), text: 'it does not get round' }];
+
+const scenesLab: LabSpec = {
+  schemaVersion: 1,
+  id: `${CH}.lab.scenes`,
+  title: 'Springs, vertical circles and glancing collisions',
+  conceptIds: CONCEPTS.scenes,
+  variables: [
+    slider('springK', 'k', 'Spring constant', 'How stiff the spring is: the force it needs for each metre of stretch.', 'N/m', [20, 200, 10], 'curve', { state: true, presets: [40, 80, 160] }),
+    slider('springX1', 'x₁', 'Stretch at the start', 'Where the block is before your hand moves it, measured from the natural length. Negative means the spring is squeezed.', 'm', [-0.4, 0.4, 0.05], 'angle', { state: true, presets: [0] }),
+    slider('springX2', 'x₂', 'Stretch when let go', 'Where your hand holds the block, and lets it go from when you press Play.', 'm', [-0.4, 0.4, 0.05], 'point', { state: true, presets: [-0.3, 0.3] }),
+    slider('springMass', 'm', 'Mass of the block', 'It has no effect on the energy stored in the spring, only on the speed that energy gives.', 'kg', [0.5, 5, 0.5], 'neutral', { state: true, presets: [1, 2.5] }),
+    slider('loopV0', 'v₀', 'Speed at the bottom', 'How fast the ball is moving at the lowest point.', 'm/s', [2, 10, 0.1], 'angle', { state: true, presets: [4, 7.5, 8.8] }),
+    slider('loopR', 'r', 'Length of the string', 'The radius of the circle.', 'm', [0.5, 2, 0.1], 'neutral', { state: true }),
+    slider('loopMass', 'm', 'Mass of the ball', 'The tensions are proportional to it; the least speeds do not depend on it.', 'kg', [0.1, 1, 0.1], 'secant', { state: true, presets: [0.3, 0.7] }),
+    slider('puckM1', 'm₁', 'Mass of puck 1', 'The puck that is moving at first.', 'kg', [0.5, 4, 0.5], 'sine', { state: true, presets: [0.5, 1] }),
+    slider('puckM2', 'm₂', 'Mass of puck 2', 'The puck that is at rest at first.', 'kg', [0.5, 4, 0.5], 'cosine', { state: true, presets: [0.5, 1] }),
+    slider('puckU', 'u', 'Speed of puck 1 before', 'Puck 1 comes in from the left; puck 2 is at rest.', 'm/s', [1, 5, 0.1], 'sine', { state: true }),
+    slider('puckOffset', 'sin α', 'How far off-centre', 'The sideways distance between the centres as they touch, divided by the distance between them. 0 is head-on; near 1 the pucks only graze.', '1', [0, 0.9, 0.05], 'angle', { state: true, presets: [0, 0.6, 0.8] }),
+    slider('puckE', 'e', 'Coefficient of restitution', '1 for an elastic collision. Below 1, kinetic energy is lost.', '1', [0, 1, 0.05], 'secant', { state: true, presets: [0.5, 1] }),
+    slider('t', 't', 'Time', 'Seconds since Play was pressed. Drag it back to see any moment again.', 's', [0, 6, 0.02], 'neutral', { state: true, group: 'motion' }),
+  ],
+  quantities: [
+    quantity('springEnergy', 'U₂', 'Energy stored at x₂', '½kx₂²: what the spring holds when the block is let go. The same for a stretch and a squeeze of the same size.', 'J', num(2), 'sine', { headline: true, highlight: 'spring' }),
+    quantity('workHand', 'W_hand', 'Work done by your hand', '½k(x₂² − x₁²), moving the block slowly from x₁ to x₂.', 'J', num(2), 'point', { highlight: 'spring' }),
+    quantity('workSpring', 'W_s', 'Work done by the spring', 'The same size with the opposite sign: the spring pulls against the stretch.', 'J', num(2), 'secant', { highlight: 'spring' }),
+    quantity('springForce', 'F', 'Spring force now', '−kx: always towards the natural length.', 'N', num(1), 'secant', { highlight: 'spring' }),
+    quantity('springX', 'x', 'Stretch now', 'Where the block is, measured from the natural length.', 'm', num(2), 'neutral', { highlight: 'spring' }),
+    quantity('springNow', 'U', 'Energy in the spring now', '½kx².', 'J', num(2), 'sine', { headline: true, highlight: 'spring' }),
+    quantity('springKinetic', 'K', 'Kinetic energy now', '½mv².', 'J', num(2), 'cosine', { headline: true, highlight: 'spring' }),
+    quantity('springTotal', 'E', 'Total energy', 'K + U: it stays the same on a smooth floor.', 'J', num(2), 'tangent', { headline: true, highlight: 'spring' }),
+    quantity('springVmax', 'v_max', 'Greatest speed', 'Reached at the natural length, where all the energy is kinetic: ½mv² = ½kx₂².', 'm/s', num(2), 'cosine', { highlight: 'spring' }),
+    quantity('loopFate', 'result', 'What the ball does', 'Decided by v₀² compared with 2gr and 5gr.', undefined, { kind: 'label', labels: { '0': 'swings below the centre', '1': 'the string goes slack', '2': 'goes all the way round' } }, 'angle', { headline: true, highlight: 'loop' }),
+    quantity('loopMinBottom', '√(5gr)', 'Least speed at the bottom', 'For a complete circle on a string.', 'm/s', num(2), 'neutral', { headline: true, highlight: 'loop' }),
+    quantity('loopMinTop', '√(gr)', 'Least speed at the top', 'At this speed the weight alone keeps the ball on the circle.', 'm/s', num(2), 'neutral', { highlight: 'loop' }),
+    quantity('loopTop', 'v_t', 'Speed at the top', 'From energy: v_t² = v₀² − 4gr.', 'm/s', num(2), 'angle', { highlight: 'loop', unavailable: NOT_ROUND }),
+    quantity('tensionBottom', 'T_b', 'Tension at the bottom', 'mv₀²/r + mg: the greatest tension on the way round.', 'N', num(2), 'tangent', { headline: true, highlight: 'loop' }),
+    quantity('tensionTop', 'T_t', 'Tension at the top', 'mv_t²/r − mg: the least tension on the way round.', 'N', num(2), 'tangent', { headline: true, highlight: 'loop', unavailable: NOT_ROUND }),
+    quantity('tensionDiff', 'T_b − T_t', 'Difference of the tensions', '6mg, whatever the speed and the radius.', 'N', num(2), 'secant', { highlight: 'loop', unavailable: NOT_ROUND }),
+    quantity('leaveHeight', 'h', 'Height where the string goes slack', 'Measured from the lowest point.', 'm', num(2), 'secant', { highlight: 'loop', unavailable: [{ when: compare('loopFate', 'neq', 1), text: 'it stays taut' }] }),
+    quantity('loopSpeed', 'v', 'Speed now', 'Greatest at the bottom, least at the top.', 'm/s', num(2), 'angle', { highlight: 'loop' }),
+    quantity('loopTension', 'T', 'Tension now', 'Zero once the string is slack: a string can only pull.', 'N', num(2), 'tangent', { highlight: 'loop' }),
+    quantity('puckV1', 'v₁', 'Speed of puck 1 after', 'Once the pucks have met.', 'm/s', num(2), 'sine', { headline: true, highlight: 'pucks' }),
+    quantity('puckDir1', 'θ₁', 'Direction of puck 1 after', 'To one side of the first direction of motion.', 'rad', { kind: 'angle' }, 'sine', { highlight: 'pucks', unavailable: [{ when: compare('puckV1', 'eq', 0, 1e-6), text: 'it has stopped' }] }),
+    quantity('puckV2', 'v₂', 'Speed of puck 2 after', 'It leaves along the line that joined the centres.', 'm/s', num(2), 'cosine', { headline: true, highlight: 'pucks' }),
+    quantity('puckDeflect2', 'θ₂', 'Direction of puck 2 after', 'To the other side of the first direction.', 'rad', { kind: 'angle' }, 'cosine', { highlight: 'pucks' }),
+    quantity('puckSeparation', 'θ₁ + θ₂', 'Angle between them', '90° for equal masses in an elastic glancing collision.', 'rad', { kind: 'angle' }, 'angle', { headline: true, highlight: 'pucks', unavailable: [{ when: any(compare('puckV1', 'eq', 0, 1e-6), compare('puckOffset', 'eq', 0, 1e-6)), text: 'head-on: one line' }] }),
+    quantity('pxBefore', 'p_x', 'Momentum along the first direction, before', 'm₁u.', 'kg m/s', num(2), 'neutral', { highlight: 'pucks' }),
+    quantity('pxAfter', 'p_x′', 'Momentum along the first direction, after', 'm₁v₁ cos θ₁ + m₂v₂ cos θ₂: the same as before.', 'kg m/s', num(2), 'neutral', { highlight: 'pucks' }),
+    quantity('pyAfter', 'p_y′', 'Momentum across it, after', 'm₁v₁ sin θ₁ − m₂v₂ sin θ₂: zero, as it was before.', 'kg m/s', num(2), 'neutral', { highlight: 'pucks' }),
+    quantity('keBefore', 'K₁', 'Kinetic energy before', '½m₁u².', 'J', num(2), 'curve', { highlight: 'pucks' }),
+    quantity('keAfter', 'K₂', 'Kinetic energy after', '½m₁v₁² + ½m₂v₂²: the same as before only if e = 1.', 'J', num(2), 'curve', { highlight: 'pucks' }),
+  ],
+  equations: [
+    {
+      id: 'spring-energy',
+      topic: 'spring',
+      title: 'Energy stored in a spring',
+      words: 'energy stored = ½ × spring constant × stretch²',
+      tokens: [{ kind: 'ref', id: 'springEnergy' }, { kind: 'op', value: '=' }, { kind: 'text', value: '½' }, { kind: 'ref', id: 'springK' }, { kind: 'op', value: '·' }, { kind: 'ref', id: 'springX2', power: 2 }],
+      reading: 'The area of the triangle under the F–x graph. Twice the stretch stores four times the energy.',
+      assumptions: ['The spring obeys Hooke’s law', 'Zero energy at the natural length'],
+      discoverable: true,
+    },
+    {
+      id: 'spring-work',
+      topic: 'spring',
+      title: 'Work against the spring',
+      words: 'work by the hand = − work by the spring',
+      tokens: [{ kind: 'ref', id: 'workHand' }, { kind: 'op', value: '=' }, { kind: 'op', value: '−' }, { kind: 'ref', id: 'workSpring' }],
+      reading: 'Both are ½k(x₂² − x₁²) in size. It depends only on where the block starts and ends, so the spring force is conservative.',
+      assumptions: ['The block is moved slowly', 'The floor is smooth'],
+    },
+    {
+      id: 'spring-conservation',
+      topic: 'spring',
+      title: 'Energy after it is let go',
+      words: 'kinetic energy + energy in the spring = total, and it stays the same',
+      tokens: [{ kind: 'ref', id: 'springKinetic' }, { kind: 'op', value: '+' }, { kind: 'ref', id: 'springNow' }, { kind: 'op', value: '=' }, { kind: 'ref', id: 'springTotal' }],
+      reading: 'The block is fastest at the natural length and stops for an instant at each end.',
+      assumptions: ['The floor is smooth', 'The spring has no mass'],
+    },
+    {
+      id: 'loop-energy',
+      topic: 'vertical-circle',
+      title: 'Speed at the top',
+      words: 'speed at the top² = speed at the bottom² − 4gr',
+      tokens: [{ kind: 'ref', id: 'loopTop', power: 2 }, { kind: 'op', value: '=' }, { kind: 'ref', id: 'loopV0', power: 2 }, { kind: 'op', value: '−' }, { kind: 'text', value: '4g' }, { kind: 'op', value: '·' }, { kind: 'ref', id: 'loopR' }],
+      reading: 'The ball climbs 2r, so it loses mg × 2r of kinetic energy. The tension does no work: it is always at right angles to the motion.',
+      assumptions: ['The ball goes all the way round', `g = ${G} m/s²`],
+    },
+    {
+      id: 'loop-tensions',
+      topic: 'vertical-circle',
+      title: 'Tensions at the bottom and the top',
+      words: 'tension at the bottom − tension at the top = 6 × weight',
+      tokens: [{ kind: 'ref', id: 'tensionBottom' }, { kind: 'op', value: '−' }, { kind: 'ref', id: 'tensionTop' }, { kind: 'op', value: '=' }, { kind: 'text', value: '6g' }, { kind: 'op', value: '·' }, { kind: 'ref', id: 'loopMass' }],
+      reading: 'At the bottom T_b = mv₀²/r + mg; at the top T_t = mv_t²/r − mg. T_t cannot be negative, and that is what sets the least speed.',
+      assumptions: ['The ball goes all the way round', `g = ${G} m/s²`],
+    },
+    {
+      id: 'glance-along',
+      topic: 'collisions-2d',
+      title: 'Momentum along the first direction',
+      words: 'momentum along the line of motion before = after',
+      tokens: [{ kind: 'ref', id: 'pxBefore' }, { kind: 'op', value: '=' }, { kind: 'ref', id: 'pxAfter' }],
+      reading: 'm₁u = m₁v₁ cos θ₁ + m₂v₂ cos θ₂. Across that direction the total is zero before and after: m₁v₁ sin θ₁ = m₂v₂ sin θ₂.',
+      assumptions: ['No friction with the ice'],
+    },
+    {
+      id: 'glance-energy',
+      topic: 'collisions-2d',
+      title: 'Elastic: kinetic energy kept',
+      words: 'kinetic energy before = kinetic energy after',
+      tokens: [{ kind: 'ref', id: 'keBefore' }, { kind: 'op', value: '=' }, { kind: 'ref', id: 'keAfter' }],
+      reading: 'With equal masses this says u² = v₁² + v₂², which with the momentum triangle means the two leave at right angles.',
+      assumptions: ['e = 1'],
+    },
+  ],
+  simulation: { model: 'cmass', params: {} },
+  visualization: {
+    renderer: 'cmass',
+    hint: 'Press Play to let the block go, whirl the ball or send the puck in. The time slider brings back any moment.',
+    layers: [
+      { id: 'spring', label: 'Block and spring' },
+      { id: 'loop', label: 'Vertical circle' },
+      { id: 'pucks', label: 'Pucks' },
+      { id: 'labels', label: 'Numbers', optional: true },
+    ],
+  },
+  modes: [
+    {
+      id: 'spring',
+      label: 'Spring',
+      description: 'A block on a spring: the work of stretching it is stored, and turns into kinetic energy when the block is let go',
+      variables: ['springK', 'springX1', 'springX2', 'springMass', 't'],
+      quantities: ['springEnergy', 'workHand', 'workSpring', 'springForce', 'springX', 'springNow', 'springKinetic', 'springTotal', 'springVmax'],
+      layers: ['spring', 'labels'],
+      graphs: [],
+      equations: ['spring-energy', 'spring-work', 'spring-conservation'],
+      swatches: [{ color: 'curve', dash: 'solid' }],
+    },
+    {
+      id: 'loop',
+      label: 'Circle',
+      description: 'A ball on a string in a vertical circle: the least speed that takes it round, and the tension at the bottom and the top',
+      variables: ['loopV0', 'loopR', 'loopMass', 't'],
+      quantities: ['loopFate', 'loopMinBottom', 'loopMinTop', 'loopTop', 'tensionBottom', 'tensionTop', 'tensionDiff', 'leaveHeight', 'loopSpeed', 'loopTension'],
+      layers: ['loop', 'labels'],
+      graphs: [],
+      equations: ['loop-energy', 'loop-tensions'],
+      swatches: [{ color: 'tangent', dash: 'solid' }],
+    },
+    {
+      id: 'glance',
+      label: 'Glance',
+      description: 'One puck strikes another off-centre on smooth ice: momentum is kept along both directions, and equal masses part at right angles',
+      variables: ['puckM1', 'puckM2', 'puckU', 'puckOffset', 'puckE', 't'],
+      quantities: ['puckV1', 'puckDir1', 'puckV2', 'puckDeflect2', 'puckSeparation', 'pxBefore', 'pxAfter', 'pyAfter', 'keBefore', 'keAfter'],
+      layers: ['pucks', 'labels'],
+      graphs: [],
+      equations: ['glance-along', 'glance-energy'],
+      swatches: [{ color: 'sine', dash: 'solid' }, { color: 'cosine', dash: 'solid' }],
+    },
+  ],
+  defaultMode: 'spring',
+  graphs: [],
+  activities: {
+    observe: [
+      {
+        id: 'let-go',
+        prompt: 'Press Play. The block is let go from x₂, and the energy in the spring turns into kinetic energy and back.',
+        condition: all(inMode('spring'), compare('springKinetic', 'gt', 0.5)),
+      },
+      {
+        id: 'squeeze-it',
+        prompt: 'Set x₂ to −0.3 m, a squeeze instead of a stretch. The energy stored is the same.',
+        condition: all(inMode('spring'), compare('springX2', 'eq', -0.3, 0.001)),
+      },
+      {
+        id: 'go-round',
+        prompt: 'Switch to Circle and let the ball go all the way round. The tension arrow is longest at the bottom and shortest at the top.',
+        condition: all(inMode('loop'), compare('loopFate', 'eq', 2), compare('t', 'gt', 1.2)),
+      },
+      {
+        id: 'go-slack',
+        prompt: 'Lower the speed at the bottom to 7.5 m/s and play it again. The string goes slack before the top and the ball falls inside the circle.',
+        condition: all(inMode('loop'), compare('loopSlack', 'eq', 1)),
+      },
+      {
+        id: 'glance-it',
+        prompt: 'Switch to Glance and press Play. The pucks leave on opposite sides, and the momentum arrows close a triangle.',
+        condition: all(inMode('glance'), compare('puckCollided', 'eq', 1)),
+      },
+      {
+        id: 'not-equal',
+        prompt: 'Make puck 1 heavier than puck 2. The angle between them is no longer 90°.',
+        condition: all(inMode('glance'), { type: 'compareQuantities', left: 'puckM1', op: 'gt', right: 'puckM2' }),
+      },
+    ],
+    predict: [
+      {
+        id: 'three-times-stretch',
+        question: 'A spring with k = 40 N/m is stretched by 0.1 m, then by 0.3 m. What happens to the energy stored in it?',
+        variable: 'springX2',
+        from: 0.1,
+        to: 0.3,
+        quantity: 'springEnergy',
+        options: ['increase', 'decrease', 'same'],
+        mode: 'spring',
+        given: { springK: 40, springX1: 0, t: 0 },
+        explanation: 'U = ½kx²: from 0.2 J to 1.8 J. Three times the stretch stores nine times the energy.',
+      },
+      {
+        id: 'heavier-block',
+        question: 'The block on the stretched spring is changed from 1 kg to 4 kg, with k and x₂ the same. What happens to its greatest speed after it is let go?',
+        variable: 'springMass',
+        from: 1,
+        to: 4,
+        quantity: 'springVmax',
+        options: ['increase', 'decrease', 'same'],
+        mode: 'spring',
+        given: { springK: 40, springX2: 0.3, t: 0 },
+        explanation: 'From 1.90 m/s to 0.95 m/s. The energy, 1.8 J, is the same, so four times the mass moves half as fast.',
+      },
+      {
+        id: 'heavier-ball',
+        question: 'The ball on a 1.4 m string is changed from 0.3 kg to 0.6 kg. What happens to the least speed at the bottom that takes it round?',
+        variable: 'loopMass',
+        from: 0.3,
+        to: 0.6,
+        quantity: 'loopMinBottom',
+        options: ['increase', 'decrease', 'same'],
+        mode: 'loop',
+        given: { loopR: 1.4, loopV0: 8.8, t: 0 },
+        explanation: 'The same, √(5gr) = 8.28 m/s. Weight and the force needed for the circle are both proportional to m, so m cancels.',
+      },
+      {
+        id: 'longer-string',
+        question: 'The string is made twice as long, from 0.7 m to 1.4 m. What happens to the least speed at the bottom that takes the ball round?',
+        variable: 'loopR',
+        from: 0.7,
+        to: 1.4,
+        quantity: 'loopMinBottom',
+        options: ['increase', 'decrease', 'same'],
+        mode: 'loop',
+        given: { loopMass: 0.7, loopV0: 8.8, t: 0 },
+        explanation: 'From 5.86 m/s to 8.28 m/s, √2 times as much. The top is higher, and more speed is needed there to stay on a bigger circle.',
+      },
+      {
+        id: 'more-off-centre',
+        question: 'Two equal pucks collide elastically. The hit is made more off-centre, from sin α = 0.2 to 0.6. What happens to the angle between them afterwards?',
+        variable: 'puckOffset',
+        from: 0.2,
+        to: 0.6,
+        quantity: 'puckSeparation',
+        options: ['increase', 'decrease', 'same'],
+        mode: 'glance',
+        given: { puckM1: 0.5, puckM2: 0.5, puckU: 2.5, puckE: 1, t: 0 },
+        explanation: 'It stays 90°. Each puck’s own direction changes, but equal masses in an elastic glancing collision always part at right angles.',
+      },
+      {
+        id: 'less-springy',
+        question: 'In the same glancing collision, e is lowered from 1 to 0.5. What happens to the kinetic energy afterwards?',
+        variable: 'puckE',
+        from: 1,
+        to: 0.5,
+        quantity: 'keAfter',
+        options: ['increase', 'decrease', 'same'],
+        mode: 'glance',
+        given: { puckM1: 0.5, puckM2: 0.5, puckU: 2.5, puckOffset: 0.6, t: 0 },
+        explanation: 'From 1.56 J to 1.19 J. The momentum is kept along both directions, but some kinetic energy has become heat and sound.',
+      },
+    ],
+    experiment: {
+      title: 'How much energy does a stretch store?',
+      instructions: 'In Spring, keep k = 40 N/m and x₁ = 0. Set x₂ to 0.1, 0.2, 0.3 and 0.4 m, with the time at 0, and record the force and the energy stored each time.',
+      columns: ['springX2', 'springForce', 'springEnergy'],
+      minRows: 3,
+      discovery: {
+        question: 'How does the energy stored depend on the stretch?',
+        choices: [
+          { id: 'square', label: 'It is proportional to the square of the stretch', correct: true },
+          { id: 'linear', label: 'It is proportional to the stretch, like the force', correct: false },
+          { id: 'constant', label: 'It is the same for every stretch', correct: false },
+          { id: 'inverse', label: 'It gets smaller as the stretch grows', correct: false },
+        ],
+        reveals: 'spring-energy',
+        insight: 'The energies are 0.2, 0.8, 1.8 and 3.2 J: 1, 4, 9 and 16 times the first. The force grows in step with x, so the area under the graph grows as x²: U = ½kx².',
+      },
+    },
+    explain: [
+      {
+        id: 'spring-held',
+        title: 'Work goes in',
+        body: 'Moving the block from x₁ to x₂ takes {{workHand}} of work from your hand: the shaded area. The spring does {{workSpring}}. It now holds {{springEnergy}}, ready to be let go.',
+        when: all(inMode('spring'), compare('t', 'eq', 0, 0.001)),
+      },
+      {
+        id: 'spring-free',
+        title: 'Energy comes out',
+        body: 'The spring holds {{springNow}} and the block has {{springKinetic}} of kinetic energy: {{springTotal}} in all, at every moment. At the natural length it is all kinetic, and the block moves at {{springVmax}}.',
+        when: all(inMode('spring'), compare('t', 'gt', 0.001)),
+      },
+      {
+        id: 'loop-round',
+        title: 'All the way round',
+        body: 'At the top the ball still has {{loopTop}}, more than the {{loopMinTop}} it needs, so the string must pull too, with {{tensionTop}}. At the bottom it pulls with {{tensionBottom}}: {{tensionDiff}} more, which is 6mg.',
+        when: all(inMode('loop'), compare('loopFate', 'eq', 2)),
+      },
+      {
+        id: 'loop-slack',
+        title: 'Not fast enough',
+        body: 'The string goes slack {{leaveHeight}} above the bottom. There the part of the weight towards the centre is all the ball’s speed needs, so the tension is zero; from there it falls freely. It needs {{loopMinBottom}} at the bottom to go round.',
+        when: all(inMode('loop'), compare('loopFate', 'eq', 1)),
+      },
+      {
+        id: 'loop-swing',
+        title: 'Only a swing',
+        body: 'With v₀² no more than 2gr the ball stops at or below the level of the centre, with the string still taut, and swings back.',
+        when: all(inMode('loop'), compare('loopFate', 'eq', 0)),
+      },
+      {
+        id: 'glance-card',
+        title: 'Two directions, two equations',
+        body: 'Along the first direction the momentum is {{pxBefore}} before and {{pxAfter}} after. Across it there was none, and there is {{pyAfter}} after: what puck 1 carries one way, puck 2 carries the other.',
+        when: inMode('glance'),
+      },
+      {
+        id: 'right-angle-card',
+        title: 'Why 90°',
+        body: 'Equal masses: the momentum triangle has sides u, v₁ and v₂. Elastic: u² = v₁² + v₂². That is Pythagoras’ theorem, so the angle between v₁ and v₂ is a right angle.',
+        when: all(inMode('glance'), { type: 'compareQuantities', left: 'puckM1', op: 'eq', right: 'puckM2', tolerance: 0.01 }, compare('puckE', 'eq', 1, 0.001), compare('puckOffset', 'gt', 0.01)),
+      },
+      {
+        id: 'exam-spring',
+        title: 'In the exam',
+        body: 'Spring force $F = -kx$; energy stored $U = \\tfrac12kx^2$; work to stretch it from $x_1$ to $x_2$: $\\tfrac12k(x_2^2 - x_1^2)$, not $\\tfrac12k(x_2 - x_1)^2$. For a block on a smooth floor, $\\tfrac12mv^2 + \\tfrac12kx^2$ stays the same, so $v_{max} = x_m\\sqrt{\\dfrac{k}{m}}$, with $x_m$ the greatest stretch.',
+        when: inMode('spring'),
+      },
+      {
+        id: 'exam-loop',
+        title: 'In the exam',
+        body: 'Bottom: $T_b - mg = \\dfrac{mv_b^2}{r}$. Top: $T_t + mg = \\dfrac{mv_t^2}{r}$. Energy: $v_b^2 = v_t^2 + 4gr$. Put $T_t = 0$ for the least speeds: $v_t = \\sqrt{gr}$, $v_b = \\sqrt{5gr}$. For any complete circle, $T_b - T_t = 6mg$.',
+        when: inMode('loop'),
+      },
+      {
+        id: 'exam-glance',
+        title: 'In the exam',
+        body: 'Write one equation for each direction: $m_1u = m_1v_1\\cos\\theta_1 + m_2v_2\\cos\\theta_2$ and $0 = m_1v_1\\sin\\theta_1 - m_2v_2\\sin\\theta_2$. If the collision is elastic, add $\\tfrac12m_1u^2 = \\tfrac12m_1v_1^2 + \\tfrac12m_2v_2^2$. Equal masses, elastic and not head-on: $\\theta_1 + \\theta_2 = 90°$.',
+        when: inMode('glance'),
+      },
+    ],
+    challenges: [
+      {
+        id: 'store-eight-tenths',
+        title: 'Store 0.8 J',
+        prompt: 'The spring has k = 40 N/m. Stretch or squeeze it until it stores exactly 0.8 J.',
+        goal: all(compare('springK', 'eq', 40, 0.1), compare('springEnergy', 'eq', 0.8, 0.005)),
+        hint: 'x² = 2U ÷ k.',
+        success: 'x = 0.2 m either way: ½ × 40 × 0.04 = 0.8 J.',
+        controls: ['springX2'],
+        given: { springK: 40, springX1: 0, springX2: 0.4, t: 0 },
+        mode: 'spring',
+      },
+      {
+        id: 'twice-the-speed',
+        title: 'Twice the greatest speed',
+        prompt: 'A 2.5 kg block let go from 0.3 m on a 40 N/m spring reaches 1.2 m/s. Change only the spring so that it reaches 2.4 m/s.',
+        goal: all(compare('springMass', 'eq', 2.5, 0.01), compare('springX2', 'eq', 0.3, 0.001), compare('springVmax', 'eq', 2.4, 0.01)),
+        hint: 'Twice the speed is four times the kinetic energy.',
+        success: 'k = 160 N/m: ½ × 160 × 0.09 = 7.2 J, four times as much, and ½ × 2.5 × 2.4² = 7.2 J.',
+        controls: ['springK'],
+        given: { springK: 40, springX1: 0, springX2: 0.3, springMass: 2.5, t: 0 },
+        mode: 'spring',
+      },
+      {
+        id: 'just-round',
+        title: 'Only just round',
+        prompt: 'The string is 1.4 m long. Find the lowest setting of the speed at the bottom that still takes the ball all the way round.',
+        goal: all(compare('loopR', 'eq', 1.4, 0.001), compare('loopFate', 'eq', 2), compare('loopV0', 'lt', 8.35)),
+        hint: 'The tension at the top must not be negative: v₀ ≥ √(5gr).',
+        success: '√(5 × 9.8 × 1.4) = 8.28 m/s, so 8.3 m/s on the slider. The ball passes the top at 3.74 m/s with the string almost slack.',
+        controls: ['loopV0'],
+        given: { loopR: 1.4, loopV0: 6, loopMass: 0.7, t: 0 },
+        mode: 'loop',
+      },
+      {
+        id: 'share-the-speed',
+        title: 'Puck 1 keeps 2 m/s',
+        prompt: 'Equal pucks collide elastically, puck 1 coming in at 2.5 m/s. Choose how far off-centre the hit is so that puck 1 leaves at 2 m/s.',
+        goal: all(compare('puckU', 'eq', 2.5, 0.01), compare('puckE', 'eq', 1, 0.001), compare('puckM1', 'eq', 0.5, 0.01), compare('puckM2', 'eq', 0.5, 0.01), compare('puckV1', 'eq', 2, 0.01)),
+        hint: 'With equal masses puck 1 keeps u sin α and gives puck 2 the rest, u cos α.',
+        success: 'sin α = 0.8. Puck 2 leaves at 1.5 m/s, at right angles to puck 1: 2² + 1.5² = 2.5².',
+        controls: ['puckOffset'],
+        given: { puckM1: 0.5, puckM2: 0.5, puckU: 2.5, puckE: 1, puckOffset: 0, t: 0 },
+        mode: 'glance',
+      },
+    ],
+  },
+  watch: [
+    { narration: 'Farida pulls a 2.5 kg block on a spring with $k = 40$ N/m slowly out to 0.3 m. The energy stored is $U = \\tfrac12 \\times 40 \\times 0.3^2 = 1.8$ J, the shaded area under the graph.', set: { springK: 40, springX1: 0, springX2: 0.3, springMass: 2.5, t: 0 }, mode: 'spring' },
+    { narration: 'The block is let go on a smooth floor. After 0.4 s it is close to the natural length and almost all the 1.8 J is kinetic: $\\tfrac12 \\times 2.5 \\times v^2 = 1.8$, so $v = 1.2$ m/s.', set: { t: 0.4 } },
+    { narration: 'Now a 0.7 kg ball on a 1.4 m string, moving at 8.8 m/s at the bottom. The tension there is $\\dfrac{0.7 \\times 8.8^2}{1.4} + 0.7 \\times 9.8 = 45.58$ N.', set: { loopV0: 8.8, loopR: 1.4, loopMass: 0.7, t: 0 }, mode: 'loop' },
+    { narration: 'At the top $v_t^2 = 8.8^2 - 4 \\times 9.8 \\times 1.4 = 22.56$, so $v_t = 4.75$ m/s, and the tension is down to 4.42 N. The difference, 41.16 N, is $6mg$.', set: { t: 0.66 } },
+    { narration: 'At 7.5 m/s the ball is short of the 8.28 m/s it needs. The string goes slack 2.38 m above the bottom, and the ball falls inside the circle.', set: { loopV0: 7.5, t: 0.8 } },
+    { narration: 'Two 0.5 kg pucks on smooth ice. Puck 1 comes in at 2.5 m/s, off-centre with $\\sin\\alpha = 0.6$. It carries $0.5 \\times 2.5 = 1.25$ kg m/s.', set: { puckM1: 0.5, puckM2: 0.5, puckU: 2.5, puckOffset: 0.6, puckE: 1, t: 0.2 }, mode: 'glance' },
+    { narration: 'Puck 1 leaves at 1.5 m/s, 53.1° to one side, and puck 2 at 2 m/s, 36.9° to the other: 90° apart. Their momenta, 0.75 and 1 kg m/s, are the short sides of a right-angled triangle whose long side is 1.25 kg m/s.', set: { t: 0.8 } },
+  ],
+  examForm: [
+    { title: 'Formula', modes: ['spring'], md: '$U = \\tfrac12kx^2$ and, on a smooth floor, $\\tfrac12mv_{max}^2 = \\tfrac12kx^2$' },
+    { title: 'Substitution', modes: ['spring'], md: '$k = 40$ N/m, $x = 0.3$ m, $m = 2.5$ kg: $U = \\tfrac12 \\times 40 \\times 0.09$; $v_{max}^2 = \\dfrac{2 \\times 1.8}{2.5} = 1.44$' },
+    { title: 'Answer', modes: ['spring'], md: '$U = 1.8$ J, $v_{max} = 1.2$ m/s, at the natural length' },
+    { title: 'Formula', modes: ['loop'], md: '$T_b = \\dfrac{mv_b^2}{r} + mg$, $v_t^2 = v_b^2 - 4gr$, $T_t = \\dfrac{mv_t^2}{r} - mg$' },
+    { title: 'Substitution', modes: ['loop'], md: '$m = 0.7$ kg, $r = 1.4$ m, $v_b = 8.8$ m/s: $T_b = \\dfrac{0.7 \\times 77.44}{1.4} + 6.86$; $v_t^2 = 77.44 - 54.88 = 22.56$; $T_t = \\dfrac{0.7 \\times 22.56}{1.4} - 6.86$' },
+    { title: 'Answer', modes: ['loop'], md: '$T_b = 45.58$ N, $T_t = 4.42$ N. Check: $T_b - T_t = 41.16$ N $= 6mg$' },
+    { title: 'Formula', modes: ['glance'], md: 'Along: $m_1u = m_1v_1\\cos\\theta_1 + m_2v_2\\cos\\theta_2$; across: $m_1v_1\\sin\\theta_1 = m_2v_2\\sin\\theta_2$; elastic: $u^2 = v_1^2 + v_2^2$ for equal masses' },
+    { title: 'Substitution', modes: ['glance'], md: 'Equal $0.5$ kg pucks, $u = 2.5$ m/s, puck 1 leaves at $1.5$ m/s: $v_2^2 = 2.5^2 - 1.5^2 = 4$; $\\cos\\theta_1 = \\dfrac{v_1}{u} = 0.6$' },
+    { title: 'Answer', modes: ['glance'], md: '$v_2 = 2$ m/s; $\\theta_1 = 53.1°$ and $\\theta_2 = 90° - 53.1° = 36.9°$, on opposite sides of the first direction' },
+  ],
+};
+
+export const labs: LabSpec[] = [energyLab, collisionsLab, scenesLab];

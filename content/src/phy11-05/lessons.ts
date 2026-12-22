@@ -247,6 +247,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'spring',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.scenes`, mode: 'spring' },
       {
         type: 'text',
         md: 'Stretch or compress a spring by x from its natural length and it pulls or pushes back with $$F = -kx \\quad\\text{(Hooke’s law)},$$ where k, the **spring constant** in N/m, measures its stiffness. To stretch it slowly you must apply $+kx$, a force that grows in a straight line with x. The work you do is stored in the spring as **elastic potential energy**: $$U = \\tfrac{1}{2}kx^2,$$ with the zero at the natural length. The spring force is conservative: from an extension $x_1$ to $x_2$ the work needed is $\\tfrac{1}{2}k(x_2^2 - x_1^2)$.',
@@ -461,6 +462,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'collisions-2d',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.scenes`, mode: 'glance' },
       {
         type: 'text',
         md: 'Momentum is a vector, so when bodies collide in a plane **each component** is conserved on its own: $$\\sum p_x \\text{ before} = \\sum p_x \\text{ after}, \\qquad \\sum p_y \\text{ before} = \\sum p_y \\text{ after}.$$ If two bodies moving at right angles stick together, their momenta $p_1$ and $p_2$ add like perpendicular vectors: the combined body moves off with momentum $\\sqrt{p_1^2 + p_2^2}$, at an angle α to the first direction with $\\tan\\alpha = p_2/p_1$.',
@@ -499,6 +501,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'vertical-circle',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.scenes`, mode: 'loop' },
       {
         type: 'text',
         md: 'Whirl a bob on a string in a **vertical** circle of radius r and its speed does not stay the same: gravity has a part along the path, slowing the bob as it rises and speeding it up as it falls. The tension, along the radius, is always at right angles to the motion and does no work, so energy conservation links the speeds: $v_{\\text{bottom}}^2 = v_{\\text{top}}^2 + 4gr$.\n\n- At the **bottom** the centre is above: $T - mg = \\dfrac{mv^2}{r}$, the tension is greatest.\n- At the **top** the centre is below: $T + mg = \\dfrac{mv^2}{r}$, the tension is least.\n- A string can only pull, $T \\ge 0$, so at the top $v^2 \\ge gr$.\n- On the inside of a loop of track the normal force takes the place of the tension: the track can only push, $N \\ge 0$, so the same least speeds hold. A rigid **rod** can push as well as pull, so a body on a rod need only reach the top: $\\sqrt{4gr}$ at the bottom is enough.\n- On a string, a body given more than $\\sqrt{2gr}$ but less than $\\sqrt{5gr}$ at the bottom rises above the level of the centre and the string goes slack before the top; with $\\sqrt{2gr}$ or less it only swings to and fro below the centre.',
