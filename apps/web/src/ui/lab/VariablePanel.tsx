@@ -13,9 +13,11 @@ import { useLabSelector } from './useLabSession';
 
 /** Builds controls from the spec's variables; `only` limits them (a challenge's controls). */
 export function VariablePanel() {
-  const { spec } = useLab();
-  const primary = spec.variables.filter((v) => v.group === 'primary');
-  const motion = spec.variables.filter((v) => v.group === 'motion');
+  const { spec, mode } = useLab();
+  // A mode may name the variables it uses, so a lab with several scenes shows only this scene's controls.
+  const shown = mode.variables ? spec.variables.filter((v) => mode.variables!.includes(v.id)) : spec.variables;
+  const primary = shown.filter((v) => v.group === 'primary');
+  const motion = shown.filter((v) => v.group === 'motion');
   return (
     <Panel title="Variables" subtitle="Change them and watch everything respond.">
       <div className="lab-variables">

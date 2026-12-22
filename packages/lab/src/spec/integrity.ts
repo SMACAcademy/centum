@@ -104,6 +104,7 @@ export function checkLabReferences(concept: Concept, model: AnySimulationModel):
     for (const l of m.layers) if (!layerIds.has(l)) report(path, `unknown layer "${l}"`);
     for (const g of m.graphs) if (!graphIds.has(g)) report(path, `unknown graph "${g}"`);
     for (const e of m.equations) if (!equationIds.has(e)) report(path, `unknown equation "${e}"`);
+    for (const v of m.variables ?? []) if (!variableIds.has(v)) report(path, `unknown variable "${v}"`);
   });
 
   concept.graphs.forEach((g, i) => {

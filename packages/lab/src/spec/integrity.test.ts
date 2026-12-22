@@ -10,6 +10,12 @@ describe('checkLab', () => {
     expect(checkLab(lab(), model)).toEqual([]);
   });
 
+  it('flags a mode that lists a variable the lab does not have', () => {
+    const l = lab();
+    l.modes[0]!.variables = ['nope'];
+    expect(checkLab(l, model).join('\n')).toMatch(/unknown variable "nope"/);
+  });
+
   it('flags a challenge no slider setting reaches', () => {
     const l = lab();
     l.activities.challenges[0]!.goal = { type: 'compare', quantity: 'y', op: 'gt', value: 31 };

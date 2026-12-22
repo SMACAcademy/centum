@@ -210,6 +210,8 @@ export const ModeSchema = z.object({
   graphs: z.array(Id),
   /** Equations shown in this mode, in order. */
   equations: z.array(Id),
+  /** The variables this mode shows, in spec order; every variable when absent (XI-3, 23 Dec). */
+  variables: z.array(Id).optional(),
   /** Small line samples shown on the mode button (colour + dash, never colour alone). */
   swatches: z.array(z.object({ color: ColorRoleSchema, dash: DashSchema })).optional(),
 });

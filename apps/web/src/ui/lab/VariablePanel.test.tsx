@@ -39,3 +39,14 @@ describe('a degree-stored angle control (XII-1 dipole θ)', () => {
     for (const text of ['30°', '180°']) expect(screen.getAllByRole('button', { name: text }).length).toBeGreaterThan(0);
   });
 });
+
+describe('a mode that lists its variables (XI-3, 23 Dec)', () => {
+  it('shows only those variables', () => {
+    const [first, ...rest] = spec.variables;
+    const modes = spec.modes.map((m, i) => (i === 0 ? { ...m, variables: [first!.id] } : m));
+    const { container } = render(<LabView spec={{ ...spec, modes }} lab={lab} initialTab="play" initialMode={spec.modes[0]!.id} />);
+    const names = [...container.querySelectorAll('.lab-var-name')].map((n) => n.textContent);
+    expect(names).toContain(first!.name);
+    for (const v of rest) expect(names).not.toContain(v.name);
+  });
+});

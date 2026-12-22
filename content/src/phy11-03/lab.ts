@@ -192,6 +192,7 @@ const vectorsLab: LabSpec = {
   modes: [
     {
       id: 'resolve',
+      variables: ['a', 'theta'],
       label: 'Components',
       description: 'A split into parts along x and y',
       layers: ['vector', 'components', 'rightAngle', 'angleArc', 'handle', 'labels'],
@@ -839,9 +840,9 @@ const circularLab: LabSpec = {
     ],
   },
   modes: [
-    { id: 'relative', label: 'River crossing', description: 'A boat’s velocity in the water, the river’s, and the sum seen from the bank', layers: ['river', 'labels'], graphs: [], equations: ['relative-velocity-2d', 'crossing-time', 'river-drift', 'river-straight'] },
-    { id: 'rain', label: 'Rain', description: 'Rain as a moving person sees it', layers: ['rain', 'labels'], graphs: [], equations: ['umbrella'] },
-    { id: 'circular', label: 'Circular motion', description: 'Velocity along the circle, acceleration to the centre', layers: ['circle', 'labels'], graphs: [], equations: ['speed-omega', 'centripetal', 'centripetal-omega', 'period'] },
+    { id: 'relative', label: 'River crossing', variables: ['t', 'width', 'vRiver', 'vBoat', 'heading'], description: 'A boat’s velocity in the water, the river’s, and the sum seen from the bank', layers: ['river', 'labels'], graphs: [], equations: ['relative-velocity-2d', 'crossing-time', 'river-drift', 'river-straight'] },
+    { id: 'rain', label: 'Rain', variables: ['vRain', 'vWalk'], description: 'Rain as a moving person sees it', layers: ['rain', 'labels'], graphs: [], equations: ['umbrella'] },
+    { id: 'circular', label: 'Circular motion', variables: ['t', 'radius', 'omega'], description: 'Velocity along the circle, acceleration to the centre', layers: ['circle', 'labels'], graphs: [], equations: ['speed-omega', 'centripetal', 'centripetal-omega', 'period'] },
   ],
   defaultMode: 'relative',
   graphs: [],
