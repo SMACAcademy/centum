@@ -5,6 +5,8 @@
 //   colour when the end was moved through the natural length, though the work changes sign there).
 // - The rod's balance point is written with its distance from each end when only two masses are on it, so m₁d₁ = m₂d₂ can be
 //   checked. The pucks' numbers stand above them, not on them.
+// - Loop: the two arrows start at the edge of the ball on one scale (Lumen's short weight was hidden behind it), and "slack"
+//   is written outside the circle, clear of the falling ball.
 // - Words are drawn only in the theme roles with text contrast (Lumen wrote the tension's T in `tangent` and the pucks'
 //   numbers in the background colour), and g is the model's (Lumen wrote 9.8 again here).
 // Everything drawn is state the readouts report, so reduced motion draws the same.
@@ -258,7 +260,6 @@ const drawPucks: Draw = (ctx, layout, r, theme, words, captions) => {
   const diagram: Box = { x: full.x, y: bottom(table) + 6, width: full.width, height: bottom(full) - bottom(table) - 6 };
   label(ctx, "momentum: p₁′ + p₂′ = p (tip to tail)", diagram.x, diagram.y + 8, { color: theme.muted, font: theme.font });
   const m1 = num(r.puckM1, 1);
-  const m2 = num(r.puckM2, 1);
   const p = num(r.pxBefore, 1);
   const a = [m1 * num(r.puckV1x), m1 * num(r.puckV1y)] as const;
   const xs = [0, a[0], p];
@@ -404,20 +405,27 @@ const drawLoop: Draw = (ctx, layout, r, theme, words, captions) => {
   const bottomT = Math.max(1e-6, num(r.tensionBottom, 1));
   const weight = num(r.loopMass, 0.5) * CMASS_G;
   const dist = Math.hypot(cx - bx, cy - by) || 1;
+  // Both arrows start at the edge of the ball and share one scale, so a short weight is still seen.
+  const edge = 7;
   if (tension > 1e-6) {
-    const len = 50 * (tension / bottomT);
-    arrow(ctx, bx, by, bx + ((cx - bx) / dist) * len, by + ((cy - by) / dist) * len, { color: theme.tangent, width: 2.5, head: 8 });
-    label(ctx, "T", bx + ((cx - bx) / dist) * (len + 10) + 6, by + ((cy - by) / dist) * (len + 10), { color: theme.text, font: theme.fontStrong });
+    const len = 80 * (tension / bottomT);
+    const [ux, uy] = [(cx - bx) / dist, (cy - by) / dist];
+    arrow(ctx, bx + ux * edge, by + uy * edge, bx + ux * (edge + len), by + uy * (edge + len), { color: theme.tangent, width: 2.5, head: 8 });
+    // Beside the string, not on it.
+    const at = edge + Math.max(14, len / 2);
+    label(ctx, "T", bx + ux * at - uy * 12, by + uy * at + ux * 12, { color: theme.text, font: theme.fontStrong, align: "center" });
   }
-  arrow(ctx, bx, by, bx, by + 50 * (weight / bottomT) + 4, { color: theme.secant, width: 2, head: 7 });
-  label(ctx, "mg", bx + 6, by + 50 * (weight / bottomT) + 10, { color: theme.secant, font: theme.font });
+  const down = 80 * (weight / bottomT);
+  arrow(ctx, bx, by + edge, bx, by + edge + down, { color: theme.secant, width: 2, head: 7 });
+  label(ctx, "mg", bx + 7, by + edge + down + 4, { color: theme.secant, font: theme.font });
   disc(ctx, bx, by, 7, theme.angle);
   if (words) {
     if (fate === 1) {
       const phi = num(r.leaveAngle);
       const [lx, ly] = toPx(radius * Math.sin(phi), -radius * Math.cos(phi));
       ring(ctx, lx, ly, 8, theme.secant, 2);
-      label(ctx, "slack", lx > cx ? lx - 12 : lx + 12, ly - 12, { color: theme.secant, font: theme.fontStrong, align: lx > cx ? "right" : "left" });
+      // Outside the circle: the ball falls inside it.
+      label(ctx, "slack", lx > cx ? lx + 13 : lx - 13, ly - 8, { color: theme.secant, font: theme.fontStrong, align: lx > cx ? "left" : "right" });
     }
     const first =
       fate === 2

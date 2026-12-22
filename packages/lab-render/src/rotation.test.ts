@@ -108,8 +108,8 @@ describe("what the rotation renderer draws", () => {
   });
 
   it("says when the spin is held at the lab's top speed", () => {
-    expect(render({ omega: 40 }).texts()).toContain("held at the lab’s top speed");
-    expect(render({ omega: 12 }).texts()).not.toContain("held at the lab’s top speed");
+    expect(render({ omega: 40 }).texts()).toContain("lab’s top speed");
+    expect(render({ omega: 12 }).texts()).not.toContain("lab’s top speed");
   });
 
   it("compares all five shapes, highlighting the current one", () => {

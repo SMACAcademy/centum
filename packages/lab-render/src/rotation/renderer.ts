@@ -116,6 +116,13 @@ export const rotationRenderer: SimulationRenderer<RotationLayout> = {
       ctx.strokeStyle = theme.point;
       ctx.lineWidth = 2;
       ctx.fillStyle = theme.curve;
+      // A light tint, so that the arm and the force drawn over the body stand out.
+      const fillLightly = () => {
+        const alpha = ctx.globalAlpha;
+        ctx.globalAlpha = alpha * 0.45;
+        ctx.fill();
+        ctx.globalAlpha = alpha;
+      };
 
       if (shape === "ring" || shape === "shell") {
         // Light spokes: they hold the axle and carry the force, and add no moment of inertia.
@@ -150,13 +157,13 @@ export const rotationRenderer: SimulationRenderer<RotationLayout> = {
         const thickness = Math.max(10, radius * 0.22);
         ctx.beginPath();
         ctx.roundRect(-radius, -thickness / 2, radius * 2, thickness, thickness / 2);
-        ctx.fill();
+        fillLightly();
         ctx.stroke();
       } else {
         // Disc and sphere are both solid; the sphere gets a highlight.
         ctx.beginPath();
         ctx.arc(0, 0, radius, 0, Math.PI * 2);
-        ctx.fill();
+        fillLightly();
         ctx.stroke();
         if (shape === "sphere") {
           ctx.globalAlpha *= 0.5;
@@ -236,8 +243,10 @@ export const rotationRenderer: SimulationRenderer<RotationLayout> = {
       ctx.arc(cx, cy, r, Math.min(start, end), Math.max(start, end));
       ctx.stroke();
       ctx.restore();
-      const tip = end - Math.sign(omega) * (9 / r);
-      arrow(ctx, cx + r * Math.cos(end), cy + r * Math.sin(end), cx + r * Math.cos(tip), cy + r * Math.sin(tip), { color: theme.angle, width: 3, alpha: dim("spin"), head: 20 });
+      // The arrowhead: a short straight arrow laid over the end of the arc.
+      const back = end + Math.sign(omega) * (14 / r);
+      const tip = end - Math.sign(omega) * (14 / r);
+      arrow(ctx, cx + r * Math.cos(back), cy + r * Math.sin(back), cx + r * Math.cos(tip), cy + r * Math.sin(tip), { color: theme.angle, width: 3, alpha: dim("spin"), head: 20 });
     }
 
     if (has("labels")) {
@@ -249,11 +258,11 @@ export const rotationRenderer: SimulationRenderer<RotationLayout> = {
         [`r sin φ = ${n("lever")} m`, theme.angle],
         [`τ = ${n("torque")} N m`, theme.cosine],
         [`I = ${n("inertia", 3)} kg m²`, theme.curve],
-        [`α = ${n("alpha")} rad/s²`, theme.angle],
+        // Held at the top speed the body no longer speeds up, so τ/I is not what it does.
+        num(results.atLimit) === 1 ? ["lab’s top speed", theme.muted] : [`α = ${n("alpha")} rad/s²`, theme.angle],
         [`ω = ${n("omega")} rad/s`, theme.angle],
         [`${n("revolutions")} turns`, theme.muted],
       ];
-      if (num(results.atLimit) === 1) lines.push(["held at the lab’s top speed", theme.muted]);
       lines.forEach(([text, color], i) => {
         label(ctx, text, scene.x + 4, scene.y + 12 + i * 16, { color, font: theme.font, background: theme.background });
       });
