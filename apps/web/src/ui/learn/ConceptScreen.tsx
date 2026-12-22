@@ -66,10 +66,10 @@ export function ConceptScreen() {
       <div className={spec ? 'concept-layout has-lab' : 'concept-layout'}>
         {spec && lead && (
           <aside className="concept-lab" aria-label={`Simulation: ${spec.title}`}>
-            <LazyLab spec={spec} initialTab="play" initialMode={lead.mode} />
-            <Link className="small" href={labHref(pack.chapter.id, spec.id, lead.mode)}>
+            <Link className="small concept-lab-full" href={labHref(pack.chapter.id, spec.id, lead.mode)}>
               Open full screen
             </Link>
+            <LazyLab spec={spec} initialTab="play" initialMode={lead.mode} />
           </aside>
         )}
         <div className="concept-body">

@@ -13,6 +13,7 @@
 }
 .concept-lab {
   display: grid;
+  justify-items: stretch;
   gap: 8px;
   min-width: 0;
   align-content: start;
@@ -51,8 +52,19 @@
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
     align-items: start;
   }
+  /* The lab is taller than the screen, so it scrolls inside its own column: its drawing stays in view beside the
+     text as the page scrolls (expert panel Phase D: the figure fixed beside the text on a laptop). */
   .concept-layout.has-lab .concept-lab {
     position: sticky;
     top: 16px;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 4px;
   }
+}
+
+.concept-lab-full {
+  justify-self: end;
+  font-weight: 600;
 }
