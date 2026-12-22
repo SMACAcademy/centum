@@ -37,6 +37,8 @@ Choices the chapter makes:
   by carrying the bob round step by step.
 - **Lab defaults kept out.** No question uses the energy lab's defaults (2 kg, a 20° slope, 6 m/s, no friction) or the
   collision lab's (2 kg on 1 kg at rest, 3 m/s, e = 1), and no lesson check reuses the numbers of the block above it.
+  The scenes lab was added after the questions: its own numbers (40 N/m, 0.3 m, 2.5 kg; a 1.4 m string at 8.8 m/s with
+  0.7 kg; 0.5 kg pucks at 2.5 m/s) were chosen to be in no question, card or template table.
 - **Storyboard marks** equal the exam note's and the long answer's: `sb-we-theorem` 3 (hw 8), `sb-spring` 2 (hw 17),
   `sb-elastic` 5 (hw 23), `sb-vertical-circle` 5 (hw 28).
 - **Restitution.** The coefficient of restitution is not in the CBSE lines or the reprint and is not taught; collisions
@@ -51,13 +53,13 @@ Choices the chapter makes:
 | `kinetic-energy` | Kinetic energy | `work-constant`, `phy11-04:second-law` | all | full | 5.4 | 1–2 | `phy11-05.lab.energy` mode `energy` |
 | `work-energy-theorem` | The work–energy theorem | `kinetic-energy`, `variable-force`, `phy11-02:kinematic-equations` | all | full | 5.2, 5.6 | 1–3 | `phy11-05.lab.energy` mode `work` |
 | `potential-energy` | Potential energy; conservative and non-conservative forces | `work-energy-theorem` | all | full | 5.7 | 1–3 | `phy11-05.lab.energy` mode `friction` |
-| `spring` | Potential energy of a spring | `potential-energy`, `variable-force`, `phy11-04:common-forces` | all | full | 5.9 | 1–2 | — |
+| `spring` | Potential energy of a spring | `potential-energy`, `variable-force`, `phy11-04:common-forces` | all | full | 5.9 | 1–2 | `phy11-05.lab.scenes` mode `spring` |
 | `energy-conservation` | Conservation of mechanical energy | `potential-energy`, `work-energy-theorem` | all | full | 5.8 | 1–3 | `phy11-05.lab.energy` mode `energy` (mode `friction` for losses) |
 | `power` | Power | `work-constant` | all | full | 5.10 | 1–3 | `phy11-05.lab.energy` mode `work` |
 | `collisions-elastic` | Elastic collisions in one dimension | `kinetic-energy`, `phy11-04:momentum-conservation` | all | full | 5.11.1, 5.11.2 | 1–5 | `phy11-05.lab.collisions` mode `elastic` |
 | `collisions-inelastic` | Inelastic collisions | `collisions-elastic` | all | full | 5.11.1, 5.11.2 | 1–3 | `phy11-05.lab.collisions` mode `inelastic` (mode `bare` to explore) |
-| `collisions-2d` | Collisions in two dimensions | `collisions-inelastic`, `phy11-03:resolution` | all | full | 5.11.3 | 2–3 | — |
-| `vertical-circle` | Motion in a vertical circle | `energy-conservation`, `phy11-04:circular-dynamics` | all | full | none (one worked example in 5.8) | 1–5 | — |
+| `collisions-2d` | Collisions in two dimensions | `collisions-inelastic`, `phy11-03:resolution` | all | full | 5.11.3 | 2–3 | `phy11-05.lab.scenes` mode `glance` |
+| `vertical-circle` | Motion in a vertical circle | `energy-conservation`, `phy11-04:circular-dynamics` | all | full | none (one worked example in 5.8) | 1–5 | `phy11-05.lab.scenes` mode `loop` |
 
 “all” is cbse11, jee-main, jee-adv, neet. The Discover level (L01) points at `phy11-05.lab.energy` (mode `energy` fits
 it best).
@@ -154,10 +156,8 @@ it best).
 
 ## Labs
 
-Labs are written separately (`content/src/phy11-05/lab.ts` is a placeholder until then): `phy11-05.lab.energy` (modes
-`energy`, `work`, `friction`) and `phy11-05.lab.collisions` (modes `elastic`, `inelastic`, `bare`). The spring, the
-vertical circle and two-dimensional collisions have no lab mode. The lab mode for each concept's lesson is in the
-concept table above; no lesson has a lab block yet, and each lesson has room for one (4 teaching blocks now, 6 at
-most). The Discover level opens `phy11-05.lab.energy`; until the labs merge, content:check reports “unknown lab
-phy11-05.lab.energy” for L01, and the content test “phy11-05 validates with the full pack rules” fails on the same
-line.
+Three labs (`content/src/phy11-05/lab.ts`): `phy11-05.lab.energy` (modes `energy`, `work`, `friction`),
+`phy11-05.lab.collisions` (modes `elastic`, `inelastic`, `bare`) and `phy11-05.lab.scenes` (modes `spring`, `loop`,
+`glance`: the spring, the vertical circle and two-dimensional collisions, added with the XI-6 labs, whose model it
+shares). Every lesson opens with its lab mode, as in the concept table above. The Discover level opens
+`phy11-05.lab.energy`.

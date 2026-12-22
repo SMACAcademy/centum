@@ -213,14 +213,14 @@ describe("the labs' own openings", () => {
     expect(r.land2).toBeCloseTo(103.92, 2);
   });
 
-  it("XI-5: the pucks leave at 1.5 and 2 m/s, a 3-4-5 triangle; the loop's tensions are 20.22 N and 2.58 N", () => {
+  it("XI-5: the pucks leave at 1.5 and 2 m/s, a 3-4-5 triangle; the loop's tensions are 45.58 N and 4.42 N", () => {
     const r = open();
     expect(r.puckV1).toBeCloseTo(1.5, 12);
     expect(r.puckV2).toBeCloseTo(2, 12);
     expect(r.puckSeparation).toBeCloseTo(Math.PI / 2, 12);
     expect(r.loopFate).toBe(2);
-    expect(r.tensionBottom).toBeCloseTo(20.22, 10);
-    expect(r.tensionTop).toBeCloseTo(2.58, 10);
+    expect(r.tensionBottom).toBeCloseTo(45.58, 10);
+    expect(r.tensionTop).toBeCloseTo(4.42, 10);
   });
 });
 

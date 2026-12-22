@@ -397,9 +397,9 @@ export const CMASS_INITIAL: CmassState = {
   springX1: 0,
   springX2: 0.3,
   springMass: 2.5,
-  loopV0: 7.2,
-  loopR: 0.9,
-  loopMass: 0.3,
+  loopV0: 8.8,
+  loopR: 1.4,
+  loopMass: 0.7,
 };
 
 export const cmassModel: SimulationModel<CmassState, Params, CmassResults> = {
