@@ -146,6 +146,7 @@ export const concepts: Concept[] = [
       { id: 'constant-speed-no-accel', text: 'Thinks a body moving at constant speed cannot be accelerating.' },
       { id: 'accel-along-velocity', text: 'Thinks the acceleration always points along the velocity.' },
       { id: 'velocity-for-accel', text: 'Gives the velocity, or keeps a velocity term, when the acceleration is asked.' },
+      { id: 'position-for-velocity', text: 'Gives the size of the position vector, the distance from the origin, when the speed is asked.' },
     ],
   },
   {
@@ -191,6 +192,7 @@ export const concepts: Concept[] = [
       { id: 'heavier-falls-faster', text: 'Thinks a faster horizontal throw, or a heavier body, takes a different time to fall the same height.' },
       { id: 'formula-swap', text: 'Mixes up the formulas for the time of flight, the greatest height and the range.' },
       { id: 'complement-height', text: 'Thinks complementary launch angles give the same greatest height as well as the same range.' },
+      { id: 'derivation-order', text: 'Writes the steps of the parabola’s derivation out of order: eliminates t before both motions are written, or states the result first.' },
     ],
   },
   {

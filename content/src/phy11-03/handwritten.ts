@@ -187,7 +187,7 @@ export const handwritten: Question[] = [
     working: [{ title: 'Judge each', text: 'A is true: opposite forces give 4 − 3 = 1 N. R is false: the resultant can be smaller than either force, down to |A − B|.' }],
     explanation: 'The resultant lies between |A − B| and A + B.',
     errors: [
-      { value: 'D', mistake: 'Believed the resultant is always larger', why: 'Opposed vectors partly cancel.', misconceptionId: 'resultant-bounds', key: true },
+      { value: 'D', mistake: 'Thought a 1 N resultant is impossible', why: 'R is rightly false, but A is true: opposite forces give 4 − 3 = 1 N, the smallest resultant.', misconceptionId: 'resultant-bounds', key: true },
       { value: 'A', mistake: 'Accepted both', why: 'R is false: a resultant of 1 N is smaller than both forces.', misconceptionId: 'resultant-bounds' },
     ],
   }),
@@ -434,8 +434,8 @@ export const handwritten: Question[] = [
     working: [{ title: 'Order', text: 'Axes and components; horizontal motion; vertical motion; eliminate t; recognise the parabola.' }],
     explanation: 'The time is the link between the two motions, so it is eliminated last.',
     errors: [
-      { value: 'eliminate', mistake: 'Eliminated t before writing both motions', why: 't can only be eliminated once x(t) and y(t) are written down.', misconceptionId: 'trajectory-cos' },
-      { value: 'parabola', mistake: 'Stated the conclusion first', why: 'The parabola follows from the equation; it is the last step.', misconceptionId: 'gravity-ignored' },
+      { value: 'eliminate', mistake: 'Eliminated t before writing both motions', why: 't can only be eliminated once x(t) and y(t) are written down.', misconceptionId: 'derivation-order' },
+      { value: 'parabola', mistake: 'Stated the conclusion first', why: 'The parabola follows from the equation; it is the last step.', misconceptionId: 'derivation-order' },
     ],
   }),
   ar(23, 'projectile-range', {
@@ -488,15 +488,16 @@ export const handwritten: Question[] = [
     ],
   }),
   ar(26, 'circular-motion', {
-    assertion: 'The acceleration of a body in uniform circular motion is constant.',
-    reason: 'The magnitude of the centripetal acceleration, v²/R, does not change.',
-    answer: 'D',
+    assertion: 'The magnitude of the acceleration of a body in uniform circular motion does not change.',
+    reason: 'The acceleration of a body in uniform circular motion is a constant vector.',
+    answer: 'C',
     hints: ['A vector is constant only if its direction is constant too.'],
-    working: [{ title: 'Judge each', text: 'R is true: the size v²/R is fixed. A is false: the acceleration always points to the centre, so its direction turns as the body moves.' }],
+    working: [{ title: 'Judge each', text: 'A is true: the size v²/R is fixed, since v and R are. R is false: the acceleration always points to the centre, so its direction turns as the body moves.' }],
     explanation: 'Constant size is not the same as a constant vector.',
     errors: [
-      { value: 'A', mistake: 'Took a constant size for a constant vector', why: 'The direction of the acceleration changes all the way round.', misconceptionId: 'accel-constant-vector', key: true },
-      { value: 'C', mistake: 'Swapped the true and false statements', why: 'It is the size that is constant (R true), not the vector (A false).', misconceptionId: 'accel-constant-vector' },
+      { value: 'A', mistake: 'Took a constant size for a constant vector', why: 'The direction of the acceleration changes all the way round, so R is false.', misconceptionId: 'accel-constant-vector', key: true },
+      { value: 'B', mistake: 'Accepted the reason', why: 'R is false: the acceleration turns with the body, always towards the centre.', misconceptionId: 'accel-constant-vector' },
+      { value: 'D', mistake: 'Thought the size changes because the direction does', why: 'Only the direction turns; v²/R stays fixed while v and R are fixed, so A is true.', misconceptionId: 'accel-constant-vector' },
     ],
   }),
   long(27, 'circular-motion', 'complex', {
@@ -696,7 +697,7 @@ export const handwritten: Question[] = [
     errors: [
       { value: 'b', mistake: 'Used 180° − θ', why: '120° would point the jet backwards over the nozzle; the partner of 60° is 30°.', misconceptionId: 'complement-supplement', key: true },
       { value: 'c', mistake: 'Chose the angle of greatest range', why: 'At 45° the jet would land farther than at 60°, not at the same place.', misconceptionId: 'range-ignores-angle' },
-      { value: 'd', mistake: 'Thought a steeper jet lands farther', why: 'Above 45° the range falls, and 75° goes higher, not lower.', misconceptionId: 'steeper-farther' },
+      { value: 'd', mistake: 'Moved the angle further from 45° on the same side', why: '75° is further above 45° than 60° is, so it lands short and goes higher. The partner is as far below 45° as 60° is above it: 30°.', misconceptionId: 'mirror-slip' },
     ],
   }, BOARD),
 ];

@@ -1,6 +1,6 @@
 import type { NumericQuestion } from '@centum/content-schema';
 import type { Template } from '@centum/generators';
-import { agrees, meta, n, numeric, readVectors, t3, texVector } from './kit';
+import { agrees, farFrom, meta, n, numeric, readVectors, t3, texVector } from './kit';
 
 /**
  * Motion in a plane (concepts `plane-kinematics`, `constant-acceleration`; reprint 3.7, 3.8). `verify` reads the
@@ -9,7 +9,6 @@ import { agrees, meta, n, numeric, readVectors, t3, texVector } from './kit';
  */
 
 const COEFF = [0.5, 1.5, 2, 2.5, 3, 4] as const;
-const LINEAR = [2, 3, 4, 5, 6, 8] as const;
 
 /** The position laws printed as “x = 1.5t² and y = 4t”: each axis, its coefficient and its power of t. */
 const laws = (prompt: string) => {
@@ -18,14 +17,24 @@ const laws = (prompt: string) => {
   return out;
 };
 
+const whole = (x: number) => x > 0 && Math.abs(x - Math.round(x)) < 1e-9;
+
+/** Laws x = pt², y = qt (or swapped) and an instant t whose speed √((2pt)² + q²) is a whole number (Ruling 3). */
+const DRONE = COEFF.flatMap((p) =>
+  [1, 2, 3, 4].flatMap((t) =>
+    [3, 4, 5, 6, 8, 9, 12, 15]
+      .filter((q) => whole(Math.hypot(2 * p * t, q)) && farFrom(Math.hypot(2 * p * t, q), [Math.hypot(p * t, q), 2 * p * t + q, Math.hypot(p * t * t, q * t)]))
+      .map((q) => ({ p, q, t })),
+  ),
+);
+
 export const velocityFromPosition: Template<NumericQuestion> = {
   ...meta('velocity-from-position', 'plane-kinematics', 'medium'),
+  version: 2,
   kind: 'numeric',
   marks: 2,
   generate(rng) {
-    const p = rng.pick(COEFF);
-    const q = rng.pick(LINEAR);
-    const t = rng.pick([1, 2, 3, 4] as const);
+    const { p, q, t } = rng.pick(DRONE);
     const squareOnX = rng.bool();
     const vSq = 2 * p * t;
     const speed = Math.hypot(vSq, q);
@@ -45,7 +54,7 @@ export const velocityFromPosition: Template<NumericQuestion> = {
       errors: [
         { value: Math.hypot(p * t, q), mistake: 'Differentiated t² as t', why: 'd(t²)/dt = 2t, so the squared coordinate’s velocity is 2pt.', key: true, misconceptionId: 'derivative-slip' },
         { value: vSq + q, mistake: 'Added the two velocity components', why: 'v_x and v_y are at right angles: combine them with Pythagoras.', misconceptionId: 'components-added' },
-        { value: Math.hypot(p * t * t, q * t), mistake: 'Gave the distance from the origin', why: 'That is the size of the position vector, not of the velocity.', misconceptionId: 'average-for-instant' },
+        { value: Math.hypot(p * t * t, q * t), mistake: 'Gave the distance from the origin', why: 'That is the size of the position vector, not of the velocity.', misconceptionId: 'position-for-velocity' },
       ],
     });
   },
@@ -62,6 +71,29 @@ export const velocityFromPosition: Template<NumericQuestion> = {
 
 const U = [-4, -3, -2, 2, 3, 4, 5, 6] as const;
 const ACC = [-2, -1.5, -1, -0.5, 0.5, 1, 1.5, 2] as const;
+
+type Plane = { i: number; j: number };
+/** Every u, a and t whose result (v = u + at, or r = ut + ½at²) has two non-zero components and a whole-number size (Ruling 3). */
+const motions = (result: (u: Plane, a: Plane, t: number) => Plane, mistakes: (u: Plane, a: Plane, t: number) => number[]) => {
+  const out: { u: Plane; a: Plane; t: number }[] = [];
+  for (const ui of U) for (const uj of U) for (const ai of ACC) for (const aj of ACC) for (const t of [2, 3, 4, 5, 6]) {
+    const u = { i: ui, j: uj };
+    const a = { i: ai, j: aj };
+    const r = result(u, a, t);
+    const size = Math.hypot(r.i, r.j);
+    // Ruling 6: u and a along one line make |u| + |a|t the right answer too, so such a set is left out.
+    if (r.i !== 0 && r.j !== 0 && whole(size) && farFrom(size, mistakes(u, a, t))) out.push({ u, a, t });
+  }
+  return out;
+};
+const WHOLE_SPEED = motions(
+  (u, a, t) => ({ i: u.i + a.i * t, j: u.j + a.j * t }),
+  (u, a, t) => [Math.hypot(u.i, u.j) + Math.hypot(a.i, a.j) * t, Math.abs(u.i + a.i * t) + Math.abs(u.j + a.j * t), Math.hypot(u.i + a.j * t, u.j + a.i * t)],
+);
+const WHOLE_DISTANCE = motions(
+  (u, a, t) => ({ i: u.i * t + 0.5 * a.i * t * t, j: u.j * t + 0.5 * a.j * t * t }),
+  (u, a, t) => [Math.hypot(u.i * t + a.i * t * t, u.j * t + a.j * t * t), Math.hypot(u.i, u.j) * t + 0.5 * Math.hypot(a.i, a.j) * t * t],
+);
 
 /** Steps v = u + a t forward from 0 to t and returns the velocity and the displacement (trapezium rule, exact here). */
 const step = (u: { i: number; j: number }, a: { i: number; j: number }, time: number) => {
@@ -84,12 +116,11 @@ const step = (u: { i: number; j: number }, a: { i: number; j: number }, time: nu
 
 export const constantAccelVelocity: Template<NumericQuestion> = {
   ...meta('accel-velocity', 'constant-acceleration', 'medium'),
+  version: 2,
   kind: 'numeric',
   marks: 2,
   generate(rng) {
-    const u = { i: rng.pick(U), j: rng.pick(U) };
-    const a = { i: rng.pick(ACC), j: rng.pick(ACC) };
-    const t = rng.pick([2, 3, 4, 5, 6] as const);
+    const { u, a, t } = rng.pick(WHOLE_SPEED);
     const v = { i: u.i + a.i * t, j: u.j + a.j * t };
     const speed = Math.hypot(v.i, v.j);
     return numeric({
@@ -120,12 +151,11 @@ export const constantAccelVelocity: Template<NumericQuestion> = {
 
 export const constantAccelDisplacement: Template<NumericQuestion> = {
   ...meta('accel-displacement', 'constant-acceleration', 'complex'),
+  version: 2,
   kind: 'numeric',
   marks: 3,
   generate(rng) {
-    const u = { i: rng.pick(U), j: rng.pick(U) };
-    const a = { i: rng.pick(ACC), j: rng.pick(ACC) };
-    const t = rng.pick([2, 3, 4, 5, 6] as const);
+    const { u, a, t } = rng.pick(WHOLE_DISTANCE);
     const r = { i: u.i * t + 0.5 * a.i * t * t, j: u.j * t + 0.5 * a.j * t * t };
     const d = Math.hypot(r.i, r.j);
     return numeric({

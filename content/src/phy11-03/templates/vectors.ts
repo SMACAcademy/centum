@@ -1,6 +1,6 @@
 import type { McqQuestion, NumericQuestion } from '@centum/content-schema';
 import type { Template } from '@centum/generators';
-import { agrees, atanD, chosen, cosD, lead, mcq, meta, numeric, readNumbers, readVectors, sinD, t3, texVector } from './kit';
+import { agrees, chosen, cosD, farFrom, lead, mcq, meta, n, numeric, printed, readNumbers, readVectors, sig3, sinD, t3, texVector, trigNote } from './kit';
 
 /**
  * Vectors (concepts `resolution`, `analytical-addition`, `scalar-product`, `vector-product`; reprint 3.5, 3.6, and
@@ -13,15 +13,26 @@ const polar = (size: number, deg: number) => ({ x: size * cosD(deg), y: size * s
 const hyp = (...xs: number[]) => Math.sqrt(xs.reduce((s, x) => s + x * x, 0));
 
 const SIZES = [3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 16, 20, 24, 25] as const;
-const ANGLES = [30, 45, 60, 120, 135, 150] as const;
+
+/** Perpendicular pairs with a whole-number resultant, so the root comes out by hand (Ruling 3). */
+const TRIPLES = [[3, 4], [6, 8], [5, 12], [8, 15], [7, 24], [9, 12], [12, 16], [15, 20], [10, 24], [20, 21], [12, 35], [9, 40]] as const;
+/**
+ * Two sizes and the angle between them (60° or 120°, cos θ = ±½) whose resultant is a whole number:
+ * A² + B² ± AB is a perfect square. The root then comes out by hand (Ruling 3).
+ */
+const WHOLE_RESULTANT = [
+  [3, 5, 60], [7, 8, 60], [5, 16, 60], [11, 24, 60], [6, 10, 60], [14, 16, 60],
+  [3, 8, 120], [5, 8, 120], [7, 15, 120], [8, 15, 120], [5, 21, 120], [16, 21, 120], [6, 16, 120], [10, 16, 120],
+] as const;
 
 export const perpendicularResultant: Template<NumericQuestion> = {
   ...meta('perpendicular-resultant', 'analytical-addition', 'easy'),
+  version: 2,
   kind: 'numeric',
   marks: 1,
   generate(rng) {
-    const A = rng.pick(SIZES);
-    const B = rng.pick(SIZES.filter((s) => s !== A));
+    const pair = rng.pick(TRIPLES);
+    const [A, B] = rng.bool() ? [pair[0], pair[1]] : [pair[1], pair[0]];
     const walk = rng.bool();
     const R = Math.sqrt(A * A + B * B);
     return numeric({
@@ -54,20 +65,21 @@ export const perpendicularResultant: Template<NumericQuestion> = {
 
 export const resultantAngle: Template<NumericQuestion> = {
   ...meta('resultant-angle', 'analytical-addition', 'medium'),
+  version: 2,
   kind: 'numeric',
   marks: 2,
   generate(rng) {
-    const A = rng.pick(SIZES);
-    const B = rng.pick(SIZES.filter((s) => s !== A));
-    const th = rng.pick(ANGLES);
+    const [p, q, th] = rng.pick(WHOLE_RESULTANT);
+    const [A, B] = rng.bool() ? [p, q] : [q, p];
     const R = Math.sqrt(A * A + B * B + 2 * A * B * cosD(th));
     const wrongSign = Math.sqrt(A * A + B * B - 2 * A * B * cosD(th));
+    const square = A * A + B * B + (th < 90 ? A * B : -A * B);
     return numeric({
       prompt: `Two forces of ${A} N and ${B} N act at a point with an angle of ${th}° between their directions. What is the magnitude of their resultant, in N?`,
-      hints: ['Use the parallelogram law: R² = A² + B² + 2AB cos θ, with θ the angle between the two forces.', th > 90 ? `cos ${th}° is negative.` : 'At this angle the resultant is larger than at right angles.'],
+      hints: ['Use the parallelogram law: R² = A² + B² + 2AB cos θ, with θ the angle between the two forces.', th > 90 ? 'cos 120° = −½: the forces partly pull against each other.' : 'cos 60° = ½: the resultant is larger than at right angles.'],
       working: [
         { title: 'Formula', text: '$R = \\sqrt{A^2 + B^2 + 2AB\\cos\\theta}$' },
-        { title: 'Substitute', text: `$R = \\sqrt{${A}^2 + ${B}^2 + 2(${A})(${B})\\cos ${th}^\\circ}$` },
+        { title: 'Substitute', text: `$R = \\sqrt{${A}^2 + ${B}^2 + 2(${A})(${B})\\cos ${th}^\\circ} = \\sqrt{${square}}$` },
         { title: 'Answer', text: `$R = ${t3(R)}\\ \\text{N}$` },
       ],
       explanation: 'The term 2AB cos θ adds when the forces lean together (θ below 90°) and takes away when they lean apart.',
@@ -90,27 +102,34 @@ export const resultantAngle: Template<NumericQuestion> = {
 
 export const resultantDirection: Template<NumericQuestion> = {
   ...meta('resultant-direction', 'analytical-addition', 'complex'),
+  version: 2,
   kind: 'numeric',
   marks: 2,
   generate(rng) {
-    const A = rng.pick(SIZES);
-    const B = rng.pick(SIZES.filter((s) => s !== A));
-    const th = rng.pick([30, 60, 120] as const);
-    const alpha = Math.atan2(B * sinD(th), A + B * cosD(th)) / (Math.PI / 180);
+    // Ruling 3: the board asks for the direction as tan α, which needs only √3 = 1.732; α itself needs tables.
+    const [p, q, th] = rng.pick(WHOLE_RESULTANT);
+    const [A, B] = rng.bool() ? [p, q] : [q, p];
+    const across = A + B * cosD(th);
+    if (across <= 0) return null;
+    const tanAlpha = (B * sinD(th)) / across;
+    const hand = (B * (1.732 / 2)) / (th < 90 ? A + B / 2 : A - B / 2);
+    const alpha = Math.atan(tanAlpha) / (Math.PI / 180);
     return numeric({
-      prompt: `Two ropes pull a cart with forces of ${A} N and ${B} N, with ${th}° between the two ropes. At what angle to the ${A} N rope does the resultant force act, in degrees?`,
-      hints: ['tan α = B sin θ/(A + B cos θ), with α measured from the first force A.', 'Then take the inverse tangent.'],
+      prompt: `Two ropes pull a cart with forces of ${A} N and ${B} N, with ${th}° between the two ropes. The resultant force makes an angle α with the ${A} N rope. What is tan α?`,
+      conventions: ['Take √3 = 1.732.', sig3],
+      hints: ['tan α = B sin θ/(A + B cos θ), with α measured from the first force A.', `sin ${th}° = √3/2 and cos ${th}° = ${th < 90 ? '' : '−'}½.`],
       working: [
         { title: 'Formula', text: '$\\tan\\alpha = \\dfrac{B\\sin\\theta}{A + B\\cos\\theta}$' },
-        { title: 'Substitute', text: `$\\tan\\alpha = \\dfrac{${B}\\sin ${th}^\\circ}{${A} + ${B}\\cos ${th}^\\circ} = ${t3((B * sinD(th)) / (A + B * cosD(th)))}$` },
-        { title: 'Answer', text: `$\\alpha = ${t3(alpha)}^\\circ$ from the ${A} N rope` },
+        { title: 'Substitute', text: `$\\tan\\alpha = \\dfrac{${B}\\sin ${th}^\\circ}{${A} + ${B}\\cos ${th}^\\circ} = \\dfrac{${B}\\times0.866}{${A} ${th < 90 ? '+' : '-'} ${n(B / 2)}}$` },
+        { title: 'Answer', text: `$\\tan\\alpha = ${t3(tanAlpha)}$, so $\\alpha \\approx ${t3(alpha)}^\\circ$ from the ${A} N rope` },
       ],
       explanation: 'The resultant lies between the two ropes and leans towards the larger force.',
-      exact: alpha,
-      unit: '°',
+      exact: tanAlpha,
+      hand,
+      unit: '1',
       errors: [
-        { value: atanD(B / A), mistake: 'Used tan α = B/A', why: `That holds only when the two forces are at right angles; here they are at ${th}°.`, key: true, misconceptionId: 'direction-ignores-angle' },
-        { value: th - alpha, mistake: 'Gave the angle from the other rope', why: `The angle asked is from the ${A} N rope, the first force.`, misconceptionId: 'angle-from-other' },
+        { value: B / A, mistake: 'Used tan α = B/A', why: `That holds only when the two forces are at right angles; here they are at ${th}°.`, key: true, misconceptionId: 'direction-ignores-angle' },
+        { value: (A * sinD(th)) / (B + A * cosD(th)), mistake: 'Worked out the angle from the other rope', why: `α is measured from the ${A} N rope, so B = ${B} N goes on top: B sin θ/(A + B cos θ).`, misconceptionId: 'angle-from-other' },
       ],
     });
   },
@@ -118,22 +137,26 @@ export const resultantDirection: Template<NumericQuestion> = {
     const [A, B, th] = readNumbers(q.prompt);
     const a = polar(A!, 0);
     const b = polar(B!, th!);
-    return agrees(q, Math.atan2(a.y + b.y, a.x + b.x) / (Math.PI / 180));
+    // The direction of the component sum, measured from A (along x).
+    return agrees(q, (a.y + b.y) / (a.x + b.x));
   },
 };
 
 export const component: Template<NumericQuestion> = {
   ...meta('component', 'resolution', 'easy'),
+  version: 2,
   kind: 'numeric',
   marks: 1,
   generate(rng) {
     const F = rng.pick([20, 25, 30, 40, 50, 60, 80, 120] as const);
-    const th = rng.pick([20, 25, 35, 40, 50, 55, 65, 70] as const);
+    const th = rng.pick([20, 25, 30, 35, 40, 50, 55, 60, 65, 70] as const);
     const horizontal = rng.bool();
     const value = horizontal ? F * cosD(th) : F * sinD(th);
     const other = horizontal ? F * sinD(th) : F * cosD(th);
     return numeric({
       prompt: `A rope pulls a crate with a force of ${F} N at ${th}° above the horizontal. What is the ${horizontal ? 'horizontal' : 'vertical'} component of the pull, in N?`,
+      conventions: [trigNote([['sin', th], ['cos', th]]), sig3],
+      hand: F * printed(horizontal ? 'cos' : 'sin', th),
       hints: ['The component along the side the angle is measured from uses cos θ; the other uses sin θ.'],
       working: [
         { title: 'Formula', text: horizontal ? '$F_x = F\\cos\\theta$' : '$F_y = F\\sin\\theta$' },
@@ -157,13 +180,43 @@ export const component: Template<NumericQuestion> = {
 };
 
 const COMPONENTS = [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 7, 8] as const;
+/** Three components with a whole-number magnitude (1² + 2² + 2² = 3², ...), so the root comes out by hand (Ruling 3). */
+const BOXES = [[1, 2, 2], [2, 3, 6], [1, 4, 8], [4, 4, 7], [2, 6, 9], [6, 6, 7], [3, 4, 12], [2, 10, 11], [4, 8, 8], [3, 6, 6]] as const;
+/** Plane pairs with a whole-number magnitude, for a sum or a difference. */
+const PLANE_PAIRS = [[3, 4], [4, 3], [6, 8], [8, 6], [5, 12], [12, 5], [0, 5], [5, 0], [0, 3], [4, 0]] as const;
+const signed = (rng: { bool(): boolean }, x: number) => (rng.bool() ? -x : x);
+/**
+ * Pairs A, B (components −6 to 8 and −9 to 9) whose sum or difference has a whole-number size (Ruling 3): the result
+ * is chosen first, then A, and B = A − r for a difference or r − A for a sum. Sets where a named mistake lands
+ * within 1.5% of the answer are left out (Ruling 6).
+ */
+const SUM_DIFFERENCE = (() => {
+  type P = { i: number; j: number };
+  const out: { a: P; b: P; minus: boolean }[] = [];
+  const results = PLANE_PAIRS.flatMap(([x, y]) => [[x, y], [-x, y], [x, -y], [-x, -y]]).map(([i, j]) => ({ i: i!, j: j! }));
+  for (const r of results)
+    for (const ai of COMPONENTS)
+      for (const aj of COMPONENTS)
+        for (const minus of [true, false]) {
+          const a = { i: ai, j: aj };
+          const b = minus ? { i: a.i - r.i, j: a.j - r.j } : { i: r.i - a.i, j: r.j - a.j };
+          if ((b.i === 0 && b.j === 0) || Math.abs(b.i) > 9 || Math.abs(b.j) > 9) continue;
+          const want = Math.hypot(r.i, r.j);
+          const wrongOp = minus ? Math.hypot(a.i + b.i, a.j + b.j) : Math.hypot(a.i - b.i, a.j - b.j);
+          const sizes = minus ? Math.abs(Math.hypot(a.i, a.j) - Math.hypot(b.i, b.j)) : Math.hypot(a.i, a.j) + Math.hypot(b.i, b.j);
+          if (farFrom(want, [wrongOp, sizes])) out.push({ a, b, minus });
+        }
+  return out;
+})();
 
 export const magnitudeFromComponents: Template<NumericQuestion> = {
   ...meta('magnitude-components', 'resolution', 'easy'),
+  version: 2,
   kind: 'numeric',
   marks: 1,
   generate(rng) {
-    const v = { i: rng.pick(COMPONENTS), j: rng.pick(COMPONENTS), k: rng.pick(COMPONENTS) };
+    const [x, y, z] = rng.shuffle(rng.pick(BOXES));
+    const v = { i: signed(rng, x!), j: signed(rng, y!), k: signed(rng, z!) };
     const size = hyp(v.i, v.j, v.k);
     return numeric({
       prompt: `A displacement is $\\vec{d} = ${texVector(v)}$, in metres. What is its magnitude, in m?`,
@@ -192,12 +245,11 @@ export const magnitudeFromComponents: Template<NumericQuestion> = {
 
 export const sumDifference: Template<NumericQuestion> = {
   ...meta('sum-difference', 'analytical-addition', 'easy'),
+  version: 2,
   kind: 'numeric',
   marks: 1,
   generate(rng) {
-    const a = { i: rng.pick(COMPONENTS), j: rng.pick(COMPONENTS) };
-    const b = { i: rng.pick(COMPONENTS), j: rng.pick(COMPONENTS) };
-    const minus = rng.bool();
+    const { a, b, minus } = rng.pick(SUM_DIFFERENCE);
     const s = minus ? 1 : -1;
     const want = hyp(a.i - s * b.i, a.j - s * b.j);
     const wrongOp = hyp(a.i + s * b.i, a.j + s * b.j);
@@ -228,6 +280,7 @@ export const sumDifference: Template<NumericQuestion> = {
 
 export const dotAngle: Template<NumericQuestion> = {
   ...meta('dot-angle', 'scalar-product', 'easy'),
+  version: 2,
   kind: 'numeric',
   marks: 1,
   generate(rng) {
@@ -237,6 +290,8 @@ export const dotAngle: Template<NumericQuestion> = {
     const W = F * d * cosD(th);
     return numeric({
       prompt: `A force of ${F} N acts on a trolley while it moves through a displacement of ${d} m. The angle between the force and the displacement is ${th}°. What is the scalar product $\\vec{F}\\cdot\\vec{d}$ (the work done), in J?`,
+      conventions: [trigNote([['sin', th], ['cos', th]]), sig3],
+      hand: F * d * printed('cos', th),
       hints: ['$\\vec{A}\\cdot\\vec{B} = AB\\cos\\theta$.'],
       working: [
         { title: 'Formula', text: '$\\vec{F}\\cdot\\vec{d} = Fd\\cos\\theta$' },
@@ -262,34 +317,60 @@ export const dotAngle: Template<NumericQuestion> = {
 
 const SMALL = [-4, -3, -2, -1, 1, 2, 3, 4, 5] as const;
 
+type V3 = { i: number; j: number; k: number };
+const sq = (v: V3) => v.i * v.i + v.j * v.j + v.k * v.k;
+const dot3 = (a: V3, b: V3) => a.i * b.i + a.j * b.j + a.k * b.k;
+/**
+ * Pairs of small integer vectors (components −2 to 3, at least two of them non-zero) at a standard angle: cos θ is
+ * ±½, ±1/√2 or ±√3/2, which a board student reads off without tables (Ruling 4). The test is exact in integers:
+ * cos² θ = (A·B)²/(A²B²) is ¼, ½ or ¾.
+ */
+const STANDARD_PAIRS: [V3, V3][] = (() => {
+  const range = [-2, -1, 0, 1, 2, 3];
+  const vectors: V3[] = [];
+  for (const i of range) for (const j of range) for (const k of range) if ([i, j, k].filter((x) => x !== 0).length >= 2) vectors.push({ i, j, k });
+  const out: [V3, V3][] = [];
+  for (const a of vectors)
+    for (const b of vectors) {
+      const d = dot3(a, b);
+      const pq = sq(a) * sq(b);
+      if (d !== 0 && (4 * d * d === pq || 2 * d * d === pq || 4 * d * d === 3 * pq)) out.push([a, b]);
+    }
+  return out;
+})();
+
 export const angleBetween: Template<NumericQuestion> = {
   ...meta('angle-between', 'scalar-product', 'medium'),
+  version: 2,
   kind: 'numeric',
   marks: 2,
   generate(rng) {
-    const a = { i: rng.pick(SMALL), j: rng.pick(SMALL), k: rng.pick(SMALL) };
-    const b = { i: rng.pick(SMALL), j: rng.pick(SMALL), k: rng.pick(SMALL) };
-    const dot = a.i * b.i + a.j * b.j + a.k * b.k;
-    const A = hyp(a.i, a.j, a.k);
-    const B = hyp(b.i, b.j, b.k);
+    const [a, b] = rng.pick(STANDARD_PAIRS);
+    const products = [a.i * b.i, a.j * b.j, a.k * b.k];
+    const dot = dot3(a, b);
+    const A = Math.sqrt(sq(a));
+    const B = Math.sqrt(sq(b));
     const c = dot / (A * B);
-    if (Math.abs(c) > 0.97 || Math.abs(c) < 0.05) return null;
     const th = Math.acos(c) / (Math.PI / 180);
-    const flipped = Math.acos(-c) / (Math.PI / 180);
+    // The named slip: the first negative product taken as positive.
+    const negative = products.find((x) => x < 0);
+    const slipped = negative === undefined ? undefined : Math.acos((dot - 2 * negative) / (A * B)) / (Math.PI / 180);
     return numeric({
       prompt: `Find the angle between $\\vec{A} = ${texVector(a)}$ and $\\vec{B} = ${texVector(b)}$, in degrees.`,
-      hints: ['cos θ = A·B/(AB), with A·B = A_xB_x + A_yB_y + A_zB_z.', 'Keep the signs of negative components.'],
+      hints: ['cos θ = A·B/(AB), with A·B = A_xB_x + A_yB_y + A_zB_z.', 'Keep the signs of negative components. The ratio comes out as a standard value: ±0.5, ±0.707 or ±0.866.'],
       working: [
         { title: 'Scalar product', text: `$\\vec{A}\\cdot\\vec{B} = (${a.i})(${b.i}) + (${a.j})(${b.j}) + (${a.k})(${b.k}) = ${dot}$` },
-        { title: 'Magnitudes', text: `$A = \\sqrt{${a.i ** 2 + a.j ** 2 + a.k ** 2}},\\ B = \\sqrt{${b.i ** 2 + b.j ** 2 + b.k ** 2}}$` },
-        { title: 'Angle', text: `$\\cos\\theta = \\dfrac{${dot}}{${t3(A)}\\times${t3(B)}} = ${t3(c)}$, so $\\theta = ${t3(th)}^\\circ$` },
+        { title: 'Magnitudes', text: `$A = \\sqrt{${sq(a)}},\\ B = \\sqrt{${sq(b)}}$` },
+        { title: 'Angle', text: `$\\cos\\theta = \\dfrac{${dot}}{\\sqrt{${sq(a)}}\\times\\sqrt{${sq(b)}}} = \\dfrac{${dot}}{\\sqrt{${sq(a) * sq(b)}}} = ${t3(c)}$, so $\\theta = ${t3(th)}^\\circ$` },
       ],
       explanation: 'A negative scalar product means an angle above 90°.',
       exact: th,
       unit: '°',
       errors: [
-        { value: Math.asin(Math.abs(c)) / (Math.PI / 180), mistake: 'Took the inverse sine', why: 'A·B = AB cos θ, so the ratio is cos θ.', key: true, misconceptionId: 'dot-uses-sin' },
-        { value: flipped, mistake: 'Dropped a minus sign in the scalar product', why: 'The sign of the scalar product decides whether the angle is above or below 90°.', misconceptionId: 'dot-sign-slip' },
+        { value: Math.asin(c) / (Math.PI / 180), mistake: 'Took the inverse sine', why: 'A·B = AB cos θ, so the ratio is cos θ.', key: true, misconceptionId: 'dot-uses-sin' },
+        ...(slipped === undefined
+          ? []
+          : [{ value: slipped, mistake: 'Dropped the minus sign of a negative product in A·B', why: `That product is −${-negative!}, not ${-negative!}, so A·B = ${String(dot).replace('-', '−')}. The sign of each product changes the angle.`, misconceptionId: 'dot-sign-slip' }]),
       ],
     });
   },
@@ -305,6 +386,7 @@ export const angleBetween: Template<NumericQuestion> = {
 
 export const crossMagnitude: Template<NumericQuestion> = {
   ...meta('cross-magnitude', 'vector-product', 'easy'),
+  version: 2,
   kind: 'numeric',
   marks: 1,
   generate(rng) {
@@ -314,6 +396,8 @@ export const crossMagnitude: Template<NumericQuestion> = {
     const area = A * B * sinD(th);
     return numeric({
       prompt: `Two sides of a parallelogram are the vectors $\\vec{A}$ and $\\vec{B}$, of lengths ${A} cm and ${B} cm with ${th}° between them. Using the vector product, find the area of the parallelogram, in cm².`,
+      conventions: [trigNote([['sin', th], ['cos', th]]), sig3],
+      hand: A * B * printed('sin', th),
       hints: ['The magnitude of $\\vec{A}\\times\\vec{B}$ is AB sin θ, and it equals the area of the parallelogram on A and B.'],
       working: [
         { title: 'Formula', text: '$|\\vec{A}\\times\\vec{B}| = AB\\sin\\theta$' },
