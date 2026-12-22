@@ -35,7 +35,7 @@ function loopCase({ ask, r }: Loop) {
   }
   const errors: CommonError<number>[] = [
     { value: top, mistake: 'Gave the least speed at the top', why: 'The body loses kinetic energy as it rises 2r, so at the bottom it needs v² = gr + 4gr = 5gr.', key: true, misconceptionId: 'top-for-bottom' },
-    { value: Math.sqrt(4 * G * r), mistake: 'Let the speed at the top fall to zero', why: 'A string goes slack before the top unless v² ≥ gr there, so the bottom needs 5gr, not 4gr.', misconceptionId: 'top-speed-zero' },
+    { value: Math.sqrt(4 * G * r), mistake: 'Let the speed at the top fall to zero', why: 'Unless v² ≥ gr at the top, a string goes slack (or a car leaves the track) before it gets there, so the bottom needs 5gr, not 4gr.', misconceptionId: 'top-speed-zero' },
     { value: 5 * G * r, mistake: 'Forgot the square root', why: `5gr = ${nt(5 * G * r, 2)} m²/s² is v².`, misconceptionId: 'root-forgotten' },
   ];
   return { answer: bottom, errors };
@@ -58,6 +58,8 @@ function loopPrompt({ ask, r, ctx }: Loop): string {
 
 export const vcLeastSpeed: Template<NumericQuestion> = {
   ...meta('vc-least-speed', 'vertical-circle', 'medium'),
+  // v2 (examiner, XI-5): the hints and the top-speed-zero reason name the push of a track as well as the pull of a string.
+  version: 2,
   kind: 'numeric',
   marks: 2,
   generate(rng) {
@@ -69,8 +71,8 @@ export const vcLeastSpeed: Template<NumericQuestion> = {
       prompt: loopPrompt(loop),
       conventions: top ? [G_NOTE, sig3] : [G_NOTE, zeroAt('the lowest point'), sig3],
       hints: top
-        ? ['At the top the weight and the pull of the string (or track) both point down, towards the centre: T + mg = mv²/r.', 'The least speed is when the pull just falls to zero.']
-        : ['First find the least speed at the top, where the pull of the string can just fall to zero: v_top² = gr.', 'Then use energy conservation between the top and the bottom, a rise of 2r.'],
+        ? ['At the top the weight and the pull of the string (or the push of the track) both point down, towards the centre: T + mg = mv²/r.', 'The least speed is when that pull or push just falls to zero.']
+        : ['First find the least speed at the top, where the pull of the string (or the push of the track) can just fall to zero: v_top² = gr.', 'Then use energy conservation between the top and the bottom, a rise of 2r.'],
       working: top
         ? [
             { title: 'At the top', text: '$T + mg = \\dfrac{mv^2}{r}$; least speed when $T = 0$: $v = \\sqrt{gr}$' },

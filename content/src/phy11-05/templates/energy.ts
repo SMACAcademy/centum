@@ -262,6 +262,8 @@ for (const m of [0.5, 1, 1.5, 2.5])
 
 export const springFriction: Template<NumericQuestion> = {
   ...meta('spring-friction', 'spring', 'complex', true),
+  // v2 (examiner, XI-5): the speed is stated at the moment the block meets the spring, not "slides at" on a rough floor.
+  version: 2,
   kind: 'numeric',
   marks: 4,
   generate(rng) {
@@ -270,7 +272,7 @@ export const springFriction: Template<NumericQuestion> = {
     const disc = f * f + k * m * v * v;
     const x = (-f + Math.sqrt(disc)) / k;
     return numeric({
-      prompt: `${Art(m)} ${m} kg block slides at ${v} m/s along a rough, level floor and meets a light spring of spring constant ${k} N/m, fixed to a wall. The coefficient of kinetic friction between the block and the floor is ${mu}. What is the greatest compression of the spring, in cm?`,
+      prompt: `${Art(m)} ${m} kg block sliding along a rough, level floor is moving at ${v} m/s at the moment it meets a light spring of spring constant ${k} N/m, fixed to a wall. The coefficient of kinetic friction between the block and the floor is ${mu}. What is the greatest compression of the spring, in cm?`,
       conventions: [G_NOTE, CALCULATOR_NOTE, sig3],
       hints: ['While the spring is compressed by x, friction takes away μmg x as heat.', '½mv² = ½kx² + μmg x: solve the quadratic for the positive root.'],
       working: [
