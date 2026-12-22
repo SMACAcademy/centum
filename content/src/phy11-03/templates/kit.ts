@@ -70,11 +70,34 @@ export const cosD = (deg: number) => Math.cos(deg * DEG);
 export const tanD = (deg: number) => Math.tan(deg * DEG);
 export const atanD = (x: number) => Math.atan(x) / DEG;
 
+/**
+ * CBSE items work by hand (content-plan §4, examiner Ruling 3): the trigonometric values a question needs are printed
+ * in its conventions to 3 decimal places, and the generator rejects a seed whose answer from those printed values
+ * rounds differently from the exact one (`hand` in `numeric`).
+ */
+type Trig = 'sin' | 'cos' | 'tan';
+const TRIG: Record<Trig, (deg: number) => number> = { sin: sinD, cos: cosD, tan: tanD };
+/** A trigonometric value as the question prints it: 3 decimal places. */
+export const printed = (fn: Trig, deg: number) => Number(TRIG[fn](deg).toFixed(3));
+/** The convention that prints them, such as “Take sin 40° = 0.643 and cos 40° = 0.766.” */
+export function trigNote(parts: [Trig, number][]): string {
+  const items = parts.map(([fn, deg]) => `${fn} ${deg}° = ${n(printed(fn, deg), 3).replace('-', '−')}`);
+  const list = items.length <= 2 ? items.join(' and ') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+  return `Take ${list}.`;
+}
+/** The entrance note (content-plan §4): only entrance-stage items may say it. */
+export const CALCULATOR_NOTE = 'A calculator may be used.';
+
 export type NumericBody = Omit<NumericQuestion, StaticKeys>;
+
+/** No named mistake within 1.5% of the answer (the test `numeric` applies), for filtering value tables up front. */
+export const farFrom = (answer: number, mistakes: number[]) => mistakes.every((m) => !Number.isFinite(m) || Math.abs(m - answer) > 0.015 * Math.abs(answer));
 
 /**
  * A numeric question to 3 significant figures (unless `sig` says otherwise). Rejects the seed (null) when the exact
- * answer sits on a rounding boundary. Errors within 2% of the answer, or repeating an earlier error, are dropped.
+ * answer sits on a rounding boundary, when `hand` (the answer worked from the printed values) rounds differently, or
+ * when a named mistake lands within 1.5% of the answer: inside the 1% marking tolerance, once rounded, a wrong method
+ * would be marked right (examiner Ruling 6). Errors within 2% of the answer, or repeating an earlier error, are dropped.
  */
 export function numeric(o: {
   prompt: string;
@@ -83,6 +106,7 @@ export function numeric(o: {
   working: NumericQuestion['working'];
   explanation: string;
   exact: number;
+  hand?: number;
   sig?: number;
   unit: string;
   unitChoices?: string[];
@@ -90,6 +114,8 @@ export function numeric(o: {
 }): NumericBody | null {
   const sig = o.sig ?? 3;
   if (!Number.isFinite(o.exact) || o.exact === 0 || isRoundingBoundary(Number(o.exact.toPrecision(12)), sig)) return null;
+  if (o.hand !== undefined && roundSig(o.hand, sig) !== roundSig(o.exact, sig)) return null;
+  if (!farFrom(o.exact, o.errors.map((e) => e.value))) return null;
   const shown = show(o.exact, sig);
   const seen: number[] = [];
   const errors = o.errors.filter((e) => {

@@ -1,6 +1,6 @@
 import type { McqQuestion, NumericQuestion } from '@centum/content-schema';
 import type { Template } from '@centum/generators';
-import { G, G_NOTE, NAMES, agrees, chosen, cosD, fly, gOf, lead, mcq, meta, n, numeric, readNumbers, sig3, sinD, stateAt, t3, tanD } from './kit';
+import { G, G_NOTE, NAMES, agrees, chosen, cosD, farFrom, fly, gOf, lead, mcq, meta, n, numeric, printed, readNumbers, sig3, sinD, stateAt, t3, tanD, trigNote } from './kit';
 
 /**
  * Projectiles (concepts `projectile`, `projectile-range`; reprint 3.9). Every prompt states g = 9.8 m/s² and that air
@@ -21,6 +21,7 @@ const launchOf = (q: { prompt: string }) => {
 
 export const timeOfFlight: Template<NumericQuestion> = {
   ...meta('time-of-flight', 'projectile', 'easy'),
+  version: 2,
   kind: 'numeric',
   marks: 1,
   generate(rng) {
@@ -30,7 +31,8 @@ export const timeOfFlight: Template<NumericQuestion> = {
     const who = rng.pick(NAMES);
     return numeric({
       prompt: `${who} kicks a football from the ground at ${u} m/s, ${th}° above the horizontal. How long is the ball in the air before it lands on the level ground, in s?`,
-      conventions,
+      conventions: [G_NOTE, trigNote([['sin', th], ['cos', th]]), sig3],
+      hand: (2 * u * printed('sin', th)) / G,
       hints: ['Only the vertical motion decides the time: u_y = u sin θ, slowed by g.', 'T = 2u sin θ/g.'],
       working: [
         { title: 'Formula', text: '$T = \\dfrac{2u\\sin\\theta}{g}$' },
@@ -55,6 +57,7 @@ export const timeOfFlight: Template<NumericQuestion> = {
 
 export const maxHeight: Template<NumericQuestion> = {
   ...meta('max-height', 'projectile', 'easy'),
+  version: 2,
   kind: 'numeric',
   marks: 1,
   generate(rng) {
@@ -63,7 +66,8 @@ export const maxHeight: Template<NumericQuestion> = {
     const H = (u * u * sinD(th) ** 2) / (2 * G);
     return numeric({
       prompt: `A footballer chips the ball off the ground at ${u} m/s, ${th}° above the horizontal. How high above the ground does the ball rise, in m?`,
-      conventions,
+      conventions: [G_NOTE, trigNote([['sin', th], ['cos', th]]), sig3],
+      hand: (u * u * printed('sin', th) ** 2) / (2 * G),
       hints: ['At the top the vertical velocity is zero: u_y² = 2gH.', 'H = u² sin² θ/(2g).'],
       working: [
         { title: 'Formula', text: '$H = \\dfrac{u^2\\sin^2\\theta}{2g}$' },
@@ -88,6 +92,7 @@ export const maxHeight: Template<NumericQuestion> = {
 
 export const range: Template<NumericQuestion> = {
   ...meta('range', 'projectile-range', 'easy'),
+  version: 2,
   kind: 'numeric',
   marks: 1,
   generate(rng) {
@@ -97,7 +102,8 @@ export const range: Template<NumericQuestion> = {
     const who = rng.pick(NAMES);
     return numeric({
       prompt: `${who} throws a ball at ${u} m/s, ${th}° above the horizontal, on a flat ground. How far away does it land, in m, taking it to be thrown from ground level?`,
-      conventions,
+      conventions: [G_NOTE, trigNote([['sin', th], ['sin', 2 * th]]), sig3],
+      hand: (u * u * printed('sin', 2 * th)) / G,
       hints: ['Horizontal range R = u² sin 2θ/g.', 'Check: it is the horizontal speed times the time of flight.'],
       working: [
         { title: 'Formula', text: '$R = \\dfrac{u^2\\sin 2\\theta}{g}$' },
@@ -122,15 +128,18 @@ export const range: Template<NumericQuestion> = {
 
 export const maxRange: Template<NumericQuestion> = {
   ...meta('max-range', 'projectile-range', 'medium'),
+  version: 2,
   kind: 'numeric',
   marks: 2,
   generate(rng) {
     const findSpeed = rng.bool();
     if (findSpeed) {
-      const R = rng.pick([20, 30, 40, 45, 50, 60, 70, 80] as const);
+      // g R is a perfect square (9.8 × 20 = 14²), so the root comes out by hand (Ruling 3).
+      const R = rng.pick([20, 45, 80] as const);
       const u = Math.sqrt(G * R);
+      const who = rng.pick(NAMES);
       return numeric({
-        prompt: `The farthest a garden sprinkler at ground level can throw water on a level lawn is ${R} m. With what speed does the water leave the nozzle, in m/s?`,
+        prompt: `The farthest ${who} can throw a cricket ball on level ground is ${R} m. Taking the ball to leave the hand at ground level, with what speed is it thrown, in m/s?`,
         conventions,
         hints: ['The greatest range comes at 45°, and is R_max = u²/g.', 'So u = √(g R_max).'],
         working: [
@@ -138,7 +147,7 @@ export const maxRange: Template<NumericQuestion> = {
           { title: 'Substitute', text: `$u = \\sqrt{${G}\\times${R}}\\ \\text{m/s}$` },
           { title: 'Answer', text: `$u = ${t3(u)}\\ \\text{m/s}$` },
         ],
-        explanation: 'At 45°, sin 2θ = 1, so the greatest range is u²/g.',
+        explanation: 'The farthest throw is at 45°, where sin 2θ = 1, so the greatest range is u²/g.',
         exact: u,
         unit: 'm/s',
         errors: [
@@ -176,7 +185,7 @@ export const maxRange: Template<NumericQuestion> = {
       for (let deg = 44; deg <= 46; deg += 0.5) top = Math.max(top, fly(u * cosD(deg), u * sinD(deg), g).x);
       return top;
     };
-    if (q.prompt.includes('With what speed')) return agrees(q, q.exact!, 1e-9) && Math.abs(best(q.exact!) - x!) <= 1e-6 * x!;
+    if (/with what speed/i.test(q.prompt)) return agrees(q, q.exact!, 1e-9) && Math.abs(best(q.exact!) - x!) <= 1e-6 * x!;
     return agrees(q, best(x!), 1e-6);
   },
 };
@@ -221,10 +230,12 @@ export const complementaryAngle: Template<McqQuestion> = {
 
 export const horizontalDistance: Template<NumericQuestion> = {
   ...meta('horizontal-distance', 'projectile', 'medium'),
+  version: 2,
   kind: 'numeric',
   marks: 2,
   generate(rng) {
-    const h = rng.pick([5, 10, 12, 15, 20, 25, 30, 40, 45] as const);
+    // h = ½ g t² for a whole number of seconds (4.9 m, 19.6 m, ...), so √(2h/g) comes out by hand (Ruling 3).
+    const h = Number(((G * rng.pick([1, 2, 3, 4] as const) ** 2) / 2).toFixed(2));
     const u = rng.pick([2, 3, 4, 5, 6, 8, 10, 12] as const);
     const t = Math.sqrt((2 * h) / G);
     const x = u * t;
@@ -254,20 +265,22 @@ export const horizontalDistance: Template<NumericQuestion> = {
 
 export const impactSpeed: Template<NumericQuestion> = {
   ...meta('impact-speed', 'projectile', 'complex'),
+  version: 2,
   kind: 'numeric',
   marks: 3,
   generate(rng) {
-    const h = rng.pick([5, 10, 12, 15, 20, 25, 30, 40, 45] as const);
-    const u = rng.pick([4, 5, 6, 8, 10, 12, 15] as const);
+    // Heights and speeds for which 2gh and u² + 2gh are perfect squares (2 × 9.8 × 22.5 = 21², 20² + 21² = 29²), so
+    // both roots come out by hand (Ruling 3), and no named mistake lands near the answer (Ruling 6).
+    const [h, u] = rng.pick([[2.5, 24], [3.6, 6.3], [10, 10.5], [14.4, 12.6], [22.5, 20], [22.5, 28], [40, 21], [62.5, 12]] as const);
     const vy = Math.sqrt(2 * G * h);
     const v = Math.sqrt(u * u + vy * vy);
     return numeric({
-      prompt: `A pebble is flicked horizontally at ${u} m/s off a footbridge ${h} m above a canal. At what speed does it hit the water, in m/s?`,
+      prompt: `A pebble is thrown horizontally at ${u} m/s from the top of a cliff ${h} m above the sea. At what speed does it hit the water, in m/s?`,
       conventions,
       hints: ['The horizontal velocity stays u; the vertical velocity grows to v_y = √(2gh).', 'Combine the two perpendicular components.'],
       working: [
-        { title: 'Vertical velocity', text: `$v_y = \\sqrt{2gh} = \\sqrt{2\\times${G}\\times${h}} = ${t3(vy)}\\ \\text{m/s}$` },
-        { title: 'Combine', text: `$v = \\sqrt{u^2 + v_y^2} = \\sqrt{${u}^2 + ${t3(vy)}^2}$` },
+        { title: 'Vertical velocity', text: `$v_y = \\sqrt{2gh} = \\sqrt{2\\times${G}\\times${h}} = \\sqrt{${n(2 * G * h, 2)}} = ${t3(vy)}\\ \\text{m/s}$` },
+        { title: 'Combine', text: `$v = \\sqrt{u^2 + v_y^2} = \\sqrt{${u}^2 + ${n(vy, 2)}^2} = \\sqrt{${n(u * u + 2 * G * h, 2)}}$` },
         { title: 'Answer', text: `$v = ${t3(v)}\\ \\text{m/s}$` },
       ],
       explanation: 'The two components are at right angles, so they combine by Pythagoras, not by adding.',
@@ -287,46 +300,58 @@ export const impactSpeed: Template<NumericQuestion> = {
   },
 };
 
+/**
+ * Launches for speed-at-time: v_x and v_y at time t make a Pythagorean pair, with v_y(0) = v_y(t) + g t upwards, the
+ * arrow still in the air at t, u − g t still positive (a negative "speed" is no one's answer), and no named mistake within 1.5% of the answer (Rulings 3 and 6).
+ */
+const ARROWS = [[12, 5], [8, 6], [9, 12], [15, 8], [16, 12], [12, 9], [6, 8], [20, 15], [24, 7], [5, 12]].flatMap(([vx, vyAbs]) =>
+  [0.5, 1, 1.5, 2, 2.5, 3].flatMap((t) =>
+    [vyAbs!, -vyAbs!]
+      .map((vy) => ({ vx: vx!, vy, t, uy: Number((vy + G * t).toFixed(2)) }))
+      .filter(({ vx, vy, t, uy }) => uy > 0 && uy <= 40 && (2 * uy) / G > 1.1 * t && Math.hypot(vx, uy) - G * t > 1 && farFrom(Math.hypot(vx, vy), [Math.hypot(vx, uy) - G * t, Math.abs(vy), vx])),
+  ),
+);
+
 export const speedAtTime: Template<NumericQuestion> = {
   ...meta('speed-at-time', 'projectile', 'complex'),
+  version: 2,
   kind: 'numeric',
   marks: 3,
   generate(rng) {
-    const u = rng.pick([15, 18, 20, 24, 25, 30] as const);
-    const th = rng.pick([30, 40, 50, 60] as const);
-    const T = (2 * u * sinD(th)) / G;
-    const t = rng.pick([0.5, 1, 1.5, 2, 2.5, 3].filter((x) => x < 0.9 * T));
-    const ux = u * cosD(th);
-    const vy = u * sinD(th) - G * t;
-    const v = Math.hypot(ux, vy);
+    // Ruling 3: the launch is given by its components, chosen so that v_x and v_y at time t make a Pythagorean pair
+    // (12 and 5 give 13): no table and no root beyond a perfect square. v_y(0) = v_y(t) + g t.
+    const { vx, vy, t, uy } = rng.pick(ARROWS);
+    const v = Math.hypot(vx, vy);
+    const u = Math.hypot(vx, uy);
     return numeric({
-      prompt: `An arrow is shot at ${u} m/s, ${th}° above the horizontal. What is its speed ${t} s later, while it is still in the air, in m/s?`,
+      prompt: `An arrow is shot from the ground with a horizontal velocity of ${vx} m/s and an upward velocity of ${n(uy, 2)} m/s. What is its speed ${t} s later, while it is still in the air, in m/s?`,
       conventions,
-      hints: ['v_x = u cos θ stays the same; v_y = u sin θ − g t.', 'The speed is √(v_x² + v_y²).'],
+      hints: ['v_x stays the same; v_y = u_y − g t.', 'The speed is √(v_x² + v_y²).'],
       working: [
-        { title: 'Components', text: `$v_x = ${u}\\cos ${th}^\\circ = ${t3(ux)}\\ \\text{m/s},\\quad v_y = ${u}\\sin ${th}^\\circ - ${G}\\times${t} = ${t3(vy)}\\ \\text{m/s}$` },
-        { title: 'Combine', text: `$v = \\sqrt{${t3(ux)}^2 + (${t3(vy)})^2}$` },
+        { title: 'Components', text: `$v_x = ${vx}\\ \\text{m/s},\\quad v_y = ${n(uy, 2)} - ${G}\\times${t} = ${vy}\\ \\text{m/s}$` },
+        { title: 'Combine', text: `$v = \\sqrt{${vx}^2 + (${vy})^2} = \\sqrt{${vx * vx + vy * vy}}$` },
         { title: 'Answer', text: `$v = ${t3(v)}\\ \\text{m/s}$` },
       ],
-      explanation: vy < 0 ? 'The arrow is already coming down (v_y < 0), but its speed is still more than its steady horizontal speed.' : 'Gravity changes only the vertical component; the horizontal one stays u cos θ.',
+      explanation: vy < 0 ? 'The arrow is already coming down (v_y < 0), but its speed is still more than its steady horizontal speed.' : 'Gravity changes only the vertical component; the horizontal one stays the same.',
       exact: v,
       unit: 'm/s',
       errors: [
-        { value: u - G * t, mistake: 'Took the speed as u − g t', why: 'Gravity slows only the vertical component; the horizontal component u cos θ is unchanged.', key: true, misconceptionId: 'scalar-subtraction' },
-        { value: Math.abs(vy), mistake: 'Gave only the vertical component', why: 'The arrow still moves sideways at u cos θ.', misconceptionId: 'horizontal-dropped' },
-        { value: ux, mistake: 'Gave only the horizontal component', why: 'At this moment the arrow also has a vertical velocity.', misconceptionId: 'vertical-dropped' },
+        { value: u - G * t, mistake: 'Took the speed as u − g t', why: `Gravity slows only the vertical component. The launch speed u = √(${vx}² + ${n(uy, 2)}²) is not reduced by g t as a whole; the horizontal ${vx} m/s is unchanged.`, key: true, misconceptionId: 'scalar-subtraction' },
+        { value: Math.abs(vy), mistake: 'Gave only the vertical component', why: `The arrow still moves sideways at ${vx} m/s.`, misconceptionId: 'horizontal-dropped' },
+        { value: vx, mistake: 'Gave only the horizontal component', why: 'At this moment the arrow also has a vertical velocity.', misconceptionId: 'vertical-dropped' },
       ],
     });
   },
   verify: (q) => {
-    const [u, th, t] = readNumbers(q.prompt);
-    const s = stateAt(u! * cosD(th!), u! * sinD(th!), gOf(q), t!);
+    const [ux, uy, t] = readNumbers(q.prompt);
+    const s = stateAt(ux!, uy!, gOf(q), t!);
     return s.y > 0 && agrees(q, Math.hypot(s.vx, s.vy), 1e-6);
   },
 };
 
 export const heightAtDistance: Template<NumericQuestion> = {
   ...meta('height-at-distance', 'projectile', 'complex'),
+  version: 2,
   kind: 'numeric',
   marks: 3,
   generate(rng) {
@@ -337,9 +362,12 @@ export const heightAtDistance: Template<NumericQuestion> = {
     const path = (d: number) => d * tanD(th) - (G * d * d) / (2 * u * u * c * c);
     const x = rng.pick([4, 5, 6, 8, 10, 12, 15, 20].filter((d) => d < 0.9 * R && path(d) >= 0.5));
     const y = path(x);
+    const tp = printed('tan', th);
+    const cp = printed('cos', th);
     return numeric({
       prompt: `A javelin leaves the thrower’s hand at ${u} m/s, ${th}° above the horizontal. How high above the point of release is it when it has moved ${x} m horizontally, in m?`,
-      conventions,
+      conventions: [G_NOTE, trigNote([['tan', th], ['cos', th]]), sig3],
+      hand: x * tp - (G * x * x) / (2 * u * u * cp * cp),
       hints: ['Use the equation of the path: y = x tan θ − g x²/(2u² cos² θ).', 'Or find the time from x = (u cos θ)t first.'],
       working: [
         { title: 'Formula', text: '$y = x\\tan\\theta - \\dfrac{gx^2}{2u^2\\cos^2\\theta}$' },

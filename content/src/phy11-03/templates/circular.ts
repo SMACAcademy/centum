@@ -1,6 +1,6 @@
 import type { NumericQuestion } from '@centum/content-schema';
 import type { Template } from '@centum/generators';
-import { agrees, atanD, meta, numeric, readNumbers, sinD, t3 } from './kit';
+import { CALCULATOR_NOTE, agrees, atanD, meta, numeric, readNumbers, sig3, sinD, t3 } from './kit';
 
 /**
  * Uniform circular motion (concept `circular-motion`, reprint 3.10) and the entrance extra on relative velocity in a
@@ -11,6 +11,7 @@ import { agrees, atanD, meta, numeric, readNumbers, sinD, t3 } from './kit';
 
 export const angularSpeed: Template<NumericQuestion> = {
   ...meta('angular-speed', 'circular-motion', 'easy'),
+  version: 2,
   kind: 'numeric',
   marks: 1,
   generate(rng) {
@@ -142,6 +143,7 @@ const ground = (boat: number, current: number, heading: number) => ({ x: current
 
 export const riverDrift: Template<NumericQuestion> = {
   ...meta('river-drift', 'relative-velocity', 'medium', true),
+  version: 2,
   kind: 'numeric',
   marks: 2,
   generate(rng) {
@@ -176,6 +178,7 @@ export const riverDrift: Template<NumericQuestion> = {
 
 export const riverStraight: Template<NumericQuestion> = {
   ...meta('river-straight', 'relative-velocity', 'medium', true),
+  version: 2,
   kind: 'numeric',
   marks: 2,
   generate(rng) {
@@ -185,6 +188,7 @@ export const riverStraight: Template<NumericQuestion> = {
     const alpha = Math.asin(u / v) / (Math.PI / 180);
     return numeric({
       prompt: `A motorboat moves at ${v} m/s relative to the water and must cross a river flowing at ${u} m/s so as to land straight opposite the start. At what angle upstream of the straight-across direction must it head, in degrees?`,
+      conventions: [CALCULATOR_NOTE, sig3],
       hints: ['The upstream part of the boat’s velocity, v sin α, must cancel the current u.'],
       working: [
         { title: 'Condition', text: '$v\\sin\\alpha = u$' },
@@ -216,6 +220,7 @@ export const riverStraight: Template<NumericQuestion> = {
 
 export const rainTilt: Template<NumericQuestion> = {
   ...meta('rain-tilt', 'relative-velocity', 'medium', true),
+  version: 2,
   kind: 'numeric',
   marks: 2,
   generate(rng) {
@@ -224,6 +229,7 @@ export const rainTilt: Template<NumericQuestion> = {
     const angle = atanD(p / r);
     return numeric({
       prompt: `Rain falls vertically at ${r} m/s on a still day. A student cycles due east at ${p} m/s. At what angle to the vertical should the student hold an umbrella, in degrees?`,
+      conventions: [CALCULATOR_NOTE, sig3],
       hints: ['Find the rain’s velocity relative to the student: v_rain − v_student.', 'Its horizontal part is the student’s speed, pointing back towards the student.'],
       working: [
         { title: 'Relative velocity', text: `Relative to the student, the rain moves ${p} m/s westward and ${r} m/s downward.` },
