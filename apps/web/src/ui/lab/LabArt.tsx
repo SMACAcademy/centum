@@ -25,6 +25,7 @@ const ART: Record<string, [main: string, accent: string]> = {
   projectile: ['M4 42h40M6 42C14 2 34 2 42 42', `${o(12, 27, 2)}${o(24, 13, 2)}${o(36, 27, 2)}`],
   relmotion: [o(22, 26, 14), 'M22 12h18M36 8l4 4-4 4M22 12v8M19 17l3 3 3-3'],
   'vector-2d': ['M6 40l24-12M30 28l8-20', 'M6 40L38 8M31 9l7-1-1 7'],
+  'kinematics-1d': ['M6 4v30h38M6 30C20 29 30 18 40 6', `${o(7, 42, 2)}${o(13, 42, 2)}${o(21, 42, 2)}${o(31, 42, 2)}${o(43, 42, 2)}`],
 };
 const FALLBACK: [string, string] = ['M6 38l10-20 8 12 6-8 12 16z', o(34, 12, 4)];
 
