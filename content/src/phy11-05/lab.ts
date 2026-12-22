@@ -28,8 +28,8 @@ const CH = 'phy11-05';
 const G = fact('g').value;
 
 const CONCEPTS = {
-  energy: ['work', 'kinetic-energy', 'work-energy-theorem', 'potential-energy', 'conservation', 'power'],
-  collisions: ['collisions-1d', 'elastic', 'inelastic'],
+  energy: ['work-constant', 'variable-force', 'kinetic-energy', 'work-energy-theorem', 'potential-energy', 'energy-conservation', 'power'],
+  collisions: ['collisions-elastic', 'collisions-inelastic'],
 };
 
 type Variable = LabSpec['variables'][number];
@@ -149,7 +149,7 @@ const energyLab: LabSpec = {
     },
     {
       id: 'conservation',
-      topic: 'conservation',
+      topic: 'energy-conservation',
       title: 'Conservation of mechanical energy',
       words: 'mechanical energy = kinetic energy + potential energy, and it stays the same',
       tokens: [{ kind: 'ref', id: 'mechanical' }, { kind: 'op', value: '=' }, { kind: 'ref', id: 'kinetic' }, { kind: 'op', value: '+' }, { kind: 'ref', id: 'potential' }],
@@ -158,7 +158,7 @@ const energyLab: LabSpec = {
     },
     {
       id: 'work-push',
-      topic: 'work',
+      topic: 'work-constant',
       title: 'Work done by a steady force',
       words: 'work = force × displacement along the force',
       tokens: [{ kind: 'ref', id: 'workApplied' }, { kind: 'op', value: '=' }, { kind: 'ref', id: 'applied' }, { kind: 'op', value: '·' }, { kind: 'ref', id: 'displacement' }],
@@ -167,7 +167,7 @@ const energyLab: LabSpec = {
     },
     {
       id: 'work-gravity',
-      topic: 'work',
+      topic: 'work-constant',
       title: 'Work done by gravity',
       words: 'work by gravity = − mass × g × height gained',
       tokens: [{ kind: 'ref', id: 'workGravity' }, { kind: 'op', value: '=' }, { kind: 'op', value: '−' }, { kind: 'ref', id: 'mass' }, { kind: 'op', value: '·' }, { kind: 'text', value: 'g · d sin θ' }],
@@ -195,7 +195,7 @@ const energyLab: LabSpec = {
     },
     {
       id: 'friction-force',
-      topic: 'work',
+      topic: 'work-constant',
       title: 'Kinetic friction on a ramp',
       words: 'friction while sliding = μk × normal force',
       tokens: [{ kind: 'ref', id: 'frictionForce' }, { kind: 'op', value: '=' }, { kind: 'ref', id: 'muKinetic' }, { kind: 'op', value: '·' }, { kind: 'ref', id: 'normal' }],
@@ -204,7 +204,7 @@ const energyLab: LabSpec = {
     },
     {
       id: 'heat',
-      topic: 'conservation',
+      topic: 'energy-conservation',
       title: 'Heat from friction',
       words: 'heat = friction force × distance slid',
       tokens: [{ kind: 'ref', id: 'heat' }, { kind: 'op', value: '=' }, { kind: 'ref', id: 'frictionForce' }, { kind: 'op', value: '·' }, { kind: 'ref', id: 'path' }],
@@ -213,7 +213,7 @@ const energyLab: LabSpec = {
     },
     {
       id: 'energy-lost',
-      topic: 'conservation',
+      topic: 'energy-conservation',
       title: 'Mechanical energy lost = heat',
       words: 'mechanical energy lost = work done against friction',
       tokens: [{ kind: 'ref', id: 'mechanicalLost' }, { kind: 'op', value: '=' }, { kind: 'ref', id: 'heat' }],
@@ -578,7 +578,7 @@ const collisionsLab: LabSpec = {
   equations: [
     {
       id: 'momentum-conservation',
-      topic: 'collisions-1d',
+      topic: 'collisions-elastic',
       title: 'Conservation of momentum',
       words: 'total momentum before = total momentum after',
       tokens: [{ kind: 'ref', id: 'm1' }, { kind: 'ref', id: 'u1' }, { kind: 'op', value: '+' }, { kind: 'ref', id: 'm2' }, { kind: 'ref', id: 'u2' }, { kind: 'op', value: '=' }, { kind: 'ref', id: 'm1' }, { kind: 'ref', id: 'v1After' }, { kind: 'op', value: '+' }, { kind: 'ref', id: 'm2' }, { kind: 'ref', id: 'v2After' }],
@@ -587,7 +587,7 @@ const collisionsLab: LabSpec = {
     },
     {
       id: 'restitution-rule',
-      topic: 'collisions-1d',
+      topic: 'collisions-elastic',
       title: 'Coefficient of restitution',
       words: 'e = speed of separation ÷ speed of approach',
       tokens: [{ kind: 'ref', id: 'restitution' }, { kind: 'op', value: '=' }, { kind: 'ref', id: 'separationSpeed' }, { kind: 'op', value: '/' }, { kind: 'ref', id: 'approachSpeed' }],
@@ -597,7 +597,7 @@ const collisionsLab: LabSpec = {
     },
     {
       id: 'ke-kept',
-      topic: 'elastic',
+      topic: 'collisions-elastic',
       title: 'Elastic: kinetic energy kept',
       words: 'kinetic energy before = kinetic energy after',
       tokens: [{ kind: 'ref', id: 'kineticBefore' }, { kind: 'op', value: '=' }, { kind: 'ref', id: 'kineticAfter' }],
@@ -606,7 +606,7 @@ const collisionsLab: LabSpec = {
     },
     {
       id: 'elastic-velocities',
-      topic: 'elastic',
+      topic: 'collisions-elastic',
       title: 'Elastic collision: the velocities after',
       words: 'v₁′ = ((m₁ − m₂)u₁ + 2m₂u₂) ÷ (m₁ + m₂)',
       tokens: [{ kind: 'ref', id: 'v1After' }, { kind: 'op', value: '=' }, { kind: 'text', value: '((m₁ − m₂)u₁ + 2m₂u₂) ÷ (m₁ + m₂)' }],
@@ -615,7 +615,7 @@ const collisionsLab: LabSpec = {
     },
     {
       id: 'stick-together',
-      topic: 'inelastic',
+      topic: 'collisions-inelastic',
       title: 'Perfectly inelastic: they move off together',
       words: 'common velocity = total momentum ÷ total mass',
       tokens: [{ kind: 'ref', id: 'v1After' }, { kind: 'op', value: '=' }, { kind: 'text', value: '(m₁u₁ + m₂u₂) ÷ (m₁ + m₂)' }],
@@ -624,7 +624,7 @@ const collisionsLab: LabSpec = {
     },
     {
       id: 'energy-lost',
-      topic: 'inelastic',
+      topic: 'collisions-inelastic',
       title: 'Kinetic energy lost',
       words: 'energy lost = kinetic energy before − kinetic energy after',
       tokens: [{ kind: 'ref', id: 'energyLost' }, { kind: 'op', value: '=' }, { kind: 'ref', id: 'kineticBefore' }, { kind: 'op', value: '−' }, { kind: 'ref', id: 'kineticAfter' }],
