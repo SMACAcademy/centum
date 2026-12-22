@@ -28,8 +28,8 @@ const CH = 'phy11-04';
 const G = fact('g').value;
 
 const CONCEPTS = {
-  forces: ['newton-first', 'newton-second', 'free-body', 'friction', 'incline'],
-  strings: ['connected-bodies', 'apparent-weight', 'circular-dynamics', 'pseudo-force'],
+  forces: ['force-inertia', 'second-law', 'third-law', 'common-forces', 'friction'],
+  strings: ['equilibrium', 'circular-dynamics', 'banked-road', 'connected-bodies', 'pseudo-force'],
 };
 
 type Variable = LabSpec['variables'][number];
