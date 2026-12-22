@@ -1,0 +1,56 @@
+/* "See it in the lab" under an answer's feedback (root-cause panel N1). Colours come from the lab's own roles
+   (--sim-a, --sim-b from labColours), which are theme tokens, so light, dark and contrast all work. */
+.see-in-lab {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.see-in-lab-open {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 16px;
+  border-radius: var(--r-panel);
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(circle at 8% 50%, color-mix(in oklab, var(--sim-a) 26%, transparent), transparent 55%),
+    radial-gradient(circle at 96% 90%, color-mix(in oklab, var(--sim-b) 20%, transparent), transparent 50%),
+    var(--surface-2);
+  color: var(--ink);
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color var(--dur-2) var(--ease);
+}
+.see-in-lab-open:hover {
+  border-color: var(--sim-a);
+}
+.see-in-lab-open:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+.see-in-lab-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.see-in-lab-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+.see-in-lab-mode {
+  color: var(--ink-soft);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.see-in-lab-panel {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.see-in-lab-full {
+  justify-self: start;
+  font-weight: 600;
+}

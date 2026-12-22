@@ -16,6 +16,7 @@ import { HintPanel } from './HintPanel';
 import { ProgressBar } from '@/ui/primitives/ProgressBar';
 import { LevelResult } from './LevelResult';
 import { QuestionView } from './QuestionView';
+import { SeeInLab } from './SeeInLab';
 import { UNREADABLE } from './unreadable';
 import './question-run.css';
 
@@ -255,6 +256,7 @@ export function QuestionRun({ pack, templates, plan, resumeAttempts = [], onRetr
       {last && (
         <>
           <Feedback question={q} result={last.result} />
+          <SeeInLab key={q.id} pack={pack} conceptId={q.conceptId} />
           {s.practice && (
             <div className="similar card" data-testid="similar-question">
               <p className="label">Similar question (not scored)</p>

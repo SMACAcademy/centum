@@ -104,6 +104,21 @@ describe('QuestionRun', () => {
     await waitFor(async () => expect(await xpFor()).toEqual([xp.answer]));
   });
 
+  it("after an answer, offers the concept's lab when its lesson has one, and not before", async () => {
+    const mcq = pack.handwritten.find((q) => q.id === 'hw:phy12-99:04')!;
+    const lab = { id: 'phy12-99.lab.motion', title: 'Motion graphs', simulation: { model: 'dccircuit' }, variables: [], quantities: [], modes: [{ id: 'graph', label: 'Distance and time' }] };
+    const withLab = { ...pack, labs: [...pack.labs, lab], lessons: [{ conceptId: mcq.conceptId, blocks: [{ type: 'lab', labId: lab.id, mode: 'graph' }] }] } as unknown as ChapterPack;
+    render(
+      <StoreProvider open={() => Promise.resolve(store)}>
+        <QuestionRun pack={withLab} templates={templates} plan={planWith(mcq, 'medium')} />
+      </StoreProvider>,
+    );
+    fireEvent.click(await screen.findByRole('radio', { name: /the distance covered/i }));
+    expect(screen.queryByRole('button', { name: /see it in the lab/i })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /check answer/i }));
+    expect((await screen.findByRole('button', { name: /see it in the lab/i })).textContent).toContain('Distance and time');
+  });
+
   it('a wrong MCQ answer shows the named mistake and why, and writes the attempt once', async () => {
     const mcq = pack.handwritten.find((q) => q.id === 'hw:phy12-99:04')!;
     show(planWith(mcq, 'medium'));
