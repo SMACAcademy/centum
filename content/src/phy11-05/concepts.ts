@@ -277,7 +277,7 @@ export const concepts: Concept[] = [
   {
     id: 'vertical-circle',
     title: 'Motion in a vertical circle',
-    oneLiner: 'A body on a string moving round a vertical circle of radius r changes speed, because gravity has a part along the path; the tension, along the radius, does no work. At the bottom T − mg = mv²/r; at the top T + mg = mv²/r; energy links the two: v_bottom² = v_top² + 4gr. The string stays taut at the top only if v_top ≥ √(gr), so the body must have at least √(5gr) at the bottom, and then the tension at the bottom is 6mg. With less speed the string goes slack somewhere above the centre. A body on a rigid rod needs only to reach the top, so √(4gr) at the bottom is enough.',
+    oneLiner: 'A body on a string moving round a vertical circle of radius r changes speed, because gravity has a part along the path; the tension, along the radius, does no work. At the bottom T − mg = mv²/r; at the top T + mg = mv²/r; energy links the two: v_bottom² = v_top² + 4gr. The string stays taut at the top only if v_top ≥ √(gr), so the body must have at least √(5gr) at the bottom, and then the tension at the bottom is 6mg. With less speed, but more than √(2gr), the string goes slack somewhere above the centre; with √(2gr) or less the body only swings below the centre. On the inside of a loop of track the normal force plays the part of the tension, with the same least speeds. A body on a rigid rod needs only to reach the top, so √(4gr) at the bottom is enough.',
     buildsOn: ['energy-conservation', 'phy11-04:circular-dynamics'],
     exams: ALL,
     depth: 'full',

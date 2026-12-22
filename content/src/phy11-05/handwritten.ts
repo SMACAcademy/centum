@@ -167,7 +167,7 @@ export const handwritten: Question[] = [
     explanation: 'A force at right angles to the motion can turn a body but cannot change its speed.',
     errors: [
       { value: 'B', mistake: 'Missed the link', why: 'R is the very reason the work is zero: W = Fd cos 90° = 0 at each step.', misconceptionId: 'perpendicular-work', key: true },
-      { value: 'C', mistake: 'Thought the string pulls along the motion', why: 'The string points to the centre, while the stone moves along the circle.', misconceptionId: 'perpendicular-work' },
+      { value: 'C', mistake: 'Doubted that the pull stays at right angles at every instant', why: 'The string always lies along the radius and the stone always moves along the tangent, so the angle is 90° at every instant: R is true.', misconceptionId: 'perpendicular-work' },
     ],
   }),
   long(3, 'work-constant', 'easy', {
@@ -535,7 +535,7 @@ export const handwritten: Question[] = [
     explanation: 'Energy conservation, with the tension doing no work, gives v_bottom² = v_top² + 4gr.',
     errors: [
       { value: 'C', mistake: 'Thought the speed stays the same', why: 'Gravity does negative work as the stone rises and positive work as it falls, so the speed changes.', misconceptionId: 'constant-speed-circle', key: true },
-      { value: 'A', mistake: 'Thought the tension does work', why: 'The tension points to the centre, at right angles to the motion: W = 0.', misconceptionId: 'tension-does-work' },
+      { value: 'A', mistake: 'Took both as true: a steady speed kept up by the work of the tension', why: 'Gravity changes the speed as the stone rises and falls, and the tension, along the radius at right angles to the motion, does no work: W = 0.', misconceptionId: 'tension-does-work' },
     ],
   }),
   long(28, 'vertical-circle', 'complex', {

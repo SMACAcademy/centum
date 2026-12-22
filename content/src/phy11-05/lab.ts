@@ -506,7 +506,7 @@ const energyLab: LabSpec = {
       },
       {
         id: 'heat-per-metre',
-        title: 'Five joules a metre',
+        title: '4.9 joules a metre',
         prompt: 'A 2 kg block slides on a level floor (slope 0°). Set the friction so that every metre it slides turns 4.9 J into heat.',
         goal: all(compare('incline', 'lt', 0.01), compare('mass', 'eq', 2, 0.01), compare('frictionForce', 'eq', 4.9, 0.05)),
         hint: 'Heat per metre is the friction force: f = μk mg on the level.',
@@ -591,7 +591,7 @@ const collisionsLab: LabSpec = {
       title: 'Coefficient of restitution',
       words: 'e = speed of separation ÷ speed of approach',
       tokens: [{ kind: 'ref', id: 'restitution' }, { kind: 'op', value: '=' }, { kind: 'ref', id: 'separationSpeed' }, { kind: 'op', value: '/' }, { kind: 'ref', id: 'approachSpeed' }],
-      reading: 'The second equation every collision question needs: v₂′ − v₁′ = e(u₁ − u₂). e = 1 is elastic, e = 0 perfectly inelastic.',
+      reading: 'A second equation for a head-on collision: v₂′ − v₁′ = e(u₁ − u₂). e = 1 is elastic (what conservation of kinetic energy gives), e = 0 perfectly inelastic. The board sets only these two cases; values in between are used in entrance papers.',
       assumptions: ['A head-on collision along one line'],
       discoverable: true,
     },
@@ -844,13 +844,13 @@ const collisionsLab: LabSpec = {
       {
         id: 'exam-inelastic',
         title: 'In the exam',
-        body: 'Momentum always: $m_1u_1 + m_2u_2 = m_1v_1 + m_2v_2$, then $v_2 - v_1 = e(u_1 - u_2)$. Perfectly inelastic ($e = 0$): $v = \\dfrac{m_1u_1 + m_2u_2}{m_1 + m_2}$. The kinetic energy lost is $\\dfrac{1}{2}\\dfrac{m_1m_2}{m_1 + m_2}(1 - e^2)(u_1 - u_2)^2$. Never use conservation of kinetic energy unless the collision is elastic.',
+        body: 'Momentum always: $m_1u_1 + m_2u_2 = m_1v_1 + m_2v_2$. Board questions are perfectly inelastic: the bodies stick, so $v = \\dfrac{m_1u_1 + m_2u_2}{m_1 + m_2}$, and the kinetic energy lost is $K_{\\text{before}} - K_{\\text{after}}$. Entrance papers also give $e$ between 0 and 1: then add $v_2 - v_1 = e(u_1 - u_2)$, and the loss is $\\dfrac{1}{2}\\dfrac{m_1m_2}{m_1 + m_2}(1 - e^2)(u_1 - u_2)^2$. Never use conservation of kinetic energy unless the collision is elastic.',
         when: inMode('inelastic'),
       },
       {
         id: 'exam-bare',
         title: 'In the exam',
-        body: 'Take one direction as positive and give every velocity its sign, so a cart coming the other way has a negative $u$. Write momentum conservation, then the restitution equation, and solve for $v_1$ and $v_2$; a negative answer means that cart moves the other way.',
+        body: 'Take one direction as positive and give every velocity its sign, so a cart coming the other way has a negative $u$. Write momentum conservation, then the second equation: $v_2 - v_1 = u_1 - u_2$ if the collision is elastic, $v_2 = v_1$ if the bodies stick. Solve for $v_1$ and $v_2$; a negative answer means that cart moves the other way.',
         when: inMode('bare'),
       },
     ],
@@ -914,7 +914,7 @@ const collisionsLab: LabSpec = {
     { title: 'Substitution', modes: ['elastic'], md: '$m_1 = 2$ kg, $m_2 = 1$ kg, $u_1 = 3$ m/s, $u_2 = 0$: $v_1 = \\dfrac{(2 - 1)(3)}{3}$, $v_2 = \\dfrac{2(2)(3)}{3}$' },
     { title: 'Answer', modes: ['elastic'], md: '$v_1 = 1$ m/s, $v_2 = 4$ m/s. Check: momentum $2(1) + 1(4) = 6$ kg m/s and kinetic energy $\\tfrac12(2)(1)^2 + \\tfrac12(1)(4)^2 = 9$ J, as before' },
     { title: 'Perfectly inelastic', modes: ['inelastic'], md: '$2$ kg at $3$ m/s sticks to a still $1$ kg cart: $v = \\dfrac{2 \\times 3}{2 + 1} = 2$ m/s; kinetic energy $9$ J before, $\\tfrac12 \\times 3 \\times 2^2 = 6$ J after, so $3$ J lost' },
-    { title: 'Partly elastic', modes: ['inelastic'], md: 'Same carts, $e = 0.5$: $2v_1 + v_2 = 6$ and $v_2 - v_1 = 0.5 \\times 3 = 1.5$, so $v_1 = 1.5$ m/s, $v_2 = 3$ m/s; kinetic energy after $2.25 + 4.5 = 6.75$ J, so $2.25$ J lost' },
+    { title: 'Partly elastic (entrance)', modes: ['inelastic'], md: 'Same carts, $e = 0.5$: $2v_1 + v_2 = 6$ and $v_2 - v_1 = 0.5 \\times 3 = 1.5$, so $v_1 = 1.5$ m/s, $v_2 = 3$ m/s; kinetic energy after $2.25 + 4.5 = 6.75$ J, so $2.25$ J lost' },
     { title: 'Head-on', modes: ['bare'], md: 'Two $2$ kg carts at $+3$ m/s and $-1$ m/s collide elastically: $2(3) + 2(-1) = 4 = 2v_1 + 2v_2$ and $v_2 - v_1 = 3 - (-1) = 4$, so $v_1 = -1$ m/s and $v_2 = +3$ m/s: they swap velocities' },
   ],
 };
