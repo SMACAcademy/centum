@@ -22,9 +22,9 @@ const CH = 'phy11-03';
 const G = fact('g').value;
 
 const CONCEPTS = {
-  vectors: ['vector-addition', 'resolving-vectors'],
-  projectile: ['projectile-motion'],
-  circular: ['relative-velocity-2d', 'uniform-circular-motion'],
+  vectors: ['scalars-vectors', 'vector-algebra', 'resolution', 'analytical-addition', 'scalar-product'],
+  projectile: ['plane-kinematics', 'constant-acceleration', 'projectile', 'projectile-range'],
+  circular: ['circular-motion', 'relative-velocity'],
 };
 
 type Variable = LabSpec['variables'][number];

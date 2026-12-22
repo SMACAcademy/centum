@@ -129,25 +129,30 @@ describe('phy12-03 generators (plan 1C Task 10)', () => {
   });
 });
 
+/** The board tag of a chapter's class: cbse11 for Class XI, cbse12 for Class XII (XI-3, 23 Dec). */
+const boardTag = (entry: { classLevel: string }) => (entry.classLevel === 'XI' ? 'cbse11' : 'cbse12');
+
 describe('real chapter ladders (plan 1C Task 11)', () => {
-  it.each(REAL.map((c) => [c.id, c] as const))('%s: no CBSE level draws a template or question without cbse12', async (_id, entry) => {
+  it.each(REAL.map((c) => [c.id, c] as const))('%s: no CBSE level draws a template or question without its board tag', async (_id, entry) => {
     const { pack, templates } = await entry.load();
+    const board = boardTag(entry);
     for (const level of pack.ladder.filter((l) => l.kind !== 'entrance')) {
       for (let attempt = 1; attempt <= 5; attempt++) {
-        for (const q of planSession(pack, templates, level, 'learner', attempt).questions) expect(q.exams, `${level.id} → ${q.id}`).toContain('cbse12');
+        for (const q of planSession(pack, templates, level, 'learner', attempt).questions) expect(q.exams, `${level.id} → ${q.id}`).toContain(board);
       }
     }
   });
 
-  it.each(REAL.map((c) => [c.id, c] as const))('%s: every item a CBSE level could ever draw carries cbse12 (its whole pool, not samples)', async (_id, entry) => {
+  it.each(REAL.map((c) => [c.id, c] as const))('%s: every item a CBSE level could ever draw carries its board tag (its whole pool, not samples)', async (_id, entry) => {
+    const board = boardTag(entry);
     // Plan 2A: the XII-8 examiner found a level whose template list fell back to every template once its hand-written
     // list ran short. Sampling five sessions could miss that; this checks the pool itself.
     const { pack, templates } = await entry.load();
     for (const level of pack.ladder.filter((l) => l.kind !== 'entrance' && l.count > 0)) {
       const handwritten = (level.source.handwrittenIds ?? []).map((id) => pack.handwritten.find((q) => q.id === id)!);
-      for (const q of handwritten) expect(q.exams, `${level.id} → ${q.id}`).toContain('cbse12');
+      for (const q of handwritten) expect(q.exams, `${level.id} → ${q.id}`).toContain(board);
       if (handwritten.length >= level.count) continue;
-      for (const t of levelTemplates(level, templates)) expect(t.exams, `${level.id} → ${t.id}`).toContain('cbse12');
+      for (const t of levelTemplates(level, templates)) expect(t.exams, `${level.id} → ${t.id}`).toContain(board);
     }
   });
 
@@ -243,14 +248,16 @@ describe('hand-written and lesson-check questions', () => {
 describe('hand-written exam tags follow the question form (Phase A Ruling 6)', () => {
   it.each(REAL.map((c) => [c.id, c] as const))('%s: a hand-written long or order item is tagged for the board only', async (_id, entry) => {
     const { pack } = await entry.load();
-    const board = pack.handwritten.filter((q) => (q.kind === 'long' || q.kind === 'order') && q.exams.includes('cbse12'));
-    expect(board.filter((q) => q.exams.join() !== 'cbse12').map((q) => `${q.id}: ${q.exams.join()}`)).toEqual([]);
+    const tag = boardTag(entry);
+    const board = pack.handwritten.filter((q) => (q.kind === 'long' || q.kind === 'order') && q.exams.includes(tag));
+    expect(board.filter((q) => q.exams.join() !== tag).map((q) => `${q.id}: ${q.exams.join()}`)).toEqual([]);
   });
 
   it.each(REAL.map((c) => [c.id, c] as const))('%s: a board AR item carries no JEE tag', async (_id, entry) => {
     const { pack } = await entry.load();
-    const board = pack.handwritten.filter((q) => q.kind === 'ar' && q.exams.includes('cbse12'));
-    expect(board.filter((q) => q.exams.join() !== 'cbse12,neet').map((q) => `${q.id}: ${q.exams.join()}`)).toEqual([]);
+    const tag = boardTag(entry);
+    const board = pack.handwritten.filter((q) => q.kind === 'ar' && q.exams.includes(tag));
+    expect(board.filter((q) => q.exams.join() !== `${tag},neet`).map((q) => `${q.id}: ${q.exams.join()}`)).toEqual([]);
   });
 
   // Phase B (plan W5–W7): an integer item is set by JEE; Statement I/II and match items by NEET and JEE Main; a
