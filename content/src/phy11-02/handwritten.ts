@@ -268,7 +268,7 @@ export const handwritten: Question[] = [
     working: [{ title: 'Judge each', text: 'Both are true. A vertical line would put the body at many positions at one instant, which R rules out.' }],
     explanation: 'A vertical x–t line would mean an infinite velocity.',
     errors: [
-      { value: 'B', mistake: 'Missed the link', why: 'R is exactly why a vertical line is impossible.', misconceptionId: 'graph-is-path', key: true },
+      { value: 'B', mistake: 'Missed the link', why: 'R is exactly why a vertical line is impossible.', misconceptionId: 'vertical-line-possible', key: true },
       { value: 'D', mistake: 'Thought a vertical line is just very fast motion', why: 'However fast a body is, it takes some time to move.', misconceptionId: 'vertical-line-possible' },
     ],
   }),
@@ -352,7 +352,7 @@ export const handwritten: Question[] = [
     options: [
       { id: 'a', text: 'x = 23 m; a = −4 m/s²' },
       { id: 'b', text: 'x = 23 m; a = 0' },
-      { id: 'c', text: 'x = 5 m; a = −4 m/s²' },
+      { id: 'c', text: 'x = 5 m; a = −2 m/s²' },
       { id: 'd', text: 'x = 23 m; a = +4 m/s²' },
     ],
     answer: 'a',
@@ -364,12 +364,13 @@ export const handwritten: Question[] = [
     explanation: 'The body stops and turns back at x = 23 m, but its acceleration is −4 m/s² throughout.',
     errors: [
       { value: 'b', mistake: 'Took zero velocity to mean zero acceleration', why: 'a = −4 m/s² at every instant, including when v = 0.', misconceptionId: 'zero-velocity-zero-accel', key: true },
-      { value: 'c', mistake: 'Did not bring the power down when differentiating', why: 'd(2t²)/dt = 4t, so v = 0 at t = 3 s, not t = 6 s.', misconceptionId: 'power-not-brought-down' },
+      { value: 'c', mistake: 'Did not bring the power down when differentiating', why: 'd(2t²)/dt = 4t, not 2t: v = 12 − 4t is zero at t = 3 s, not t = 6 s, and a = −4 m/s², not −2 m/s².', misconceptionId: 'power-not-brought-down' },
       { value: 'd', mistake: 'Got the sign of a wrong', why: 'The coefficient of t² is −2, so a = 2 × (−2) = −4 m/s².', misconceptionId: 'sign-dropped' },
     ],
   }),
   mcq(15, 'v-t-graphs', 'foundation', {
     prompt: 'The v–t graph shows a goods lift moving upwards. What is its acceleration between t = 8 s and t = 12 s?',
+    conventions: ['Upwards is positive.'],
     figure: LIFT,
     options: [
       { id: 'a', text: '−2 m/s²' },
@@ -405,9 +406,9 @@ export const handwritten: Question[] = [
     working: [{ title: 'Points', text: 'Graph; slope; area as rectangle and triangle; trapezium; eliminate t.' }],
     explanation: 'The slope of the v–t graph is the acceleration and its area is the displacement.',
     model: [
-      { text: 'A labelled v–t graph: a straight line from (0, u) at A to (t, v) at B, with BC to the time axis and AD parallel to it.', marks: 1 },
-      { text: 'Slope = a = (v − u)/t, so v = u + at.', marks: 1 },
-      { text: 'Area under AB = rectangle ut + triangle ½t(v − u).', marks: 1 },
+      { text: 'A labelled v–t graph: a straight line from (0, u) at A to (t, v) at B, with BD dropped to the time axis and AC parallel to it, meeting BD at C.', marks: 1 },
+      { text: 'Slope = a = BC/AC = (v − u)/t, so v = u + at.', marks: 1 },
+      { text: 'Area under AB = rectangle OACD (ut) + triangle ABC (½t(v − u)).', marks: 1 },
       { text: 'With v − u = at: x = ut + ½at².', marks: 0.5 },
       { text: 'The same area as a trapezium: x = ½(u + v)t.', marks: 0.5 },
       { text: 'Substituting t = (v − u)/a: x = (v² − u²)/(2a), so v² = u² + 2ax.', marks: 1 },
@@ -428,15 +429,15 @@ export const handwritten: Question[] = [
     prompt: 'Put the steps that derive x = ut + ½at² from the v–t graph in order.',
     items: [
       { id: 'graph', text: 'Draw the v–t graph: a straight line from u at t = 0 to v at time t.' },
-      { id: 'slope', text: 'Its slope is the acceleration, so the rise is v − u = at.' },
-      { id: 'area', text: 'The displacement is the area under the line: a rectangle of height u and a triangle of height v − u, both of width t.' },
+      { id: 'area', text: 'The displacement x is the area between that line and the time axis, from 0 to t.' },
+      { id: 'split', text: 'Split that area into a rectangle of height u and, on top of it, a triangle of height v − u, both of width t.' },
       { id: 'sum', text: 'Add the two areas: x = ut + ½t(v − u).' },
-      { id: 'result', text: 'Put v − u = at: x = ut + ½at².' },
+      { id: 'result', text: 'The slope of the line is a, so v − u = at; put this into the sum: x = ut + ½at².' },
     ],
-    answer: ['graph', 'slope', 'area', 'sum', 'result'],
-    hints: ['Graph first; the slope gives the rise; the area gives x; substitute last.'],
-    working: [{ title: 'Order', text: 'Graph; slope; area; sum of the areas; substitute v − u = at.' }],
-    explanation: 'The substitution comes last because it needs both the slope and the area.',
+    answer: ['graph', 'area', 'split', 'sum', 'result'],
+    hints: ['Each step uses the one before it: the graph, its area, the two pieces of that area, their sum, then the slope.'],
+    working: [{ title: 'Order', text: 'Graph; area as displacement; split it into a rectangle and a triangle; sum of the areas; use the slope v − u = at.' }],
+    explanation: 'Each step needs the one before it, so only one order works; the slope is used last, to replace v − u in the sum.',
     errors: [
       { value: 'result', mistake: 'Wrote the result before the areas', why: 'The ½at² term comes from the triangle’s area, so the areas come first.', misconceptionId: 'derivation-order' },
       { value: 'area', mistake: 'Found the area before drawing the graph', why: 'The area is read from the graph, so the graph comes first.', misconceptionId: 'derivation-order' },
@@ -502,7 +503,7 @@ export const handwritten: Question[] = [
     explanation: 'Differentiate to go from x to a; integrate to go from v to x.',
     errors: [
       { value: 'A', mistake: 'Multiplied the final velocity by the time', why: 'v reaches 27 m/s only at t = 3 s; the integral gives 27 m.', misconceptionId: 'endpoint-times-time' },
-      { value: 'D', mistake: 'Stopped after one derivative in Statement I', why: 'dx/dt = 12t² is the velocity; differentiating again gives a = 24t, so Statement I is true (and Statement II gives 27 m, not 81 m).', misconceptionId: 'stopped-at-velocity' },
+      { value: 'B', mistake: 'Stopped after one derivative in Statement I', why: 'dx/dt = 12t² is the velocity (12 m/s at 1 s); differentiating again gives a = 24t, so Statement I is true.', misconceptionId: 'stopped-at-velocity' },
     ],
   }),
   mcq(24, 'free-fall', 'foundation', {
