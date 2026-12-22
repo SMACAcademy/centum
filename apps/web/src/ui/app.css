@@ -1062,8 +1062,12 @@
     border-left: 4px solid var(--role, var(--line));
     background: var(--surface-2);
   }
+  /* A reading the current mode does not draw: set back by its frame, not by fading the text, so it stays readable
+     (WCAG 1.4.3; root-cause panel N2 axe check, 23 Dec). */
   .lab-dim {
-    opacity: 0.6;
+    background: transparent;
+    border: 1px dashed var(--line);
+    border-left: 4px dashed var(--line);
   }
   .lab-value-number {
     font: 600 22px var(--font-mono);
