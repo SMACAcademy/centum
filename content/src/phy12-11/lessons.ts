@@ -55,6 +55,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'electron-emission',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.photoelectric`, mode: 'photocell' },
       {
         type: 'text',
         md: 'A metal is full of free electrons, yet they do not drift out of its surface on their own. Near the surface the positive ions pull any escaping electron back, so an electron must be **given energy** to leave. The least energy that frees an electron from a particular surface is its **work function** $\\phi_0$. It depends on the metal and on the state of its surface, and it is usually quoted in **electronvolts**.\n\nOne electronvolt is the energy an electron gains when it moves through a potential difference of one volt: $$1\\ \\text{eV} = (1.6\\times10^{-19}\\ \\text{C})(1\\ \\text{V}) = 1.6\\times10^{-19}\\ \\text{J}$$ (more precisely $1.602\\times10^{-19}$ J).',
@@ -98,6 +99,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'photoelectric-observations',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.photoelectric`, mode: 'photocell' },
       {
         type: 'text',
         md: 'In 1887 Hertz, then working on electromagnetic waves, saw that the sparks across a detector gap jumped more easily when the gap was lit by the **ultraviolet** part of an arc lamp’s glow. Light was somehow helping charges to leave the metal.\n\nHallwachs and Lenard looked into it closely over the years 1886 to 1902:\n- With two metal plates sealed in a vacuum tube, shining ultraviolet light on one plate set up a current; it stopped the moment the light was cut off.\n- A **negatively** charged zinc plate on an electroscope lost its charge in ultraviolet light.\n- An **uncharged** zinc plate became **positively** charged; a positive plate became more positive.\n- So the light knocks **negative** particles, later identified as electrons, out of the metal.',
@@ -135,6 +137,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'photocurrent',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.photoelectric`, mode: 'photocell' },
       {
         type: 'text',
         md: 'The standard set-up is an evacuated glass tube with a photosensitive plate C (the **emitter**) and a second plate A (the **collector**). Light enters through a quartz window, which lets ultraviolet through. A battery with a reversing switch (a commutator) makes A positive or negative with respect to C, a voltmeter reads the potential, and a microammeter reads the **photocurrent**.',
@@ -180,6 +183,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'frequency-effect',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.photoelectric`, mode: 'millikan' },
       {
         type: 'text',
         md: 'Now keep the intensity fixed and change the frequency. The saturation current is the same for each frequency, but the stopping potential is **larger for higher frequencies**. Plotting $V_0$ against $\\nu$ for one metal gives a **straight line**. It meets the frequency axis at the **threshold frequency** $\\nu_0$: below $\\nu_0$ there is no emission at all, however intense the light or however long it shines.',
@@ -224,6 +228,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'wave-theory-failure',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.photoelectric`, mode: 'photons' },
       {
         type: 'text',
         md: 'In the wave picture, light is a continuous wave whose energy is spread evenly over the wavefront, with intensity set by the amplitude. Each electron would soak up energy from the wave continuously. That predicts:\n- **Brighter light** should give **faster** electrons, since each electron absorbs more energy a second.\n- **Any frequency** should work if the light is intense enough or shines for long enough, so there should be **no threshold**.\n- In **dim light** an electron would need a long time (hours, by estimate) to gather enough energy, so there should be a **time lag**.',
@@ -267,6 +272,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'einstein-equation',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.photoelectric`, mode: 'photocell' },
       {
         type: 'text',
         md: 'In 1905 Einstein proposed that light energy comes in **quanta** of energy $h\\nu$, now called photons. An electron absorbs **one whole photon** at a time. Part of that energy, $\\phi_0$, frees the electron; the rest is its kinetic energy. The most an electron can have (one from the very surface) is $$K_{\\max} = h\\nu - \\phi_0$$ Emission needs $h\\nu \\ge \\phi_0$, so the **threshold frequency** is $\\nu_0 = \\phi_0/h$ and the threshold wavelength $\\lambda_0 = hc/\\phi_0$.',
@@ -315,6 +321,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'stopping-line',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.photoelectric`, mode: 'millikan' },
       {
         type: 'text',
         md: 'Since $K_{\\max} = eV_0$, Einstein’s equation gives $$V_0 = \\frac{h}{e}\\,\\nu - \\frac{\\phi_0}{e}$$ This is a straight line on a graph of $V_0$ against $\\nu$:\n- its **slope** is $h/e$, the same for every metal;\n- it meets the $\\nu$ axis at the threshold $\\nu_0 = \\phi_0/h$;\n- extended back, it meets the $V_0$ axis at $-\\phi_0/e$.\n\nLines for different metals are **parallel**, shifted along the frequency axis.',
@@ -361,6 +368,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'photon',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.photoelectric`, mode: 'photons' },
       {
         type: 'text',
         md: 'The photoelectric effect shows that light, when it gives up energy to matter, acts as a stream of **photons**. Compton’s work (1924) on X-rays scattered by electrons showed the photon also carries **momentum**. For light of frequency $\\nu$ and wavelength $\\lambda$: $$E = h\\nu = \\frac{hc}{\\lambda}, \\qquad p = \\frac{h\\nu}{c} = \\frac{h}{\\lambda}$$',

@@ -24,6 +24,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'wavefront',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.ydse`, mode: 'huygens' },
       {
         type: 'text',
         md: 'Drop a pebble in still water and rings spread out; every point on one ring rises and falls together. A **wavefront** is such a surface of constant phase. The wave’s energy travels at right angles to the wavefront, and that direction is the **ray**.\n- A point source gives **spherical** wavefronts.\n- Far from the source a small piece of a sphere is almost flat: a **plane** wavefront.',
@@ -128,6 +129,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'huygens-reflection',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.ydse`, mode: 'huygens' },
       {
         type: 'text',
         md: 'A plane wavefront AB meets a mirror MN at angle $i$. While the edge B travels to C, $BC = vt$, the wavelet from A grows to the **same** radius $AE = vt$, because the wave stays in the same medium. The tangent CE is the reflected wavefront.',
@@ -165,6 +167,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'superposition',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.ydse`, mode: 'double' },
       {
         type: 'text',
         md: 'Where two waves meet, the displacements add (superposition). A **path difference** $\\Delta$ puts one wave behind the other by a **phase difference** $$\\phi = \\frac{2\\pi}{\\lambda}\\,\\Delta$$ With $y_1 = a\\cos\\omega t$ and $y_2 = a\\cos(\\omega t + \\phi)$ the sum is $2a\\cos(\\phi/2)\\cos(\\omega t + \\phi/2)$, so the intensity is $$I = 4I_0\\cos^2\\frac{\\phi}{2}$$',
@@ -266,6 +269,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'fringe-pattern',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.ydse`, mode: 'double' },
       {
         type: 'table',
         caption: 'How the fringes respond (β = λD/d)',
@@ -320,6 +324,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'central-maximum',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.ydse`, mode: 'single' },
       {
         type: 'text',
         md: 'The central maximum runs from the first minimum on one side ($\\theta = -\\lambda/a$) to the first on the other ($+\\lambda/a$). So it spans an angle $2\\lambda/a$, **twice** the angle of each secondary maximum.\n- A **narrower** slit gives a **wider** central maximum.\n- A **longer** wavelength (red) gives a wider one than a shorter one (blue).\n- A farther screen makes it wider on the screen, though its angle is the same.',

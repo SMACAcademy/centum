@@ -31,6 +31,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'classification',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.semiconductor`, mode: 'bands' },
       {
         type: 'text',
         md: 'Every electronic gadget you own, from a phone charger to a calculator, works because of a handful of materials that are neither good conductors nor good insulators. Sorting solids by their **resistivity** $\\rho$ gives three groups:\n- **Metals** conduct very well: $\\rho \\approx 10^{-2}$ to $10^{-8}\\ \\Omega$ m.\n- **Semiconductors** sit in between: $\\rho \\approx 10^{-5}$ to $10^{6}\\ \\Omega$ m.\n- **Insulators** hardly conduct: $\\rho \\approx 10^{11}$ to $10^{19}\\ \\Omega$ m.\n\nSemiconductors come as **elements** (silicon Si and germanium Ge), **inorganic compounds** (CdS, GaAs, CdSe, InP and others) and **organic** materials, small molecules such as anthracene and some polymers.',
@@ -119,6 +120,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'intrinsic',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.semiconductor`, mode: 'bands' },
       {
         type: 'text',
         md: 'Pure silicon or germanium is an **intrinsic** semiconductor. Each atom has four valence electrons and shares one with each of four neighbours, so every atom is held by four **covalent bonds**.\n\nAt absolute zero every electron is locked in a bond and the crystal is an **insulator**. At room temperature a few bonds are broken by thermal energy. Each break frees an electron to wander through the crystal and leaves a vacancy in the bond, called a **hole**. A hole behaves like a carrier with charge $+e$.\n\nBecause the electrons and holes are made in pairs, in an intrinsic semiconductor $$n_e = n_h = n_i$$ where $n_i$ is the **intrinsic carrier concentration**.',
@@ -259,6 +261,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'diode-bias',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.semiconductor`, mode: 'junction' },
       {
         type: 'text',
         md: 'A **semiconductor diode** is a p-n junction with a metal contact at each end. Its symbol is an arrow from the p side (anode) to the n side (cathode), pointing the way conventional current passes easily.\n\n**Forward bias**: the p side is joined to the positive terminal of a battery. The applied voltage $V$ opposes the barrier, which falls to $V_0 - V$, and the depletion layer becomes thinner. Majority carriers cross in large numbers: holes are injected into the n side and electrons into the p side, where they become minority carriers. Once $V$ approaches the barrier, the current rises steeply: **milliamperes**.\n\n**Reverse bias**: the p side is joined to the negative terminal. The barrier rises to $V_0 + V$ and the depletion layer becomes wider. Majority carriers are held back; only minority carriers that wander near the junction are swept across, giving a **reverse current** of about a **microampere**.',
@@ -328,6 +331,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'diode-circuits',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.semiconductor`, mode: 'rectifier' },
       {
         type: 'text',
         md: 'Any DC circuit with diodes can be solved in two steps.\n1. **Decide** which diodes are forward biased: a diode conducts when its p side would be at the higher potential.\n2. **Replace** each conducting diode by its forward voltage (0 for an ideal diode, about 0.7 V for silicon, 0.2 V for germanium) and each reverse-biased diode by a **break**. Then use Kirchhoff’s rules.\n\nFor one diode and a resistor in series with a cell, the loop rule gives $$I = \\dfrac{E - V_D}{R}$$ and if the diode is reverse biased, $I = 0$ and the whole emf is across the diode.',
@@ -347,6 +351,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'half-wave',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.semiconductor`, mode: 'rectifier' },
       {
         type: 'text',
         md: 'A diode passes current only when forward biased, so it can turn alternating voltage into a one-way voltage: **rectification**. In the **half-wave rectifier**, a transformer’s secondary, one diode and a load resistor $R_L$ are in series, and the output is taken across $R_L$.',
@@ -417,6 +422,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'filter',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.semiconductor`, mode: 'rectifier' },
       {
         type: 'text',
         md: 'A rectifier’s output is one-way but far from steady: it rises and falls with every pulse. It is direct voltage with a large **ripple**. To smooth it, a **filter** is added: most simply a capacitor connected **across** (in parallel with) the load. (An inductor in series with the load can also be used.)',
@@ -441,6 +447,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'rectifier-values',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.semiconductor`, mode: 'rectifier' },
       {
         type: 'text',
         md: 'Entrance examinations also ask for two numbers that describe a rectifier with ideal diodes and peak output $V_m$.\n- **Average (dc) output**: the mean of a half-sine over its own half-cycle is $2V_m/\\pi$. A full-wave output is a train of such pulses, so $V_{dc} = \\dfrac{2V_m}{\\pi}$. A half-wave output is zero for half of each cycle, so $V_{dc} = \\dfrac{V_m}{\\pi}$.\n- **Peak inverse voltage** (PIV), the largest reverse voltage across a blocking diode: $V_m$ for a half-wave rectifier. In the centre-tap circuit the blocking diode has the output ($+V_m$) on one side and the far end of the secondary ($-V_m$) on the other: PIV $= 2V_m$, the whole secondary.',

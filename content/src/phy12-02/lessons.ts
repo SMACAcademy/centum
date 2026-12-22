@@ -71,6 +71,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'point-potential',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.capacitors`, mode: 'potential' },
       {
         type: 'text',
         md: 'For a point charge Q at the origin, bring a unit positive charge in along a radius (the path does not matter). The result is $$V(r) = \\dfrac{1}{4\\pi\\varepsilon_0}\\,\\dfrac{Q}{r}$$ It holds for either sign of Q: near a negative charge the potential is negative, because the field does positive work pulling a positive charge in. V falls as **1/r**; the field falls faster, as **1/r²**.',
@@ -126,6 +127,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'dipole-potential',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.capacitors`, mode: 'potential' },
       {
         type: 'text',
         md: 'A dipole is +q and −q a distance 2a apart, with moment p = q × 2a from −q to +q. Its potential at P is the sum of the two charges’ potentials. Far away (r ≫ a), $$V = \\dfrac{1}{4\\pi\\varepsilon_0}\\,\\dfrac{p\\cos\\theta}{r^2} = \\dfrac{1}{4\\pi\\varepsilon_0}\\,\\dfrac{\\vec p\\cdot\\hat r}{r^2}$$ where θ is the angle between OP and p. On the axis it is $\\pm kp/r^2$; on the **equatorial plane** (θ = 90°) it is **zero**.',
@@ -255,6 +257,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'pe-system',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.capacitors`, mode: 'potential' },
       {
         type: 'text',
         md: 'Bring q₁ from infinity: no work, as nothing else is there. Then bring q₂ to a distance r₁₂: the work is q₂ times q₁’s potential there. That work is stored as the **potential energy of the pair**, $$U = \\dfrac{1}{4\\pi\\varepsilon_0}\\,\\dfrac{q_1q_2}{r_{12}}$$ For three charges, add one term per pair: $$U = \\dfrac{1}{4\\pi\\varepsilon_0}\\left(\\dfrac{q_1q_2}{r_{12}} + \\dfrac{q_1q_3}{r_{13}} + \\dfrac{q_2q_3}{r_{23}}\\right)$$ The order of assembly does not matter.',
@@ -338,6 +341,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'conductors',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.capacitors`, mode: 'conductor' },
       {
         type: 'text',
         md: 'In a metal the valence electrons are **free** to move through it (but not to leave it), while the positive ions stay fixed; in an insulator the charges are **bound** to their atoms. In the static state a conductor, charged or not and in any outside field, has:\n\n1. **E = 0 everywhere inside** (otherwise the free electrons would still be drifting);\n2. **E normal to the surface** just outside (a part along the surface would move charge);\n3. **no excess charge inside**: it sits on the surface (Gauss’s law round any small volume inside gives zero);\n4. **the same potential throughout and on the surface**;\n5. **E = σ/ε₀** along the outward normal just outside, from a pill-box Gaussian surface.',

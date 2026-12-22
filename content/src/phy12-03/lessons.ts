@@ -161,6 +161,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'power',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.cell`, mode: 'one-cell' },
       {
         type: 'text',
         md: 'A charge $q$ falling through a potential difference $V$ gives up energy $qV$. Per second that is the power: $$P = VI = I^2R = \\dfrac{V^2}{R}$$ Energy is $W = Pt$; the household unit is the kilowatt-hour, $1\\,\\text{kWh} = 3.6\\times10^6\\,\\text{J}$.',
@@ -200,6 +201,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'cell-combination',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.cell`, mode: 'two-cells' },
       {
         type: 'text',
         md: 'In **series** (positive of one to negative of the next) the emfs add and so do the internal resistances: $\\varepsilon_{eq} = \\varepsilon_1 + \\varepsilon_2$, $r_{eq} = r_1 + r_2$. A cell turned round subtracts its emf but still adds its $r$.',
@@ -302,6 +304,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'metre-bridge',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.bridge`, mode: 'bridge' },
       {
         type: 'text',
         md: 'A metre bridge is a Wheatstone bridge where two arms are the two parts of a uniform 100 cm wire. A resistance $X$ in the left gap and a known $R$ in the right gap balance when the jockey is at $l$ cm from the left end: $$\\dfrac{X}{R} = \\dfrac{l}{100 - l}$$',

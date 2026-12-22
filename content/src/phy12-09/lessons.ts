@@ -100,6 +100,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'refraction',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.mirrors-lenses`, mode: 'interface' },
       {
         type: 'text',
         md: '**Snell’s law:** the incident ray, the refracted ray and the normal lie in one plane, and $$\\dfrac{\\sin i}{\\sin r} = n_{21}$$ the refractive index of medium 2 with respect to medium 1. It depends on the pair of media and on the colour of the light, not on the angle. Also $n_{12} = 1/n_{21}$, and for a medium against vacuum $n = c/v$.',
@@ -171,6 +172,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'spherical-surface',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.mirrors-lenses`, mode: 'interface' },
       {
         type: 'text',
         md: 'A single curved boundary between media $n_1$ (where the light comes from) and $n_2$ also forms images. For paraxial rays from an axial point: $$\\dfrac{n_2}{v} - \\dfrac{n_1}{u} = \\dfrac{n_2 - n_1}{R}$$ $R$ is positive when the centre of curvature is on the side the light goes to.',
@@ -227,6 +229,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'lens-maker',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.mirrors-lenses`, mode: 'lenses' },
       {
         type: 'text',
         md: 'A thin lens of index $n_2$ in a medium of index $n_1$, with faces of radii $R_1$ (the face the light meets first) and $R_2$: $$\\dfrac{1}{f} = \\left(\\dfrac{n_2}{n_1} - 1\\right)\\left(\\dfrac{1}{R_1} - \\dfrac{1}{R_2}\\right)$$ In air this is $(n - 1)(1/R_1 - 1/R_2)$. For a biconvex lens $R_1 > 0$ and $R_2 < 0$; for a biconcave lens the other way round, which makes $f < 0$.',
@@ -274,6 +277,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'power-combination',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.mirrors-lenses`, mode: 'lenses' },
       {
         type: 'text',
         md: 'The **power** of a lens measures how strongly it converges or diverges light: $$P = \\dfrac{1}{f}$$ with $f$ in metres; the unit is the dioptre, $1\\,\\text{D} = 1\\,\\text{m}^{-1}$. Converging lenses have $P > 0$, diverging lenses $P < 0$.',
@@ -379,6 +383,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'lens-systems',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.mirrors-lenses`, mode: 'instruments' },
       {
         type: 'text',
         md: 'When elements are apart, trace one at a time. The image formed by the first is the object of the second, **measured from the second element**. If the light is still converging when it reaches the second lens, its object is virtual and lies along the light: $u_2 > 0$.',

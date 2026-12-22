@@ -180,6 +180,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'line-spectra',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.atom`, mode: 'spectrum' },
       {
         type: 'text',
         md: 'A hot solid or a dense gas glows with a **continuous** spread of wavelengths. A gas at low pressure, excited by a flame or an electric discharge (a neon sign, a mercury lamp), gives only a few sharp wavelengths: a **line spectrum**, bright lines on a dark background. Its atoms are far apart, so each line comes from single atoms, and every element has its own set, a fingerprint that identifies the gas.\n\nSend white light through the same cool gas and the spectrum shows **dark lines** at exactly the wavelengths the gas emits: its **absorption spectrum**.',
@@ -269,6 +270,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'bohr-postulates',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.atom`, mode: 'atom' },
       {
         type: 'text',
         md: 'Niels Bohr worked in Rutherford’s laboratory in 1912 and was convinced the nuclear model was right. In 1913 he kept it, but decided that classical electromagnetism does not apply to electrons inside atoms. He mixed classical ideas with the new quantum ideas of Planck and Einstein in three postulates.',
@@ -311,6 +313,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'bohr-orbits',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.atom`, mode: 'atom' },
       {
         type: 'storyboard',
         id: 'sb-bohr-radius',
@@ -368,6 +371,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'bohr-energy',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.atom`, mode: 'levels' },
       {
         type: 'storyboard',
         id: 'sb-bohr-energy',
@@ -420,6 +424,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'energy-levels',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.atom`, mode: 'levels' },
       {
         type: 'figure',
         figure: {
@@ -470,6 +475,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'debroglie-orbits',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.atom`, mode: 'atom' },
       {
         type: 'text',
         md: 'Bohr’s second postulate looked arbitrary: why should $L$ come only in multiples of $h/2\\pi$? In 1923, ten years later, de Broglie answered it with his idea that a moving electron has a wavelength $\\lambda = h/mv$.\n\nA plucked string shows only the wavelengths that fit it as **standing waves**; the others interfere with their own reflections and die away. Likewise, an electron wave running round an orbit survives only if it joins up with itself after one trip: a whole number of wavelengths must fit the circumference.',
@@ -557,6 +563,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'rydberg-series',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.atom`, mode: 'spectrum' },
       {
         type: 'text',
         md: '**Entrance only (JEE Main, JEE Advanced, NEET).** Put $E_n = -13.6/n^2$ eV into $h\\nu = hc/\\lambda = E_{n_i} - E_{n_f}$ and every line of hydrogen follows from one formula: $$\\dfrac{1}{\\lambda} = R\\left(\\dfrac{1}{n_f^2} - \\dfrac{1}{n_i^2}\\right),\\qquad R = 1.097\\times10^7\\ \\text{m}^{-1}.$$ The series is named by the level the electron lands on.',

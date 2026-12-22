@@ -72,6 +72,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'rms',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.lcr`, mode: 'phase' },
       {
         type: 'text',
         md: 'The **root mean square (rms)** current $I$ is the steady (DC) current that would produce heat in a resistor at the same average rate as the alternating current. For a sinusoid, $$I = \\dfrac{i_m}{\\sqrt{2}} = 0.707\\,i_m, \\qquad V = \\dfrac{v_m}{\\sqrt{2}} = 0.707\\,v_m$$ In rms values, $P = I^2R = VI = V^2/R$ and $V = IR$: the DC formulas carry straight over.',
@@ -160,6 +161,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'capacitor',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.lcr`, mode: 'phase' },
       {
         type: 'text',
         md: 'Across a capacitor $q = Cv = Cv_m\\sin\\omega t$, so the current is $$i = \\dfrac{dq}{dt} = \\omega Cv_m\\cos\\omega t = i_m\\sin\\left(\\omega t + \\dfrac{\\pi}{2}\\right), \\qquad i_m = \\dfrac{v_m}{X_C}$$ The **capacitive reactance** is $X_C = \\dfrac{1}{\\omega C} = \\dfrac{1}{2\\pi fC}$. The current **leads** the voltage by π/2.',
@@ -324,6 +326,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'wattless',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.lcr`, mode: 'power' },
       {
         type: 'text',
         md: 'Resolve the current phasor I into two parts: $I\\cos\\varphi$ **along** V and $I\\sin\\varphi$ **at right angles** to V. Only the first carries power: $P = V(I\\cos\\varphi)$. The second, $$I_q = I\\sin\\varphi$$ takes no average power. It is the **wattless current**. In a pure inductor or capacitor ($\\varphi = \\pm\\pi/2$) all of the current is wattless.',
@@ -449,6 +452,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'sharpness',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.lcr`, mode: 'lcr' },
       {
         type: 'text',
         md: '**Entrance extra.** The 2026-27 text names the quality factor only in its summary table, so CBSE does not test it; JEE and NEET do. Near resonance the current falls to $1/\\sqrt{2}$ of its peak (the power to half) at two frequencies $\\omega_1$ and $\\omega_2$, where $|X_L - X_C| = R$. For a series LCR circuit $$\\Delta\\omega = \\omega_2 - \\omega_1 = \\dfrac{R}{L}, \\qquad Q = \\dfrac{\\omega_0}{\\Delta\\omega} = \\dfrac{\\omega_0L}{R} = \\dfrac{1}{R}\\sqrt{\\dfrac{L}{C}}$$',

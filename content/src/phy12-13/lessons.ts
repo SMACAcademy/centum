@@ -57,6 +57,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'composition',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.nucleus`, mode: 'size' },
       {
         type: 'text',
         md: 'Nearly all of an atom’s mass sits in its tiny nucleus, made of **protons** and **neutrons** (together, **nucleons**). Nuclear masses are measured in the **atomic mass unit**, one twelfth of the mass of a carbon-12 atom: $$1\\ \\text{u} = 1.660539\\times10^{-27}\\ \\text{kg}$$ On this scale a proton is 1.00727 u, a neutron 1.00866 u and an electron only 0.00055 u. Atomic masses of elements are not whole numbers of u because most elements are mixtures of **isotopes**.\n\nA nucleus is described by its **atomic number** $Z$ (protons), **neutron number** $N$ and **mass number** $A = Z + N$, and written $^{A}_{Z}\\text{X}$.',
@@ -140,6 +141,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'mass-energy',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.nucleus`, mode: 'binding' },
       {
         type: 'text',
         md: 'Einstein showed that mass is a form of energy: $$E = mc^2$$ Because $c^2 = 9\\times10^{16}$ m²/s², a tiny mass is a huge energy: one milligram would be $9\\times10^{10}$ J. In every reaction, chemical or nuclear, it is the **total energy, rest-mass energy included**, that is conserved. Chemical changes alter the mass by far too little to measure; nuclear changes alter it by about a thousandth of a per cent or more, which is easily measured.',
@@ -321,6 +323,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'q-value',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.nucleus`, mode: 'curve' },
       {
         type: 'text',
         md: 'In a nuclear reaction the numbers of protons and neutrons are the same on both sides, so $Z$ and $A$ balance. The rest masses do not: the difference becomes energy. The **Q-value** is $$Q = (\\Sigma m_{\\text{initial}} - \\Sigma m_{\\text{final}})\\,c^2$$ If $Q > 0$ the products are lighter and energy is released (**exothermic**). If $Q < 0$ energy must be supplied (**endothermic**). Atomic masses may be used throughout, because the electrons balance when $Z$ does.',
@@ -354,6 +357,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'fission',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.nucleus`, mode: 'curve' },
       {
         type: 'text',
         md: 'A slow neutron absorbed by uranium-235 makes an unstable uranium-236 nucleus, which splits into two middle-mass fragments and two or three neutrons, for example $$^{1}_{0}\\text{n} +\\ ^{235}_{92}\\text{U} \\to\\ ^{141}_{56}\\text{Ba} +\\ ^{92}_{36}\\text{Kr} + 3\\,^{1}_{0}\\text{n}$$ Many pairs of fragments are possible, and they are not usually equal. Each fission releases about **200 MeV**, most of it as the kinetic energy of the fragments; the fragments are radioactive and give out more energy as they decay. The freed neutrons can cause more fissions: the basis of nuclear reactors (controlled) and of the atom bomb (uncontrolled).',
@@ -392,6 +396,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'fusion',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.nucleus`, mode: 'curve' },
       {
         type: 'text',
         md: 'When two light nuclei join to make a heavier one, the product is more tightly bound and energy is released: **nuclear fusion**. But the nuclei repel each other: two protons must overcome a Coulomb barrier of about 400 keV to come within range of the nuclear force. Heating the gas to millions of kelvin gives enough nuclei enough energy; this is **thermonuclear fusion**.\n\nIn the Sun’s core, at about $1.5\\times10^7$ K, the **proton–proton cycle** turns four protons into one helium-4 nucleus, releasing 26.7 MeV in all. The average particle there has far less than the barrier energy: only the fastest few in the spread of energies fuse, and that is enough.',
