@@ -14,6 +14,7 @@ import { Icon } from '@/ui/primitives/Icon';
 import { Ring } from '@/ui/primitives/Ring';
 import { chapterMastery } from './LearnPage';
 import { FullMarksChecklist } from './QuickSheet';
+import { conceptHref } from './conceptHref';
 import './chapter.css';
 
 const STATE_TAG = { done: 'Done', tested: 'Tested out', next: 'Next' } as const;
@@ -130,6 +131,7 @@ export function ChapterPage() {
 
       <Card>
         <h2>Concepts</h2>
+        <p className="soft small">Each concept on one page: the lab, the idea, an example and a check.</p>
         <ul className="concept-rings">
           {pack.concepts.map((c) => {
             const p = progress.concepts[`${pack.chapter.id}:${c.id}`];
@@ -137,7 +139,7 @@ export function ChapterPage() {
               <li key={c.id} className="concept">
                 <Ring value={p?.value ?? 0} size={40} stroke={5} hue={p?.fading ? 'warn' : 'phy'} label={`${c.title} mastery`} />
                 <span>
-                  {c.title}
+                  <Link href={conceptHref(pack.chapter.id, c.id)}>{c.title}</Link>
                   <span className="soft small block">{p?.fading ? 'Fading' : masteryLabel(p?.value ?? 0, p?.attempts ?? 0)}</span>
                 </span>
               </li>

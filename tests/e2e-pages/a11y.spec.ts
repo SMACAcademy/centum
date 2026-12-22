@@ -6,7 +6,7 @@ for (const scheme of ['dark', 'light'] as const) {
   test(`axe finds no serious or critical violations (${scheme})`, async ({ browser }) => {
     const context = await browser.newContext({ colorScheme: scheme });
     const page = await context.newPage();
-    for (const path of ['./', './start/', './home/', './lab/?chapter=phy12-03&lab=phy12-03.lab.cell', './exam/', './exam/run/', './exam/result/', './exam/drill/', './progress/', './settings/']) {
+    for (const path of ['./', './start/', './home/', './lab/?chapter=phy12-03&lab=phy12-03.lab.cell', './learn/concept/?chapter=phy12-11&concept=photocurrent', './exam/', './exam/run/', './exam/result/', './exam/drill/', './progress/', './settings/']) {
       if (path === './home/') await createProfile(page);
       else await page.goto(path, { waitUntil: 'domcontentloaded' });
       await expect(page.locator('h1').first()).toBeVisible();

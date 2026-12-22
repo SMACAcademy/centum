@@ -113,3 +113,11 @@ describe('ChapterPage simulation (root-cause panel S2)', () => {
     expect(hero.compareDocumentPosition(screen.getByRole('list', { name: /ladder/i })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
+
+describe('ChapterPage concepts (root-cause panel N2)', () => {
+  it('each concept opens its own page', async () => {
+    await show();
+    const link = screen.getByRole('link', { name: /electric charge and its conservation/i });
+    expect(link.getAttribute('href')).toMatch(/\/learn\/concept\/?\?chapter=phy12-01&concept=charge$/);
+  });
+});

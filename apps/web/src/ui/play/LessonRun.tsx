@@ -18,7 +18,7 @@ import { Feedback } from './Feedback';
 import { QuestionView } from './QuestionView';
 import './LessonRun.css';
 
-function CheckBlock({ block }: { block: Extract<LessonBlock, { type: 'check' }> }) {
+export function CheckBlock({ block }: { block: Extract<LessonBlock, { type: 'check' }> }) {
   const [draft, setDraft] = useState<Response | null>(() => initialResponse(block.question));
   const [result, setResult] = useState<ReturnType<typeof mark> | null>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -42,7 +42,7 @@ function CheckBlock({ block }: { block: Extract<LessonBlock, { type: 'check' }> 
   );
 }
 
-function Block({ block, pack, storyStep }: { block: LessonBlock; pack: ChapterPack; storyStep?: number }) {
+export function LessonBlockView({ block, pack, storyStep }: { block: LessonBlock; pack: ChapterPack; storyStep?: number }) {
   switch (block.type) {
     case 'text':
       return <RichText as="div" className="lesson-text" text={block.md} />;
@@ -210,7 +210,7 @@ export function LessonRun({ pack, levelId }: { pack: ChapterPack; levelId: strin
             {at + 1} / {steps.length}
           </span>
         </div>
-        <Block key={at} block={step.block} pack={pack} storyStep={deepLink && at === firstBoard ? Number(stepParam) - 1 : undefined} />
+        <LessonBlockView key={at} block={step.block} pack={pack} storyStep={deepLink && at === firstBoard ? Number(stepParam) - 1 : undefined} />
         <div className="row-wrap">
           {at > 0 && (
             <Button variant="ghost" onClick={() => go(at - 1)}>

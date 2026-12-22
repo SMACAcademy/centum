@@ -1,0 +1,58 @@
+/* A concept page (root-cause panel N2): the lab leads; on a laptop it stays in view beside the text as you read. */
+.concept-head {
+  display: grid;
+  gap: 4px;
+}
+.concept-head h1 {
+  overflow-wrap: anywhere;
+}
+.concept-layout {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.concept-lab {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  align-content: start;
+}
+.concept-body {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.concept-body .lesson-text,
+.concept-body .lesson-example,
+.concept-body .lesson-why,
+.concept-body .lesson-exam,
+.concept-body .lesson-steps {
+  max-width: min(66ch, 100%);
+}
+.concept-body .lesson-text {
+  line-height: 1.6;
+}
+.concept-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+}
+.concept-nav .btn {
+  max-width: 100%;
+  white-space: normal;
+  text-align: start;
+}
+@media (min-width: 1100px) {
+  .concept-page {
+    max-width: none;
+  }
+  .concept-layout.has-lab {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .concept-layout.has-lab .concept-lab {
+    position: sticky;
+    top: 16px;
+  }
+}
