@@ -390,6 +390,16 @@ describe('buildServiceWorker: lab chunks (plan 2B Task 1)', { timeout: 30_000 },
     expect(lazyShellBytes).toBe(14);
   });
 
+  it('holds the shell budget to the shell without lab code, which each lab budget covers (23 Dec)', async () => {
+    const { totalBytes, labBytes } = await buildServiceWorker(outDir);
+    const labTotal = Object.values(labBytes).reduce((a, b) => a + b, 0);
+    expect(labTotal).toBeGreaterThan(0);
+    // A budget below the whole precache but not below the shell without labs passes...
+    await expect(buildServiceWorker(outDir, { budgetBytes: totalBytes - labTotal })).resolves.toBeDefined();
+    // ...and one byte less fails.
+    await expect(buildServiceWorker(outDir, { budgetBytes: totalBytes - labTotal - 1 })).rejects.toThrow(/shell/i);
+  });
+
   it('fails when one lab is over the lab budget, naming it', async () => {
     await put('_next/static/chunks/lab-wave.js', labChunk('waveoptics', LAB_BUDGET_BYTES));
     await expect(buildServiceWorker(outDir)).rejects.toThrow(/waveoptics.*over the per-lab budget/);

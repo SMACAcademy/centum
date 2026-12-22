@@ -11,10 +11,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 /**
  * The build fails when the app shell (everything the worker saves at install) is larger than this. Raised from 3.0 MB
  * in Phase B W4: the exam room's four pages (home, test, result, drill) took the shell from about 2.95 MB to 3.2 MB.
- * Raised to 3.5 MB on 23 Dec for the concept pages (root-cause panel N2), which took it to about 3.43 MB, and to 3.6 MB
- * the same day for Class 11's labs: production 3.46 MB, the test build (staged chapter and test hooks) 3.50 MB.
+ * Raised to 3.5 MB on 23 Dec for the concept pages (root-cause panel N2), which took it to about 3.43 MB.
+ *
+ * Since 23 Dec it measures the shell WITHOUT lab code: every lab is precached but held to LAB_BUDGET_BYTES, so new
+ * chapters' labs no longer push this up (it had been raised twice in a day for Class 11's labs). Measured then with
+ * 21 labs (496 KB of lab code): production 3.05 MB, the test build about 3.09 MB; the budget is 3.3 MB.
  */
-export const PRECACHE_BUDGET_BYTES = 3_600_000;
+export const PRECACHE_BUDGET_BYTES = 3_300_000;
 /** The build fails when the code of any one chapter is larger than this. */
 export const CHAPTER_BUDGET_BYTES = 1_000_000;
 /** The build fails when the pack index costs more than this per chapter (it is precached on every device). */
@@ -460,9 +463,12 @@ export async function buildServiceWorker(outDir, opts = {}) {
     );
   }
   const totalBytes = shell.reduce((sum, p) => sum + sizes.get(p), 0) + Buffer.byteLength(packs);
-  if (totalBytes > budgetBytes) {
+  // Lab code is precached too (labs work offline), but each lab answers to LAB_BUDGET_BYTES, so the shell budget
+  // measures everything else: a new chapter's labs no longer move it (23 Dec).
+  const shellBytes = totalBytes - Object.values(labBytes).reduce((sum, b) => sum + b, 0);
+  if (shellBytes > budgetBytes) {
     throw new Error(
-      `The service worker precache is ${totalBytes} bytes, over the budget of ${budgetBytes} bytes. ` +
+      `The app shell (the precache without lab code) is ${shellBytes} bytes, over the budget of ${budgetBytes} bytes. ` +
         'Leave something out of the export or raise PRECACHE_BUDGET_BYTES on purpose.',
     );
   }
@@ -483,7 +489,7 @@ export async function buildServiceWorker(outDir, opts = {}) {
   const chapterBytes = Object.fromEntries(Object.entries(chapters).map(([id, list]) => [id, list.reduce((sum, p) => sum + sizes.get(p), 0)]));
   const labUrls = Object.fromEntries(Object.entries(labs).map(([id, list]) => [id, list.map(urlPathOf)]));
   const worldUrls = Object.fromEntries(Object.entries(worlds).map(([id, list]) => [id, list.map(urlPathOf)]));
-  return { version, files, totalBytes, lazyShellBytes, chapters: chapterUrls, chapterBytes, labs: labUrls, labBytes, worlds: worldUrls, worldBytes, subjects, twins: [...twins].sort(), fontTwins: [...fontTwins].sort() };
+  return { version, files, totalBytes, shellBytes, lazyShellBytes, chapters: chapterUrls, chapterBytes, labs: labUrls, labBytes, worlds: worldUrls, worldBytes, subjects, twins: [...twins].sort(), fontTwins: [...fontTwins].sort() };
 }
 
 /** Builds the worker for the export in `outDir` and prints the sizes against their budgets. */
@@ -493,10 +499,10 @@ export async function buildServiceWorkerCli(outDir, env = process.env) {
   const basePath = env.NEXT_PUBLIC_BASE_PATH ?? '';
   const testBuild = env.NEXT_PUBLIC_TEST_MODE === '1';
   const result = await buildServiceWorker(outDir, { chapterIds, labIds, worldIds: WORLD_IDS, basePath, shellForbids: SHELL_FORBIDS, testBuild });
-  const { version, files, totalBytes, lazyShellBytes, chapterBytes, labBytes, worldBytes, twins, fontTwins } = result;
+  const { version, files, totalBytes, shellBytes, lazyShellBytes, chapterBytes, labBytes, worldBytes, twins, fontTwins } = result;
   console.log(
-    `Service worker ${version}${basePath ? ` under ${basePath}/` : ''}: ${files.length} files, ${totalBytes} bytes precached ` +
-      `(budget ${PRECACHE_BUDGET_BYTES}); ${lazyShellBytes} bytes of chunks no page names (limit ${LAZY_SHELL_BUDGET_BYTES}); ` +
+    `Service worker ${version}${basePath ? ` under ${basePath}/` : ''}: ${files.length} files, ${totalBytes} bytes precached, ` +
+      `${shellBytes} of them the shell without labs (budget ${PRECACHE_BUDGET_BYTES}); ${lazyShellBytes} bytes of chunks no page names (limit ${LAZY_SHELL_BUDGET_BYTES}); ` +
       `${twins.length} payload twins and ${fontTwins.length} unused font files left out.`,
   );
   const ids = Object.keys(chapterBytes);
