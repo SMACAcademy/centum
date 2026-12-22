@@ -14,8 +14,11 @@ import {
   magMatterModel,
   nucleusModel,
   photoelectricModel,
+  projectileModel,
   rayOpticsModel,
+  relmotionModel,
   semiconductorModel,
+  vectorModel,
   waveOpticsModel,
 } from '@centum/physics-models';
 import { buildQuestion, runHarness } from '@centum/generators';
@@ -46,6 +49,9 @@ const LAB_MODELS = {
   hydrogen: hydrogenModel,
   nucleus: nucleusModel,
   semiconductor: semiconductorModel,
+  projectile: projectileModel,
+  relmotion: relmotionModel,
+  'vector-2d': vectorModel,
 } as const;
 
 describe('real chapters (registered and staged)', () => {
