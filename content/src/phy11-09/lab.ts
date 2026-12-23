@@ -442,7 +442,7 @@ const tankLab: LabSpec = {
 // ── Moving liquids ───────────────────────────────────────────────────────────────────────────────────────────────────
 
 const VISCOUS: [string, string][] = [['water', 'Water'], ['castor', 'Castor oil'], ['glycerine', 'Glycerine']];
-const VISCOUS_NOTE = 'At 20 °C the viscosity is 0.0010 Pa s for water, 0.99 for castor oil and 1.41 for glycerine.';
+const VISCOUS_NOTE = 'At 20 °C the viscosity is 0.0010 Pa s for water, 0.99 for castor oil and 1.41 for pure glycerine. Your textbook’s table gives glycerine 0.83: a little water in it, or a few degrees more, makes it much thinner. In a question use the value it gives.';
 const NO_LAYERS = [unless('inLayers', 0, 'the flow is not in steady layers')];
 const NO_STOKES = [unless('stokesHolds', 0, 'Stokes’ law does not hold')];
 
@@ -1013,7 +1013,7 @@ const surfaceLab: LabSpec = {
   title: 'The skin of a liquid: drops, bubbles and narrow tubes',
   conceptIds: [CONCEPTS.tension, CONCEPTS.excess, CONCEPTS.capillary],
   variables: [
-    choice('round', 'what', 'Drop or bubble', 'Surface tensions at 20 °C: water 0.0727, soap solution 0.025, mercury 0.465 N/m.', [
+    choice('round', 'what', 'Drop or bubble', 'Surface tensions at 20 °C: water 0.0727, soap solution 0.025, mercury 0.465 N/m. Printed values for mercury run from about 0.43 to 0.49. In a question use the value it gives.', [
       ['waterDrop', 'Water drop'],
       ['mercuryDrop', 'Mercury drop'],
       ['soapDrop', 'Drop of soap solution'],
