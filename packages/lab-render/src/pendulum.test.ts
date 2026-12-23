@@ -51,7 +51,7 @@ describe("measure", () => {
   });
 
   it("counts the oscillations while it runs, and stops the watch at the end", () => {
-    expect(words("measure", {}, 4)).toMatch(/4.00 s \| for 2 oscillations/);
+    expect(words("measure", {}, 4)).toMatch(/4.00 s \| 2 of 20 done/);
     expect(words("measure", {}, 45)).toMatch(/38.22 s \| for 20 oscillations/);
   });
 

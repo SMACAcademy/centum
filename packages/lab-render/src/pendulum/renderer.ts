@@ -160,7 +160,7 @@ function drawMeasure(v: FlowView, { chart, compact }: PendulumLayout) {
   const under = wy + ring + 16;
   words(v, numbers || running ? `${gasFixed(shown, 2)} s` : "time", wx, under, theme.angle, "center", true);
   const done = running && passed < total ? Math.floor(passed / T) : count;
-  words(v, `for ${done} oscillation${done === 1 ? "" : "s"}`, wx, under + 19, theme.text, "center");
+  words(v, done < count ? `${done} of ${count} done` : `for ${done} oscillation${done === 1 ? "" : "s"}`, wx, under + 19, theme.text, "center");
   if (numbers) words(v, `T = ${gasFixed(T, 3)} s`, wx, under + 44, theme.text, "center");
   if (numbers) words(v, `T² = ${gasFixed(T * T, 2)} s²`, wx, under + 63, theme.sine, "center", true);
 

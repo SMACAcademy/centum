@@ -468,7 +468,7 @@ const springLab: LabSpec = {
           { id: 'amplitude', label: 'T ÷ A', correct: false },
         ],
         reveals: 'spring-period',
-        insight: 'It is always about 39.5, which is 4π². For example 0.7854² × 32 ÷ 0.5 = 39.5. The amplitude is not in it at all.',
+        insight: 'It is always about 39.5, which is 4π². With the first values: 0.7854² × 32 ÷ 0.5 = 39.5. The amplitude is not in it at all.',
       },
     },
     explain: [
