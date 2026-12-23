@@ -241,7 +241,7 @@ function drawString(v: FlowView, { chart, way, compact }: WaveLayout) {
 
 // ── The speed of sound ──────────────────────────────────────────────────────
 
-function drawAir(v: FlowView, { chart, way, compact }: WaveLayout) {
+function drawAir(v: FlowView, { chart, compact }: WaveLayout) {
   const { theme, r, numbers } = v;
   const [celsius, P, rho, laplace, newton, t] = [r("airTemp", 20), r("airPressure", 100), r("airRho", 1.19), r("airV", 343), r("airNewton", 290), r("airT")];
   title(v, "The speed of sound in air: Newton and Laplace");
