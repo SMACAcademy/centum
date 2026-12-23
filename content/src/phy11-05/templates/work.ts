@@ -518,10 +518,11 @@ export const chainPull: Template<NumericQuestion> = {
     // Lift the hanging part link by link: a slice at depth y, of mass (M/L)dy, rises y.
     const h = L! / k;
     const slices = 20000;
+    const gravity = gOf(q); // read once: it is parsed from the question
     let W = 0;
     for (let s = 0; s < slices; s++) {
       const y = ((s + 0.5) * h) / slices;
-      W += (M! / L!) * (h / slices) * gOf(q) * y;
+      W += (M! / L!) * (h / slices) * gravity * y;
     }
     return agrees(q, W, 1e-6);
   },

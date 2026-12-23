@@ -490,7 +490,8 @@ export const displacementFromVelocity: Template<NumericQuestion> = {
   verify: (q) => {
     const v = readPoly(q.prompt, 'v');
     const T = Number(q.prompt.match(/and t = (\d+(?:\.\d+)?) s/)![1]);
-    return agrees(q, march(v[0]!, (t) => evalPoly(derivative(v), t), T).x, 1e-6);
+    const a = derivative(v);
+    return agrees(q, march(v[0]!, (t) => evalPoly(a, t), T).x, 1e-6);
   },
 };
 
