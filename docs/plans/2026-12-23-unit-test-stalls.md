@@ -52,5 +52,11 @@ could fail them. They are now 90 s and 45 s, and 240 s for a test: only a hang m
 10:44 to 10:51, a full check with those limits passed at 73e6ac7, through 8 freezes. No tests of the other project ran during the
 first six, so it is not the cause. 10:58 to 11:09, the next check: connections were frozen in 33 of 94 samples, one page needed several
 frozen connections in a row, and one test met the 90 s limit twice. Since then the test server keeps connections open for 2 min
-(18 tests: 148 new connections, not 176) and a failed browser test gets a second retry. The release check now names every test that
+(18 tests: 148 new connections, not 176) and the release check names every test that
 needed a retry; before, it named only the first.
+
+11:13 to 11:26, with two retries: 3 of 154 failed, connections frozen in 26 of 76 samples. The same test files alone, on the laptop size,
+ten minutes later: 5 of 5 passed in 26 s. Over all recordings connections were frozen in 8% of the samples without test browsers and in
+32% with 16 or more, so the tests help to bring the freezes on, and retries inside the same freeze do not help. So now: one retry; then the
+release check names the tests that failed, waits until 30 connections in a row open normally, and runs only those once more, one at a time
+and without retries. A real fault fails again.
