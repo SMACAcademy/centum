@@ -290,7 +290,8 @@ export const heatFromFreedom: Template<NumericQuestion> = {
 
 type GammaCase = { ask: 'gamma' | 'Cv' | 'Cp'; x: number };
 const GAMMAS: GammaCase[] = [];
-for (const f of [8, 9, 10, 11, 12, 13, 14]) if (ok(1 + 2 / f, [1 + 1 / f, f / 2])) GAMMAS.push({ ask: 'gamma', x: f });
+// Not f = 8: the lab shows it for methane with a vibration, together with its γ.
+for (const f of [9, 10, 11, 12, 13, 14]) if (ok(1 + 2 / f, [1 + 1 / f, f / 2])) GAMMAS.push({ ask: 'gamma', x: f });
 for (const g of [1.18, 1.22, 1.24, 1.28, 1.31, 1.36, 1.38, 1.44, 1.46])
   for (const ask of ['Cv', 'Cp'] as const) {
     const Cv = R / (g - 1);
@@ -299,6 +300,7 @@ for (const g of [1.18, 1.22, 1.24, 1.28, 1.31, 1.36, 1.38, 1.44, 1.46])
 
 export const gammaFreedom: Template<NumericQuestion> = {
   ...meta('gamma-freedom', 'gas-heat-capacities', 'medium', NO_ADVANCED),
+  version: 2,
   kind: 'numeric',
   marks: 2,
   generate(rng) {
@@ -360,12 +362,14 @@ const specificErrors = (kind: Kind, c: number) => {
   const f = F[kind];
   return [((f + 2) * R * 500) / c, ((8 - f) * R * 500) / c, (1000 * R) / c, (f * R) / (2 * c)];
 };
+// Values of real gases only: Rn, Xe, Kr, Ar, Ne, He; then HI, HBr, F2, HCl, O2, NO, N2, D2, H2.
 for (const kind of ['monatomic', 'diatomic'] as const)
-  for (const c of kind === 'monatomic' ? [95, 149, 312, 390, 520, 624, 780, 1560, 3120] : [178, 260, 547, 594, 650, 693, 1040, 1385, 2080, 5190, 10400]) if (ok((F[kind] * R * 500) / c, specificErrors(kind, c))) SPECIFICS.push({ kind, c });
+  for (const c of kind === 'monatomic' ? [56, 95, 149, 312, 624, 3120] : [162, 257, 547, 570, 650, 693, 742, 5190, 10400]) if (ok((F[kind] * R * 500) / c, specificErrors(kind, c))) SPECIFICS.push({ kind, c });
 const FOUND = ['An unknown gas', 'A gas from a well', 'A gas in an unlabelled bottle'] as const;
 
 export const molarFromHeat: Template<NumericQuestion> = {
   ...meta('molar-from-heat', 'gas-heat-capacities', 'complex', ALL),
+  version: 2,
   kind: 'numeric',
   marks: 3,
   generate(rng) {
@@ -606,6 +610,7 @@ const SAME = 'It stays the same.';
 
 export const freePathChange: Template<McqQuestion> = {
   ...meta('free-path-change', 'mean-free-path', 'medium', NO_ADVANCED),
+  version: 2,
   kind: 'mcq',
   marks: 1,
   generate(rng) {
@@ -630,7 +635,7 @@ export const freePathChange: Template<McqQuestion> = {
       ? [
           { value: by(k), ...(c === 'sealed' ? { key: true as const } : {}), mistake: c === 'sealed' ? 'Let the temperature decide by itself' : 'Took the lower pressure for a thinner gas', why: crowd, misconceptionId: 'path-with-temperature' },
           { value: by(1 / k), ...(c === 'cooled' ? { key: true as const } : {}), mistake: c === 'sealed' ? 'Took the higher pressure for a denser gas' : 'Let the temperature decide by itself', why: crowd, misconceptionId: 'path-with-temperature' },
-          { value: by(1 / Math.sqrt(k)), mistake: 'Let the speed of the molecules decide', why: 'The speed changes how often the molecules collide in a second, not how far they get in between.', misconceptionId: 'path-with-speed' },
+          { value: by(c === 'sealed' ? Math.sqrt(k) : 1 / Math.sqrt(k)), mistake: 'Let the speed of the molecules decide', why: 'The speed changes how often the molecules collide in a second, not how far they get in between.', misconceptionId: 'path-with-speed' },
         ]
       : [
           { value: by(1 / x), key: true as const, mistake: 'Turned the ratio upside down', why: 'The more molecules there are in a cubic metre, the shorter is the free path.', misconceptionId: 'density-inverted' },

@@ -83,7 +83,7 @@ export const lessons: ChapterPack['lessons'] = [
       {
         type: 'example',
         title: 'Worked examples',
-        md: '**How many?** 7 g of nitrogen (28 g/mol) are $\\dfrac{7}{28} = 0.25$ mol, so $0.25\\times6.02\\times10^{23} = 1.51\\times10^{23}$ molecules. Each has two atoms, so there are twice as many atoms.\n\n**How large is an atom?** A mole of aluminium has 27 g, and its density is 2700 kg/m³. The mole fills $\\dfrac{0.027}{2700} = 1.0\\times10^{-5}\\ \\text{m}^3$. One atom has $\\dfrac{1.0\\times10^{-5}}{6.02\\times10^{23}} = 1.66\\times10^{-29}\\ \\text{m}^3$ for itself. That is a cube with a side of about $2.6\\times10^{-10}$ m.',
+        md: '**How many?** 7 g of nitrogen (28 g/mol) are $\\dfrac{7}{28} = 0.25$ mol, so $0.25\\times6.02\\times10^{23} = 1.505\\times10^{23}$ molecules. Each has two atoms, so there are twice as many atoms.\n\n**How large is an atom?** A mole of aluminium has 27 g, and its density is 2700 kg/m³. The mole fills $\\dfrac{0.027}{2700} = 1.0\\times10^{-5}\\ \\text{m}^3$. One atom has $\\dfrac{1.0\\times10^{-5}}{6.02\\times10^{23}} = 1.66\\times10^{-29}\\ \\text{m}^3$ for itself. That is a cube with a side of about $2.6\\times10^{-10}$ m.',
       },
       check(1, 'molecular-nature', NO_ADVANCED, {
         prompt: 'A piece of dry ice (solid carbon dioxide) lies in a closed, empty plastic bag. It turns into gas, and the bag swells up. What has become larger?',
@@ -168,7 +168,7 @@ export const lessons: ChapterPack['lessons'] = [
       },
       {
         type: 'why',
-        md: '**When is a real gas nearly ideal?** The equation leaves out two things: the room that the molecules themselves take up, and the forces between them. Both matter little when the molecules are **far apart** and **fast**. So a real gas comes close to the ideal one at **low pressure** and at a **temperature well above** the one at which it turns liquid. No real gas is exactly ideal, and none is so “by nature”: helium in a bottle at very high pressure is not.\n\nThe work done in compressing a gas follows from this equation too. You have met it in the last chapter: $\\mu RT\\ln(V_2/V_1)$ at a constant temperature, PΔV at a constant pressure.',
+        md: '**When is a real gas nearly ideal?** The equation leaves out two things: the room that the molecules themselves take up, and the forces between them. Both matter little when the molecules are **far apart** and **fast**. So a real gas comes close to the ideal one at **low pressure** and at a **temperature well above** the one at which it turns liquid. No real gas is exactly ideal, and none is so “by nature”: helium in a bottle at very high pressure is not.\n\nThe work done when a gas expands or is compressed follows from this equation too. You have met it in the last chapter. The work done **by** the gas is $\\mu RT\\ln(V_2/V_1)$ at a constant temperature and PΔV at a constant pressure. In a compression it is negative: then the same amount of work is done **on** the gas.',
       },
       {
         type: 'example',
@@ -194,7 +194,7 @@ export const lessons: ChapterPack['lessons'] = [
           { value: 'd', mistake: 'Took some gases for ideal by nature', why: 'Helium and argon also turn liquid when they are cold enough. Every real gas is only nearly ideal.', misconceptionId: 'always-ideal' },
         ],
       }),
-      { type: 'exam', md: 'First line of every numerical: T in kelvin, V in m³, and which form you use. R goes with moles, k_B with molecules. “Two conditions under which a real gas behaves like an ideal one” is a regular **1–2 mark** question: name both, and give the reason (molecules far apart, forces negligible). Our questions take R = 8.31 J/(mol K); the labs work with 8.314, so their last figure may differ a little.' },
+      { type: 'exam', md: 'First line of every numerical: T in kelvin, V in m³, and which form you use. R goes with moles, k_B with molecules. “Two conditions under which a real gas behaves like an ideal one” is a regular **1–2 mark** question: name both, and give the reason (molecules far apart, forces negligible). Our questions take R = 8.31 J/(mol K); the labs work with 8.314, so their last figure may differ a little. In the same way N_A is printed as 6.02 or 6.022 × 10²³. An answer with either value is accepted. The labs write k for k_B.' },
     ],
   },
   {
@@ -413,22 +413,22 @@ export const lessons: ChapterPack['lessons'] = [
         md: '**All molecules together.** 0.10 mol of ammonia, a rigid pyramid: each molecule has f = 3 + 3 = 6. There are $0.10\\times6.02\\times10^{23} = 6.02\\times10^{22}$ molecules, so $6\\times6.02\\times10^{22} = 3.61\\times10^{23}$ degrees of freedom in all.',
       },
       check(8, 'degrees-of-freedom', NO_ADVANCED, {
-        prompt: 'In a molecule of carbon dioxide the three atoms lie on one straight line. How many degrees of freedom has it, if it does not vibrate?',
+        prompt: 'In a molecule of acetylene the four atoms lie on one straight line. How many degrees of freedom has it, if it does not vibrate?',
         conventions: [],
         options: [
           { id: 'a', text: '5' },
           { id: 'b', text: '6' },
           { id: 'c', text: '3' },
-          { id: 'd', text: '9' },
+          { id: 'd', text: '12' },
         ],
         answer: 'a',
         hints: ['Is its shape that of a pencil or that of a wide body?'],
         working: [{ title: 'Count', text: '3 translations, and 2 rotations about the axes at right angles to the line. The turn about the line itself does not count. So 3 + 2 = 5.' }],
-        explanation: 'Water also has three atoms, but they form a bent molecule, so it has 6.',
+        explanation: 'Ammonia also has four atoms, but they form a pyramid, so it has 6.',
         errors: [
           { value: 'b', mistake: 'Counted the turn about the line of the atoms', why: 'About this axis the molecule has practically no moment of inertia.', misconceptionId: 'rotation-miscounted', key: true },
           { value: 'c', mistake: 'Left out the rotations', why: 'A row of atoms can turn end over end, about two axes.', misconceptionId: 'rotation-left-out' },
-          { value: 'd', mistake: 'Gave each of the three atoms three directions of its own', why: 'The atoms are tied to each other. In a rigid molecule they move together.', misconceptionId: 'directions-miscounted' },
+          { value: 'd', mistake: 'Gave each of the four atoms three directions of its own', why: 'The atoms are tied to each other. In a rigid molecule they move together.', misconceptionId: 'directions-miscounted' },
         ],
       }),
       { type: 'exam', md: '“How many degrees of freedom …” is worth **1 mark**. Show the sum: 3 + 2 = 5. Say “rigid” or “no vibration at this temperature”, for the number depends on it. No syllabus line names vibration; leave it out unless the question says that the molecule vibrates. CBSE, JEE Main and NEET name degrees of freedom; JEE Advanced does not.' },
@@ -440,7 +440,7 @@ export const lessons: ChapterPack['lessons'] = [
       { type: 'lab', labId: `${CH}.lab.molecules`, mode: 'freedom' },
       {
         type: 'text',
-        md: 'The average translational energy of a molecule is $\\tfrac{3}{2}k_BT$, and it has three translations. As no direction is preferred, each of them has $\\tfrac{1}{2}k_BT$. This holds for rotations as well.\n\n**Law of equipartition of energy.** In thermal equilibrium at the absolute temperature T the energy is shared **equally** among all ways in which a molecule can hold it. Each has on average $\\tfrac{1}{2}k_BT$.',
+        md: 'The average translational energy of a molecule is $\\tfrac{3}{2}k_BT$, and it has three translations. As no direction is preferred, each of them has $\\tfrac{1}{2}k_BT$. This holds for rotations as well.\n\n**Law of equipartition of energy.** In thermal equilibrium at the absolute temperature T the energy is shared **equally** among all ways in which a molecule can hold it. Each has on average $\\tfrac{1}{2}k_BT$.\n\nThe law belongs to classical physics, and it has a limit. In ordinary gases translation and rotation have their full share. A **vibration** has it only when the gas is hot enough.',
       },
       {
         type: 'table',
@@ -503,7 +503,7 @@ export const lessons: ChapterPack['lessons'] = [
       },
       {
         type: 'why',
-        md: '**How good is this?** For helium, argon, hydrogen, nitrogen and oxygen at room temperature the measured values lie within a few per cent of the table. For larger molecules they are higher, because these molecules also **vibrate**. A vibration has the energy k_BT, so each one adds **R** to $C_V$. As a gas gets hotter, more and more vibrations join in, and its heat capacity grows. The formula with f is right only for the ways of moving that are **active** at the given temperature.\n\n**Solids.** An atom in a solid does not travel; it swings about its place in three directions. Three vibrations with k_BT each make $U = 3RT$ for a mole, so $C\\approx3R$. Most metals come close to this at room temperature; carbon as diamond stays far below. This is in the textbook, but no syllabus line names it.',
+        md: '**How good is this?** For helium, argon, hydrogen, nitrogen and oxygen at room temperature the measured values lie within a few per cent of the table. For larger molecules they are higher, because these molecules also **vibrate**. A vibration that is fully active has the energy k_BT, so it adds **R** to $C_V$. In a cool gas it adds much less. As a gas gets hotter, more and more vibrations join in, and its heat capacity grows. The formula with f is right only for the ways of moving that are **active** at the given temperature. (The lab counts an active vibration as 2 in f, one for each ½k_BT.)\n\n**Solids.** An atom in a solid does not travel; it swings about its place in three directions. Three vibrations with k_BT each make $U = 3RT$ for a mole, so $C\\approx3R$. Most metals come close to this at room temperature; carbon as diamond stays far below. This is in the textbook, but no syllabus line names it.',
       },
       {
         type: 'example',
@@ -538,7 +538,7 @@ export const lessons: ChapterPack['lessons'] = [
       { type: 'lab', labId: `${CH}.lab.molecules`, mode: 'path' },
       {
         type: 'text',
-        md: 'Molecules of air fly as fast as a rifle bullet, and still the smell from the kitchen needs minutes to cross a still room. The reason: a molecule never gets far. It hits another one, flies off in a new direction, hits the next one. Its path is a long zigzag.\n\nThe **mean free path** l is the average distance that a molecule flies **between two collisions**: $$l = \\dfrac{1}{\\sqrt{2}\\,\\pi\\,n\\,d^2},$$ where n is the number of molecules in a cubic metre and d the diameter of a molecule.',
+        md: 'Molecules of air fly about as fast as a bullet. Still, the smell from the kitchen takes minutes to reach you, and far longer if the air is quite still. The reason: a molecule never gets far. It hits another one, flies off in a new direction, hits the next one. Its path is a long zigzag.\n\nThe **mean free path** l is the average distance that a molecule flies **between two collisions**: $$l = \\dfrac{1}{\\sqrt{2}\\,\\pi\\,n\\,d^2},$$ where n is the number of molecules in a cubic metre and d the diameter of a molecule. The lab writes λ for l.',
       },
       {
         type: 'steps',

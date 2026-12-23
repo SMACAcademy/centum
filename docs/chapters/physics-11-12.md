@@ -30,7 +30,8 @@ Choices the chapter makes:
   free path, as in the reprint. Every lesson that uses n says what it is.
 - **Constants.** Questions print R = 8.31 J/(mol K), N_A = 6.02 × 10²³ per mole and k_B = 1.38 × 10⁻²³ J/K, whichever they
   need. They are the constants of `@centum/facts`, rounded. The labs use 8.314 and 6.023 × 10²³ with
-  k = R/N_A. The lesson `ideal-gas-equation` tells the learner about R, and an answer worked out with either set is marked right.
+  k = R/N_A. The lesson `ideal-gas-equation` tells the learner about R and N_A, and an answer worked out with either
+  set is marked right. The labs write k for k_B and λ for l; lessons and labs say so.
 - **T in K = t in °C + 273** and "ideal gas" are printed in every item that needs them, molar masses always.
 - **By hand (XI-3 Ruling 3).** Roots stand in the question (√31.1 = 5.58), √2 π = 4.44 too. "A calculator may be used"
   stands on the entrance items only.
@@ -42,6 +43,8 @@ Choices the chapter makes:
 - **No given-away answers.** Scripts compared every distinct generator question with each lesson sum, check, card,
   quick-sheet line, hand-written question and line of the lab file. The standard values 3, 5, 6, (3/2)R, (5/2)R, 5/3 and 7/5
   stand in lessons, cards and labs, and are asked as such in `count-freedom` and hw 25; elsewhere they are a step on the way.
+  `gamma-freedom` leaves out f = 8, which the lab shows for methane with a vibration.
+- **One vibration in the lab.** The lab adds only the slowest one and says so; methane has nine.
 - **Storyboard marks** equal the hand-written item's: `sb-gas-pressure` 5 (hw 11), `sb-temperature` 3 (hw 15). The formula
   of the mean free path is a `steps` block without marks.
 
@@ -130,6 +133,8 @@ Every lesson opens on the lab mode the concept table names: `box` serves four le
 one each. The Discover level opens `phy11-12.lab.box`.
 
 ## Open points for the examiner
+
+All ten are answered in `docs/plans/rulings-xi-12.md`.
 
 1. **Partial pressures with all four tags** (3 generators, hw 9), although no physics line names them. The items are the
    equation of state for a mixture.

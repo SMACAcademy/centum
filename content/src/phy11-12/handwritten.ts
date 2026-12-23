@@ -207,17 +207,17 @@ export const handwritten: Question[] = [
     ],
   }),
   mcq(5, 'ideal-gas-equation', 'foundation', {
-    prompt: 'Two flasks of equal size have the same pressure. Flask 1 is at 250 K, flask 2 at 500 K. Which flask holds more molecules?',
+    prompt: 'Two flasks of equal size have the same pressure. Flask 1 is at 200 K, flask 2 at 600 K. Which flask holds more molecules?',
     conventions: ['Both gases behave as ideal gases. Flask 1 holds argon, flask 2 helium.'],
     options: [
-      { id: 'a', text: 'Flask 1, twice as many' },
-      { id: 'b', text: 'Flask 2, twice as many' },
+      { id: 'a', text: 'Flask 1, three times as many' },
+      { id: 'b', text: 'Flask 2, three times as many' },
       { id: 'c', text: 'Both hold equally many, because P and V are equal.' },
       { id: 'd', text: 'Flask 2, ten times as many, because helium atoms are ten times lighter' },
     ],
     answer: 'a',
     hints: ['N = PV/(k_BT).'],
-    working: [{ title: 'Compare', text: 'P and V are the same, so N goes with 1/T. At half the temperature there are twice as many molecules.' }],
+    working: [{ title: 'Compare', text: 'P and V are the same, so N goes with 1/T. At one third of the temperature there are three times as many molecules.' }],
     explanation: 'The cooler molecules push less, so more of them are needed for the same pressure.',
     errors: [
       { value: 'c', mistake: 'Left out the temperature', why: 'Equal volumes hold equally many molecules only at the same pressure and the same temperature.', misconceptionId: 'one-temperature-for-both', key: true },
@@ -646,16 +646,16 @@ export const handwritten: Question[] = [
     'mean-free-path',
     'foundation',
     {
-      prompt: 'Two gases have equally many molecules in a cubic metre. The molecules of gas B have twice the diameter of those of gas A. How does the mean free path in B compare with that in A?',
+      prompt: 'Two gases have equally many molecules in a cubic metre. The molecules of gas B have three times the diameter of those of gas A. How does the mean free path in B compare with that in A?',
       options: [
-        { id: 'a', text: 'It is one quarter as long.' },
-        { id: 'b', text: 'It is one half as long.' },
-        { id: 'c', text: 'It is four times as long.' },
+        { id: 'a', text: 'It is one ninth as long.' },
+        { id: 'b', text: 'It is one third as long.' },
+        { id: 'c', text: 'It is nine times as long.' },
         { id: 'd', text: 'It is just as long, because the number of molecules is the same.' },
       ],
       answer: 'a',
       hints: ['How large a target does each molecule offer?'],
-      working: [{ title: 'Cross-section', text: 'l goes with 1/(nd²). Twice the diameter means four times the area, so one quarter of the path.' }],
+      working: [{ title: 'Cross-section', text: 'l goes with 1/(nd²). Three times the diameter means nine times the area, so one ninth of the path.' }],
       explanation: 'Even so, l is still much longer than the molecule itself in a thin gas.',
       errors: [
         { value: 'b', mistake: 'Did not square the diameter', why: 'What counts is the area of the target, πd².', misconceptionId: 'diameter-misused', key: true },
@@ -694,7 +694,7 @@ export const handwritten: Question[] = [
     NO_ADVANCED,
   ),
   ar(30, 'mean-free-path', {
-    assertion: 'A smell needs minutes to cross a room with still air, although the molecules fly at some hundred metres per second.',
+    assertion: 'A smell spreads only slowly through a room with still air, although the molecules fly at some hundred metres per second.',
     reason: 'In a rigid sealed vessel the mean free path of the molecules of an ideal gas does not depend on the temperature.',
     answer: 'B',
     hints: ['Judge each statement by itself first.', 'Which fact would really explain A?'],

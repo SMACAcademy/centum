@@ -439,6 +439,7 @@ for (const t of [7, 17, 27, 37, 47, 57, 77, 97])
 
 export const rmsTemperature: Template<NumericQuestion> = {
   ...meta('rms-temperature', 'rms-speed', 'medium', NO_ADVANCED),
+  version: 2,
   kind: 'numeric',
   marks: 2,
   generate(rng) {
@@ -452,7 +453,7 @@ export const rmsTemperature: Template<NumericQuestion> = {
       working: [
         { title: 'Kelvin', text: `$T_1 = ${T}$ K` },
         { title: 'Square', text: `$\\dfrac{T_2}{T_1} = \\left(\\dfrac{v_2}{v_1}\\right)^2 = ${k}^2 = ${nt(k * k)}$, so $T_2 = ${nt(T2)}$ K` },
-        { title: 'Answer', text: `$t_2 = ${nt(T2)} - ${ZERO} = ${nt(T2 - ZERO)}\\ ^\\circ\\text{C}$` },
+        { title: 'Answer', text: `$t_2 = ${nt(T2)} - ${ZERO} = ${nt(T2 - ZERO)}\\ ^\\circ\\text{C}$${Number(t3(T2 - ZERO)) === Number(nt(T2 - ZERO)) ? '' : `, to 3 figures ${t3(T2 - ZERO)} °C`}` },
       ],
       explanation: 'Which gas it is does not matter, because only the ratio is asked.',
       exact: T2 - ZERO,
