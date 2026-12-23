@@ -295,11 +295,11 @@ function drawAir(v: FlowView, { chart, compact }: WaveLayout) {
   for (const [c, speed] of SOUND_MEASURED) disc(v, ...plane.toPx(c, speed), 7, theme.text, { ring: 2 });
   const [x] = plane.toPx(celsius, 0);
   line(v, x, chart.y, x, chart.y + chart.height, theme.muted, 1, [3, 4]);
-  disc(v, ...plane.toPx(celsius, laplace), 4.5, theme.curve);
-  disc(v, ...plane.toPx(celsius, newton), 4.5, theme.secant);
   const [, midway] = plane.toPx(0, 311);
   block(v, chart.x + chart.width - 98, midway - 8, 98, 16, theme.background);
   words(v, "rings: measured", chart.x + chart.width - 6, midway, theme.text, "right");
+  disc(v, ...plane.toPx(celsius, laplace), 4.5, theme.curve);
+  disc(v, ...plane.toPx(celsius, newton), 4.5, theme.secant);
 
   if (compact && numbers) caption(v, `Laplace ${gasFixed(laplace, 1)} m/s, Newton ${gasFixed(newton, 1)} m/s`, 2);
   caption(v, `Newton is ${gasFixed(r("airShort", 15.5), 1)}% too slow: he left out γ = 1.4`, 1);
