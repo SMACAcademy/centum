@@ -60,6 +60,8 @@ const PINNED: [FactId, number][] = [
   ['G', 6.67e-11],
   ['M_earth', 6.0e24],
   ['R_earth', 6.4e6],
+  // NCERT Physics Part II 2026-27 reprint, chapter 9 (Mechanical Properties of Fluids).
+  ['P_atm', 1.01e5],
 ];
 
 describe('chapter XI-7 data', () => {
