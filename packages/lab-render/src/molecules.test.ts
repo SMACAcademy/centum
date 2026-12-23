@@ -54,6 +54,7 @@ describe("freedom", () => {
     const text = words({}, "freedom");
     for (const part of ["Nitrogen, two atoms: f = 5", "20.8 J/(mol K)", "29.1 J/(mol K)", "measured at 300 K: 20.8", "(f + 2)/f = 7/5 = 1.40", "5 × ½kT = 1.04 × 10⁻²⁰ J"]) expect(text).toContain(part);
     expect(words({ motion: "vibrating" }, "freedom")).toContain("Really, at 300 K one vibration adds 0.2% of R");
+    expect(words({ kind: "poly", motion: "vibrating" }, "freedom")).toContain("At 300 K the slowest of 9 vibrations adds 7.5% of R");
     expect(words({ kind: "mono", motion: "vibrating" }, "freedom")).toContain("One atom has nothing to vibrate against: no change");
   });
 

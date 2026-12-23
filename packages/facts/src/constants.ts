@@ -5,7 +5,7 @@
  * appendix (2026-27 reprint). Re-check every session (docs/content-plan.md §1).
  */
 
-export type FactId = 'e' | 'c' | 'h' | 'eps0' | 'k' | 'mu0' | 'me' | 'mp' | 'NA' | 'u_MeV' | 'g' | 'n_cu' | 'D_near' | 'u' | 'mp_u' | 'mn_u' | 'mH_u' | 'G' | 'M_earth' | 'R_earth' | 'P_atm' | 'sigma_SB' | 'b_wien' | 'R_gas';
+export type FactId = 'e' | 'c' | 'h' | 'eps0' | 'k' | 'mu0' | 'me' | 'mp' | 'NA' | 'u_MeV' | 'g' | 'n_cu' | 'D_near' | 'u' | 'mp_u' | 'mn_u' | 'mH_u' | 'G' | 'M_earth' | 'R_earth' | 'P_atm' | 'sigma_SB' | 'b_wien' | 'R_gas' | 'k_B';
 
 export interface Fact {
   id: FactId;
@@ -182,6 +182,16 @@ export const FACTS: Record<FactId, Fact> = {
     unit: 'J mol^-1 K^-1',
     tex: 'R = 8.314\\,\\mathrm{J\\,mol^{-1}\\,K^{-1}}',
     source: 'CODATA 2018 molar gas constant, 8.314 462 618 J mol^-1 K^-1, rounded to four figures',
+    checked: '2026-12-23',
+  },
+  // Equal to R/N_A of the two facts above to 0.03%.
+  k_B: {
+    id: 'k_B',
+    symbol: 'k_B',
+    value: 1.38e-23,
+    unit: 'J K^-1',
+    tex: 'k_B = 1.38\\times10^{-23}\\,\\mathrm{J\\,K^{-1}}',
+    source: 'NCERT Physics Part II 2026-27 reprint, chapter 12 (Kinetic Theory)',
     checked: '2026-12-23',
   },
 };

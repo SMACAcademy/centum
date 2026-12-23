@@ -214,7 +214,7 @@ function drawFreedom(v: FlowView, { chart, compact }: MoleculesLayout) {
     r("vibrating") === 1
       ? kind === "mono"
         ? "One atom has nothing to vibrate against: no change"
-        : `Really, at ${gasFixed(T)} K one vibration adds ${gasFixed(r("awake"), r("awake") < 10 ? 1 : 0)}% of R`
+        : `${kind === "di" ? `Really, at ${gasFixed(T)} K one vibration` : `At ${gasFixed(T)} K the slowest of 9 vibrations`} adds ${gasFixed(r("awake"), r("awake") < 10 ? 1 : 0)}% of R`
       : { mono: "An atom is taken as a point: turning does not count", di: "Turning about its own long axis does not count", poly: "It is not straight: turning about all 3 axes counts" }[kind];
   caption(v, note, 0, r("vibrating") === 1 ? theme.angle : theme.muted);
 }
