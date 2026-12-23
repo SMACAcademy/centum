@@ -33,7 +33,9 @@ export type MoleculeKind = "mono" | "di" | "poly";
 export const MOLECULES_KIND_ORDER: readonly MoleculeKind[] = ["mono", "di", "poly"];
 /**
  * `theta` is the characteristic temperature hν/k of the slowest vibration, K: 2330 cm⁻¹ for nitrogen and 1306 cm⁻¹ for methane.
- * `measured` is C_v at 300 K, J/(mol K): the handbook's C_p (20.8, 29.1 and 35.7) less R.
+ * `measured` is C_v at 300 K, J/(mol K): the tables' C_p (20.8, 29.1 and 35.8) less R.
+ * Source: NIST Chemistry WebBook, read 2026-12-23. Methane: C_p 35.76 at 300 K; slowest vibration 1306 cm⁻¹. Nitrogen: C_p 29.12
+ * from its fitted curve; vibration 2358.57 − 2 × 14.324 = 2330 cm⁻¹. Helium: 5R/2.
  */
 export const MOLECULES_KINDS: Record<MoleculeKind, { name: string; turning: number; theta: number; measured: number }> = {
   mono: { name: "helium, one atom", turning: 0, theta: 0, measured: 12.5 },
