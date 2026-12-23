@@ -18,6 +18,7 @@ import {
   gasprocessModel,
   heatengineModel,
   moleculesModel,
+  pendulumModel,
   heatflowModel,
   hydrogenModel,
   inductionModel,
@@ -37,6 +38,7 @@ import {
   rollingModel,
   rotationModel,
   semiconductorModel,
+  springModel,
   thermalModel,
   vectorModel,
   waveOpticsModel,
@@ -92,6 +94,8 @@ const LAB_MODELS = {
   gasprocess: gasprocessModel,
   heatengine: heatengineModel,
   gasbox: gasboxModel,
+  spring: springModel,
+  pendulum: pendulumModel,
   molecules: moleculesModel,
 } as const;
 

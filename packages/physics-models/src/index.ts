@@ -40,3 +40,6 @@ export * from "./heatengine";
 export * from "./gascrowd";
 export * from "./gasbox";
 export * from "./molecules";
+export * from "./shm";
+export * from "./spring";
+export * from "./pendulum";

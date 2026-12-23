@@ -127,7 +127,7 @@ Long answers beside these: projection of uniform circular motion with v and a (3
 
 ## Labs
 
-Two labs, written apart from this text, in `content/src/phy11-13/lab.ts`:
+Two labs, in `content/src/phy11-13/lab.ts`:
 `phy11-13.lab.spring` (modes `motion`, `circle`, `energy`, `springs`) and `phy11-13.lab.pendulum` (modes `pendulum`,
 `measure`, `damped`, `driven`, `angular`). Every lesson opens on the mode the concept table names. `measure` and `driven`
 have no lesson of their own: the lesson `simple-pendulum` names "Find g", and `damped-forced` also teaches resonance. The
