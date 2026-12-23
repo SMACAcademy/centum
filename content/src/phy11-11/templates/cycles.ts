@@ -482,7 +482,7 @@ const raiseErrors = (t2: number, a: number, b: number) => [t2 * (100 / (100 - b)
 for (const t2 of [7, 17, 27, 37, 47, 57])
   for (const [a, b] of [[20, 25], [20, 40], [25, 40], [25, 50], [30, 40], [20, 36], [36, 50], [40, 52]] as const) {
     // A sink at 300 K or 320 K with 50% leads to a source that the labs or the lesson name.
-    if ((t2 === 27 || t2 === 47) && (a === 50 || b === 50)) continue;
+    if ((t2 === 27 || t2 === 47) && b === 50) continue;
     if (ok(raise(t2, a, b), raiseErrors(t2, a, b))) RAISES.push({ t2, a, b });
   }
 
