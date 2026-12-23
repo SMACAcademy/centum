@@ -123,7 +123,7 @@ export function pulseParts(end: ReflectEnd, x: number, ms: number): { out: numbe
   };
 }
 
-/** Amplitude of two waves of one frequency, `phi` apart, and how far the sum is ahead of the first. */
+/** Amplitude of two waves of one frequency, `phi` apart, and the phase of the sum, added to kx − ωt like `phi`: positive means behind the first. */
 export function addWaves(a1: number, a2: number, phi: number): { amp: number; lead: number } {
   const [along, across] = [shmTidy(a1 + a2 * Math.cos(phi)), shmTidy(a2 * Math.sin(phi))];
   return { amp: shmTidy(Math.hypot(along, across)), lead: Math.abs(across) < 1e-9 ? (along < -1e-9 ? Math.PI : 0) : Math.atan2(across, along) };
