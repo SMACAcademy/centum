@@ -22,13 +22,15 @@ Choices the chapter makes:
 - **Gauge or absolute** is said in every item. The pressure of the atmosphere is `fact('P_atm')` = 1.01 × 10⁵ Pa, new in
   `@centum/facts`, printed in every item that needs it; the labs use the same value.
 - **Reynolds number**: Rₑ = ρvd/η with d the inner diameter. The lesson gives “below about 1000 streamline, above about 2000
-  turbulent” and mentions the 2300 of engineers; every question prints the critical value it uses.
+  turbulent” and mentions the 2300 of engineers; every question prints the critical value it uses. The labs take 1000 for
+  the critical velocity, and the lesson says so. No syllabus names the Reynolds number, so every item that uses it defines it.
 - **Conventions in every item:** radius or diameter; one surface or two (asked, never given in the prompt); steady flow
   without viscosity; a small hole in a wide tank; laminar flow for Stokes' law. A ball's own Reynolds number stays below
   0.5 in every generated case.
 - **Values are in the questions.** Water 1000 kg/m³ and 1.0 × 10⁻³ Pa s; steel 7800, glass 2500, aluminium 2700, brass 8400,
   mercury 13 600 kg/m³. The surface tension of water is printed as 0.072 N/m for drops, and as 0.0735 N/m for capillaries,
-  where 2S/(ρg) is then 1.5 × 10⁻⁵ m². Both are within the range of room temperatures.
+  where 2S/(ρg) is then 1.5 × 10⁻⁵ m². Both are within the range of room temperatures (25 °C and 15 °C); the labs have the
+  reprint's 0.0727 at 20 °C, and the surface-tension lesson explains the three values.
 - **By hand (XI-3 Ruling 3).** Tables keep values that work by hand with π = 3.14 and g = 9.8 m/s² printed; square roots
   come out whole or to one decimal. No item needs a calculator.
 - **Named mistakes (XI-3 Ruling 6).** Every wrong option is exactly its named mistake on every branch; tables are filtered
@@ -38,7 +40,7 @@ Choices the chapter makes:
   drop cut in two halves.
 - **No given-away answers.** No number set, and no ratio, of a lesson example, a check or a card is a case that a generator
   can draw or that a hand-written question sets. The headers of the template files list what each table leaves out, the
-  labs' opening cases, exam examples and predictions among them. No generator doubles or halves the radius of a ball, a
+  labs' defaults, presets, exam examples, predictions and challenges among them. No generator doubles or halves the radius of a ball, a
   bubble or a tube, since the labs' predictions do.
 - **Storyboard marks** equal the exam note's and the long answer's (or the steps in order): `sb-depth` 3 (hw 4),
   `sb-bernoulli` 5 (hw 12), `sb-efflux` 3 (hw 15), `sb-terminal` 3 (hw 22), `sb-excess` 3 (hw 29), `sb-capillary` 3 (hw 33).
@@ -56,7 +58,7 @@ Choices the chapter makes:
 | `viscosity` | Viscosity | `phy11-08:shear-modulus`, `phy11-04:friction` | all | full | 9.5 | 1–2 | `phy11-09.lab.flow` mode `shear` |
 | `stokes-law` | Stokes' law and terminal velocity | `viscosity`, `fluid-pressure`, `phy11-04:second-law` | all | full | 9.5.1 | 2–3 | `phy11-09.lab.flow` mode `fall` |
 | `critical-velocity` | Critical velocity and the Reynolds number | `viscosity`, `continuity` | cbse11, jee-main, neet | full | none | 1–3 | `phy11-09.lab.flow` mode `reynolds` |
-| `surface-tension` | Surface energy and surface tension | `phy11-05:potential-energy`, `phy11-04:common-forces` | all | full | 9.6.1, 9.6.2 | 1–2 | — |
+| `surface-tension` | Surface energy and surface tension | `phy11-05:potential-energy`, `phy11-04:common-forces` | all | full | 9.6.1, 9.6.2 | 1–2 | `phy11-09.lab.surface` mode `drops` |
 | `drops-bubbles` | Excess pressure in drops and bubbles | `surface-tension`, `fluid-pressure` | all | full | 9.6.4 | 1–3 | `phy11-09.lab.surface` mode `drops` |
 | `capillary-rise` | Angle of contact and capillary rise | `drops-bubbles`, `fluid-pressure` | all | full | 9.6.3, 9.6.5 | 1–3 | `phy11-09.lab.surface` mode `capillary` |
 
@@ -128,4 +130,4 @@ the larger bubble given the larger pressure; a higher rise expected in a wider t
 Three labs, in `content/src/phy11-09/lab.ts`:
 `phy11-09.lab.tank` (modes `pressure`, `floating`), `phy11-09.lab.flow` (modes `lift`, `pipe`, `efflux`, `shear`, `fall`,
 `reynolds`) and `phy11-09.lab.surface` (modes `drops`, `capillary`). The concept table above names the mode for each lesson;
-eleven of the twelve lessons open on it. The Discover level opens `phy11-09.lab.tank`.
+all twelve lessons open on it (`pipe` and `drops` serve two lessons each). The Discover level opens `phy11-09.lab.tank`.

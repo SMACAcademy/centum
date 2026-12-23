@@ -892,7 +892,7 @@ const flowLab: LabSpec = {
       {
         id: 'exam-efflux',
         title: 'In the exam',
-        body: 'Derive $v = \\sqrt{2gh}$ from Bernoulli’s equation between the surface and the hole: both are at the pressure of the air, and the surface is taken as still. $h$ is the depth below the surface, not the height above the ground. The range is then a projectile problem.',
+        body: 'Derive $v = \\sqrt{2gh}$ from Bernoulli’s equation between the surface and the hole: both are at the pressure of the air, and the surface is taken as still. $h$ is the depth below the surface, not the height above the ground. The range is then a projectile problem; it is set in entrance papers.',
         when: inMode('efflux'),
       },
       {
@@ -910,7 +910,7 @@ const flowLab: LabSpec = {
       {
         id: 'exam-reynolds',
         title: 'In the exam',
-        body: 'The CBSE and NEET syllabuses name streamline flow, turbulent flow and critical velocity. Define the critical velocity as the largest speed at which the flow stays streamline, and say that it goes as $\\dfrac{\\eta}{\\rho d}$. The Reynolds number is not named there, but it is the quickest way to the answer.',
+        body: 'The CBSE, JEE Main and NEET syllabuses name streamline flow, turbulent flow and critical velocity; JEE Advanced names only streamline flow. Define the critical velocity as the largest speed at which the flow stays streamline, and say that it goes as $\\dfrac{\\eta}{\\rho d}$. None of them names the Reynolds number, so write what it means, ρvd/η, if you use it. This lab takes 1000 as its critical value; in a question use the value it gives.',
         when: inMode('reynolds'),
       },
     ],

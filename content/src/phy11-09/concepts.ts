@@ -229,7 +229,7 @@ export const concepts: Concept[] = [
       { id: 'reynolds-fixed', text: 'Thinks that the Reynolds number belongs to the liquid and not to the flow.' },
       { id: 'reynolds-speed-forgotten', text: 'Changes the diameter in the Reynolds number but not the speed.' },
       { id: 'reynolds-diameter-forgotten', text: 'Changes the speed in the Reynolds number but not the diameter.' },
-      { id: 'critical-link', text: 'Does not link the critical velocity with the viscosity.' },
+      { id: 'critical-link', text: 'Does not use the critical velocity to tell which kind of flow there is.' },
     ],
   },
   {
@@ -266,7 +266,7 @@ export const concepts: Concept[] = [
       { id: 'surfaces-miscounted', text: 'Uses 4S/r for a drop or an air bubble, or 2S/r for a soap bubble.' },
       { id: 'diameter-as-radius', text: 'Uses the diameter as the radius.' },
       { id: 'units-not-matched', text: 'Uses millimetres or centimetres in a formula for metres.' },
-      { id: 'surface-forgotten', text: 'Leaves out 2S/r for a bubble in a liquid.' },
+      { id: 'surface-forgotten', text: 'Leaves out the excess pressure that a curved surface makes.' },
       { id: 'depth-forgotten', text: 'Leaves out the pressure of the liquid above a bubble.' },
       { id: 'larger-more-pressure', text: 'Thinks that the larger bubble has the larger excess pressure.' },
       { id: 'power-of-radius', text: 'Uses the wrong power of the radius for an area or a volume.' },

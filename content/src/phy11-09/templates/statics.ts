@@ -8,9 +8,9 @@ import { ADVANCED, agrees, farFrom, g, g_NOTE, given, gOf, handOk, layers, meta,
  * table holds a case, or the ratio of a case, that a lesson, a check, a card or a hand-written question works: 12 kg on
  * each cm² of the feet, a depth of 10 or 15 m of water, 3 m of a liquid of 800 kg/m³, an oil of 850 kg/m³ in a U-tube, a
  * mercury difference of 5 cm, pistons with diameters as 7 : 1 (or areas as 49 : 1), brake pistons with areas as 2, 2.5 or
- * 5 to 1, a liquid of 800 kg/m³ found by weighing, a block that floats half in each liquid. Nor does one hold an opening
- * case of the labs: water 5, 10 or 12 m deep, a
- * lift with areas as 50 : 1 or 100 : 1.
+ * 5 to 1, a liquid of 800 kg/m³ found by weighing, a block that floats half in each liquid. Nor does one hold a case of
+ * the labs' defaults, presets, predictions or challenges: water 5, 10 or 12 m deep, a lift with areas as 50 : 1 or
+ * 100 : 1, the lab's car of 1000 kg on areas as 25 : 1, a stroke of 20 cm with areas as 25 : 1.
  */
 
 // ---------------------------------------------------------------- fluid-pressure
@@ -257,11 +257,12 @@ for (const m of [800, 900, 1000, 1200, 1500, 1600, 1800, 2000, 2400])
   for (const d1 of [2, 2.5, 3, 4])
     for (const r of [4, 5, 6, 8]) {
       const F = (m * g) / (r * r);
-      if (d1 * r <= 30 && F >= 60 && F <= 500 && tidy(F, 1) && handOk(F)) JACKS.push({ m, d1, r });
+      if (!(m === 1000 && r === 5) && d1 * r <= 30 && F >= 60 && F <= 500 && tidy(F, 1) && handOk(F)) JACKS.push({ m, d1, r });
     }
 
 export const hydraulicLift: Template<NumericQuestion> = {
   ...meta('hydraulic-lift', 'pascals-law', 'medium'),
+  version: 2,
   kind: 'numeric',
   marks: 3,
   generate(rng) {
@@ -296,10 +297,11 @@ export const hydraulicLift: Template<NumericQuestion> = {
 };
 
 const TRAVELS: { A1: number; k: number; y: number }[] = [];
-for (const A1 of [2, 3, 4, 5, 6, 8]) for (const k of [10, 15, 20, 25, 30, 40]) for (const y of [0.5, 0.8, 1.2, 1.5, 2, 2.5, 3]) if (k * y <= 60 && handOk(k * y) && handOk(y)) TRAVELS.push({ A1, k, y });
+for (const A1 of [2, 3, 4, 5, 6, 8]) for (const k of [10, 15, 20, 25, 30, 40]) for (const y of [0.5, 0.8, 1.2, 1.5, 2, 2.5, 3]) if (!(k === 25 && y === 0.8) && k * y <= 60 && handOk(k * y) && handOk(y)) TRAVELS.push({ A1, k, y });
 
 export const pistonTravel: Template<NumericQuestion> = {
   ...meta('piston-travel', 'pascals-law', 'easy'),
+  version: 2,
   kind: 'numeric',
   marks: 1,
   generate(rng) {
