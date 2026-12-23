@@ -25,19 +25,18 @@ const CH = 'phy11-06';
 const G = fact('g').value;
 
 /**
- * The chapter's concept ids, as this file names them. They are placeholders until the chapter author's concepts.ts
- * merges: change them here and nowhere else (the labs' conceptIds and the equations' topics both read them).
+ * The chapter's concept ids, as this file names them: the labs' conceptIds and the equations' topics both read them.
  */
 const CONCEPTS = {
   com: 'centre-of-mass',
-  comMotion: 'com-motion',
+  comMotion: 'cm-motion',
   torque: 'torque',
-  equilibrium: 'equilibrium',
+  equilibrium: 'rigid-equilibrium',
   inertia: 'moment-of-inertia',
   axes: 'axes-theorems',
   dynamics: 'rotational-dynamics',
-  momentum: 'angular-momentum',
-  rolling: 'rolling-motion',
+  momentum: 'angular-momentum-conservation',
+  rolling: 'rolling',
 };
 
 type Variable = LabSpec['variables'][number];
