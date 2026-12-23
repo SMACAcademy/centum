@@ -26,10 +26,9 @@ const G = fact('g').value;
 
 /**
  * The chapter's concept ids, as this file names them: the labs' conceptIds and the equations' topics both read them.
- * Placeholders until the chapter's concepts are merged.
  */
 const CONCEPTS = {
-  stress: 'stress-strain',
+  stress: 'stress',
   hooke: 'hookes-law',
   curve: 'stress-strain-curve',
   young: 'youngs-modulus',
