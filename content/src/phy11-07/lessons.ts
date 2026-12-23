@@ -2,8 +2,8 @@ import type { ChapterPack, ExamTag, GraphFigure, McqQuestion } from '@centum/con
 import { CH } from './concepts';
 
 /**
- * Lessons for XI-7 Gravitation: the teaching blocks and one check per concept. The labs are added to them later
- * (docs/chapters/physics-11-07.md names the lab mode for each concept). The law of areas, g at a depth, the potential
+ * Lessons for XI-7 Gravitation: the teaching blocks and one check per concept. Nine lessons open on a
+ * lab mode (docs/chapters/physics-11-07.md names it). The law of areas, g at a depth, the potential
  * energy, the escape speed and the orbital speed with T² ∝ r³ are storyboards whose marks equal their exam notes' and
  * their long answers'. Every distance says whether it is from the centre or from the surface. No number here is a case a
  * generator can draw or a hand-written question sets. Checked against the 2026-27 reprint, whose wording, examples and
@@ -273,21 +273,21 @@ export const lessons: ChapterPack['lessons'] = [
         md: '**Weight and mass at a height.** A body’s weight at a height is mg(h), so it falls in the same ratio as g; its mass does not change. For “How much does a body weigh there?”, find the ratio (R + h)/R, square it, and divide the weight at the surface by it.\n\n**Which formula?** Compare h with R before you start. If h/R is a few hundredths or less, or if the question says “small height”, use 1 − 2h/R. If it is larger, use the exact form. When a question gives a large change in g, such as a quarter, the height cannot be small, so the short rule is wrong.',
       },
       check(6, 'g-height', {
-        prompt: 'A body weighs W at the surface of the Earth. What does it weigh at a height of 2R above the surface, where R is the radius of the Earth?',
+        prompt: 'A body weighs W at the surface of the Earth. What does it weigh at a height of 4R above the surface, where R is the radius of the Earth?',
         options: [
-          { id: 'a', text: 'W/9' },
-          { id: 'b', text: 'W/4' },
-          { id: 'c', text: 'W/3' },
+          { id: 'a', text: 'W/25' },
+          { id: 'b', text: 'W/16' },
+          { id: 'c', text: 'W/5' },
           { id: 'd', text: 'Zero' },
         ],
         answer: 'a',
         conventions: ['Ignore the rotation of the Earth.'],
         hints: ['How far is the body from the centre?'],
-        working: [{ title: 'Distance from the centre', text: '$R + 2R = 3R$, so the weight is $\\dfrac{W}{3^2} = \\dfrac{W}{9}$.' }],
-        explanation: 'Three times as far from the centre, one ninth of the pull.',
+        working: [{ title: 'Distance from the centre', text: '$R + 4R = 5R$, so the weight is $\\dfrac{W}{5^2} = \\dfrac{W}{25}$.' }],
+        explanation: 'Five times as far from the centre, one twenty-fifth of the pull.',
         errors: [
-          { value: 'b', mistake: 'Used the height as the distance from the centre', why: '2R is measured from the surface; from the centre it is 3R.', misconceptionId: 'height-for-distance', key: true },
-          { value: 'c', mistake: 'Did not square the ratio of the distances', why: 'The pull falls as the square of the distance from the centre: 3² = 9.', misconceptionId: 'height-not-squared' },
+          { value: 'b', mistake: 'Used the height as the distance from the centre', why: '4R is measured from the surface; from the centre it is 5R.', misconceptionId: 'height-for-distance', key: true },
+          { value: 'c', mistake: 'Did not square the ratio of the distances', why: 'The pull falls as the square of the distance from the centre: 5² = 25.', misconceptionId: 'height-not-squared' },
           { value: 'd', mistake: 'Thought gravity ends above the atmosphere', why: 'g falls as 1/(R + h)², which is never zero.', misconceptionId: 'g-zero-above' },
         ],
       }),
@@ -354,7 +354,7 @@ export const lessons: ChapterPack['lessons'] = [
       },
       {
         type: 'text',
-        md: '**What the minus sign says.** The zero is where the bodies are infinitely far apart. To take the body from r to infinity you must do work, so at r it has **less** energy than zero. As r grows, U rises towards zero.\n\n**Where does mgh come from?** Raise a body from the surface by h: $$\\Delta U = GMm\\left(\\dfrac{1}{R} - \\dfrac{1}{R + h}\\right) = \\dfrac{mgh}{1 + h/R},$$ with GM = gR². When h is very small compared with R, this is mgh. For a large height it is less than mgh, because the pull gets weaker on the way up.\n\n**A system of particles** has the energy $-\\dfrac{Gm_im_j}{r_{ij}}$ for each **pair**, each pair counted once. Energies are scalars: add them with their signs, without directions.',
+        md: '**In the lab** above, watch the potential energy U: it is negative, and it rises towards zero as you raise the orbit. The kinetic and total energies there belong to the lesson on the energy of a satellite.\n\n**What the minus sign says.** The zero is where the bodies are infinitely far apart. To take the body from r to infinity you must do work, so at r it has **less** energy than zero. As r grows, U rises towards zero.\n\n**Where does mgh come from?** Raise a body from the surface by h: $$\\Delta U = GMm\\left(\\dfrac{1}{R} - \\dfrac{1}{R + h}\\right) = \\dfrac{mgh}{1 + h/R},$$ with GM = gR². When h is very small compared with R, this is mgh. For a large height it is less than mgh, because the pull gets weaker on the way up.\n\n**A system of particles** has the energy $-\\dfrac{Gm_im_j}{r_{ij}}$ for each **pair**, each pair counted once. Energies are scalars: add them with their signs, without directions.',
       },
       {
         type: 'example',
@@ -389,12 +389,12 @@ export const lessons: ChapterPack['lessons'] = [
       { type: 'lab', labId: `${CH}.lab.gravity`, mode: 'field' },
       {
         type: 'text',
-        md: 'Two quantities describe gravity at a point, whether or not a body is there.\n\n- **Gravitational field** (intensity): the force on a unit mass, $E = \\dfrac{GM}{r^2}$ towards M, in N/kg. It is the value of g at that point. It is a **vector**.\n- **Gravitational potential**: the potential energy of a unit mass, $$V = -\\dfrac{GM}{r},$$ in J/kg, with the zero at infinity. It is a **scalar**, always negative near masses. Here r is measured from the centre, r ≥ R.\n\nWith several masses, add the fields as vectors, and the potentials as numbers with their signs.\n\n**Work from the potential.** To move a mass m slowly from point 1 to point 2, the work done against gravity is $W = m(V_2 - V_1)$, whatever the path.',
+        md: 'Two quantities describe gravity at a point, whether or not a body is there. The lab above shows the first of them, the field.\n\n- **Gravitational field** (intensity): the force on a unit mass, $E = \\dfrac{GM}{r^2}$ towards M, in N/kg. It is the value of g at that point. It is a **vector**.\n- **Gravitational potential**: the potential energy of a unit mass, $$V = -\\dfrac{GM}{r},$$ in J/kg, with the zero at infinity. It is a **scalar**, always negative near masses. Here r is measured from the centre, r ≥ R.\n\nWith several masses, add the fields as vectors, and the potentials as numbers with their signs.\n\n**Work from the potential.** To move a mass m slowly from point 1 to point 2, the work done against gravity is $W = m(V_2 - V_1)$, whatever the path.',
       },
       {
         type: 'example',
         title: 'Worked examples',
-        md: '**The Earth** (g = 9.8 m/s², R = 6.4 × 10⁶ m, GM = gR²). At the surface $V = -gR = -6.27\\times10^7$ J/kg. At h = R, r = 2R and $V = -\\dfrac{gR}{2} = -3.14\\times10^7$ J/kg. To raise 10 kg from the surface to there takes $10\\times(-3.14 + 6.27)\\times10^7 = 3.13\\times10^8$ J.\n\n**Two spheres.** Masses 100 kg and 300 kg have their centres 2 m apart. Half-way, r = 1 m from each: $V = -G(100 + 300) = -400\\times6.67\\times10^{-11} = -2.67\\times10^{-8}$ J/kg. The fields point in opposite directions, so there the field is $G(300 - 100) = 1.33\\times10^{-8}$ N/kg, towards the 300 kg sphere.',
+        md: '**The Earth** (g = 9.8 m/s², R = 6.4 × 10⁶ m, GM = gR²). At the surface $V = -gR = -6.272\\times10^7$ J/kg. At h = R, r = 2R and $V = -\\dfrac{gR}{2} = -3.136\\times10^7$ J/kg. To raise 10 kg from the surface to there takes $10\\times(-3.136 + 6.272)\\times10^7 = 3.14\\times10^8$ J.\n\n**Two spheres.** Masses 100 kg and 300 kg have their centres 2 m apart. Half-way, r = 1 m from each: $V = -G(100 + 300) = -400\\times6.67\\times10^{-11} = -2.67\\times10^{-8}$ J/kg. The fields point in opposite directions, so there the field is $G(300 - 100) = 1.33\\times10^{-8}$ N/kg, towards the 300 kg sphere.',
       },
       {
         type: 'why',
@@ -447,22 +447,22 @@ export const lessons: ChapterPack['lessons'] = [
         md: '**The Moon**: g = 1.6 m/s², R = 1740 km. $v_e = \\sqrt{2\\times1.6\\times1.74\\times10^6} = 2360$ m/s = 2.36 km/s.\n\n**A giant planet**: 100 times the Earth’s mass and 4 times its radius. $v_e = 11.2\\times\\sqrt{\\dfrac{100}{4}} = 11.2\\times5 = 56$ km/s.\n\n**Faster than needed.** The escape speed from a planet is 20 km/s and a probe leaves at 29 km/s. Energies subtract, not speeds: far away $v = \\sqrt{29^2 - 20^2} = \\sqrt{441} = 21$ km/s.\n\n**Slower than needed.** A body goes straight up from the Earth at $v = \\sqrt{gR}$. It stops at r: $\\tfrac{1}{2}mgR - mgR = -\\dfrac{mgR^2}{r}$, so r = 2R and it rises to h = R. (The formula v²/2g, for constant g, would give only R/2.)',
       },
       check(10, 'escape-speed', {
-        prompt: 'The escape speed from the surface of the Earth is 11.2 km/s. What is it from a point at a height R above the surface, where R is the radius of the Earth?',
+        prompt: 'The escape speed from the surface of the Earth is 11.2 km/s. What is it from a point at a height 8R above the surface, where R is the radius of the Earth?',
         options: [
-          { id: 'a', text: '7.92 km/s' },
+          { id: 'a', text: '3.73 km/s' },
           { id: 'b', text: '11.2 km/s' },
-          { id: 'c', text: '5.6 km/s' },
-          { id: 'd', text: '15.8 km/s' },
+          { id: 'c', text: '1.24 km/s' },
+          { id: 'd', text: '33.6 km/s' },
         ],
         answer: 'a',
         conventions: ['Ignore air resistance and the rotation of the Earth.'],
-        hints: ['Put the distance from the centre, 2R, in place of R.'],
-        working: [{ title: 'From 2R', text: '$v = \\sqrt{\\dfrac{2GM}{2R}} = \\dfrac{11.2}{\\sqrt{2}} = 7.92$ km/s.' }],
-        explanation: 'Part of the climb is already done, so less kinetic energy is needed: half as much.',
+        hints: ['Put the distance of the point from the centre in place of R.'],
+        working: [{ title: 'From 9R', text: '$v = \\sqrt{\\dfrac{2GM}{R + 8R}} = \\dfrac{11.2}{\\sqrt{9}} = 3.73$ km/s.' }],
+        explanation: 'Most of the work against gravity is already done, so only one ninth of the kinetic energy is needed.',
         errors: [
           { value: 'b', mistake: 'Used one escape speed for every place', why: '11.2 km/s is for the surface; higher up less energy is needed to get away.', misconceptionId: 'escape-same-everywhere', key: true },
-          { value: 'c', mistake: 'Forgot the square root', why: 'The energy, and so v², is halved; the speed is divided by √2, not by 2.', misconceptionId: 'root-forgotten' },
-          { value: 'd', mistake: 'Made the speed larger with the distance', why: 'v² goes as 1/r: twice as far from the centre, v is smaller by √2.', misconceptionId: 'escape-grows-outward' },
+          { value: 'c', mistake: 'Forgot the square root', why: 'The energy, and so v², is divided by 9; the speed is divided by √9 = 3.', misconceptionId: 'root-forgotten' },
+          { value: 'd', mistake: 'Made the speed larger with the distance', why: 'v² goes as 1/r: farther from the centre, the escape speed is smaller.', misconceptionId: 'escape-grows-outward' },
         ],
       }),
       { type: 'exam', md: 'The derivation is worth 3 marks: the total energy, the condition E = 0 with its reason, and the result with GM = gR². Add “it does not depend on the mass or the direction of the body” when the question asks for a comment. In numericals change R to metres and give the speed in km/s.' },
@@ -536,7 +536,7 @@ export const lessons: ChapterPack['lessons'] = [
       {
         type: 'example',
         title: 'Worked examples',
-        md: 'Take g = 9.8 m/s² and R = 6.4 × 10⁶ m, so GM = gR² and mgR = 3.136 × 10¹⁰ J for a satellite of 500 kg.\n\n**In orbit at h = R.** r = 2R: $E = -\\dfrac{mgR}{4} = -7.84\\times10^9$ J, $K = +7.84\\times10^9$ J and $U = -1.57\\times10^{10}$ J.\n\n**To a higher orbit.** Move it from r = 4R to r = 5R: $$\\Delta E = \\dfrac{mgR}{2}\\left(\\dfrac{1}{4} - \\dfrac{1}{5}\\right) = \\dfrac{3.136\\times10^{10}}{40} = 7.84\\times10^8\\ \\text{J}.$$ The potential energy goes up by twice this, and the kinetic energy goes down by this much. The energy comes from the engine.',
+        md: 'Take g = 9.8 m/s² and R = 6.4 × 10⁶ m, so GM = gR² and mgR = 3.136 × 10¹⁰ J for a satellite of 500 kg.\n\n**In orbit at h = R.** r = 2R: $E = -\\dfrac{mgR}{4} = -7.84\\times10^9$ J, $K = +7.84\\times10^9$ J and $U = -1.57\\times10^{10}$ J.\n\n**To a higher orbit.** Move it from r = 4R to r = 5R: $$\\Delta E = \\dfrac{mgR}{2}\\left(\\dfrac{1}{4} - \\dfrac{1}{5}\\right) = \\dfrac{3.136\\times10^{10}}{40} = 7.84\\times10^8\\ \\text{J}.$$ The potential energy goes up by twice this, and the kinetic energy goes down by this much. The energy comes from the engine.\n\nThe lab works from G and the mass of the Earth instead of gR², so its energies are about 0.3% smaller in size. Either way is right.',
       },
       check(12, 'satellite-energy', {
         prompt: 'A satellite in a low circular orbit meets a little air. Very slowly it moves to lower and lower orbits, each nearly a circle. What happens to its speed and to its total mechanical energy?',

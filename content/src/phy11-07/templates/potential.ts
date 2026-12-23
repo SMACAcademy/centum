@@ -5,7 +5,7 @@ import { agrees, bigGOf, EARTH_NOTE, ENTRANCE, farFrom, g, g_NOTE, GN, GN_NOTE, 
 /**
  * Potential energy, potential and field, and escape speed (reprint 7.7 and 7.8). Every item prints its zero of energy
  * or potential and says whether a distance is from the centre or from the surface. No table holds a case that a lesson, a
- * check, a card or a hand-written question works: heights of R, 2R and 3R, three equal masses, masses in the
+ * check, a card, a lab or a hand-written question works: heights of R, 2R, 3R and 8R, three equal masses, masses in the
  * ratio 1 : 3 (potential) or 1 : 4 (field), a planet with M/R 25 times the Earth's, escape and launch speeds of 20 and 29,
  * a launch at √(gR).
  */
@@ -129,10 +129,11 @@ export const peSystem: Template<NumericQuestion> = {
 const LEVELS: number[] = [];
 /** In units of −gR²/(R + h): sign, height as distance, surface value. */
 const levelErrors = (h: number) => [-1, (RE_KM + h) / h, (RE_KM + h) / RE_KM];
-for (const h of [640, 1280, 1920, 2560, 3200, 3840, 4480, 4800, 5120, 8000, 9600, 16000, 25600]) if (handOk((g * RE * RE_KM) / (RE_KM + h)) && farFrom(1, levelErrors(h))) LEVELS.push(h);
+for (const h of [640, 1280, 1600, 1920, 2240, 2560, 3200, 3840, 4480, 4800, 5120, 8000, 9600, 11200, 14400, 16000, 22400, 25600]) if (handOk((g * RE * RE_KM) / (RE_KM + h)) && farFrom(1, levelErrors(h))) LEVELS.push(h);
 
 export const potentialHeight: Template<NumericQuestion> = {
   ...meta('potential-height', 'potential-field', 'medium'),
+  version: 2,
   kind: 'numeric',
   marks: 2,
   generate(rng) {
@@ -285,6 +286,12 @@ const LEAVING = (
     [12.5, 4000],
     [12.5, 9000],
     [20, 10000],
+    [1.8, 2500],
+    [2.5, 5000],
+    [4, 4500],
+    [4.5, 9000],
+    [8, 9000],
+    [10, 7200],
   ] as const
 ).map(([gp, R]) => ({ gp, R, v: Math.sqrt((2 * gp * R) / 1000) }));
 const leavingErrors = (v: number) => [v / Math.SQRT2, v * Math.SQRT2, 11.2];
@@ -292,6 +299,7 @@ const ESCAPES = LEAVING.filter(({ v }) => tidy(v, 1) && farFrom(v, leavingErrors
 
 export const escapePlanet: Template<NumericQuestion> = {
   ...meta('escape-planet', 'escape-speed', 'easy'),
+  version: 2,
   kind: 'numeric',
   marks: 2,
   generate(rng) {
@@ -324,12 +332,13 @@ export const escapePlanet: Template<NumericQuestion> = {
 };
 
 const VE = 11.2;
-const PAIRS = ([[2, 0.5], [4.5, 2], [8, 2], [18, 2], [0.5, 2], [0.4, 2.5], [0.1, 0.4], [0.9, 0.4], [3.2, 0.8], [0.72, 0.5], [5, 0.8], [10, 2.5], [9, 4], [64, 4], [0.18, 0.5]] as const).map(([a, b]) => ({ a, b }));
+const PAIRS = ([[2, 0.5], [4.5, 2], [8, 2], [18, 2], [0.5, 2], [0.4, 2.5], [0.1, 0.4], [0.9, 0.4], [3.2, 0.8], [0.72, 0.5], [5, 0.8], [10, 2.5], [9, 4], [64, 4], [0.18, 0.5], [0.32, 0.5], [1.6, 2.5], [1.8, 1.25], [2.7, 1.2], [6.4, 1.6], [12.5, 2], [24, 1.5], [36, 4]] as const).map(([a, b]) => ({ a, b }));
 const pairErrors = ({ a, b }: { a: number; b: number }) => [(VE * a) / b, VE * Math.sqrt(a), (VE * Math.sqrt(a)) / b];
 const ESCAPE_PAIRS = PAIRS.filter((p) => tidy(Math.sqrt(p.a / p.b), 2) && handOk(VE * Math.sqrt(p.a / p.b)) && farFrom(VE * Math.sqrt(p.a / p.b), pairErrors(p)));
 
 export const escapeRatio: Template<NumericQuestion> = {
   ...meta('escape-ratio', 'escape-speed', 'medium'),
+  version: 2,
   kind: 'numeric',
   marks: 2,
   generate(rng) {
@@ -363,10 +372,11 @@ export const escapeRatio: Template<NumericQuestion> = {
 };
 
 /** Escape speed, launch speed and speed far away (km/s): v₀² = v_e² + v². */
-const PROBES = ([[4, 5, 3], [6, 10, 8], [8, 10, 6], [12, 13, 5], [5, 13, 12], [12, 15, 9], [9, 15, 12], [15, 17, 8], [8, 17, 15], [12, 20, 16], [16, 20, 12], [2.4, 2.6, 1], [2.4, 4, 3.2], [4.8, 5, 1.4]] as const).map(([ve, v0, v]) => ({ ve, v0, v }));
+const PROBES = ([[4, 5, 3], [6, 10, 8], [8, 10, 6], [12, 13, 5], [5, 13, 12], [12, 15, 9], [9, 15, 12], [15, 17, 8], [8, 17, 15], [12, 20, 16], [16, 20, 12], [2.4, 2.6, 1], [2.4, 4, 3.2], [4.8, 5, 1.4], [3, 5, 4], [6, 6.5, 2.5], [7.5, 12.5, 10], [10, 12.5, 7.5], [10, 26, 24], [18, 30, 24]] as const).map(([ve, v0, v]) => ({ ve, v0, v }));
 
 export const leftoverSpeed: Template<NumericQuestion> = {
   ...meta('leftover-speed', 'escape-speed', 'complex'),
+  version: 2,
   kind: 'numeric',
   marks: 3,
   generate(rng) {

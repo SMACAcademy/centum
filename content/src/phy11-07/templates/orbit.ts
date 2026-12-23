@@ -146,6 +146,13 @@ const ORBITS: Orbit[] = [
       [9, 5000, 20000],
       [2, 2000, 1125],
       [2, 2000, 6000],
+      [2.5, 4000, 2400],
+      [2.5, 4000, 6000],
+      [4, 3000, 13000],
+      [8, 5000, 3000],
+      [8, 5000, 7500],
+      [8, 5000, 27000],
+      [10, 6000, 34000],
     ] as const
   ).map(([gp, R, h]) => ({ earth: false, gp, R, h })),
 ];
@@ -168,6 +175,7 @@ const SPEED_ORBITS = ORBITS.filter((o) => tidy(speedOf(o), 0) && handOk(speedOf(
 
 export const orbitSpeed: Template<NumericQuestion> = {
   ...meta('orbit-speed', 'satellites', 'medium'),
+  version: 2,
   kind: 'numeric',
   marks: 2,
   generate(rng) {
@@ -190,7 +198,7 @@ export const orbitSpeed: Template<NumericQuestion> = {
       unit: 'm/s',
       errors: [
         { value: asHeight!, mistake: 'Used the height as the radius of the orbit', why: 'The orbit is a circle about the centre of the planet, so r = R + h.', key: true, misconceptionId: 'height-for-distance' },
-        { value: surface!, mistake: 'Used √(gR), the speed close to the surface', why: 'That holds only for a height that is very small compared with R; here r is much larger than R.', misconceptionId: 'surface-orbit-speed' },
+        { value: surface!, mistake: 'Used √(gR), the speed close to the surface', why: 'That holds only for a height that is very small compared with R; here R + h is clearly larger than R.', misconceptionId: 'surface-orbit-speed' },
         { value: product!, mistake: 'Used √(gr) with the surface value of g', why: 'v² = g′r needs the value of g at the orbit, gR²/r², which is smaller.', misconceptionId: 'g-r-product' },
         { value: escape!, mistake: 'Used the escape speed at that height', why: '√(2GM/r) lets the satellite leave for good; a circular orbit needs √(GM/r).', misconceptionId: 'escape-for-orbit' },
       ],
@@ -202,16 +210,14 @@ export const orbitSpeed: Template<NumericQuestion> = {
   },
 };
 
-const periodErrors = (o: Orbit) => {
-  const [R, r] = [o.R * 1000, (o.R + o.h) * 1000];
-  const v = speedOf(o);
-  return [(2 * Math.PI * o.h * 1000) / speedErrors(o)[0]!, (2 * Math.PI * R) / v, 2 * Math.PI * Math.sqrt(r / o.gp)].map((s) => s / 3600);
-};
+/** The height as the radius; and 2πR/v, which always equals 2π√(r/g) with the surface g, so one entry names both slips. */
+const periodErrors = (o: Orbit) => [(2 * Math.PI * o.h * 1000) / speedErrors(o)[0]!, (2 * Math.PI * o.R * 1000) / speedOf(o)].map((s) => s / 3600);
 const periodOf = (o: Orbit, pi = Math.PI) => (2 * pi * (o.R + o.h) * 1000) / speedOf(o) / 3600;
 const PERIOD_ORBITS = ORBITS.filter((o) => tidy(speedOf(o), 0) && handOk(periodOf(o), periodOf(o, PI_HAND)) && farFrom(periodOf(o), periodErrors(o)));
 
 export const orbitPeriodTemplate: Template<NumericQuestion> = {
   ...meta('orbit-period', 'satellites', 'complex'),
+  version: 2,
   kind: 'numeric',
   marks: 3,
   generate(rng) {
@@ -219,7 +225,7 @@ export const orbitPeriodTemplate: Template<NumericQuestion> = {
     const r = (o.R + o.h) * 1000;
     const v = speedOf(o);
     const T = periodOf(o);
-    const [asHeight, short, surface] = periodErrors(o);
+    const [asHeight, short] = periodErrors(o);
     return numeric({
       prompt: `${orbitPrompt(o)} How long does it take to go round once, in hours?`,
       conventions: [...orbitNotes(o), PI_NOTE, sig3],
@@ -236,8 +242,7 @@ export const orbitPeriodTemplate: Template<NumericQuestion> = {
       unit: 'h',
       errors: [
         { value: asHeight!, mistake: 'Used the height as the radius of the orbit', why: 'Both the speed and the length of the orbit need r = R + h, measured from the centre.', key: true, misconceptionId: 'height-for-distance' },
-        { value: short!, mistake: 'Used the circumference of the planet as the length of the orbit', why: 'The satellite goes round a circle of radius R + h, so the length is 2π(R + h).', misconceptionId: 'orbit-length-wrong' },
-        { value: surface!, mistake: 'Used T = 2π√(r/g) with the surface value of g', why: 'At the orbit g is only gR²/r²; the formula 2π√(R/g) is for an orbit close to the surface.', misconceptionId: 'surface-period-formula' },
+        { value: short!, mistake: 'Used the surface value of g in T = 2π√(r/g), or 2πR as the length of the orbit', why: 'Both slips give this value. At the orbit g is only gR²/r², and the length of the orbit is 2π(R + h).', misconceptionId: 'orbit-from-surface' },
       ],
     });
   },

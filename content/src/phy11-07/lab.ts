@@ -7,7 +7,7 @@ import { fact } from '@centum/facts';
  *
  * - Orbits (`orbits`): launch (a satellite thrown sideways falls back, circles, flies an ellipse or escapes) and kepler (an
  *   ellipse with the Earth at a focus, equal areas in equal times, T² against a³).
- * - The Earth's gravity (`orbitfield`): distance (g with height and depth), latitude (entrance extra: the Earth's spin),
+ * - The Earth's gravity (`orbitfield`): distance (g with height and depth), latitude (an extra that no syllabus names: the Earth's spin),
  *   field (the force between two bodies and the field between them), weightless (a weighing machine on the ground, in a lift
  *   and in orbit) and energy (kinetic, potential and total energy of a satellite).
  *
@@ -33,6 +33,7 @@ const CONCEPTS = {
   surface: 'g-surface',
   height: 'g-height',
   depth: 'g-depth',
+  pe: 'gravitational-pe',
   field: 'potential-field',
   escape: 'escape-speed',
   satellites: 'satellites',
@@ -409,7 +410,7 @@ const orbitsLab: LabSpec = {
         prompt: 'A communication satellite for India has to go round once in 24 hours, to stay above the same place. Choose the size of its circular orbit.',
         goal: all(compare('eccentricity', 'eq', 0, 0.001), compare('planetMass', 'eq', 1, 0.01), compare('keplerPeriod', 'gte', 23.9), compare('keplerPeriod', 'lte', 24.1)),
         hint: 'At 40 000 km it takes 22.1 h.',
-        success: 'About 42 300 km from the Earth’s centre, close to 36 000 km above the ground. The orbit must also be above the equator: this is the geostationary orbit.',
+        success: 'About 42 300 km from the Earth’s centre, close to 36 000 km above the ground. The orbit must also be above the equator: this is the geostationary orbit, which only JEE Advanced names.',
         controls: ['semiMajor'],
         given: { eccentricity: 0, planetMass: 1, semiMajor: 25600 },
         mode: 'kepler',
@@ -452,7 +453,7 @@ const gravityLab: LabSpec = {
   schemaVersion: 1,
   id: `${CH}.lab.gravity`,
   title: 'The Earth’s gravity: g, field, weightlessness and energy',
-  conceptIds: [CONCEPTS.law, CONCEPTS.surface, CONCEPTS.height, CONCEPTS.depth, CONCEPTS.field, CONCEPTS.satellites, CONCEPTS.energy],
+  conceptIds: [CONCEPTS.law, CONCEPTS.surface, CONCEPTS.height, CONCEPTS.depth, CONCEPTS.pe, CONCEPTS.field, CONCEPTS.satellites, CONCEPTS.energy],
   variables: [
     slider('probeR', 'r', 'Distance from the Earth’s centre', '6400 km is the surface. Below it the point is underground, at a depth d = R − r; above it, at a height h = r − R.', 'km', [0, 25600, 50], 'angle', { presets: [3200, 6400, 9600, 12800] }),
     slider('latitude', 'λ', 'Latitude', '0° is the equator and 90° a pole. Kanyakumari is near 8° N and Delhi near 29° N.', 'deg', [0, 90, 1], 'cosine', { presets: [0, 30, 60, 90] }),
@@ -545,7 +546,7 @@ const gravityLab: LabSpec = {
     {
       id: 'g-latitude',
       topic: CONCEPTS.surface,
-      title: 'g and the Earth’s spin (entrance extra)',
+      title: 'g and the Earth’s spin (extra, in no syllabus)',
       words: 'g at a latitude = surface value − what the spin takes off',
       tokens: [{ kind: 'ref', id: 'gLatitude' }, { kind: 'op', value: '=' }, { kind: 'text', value: 'g₀' }, { kind: 'op', value: '−' }, { kind: 'ref', id: 'latitudeDrop' }],
       reading: 'A place at latitude λ goes round a circle of radius R cos λ every day. Part of the Earth’s pull is used up in keeping it on that circle.',
@@ -636,7 +637,7 @@ const gravityLab: LabSpec = {
     {
       id: 'latitude',
       label: 'Latitude',
-      description: 'Entrance extra: the Earth’s spin takes a little off g, most at the equator and nothing at the poles',
+      description: 'Extra, in no syllabus: the Earth’s spin takes a little off g, most at the equator and nothing at the poles',
       variables: ['latitude', 'dayLength'],
       quantities: ['gLatitude', 'latitudeDrop'],
       layers: ['globe', 'labels'],
@@ -695,7 +696,7 @@ const gravityLab: LabSpec = {
       },
       {
         id: 'fast-day',
-        prompt: 'Entrance extra: switch to Latitude, go to the equator and shorten the day until g′ is below 2 m/s². The real day takes off only 0.034 m/s².',
+        prompt: 'Extra, in no syllabus: switch to Latitude, go to the equator and shorten the day until g′ is below 2 m/s². The real day takes off only 0.034 m/s².',
         condition: all(inMode('latitude'), compare('gLatitude', 'lt', 2)),
       },
       {
@@ -730,7 +731,7 @@ const gravityLab: LabSpec = {
       },
       {
         id: 'to-the-pole',
-        question: 'Entrance extra: Meera carries a very accurate g-meter from the equator to the North Pole. What happens to its reading?',
+        question: 'Extra, in no syllabus: Meera carries a very accurate g-meter from the equator to the North Pole. What happens to its reading?',
         variable: 'latitude',
         from: 0,
         to: 90,
@@ -876,7 +877,7 @@ const gravityLab: LabSpec = {
       {
         id: 'exam-latitude',
         title: 'In the exam',
-        body: 'Entrance papers: $g_\\lambda = g - \\omega^2R\\cos^2\\lambda$. At the equator bodies would be weightless if $\\omega = \\sqrt{\\dfrac{g}{R}} = 1.24 \\times 10^{-3}$ rad/s, about 17 times the real spin: a day of about 1.4 h. The value at the poles would not change.',
+        body: 'The CBSE, JEE and NEET syllabuses do not name this change of g, so learn height and depth first. The result is $g_\\lambda = g - \\omega^2R\\cos^2\\lambda$. At the equator bodies would be weightless if $\\omega = \\sqrt{\\dfrac{g}{R}} = 1.24 \\times 10^{-3}$ rad/s, about 17 times the real spin: a day of about 1.4 h. The value at the poles would not change.',
         when: inMode('latitude'),
       },
       {
@@ -912,7 +913,7 @@ const gravityLab: LabSpec = {
       },
       {
         id: 'half-at-equator',
-        title: 'Half of g at the equator (entrance extra)',
+        title: 'Half of g at the equator (extra, in no syllabus)',
         prompt: 'How short must the day be for g at the equator to be half its value at the poles, to within 0.1 m/s²?',
         goal: all(compare('latitude', 'eq', 0, 0.1), compare('gLatitude', 'eq', 4.9, 0.1)),
         hint: 'ω²R must be 4.9 m/s², and ω = 2π/T.',
@@ -959,7 +960,7 @@ const gravityLab: LabSpec = {
   watch: [
     { narration: 'At a height of 3200 km, half the Earth’s radius, the distance from the centre is $1.5R$ and $g = \\dfrac{9.8}{1.5^2} = 4.36$ m/s². The dashed small-height formula gives zero here: it is only for small heights.', set: { probeR: 9600 }, mode: 'distance' },
     { narration: 'At a depth of 3200 km, $g = 9.8\\left(1 - \\tfrac12\\right) = 4.9$ m/s². Underground the graph is a straight line down to zero at the centre.', set: { probeR: 3200 } },
-    { narration: 'Entrance extra. The Earth’s spin carries a place at latitude 30° round a circle of radius $R\\cos30°$. That takes 0.0254 m/s² off g: about a quarter of one per cent.', set: { latitude: 30, dayLength: 24 }, mode: 'latitude' },
+    { narration: 'An extra that no syllabus names. The Earth’s spin carries a place at latitude 30° round a circle of radius $R\\cos30°$. That takes 0.0254 m/s² off g: about a quarter of one per cent.', set: { latitude: 30, dayLength: 24 }, mode: 'latitude' },
     { narration: 'The Earth and the Moon pull each other with the same force, $1.99 \\times 10^{20}$ N. Halfway between them the Earth’s field is far the stronger: a 500 kg spacecraft is pulled back to the Earth with 5.36 N.', set: { separation: 384000, partnerMass: 1, fieldShare: 0.5, craftMass: 500 }, mode: 'field' },
     { narration: 'Nine-tenths of the way to the Moon the two pulls cancel. From there on the spacecraft falls towards the Moon.', set: { fieldShare: 0.9 } },
     { narration: 'In a lift that accelerates upwards at 2 m/s² a 60 kg person presses the machine harder: $60 \\times (9.8 + 2) = 708$ N.', set: { frame: 'lift', liftAccel: 2, bodyMass: 60 }, mode: 'weightless' },
@@ -970,7 +971,7 @@ const gravityLab: LabSpec = {
     { title: 'Formula', modes: ['distance'], md: 'Height: $g_h = g\\left(\\dfrac{R}{R + h}\\right)^2$; depth: $g_d = g\\left(1 - \\dfrac{d}{R}\\right)$' },
     { title: 'Substitution', modes: ['distance'], md: '$g = 9.8$ m/s², $R = 6400$ km, $h = d = 3200$ km: $g_h = 9.8 \\times \\left(\\dfrac{6400}{9600}\\right)^2 = 9.8 \\times \\dfrac49$; $g_d = 9.8 \\times \\left(1 - \\dfrac{3200}{6400}\\right)$' },
     { title: 'Answer', modes: ['distance'], md: '$g_h = 4.36$ m/s² at the height; $g_d = 4.9$ m/s² at the depth' },
-    { title: 'Formula', modes: ['latitude'], md: '$g_\\lambda = g - \\omega^2R\\cos^2\\lambda$, with $\\omega = \\dfrac{2\\pi}{T}$' },
+    { title: 'Formula', modes: ['latitude'], md: 'Extra, in no syllabus: $g_\\lambda = g - \\omega^2R\\cos^2\\lambda$, with $\\omega = \\dfrac{2\\pi}{T}$' },
     { title: 'Substitution', modes: ['latitude'], md: '$\\omega = \\dfrac{2\\pi}{86\\,400} = 7.27 \\times 10^{-5}$ rad/s, $\\lambda = 30°$: $\\omega^2R\\cos^2\\lambda = (7.27 \\times 10^{-5})^2 \\times 6.4 \\times 10^6 \\times 0.75 = 0.0254$ m/s²' },
     { title: 'Answer', modes: ['latitude'], md: '$g_\\lambda = 9.8 - 0.0254 = 9.775$ m/s², taking $g = 9.800$ m/s² at the poles' },
     { title: 'Formula', modes: ['field'], md: '$F = \\dfrac{GM_EM_m}{D^2}$; field at $x$ from the Earth: $\\dfrac{GM_E}{x^2} - \\dfrac{GM_m}{(D - x)^2}$; force on a mass $m$: $m \\times$ field' },

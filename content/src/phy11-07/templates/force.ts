@@ -5,9 +5,10 @@ import { agrees, apart, bigGOf, chosen, EARTH_NOTE, ENTRANCE, farFrom, g, g_NOTE
 /**
  * The law of gravitation, shells, weighing a planet, and g at, above and below the surface (reprint 7.3 to 7.6). Every
  * distance says whether it is from the centre or from the surface. The ratios (R + h)/R are chosen so that squares and
- * roots work by hand. No table holds a case that a lesson, a check, a card or a hand-written question works: two
+ * roots work by hand. No table holds a case that a lesson, a check, a card, a lab or a hand-written question works: two
  * bodies 1 m apart, forces in the ratio 5 : 12, a planet with twice the Earth's mass and twice its radius, one of the
- * Earth's density, heights of 32 km, 1792 km, R and 2R, g at 81% or half, a depth of 800 km.
+ * Earth's density, heights of 32 km, 1792 km, R/2, R, 2R, 3R (the lab's table) and 4R, g at 81% or one fifth, depths of
+ * 800 km, R/2 and 2R/3.
  */
 
 // ---------------------------------------------------------------- universal-law
@@ -370,7 +371,7 @@ export const densityG: Template<NumericQuestion> = {
 
 const HEIGHTS: { h: number; m: number | null }[] = [];
 const heightErrors = (h: number) => [RE_KM / (RE_KM + h), (RE_KM / h) ** 2, h < 0.45 * RE_KM ? 1 - (2 * h) / RE_KM : NaN];
-for (const h of [640, 1280, 2560, 3840, 4800, 5120, 9600, 16000, 19200])
+for (const h of [640, 1280, 2560, 3840, 4800, 5120, 9600, 11200, 16000])
   for (const m of [null, 20, 40, 60, 100, 200]) {
     const f = (RE_KM / (RE_KM + h)) ** 2;
     if (handOk(g * f * (m ?? 1)) && farFrom(f, heightErrors(h))) HEIGHTS.push({ h, m });
@@ -378,6 +379,7 @@ for (const h of [640, 1280, 2560, 3840, 4800, 5120, 9600, 16000, 19200])
 
 export const gHeight: Template<NumericQuestion> = {
   ...meta('g-height', 'g-height', 'medium'),
+  version: 2,
   kind: 'numeric',
   marks: 2,
   generate(rng) {
@@ -416,10 +418,11 @@ export const gHeight: Template<NumericQuestion> = {
   },
 };
 
-const DROPS = [0.5, 0.75, 1.25, 1.5, 2, 2.5, 3] as const;
+const DROPS = [0.5, 0.75, 0.8, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3] as const;
 
 export const smallHeight: Template<NumericQuestion> = {
   ...meta('small-height', 'g-height', 'easy'),
+  version: 2,
   kind: 'numeric',
   marks: 1,
   generate(rng) {
@@ -428,7 +431,7 @@ export const smallHeight: Template<NumericQuestion> = {
     const note = 'Use the approximation for a height that is small compared with the radius of the Earth.';
     if (rng.bool())
       return numeric({
-        prompt: `A balloon carries an instrument to a height of ${n(h)} km above the surface of the Earth. By what percentage is g less there than at the surface?`,
+        prompt: `A rocket carries an instrument to a height of ${n(h)} km above the surface of the Earth. By what percentage is g less there than at the surface?`,
         conventions: [R_NOTE, note, EARTH_NOTE, sig3],
         hints: ['For small h, g(h) = g(1 − 2h/R).', 'The fraction lost is 2h/R; multiply it by 100.'],
         working: [
@@ -473,7 +476,7 @@ export const smallHeight: Template<NumericQuestion> = {
 };
 
 /** g(h)/g as a fraction (p/s)², so that h = R(s/p − 1) needs one easy root. */
-const SQUARES = [[2, 5], [3, 4], [4, 5], [4, 7], [5, 6], [5, 7], [5, 8], [8, 9], [3, 5], [5, 9], [7, 8]] as const;
+const SQUARES = [[2, 5], [3, 4], [4, 5], [4, 7], [5, 6], [5, 7], [5, 8], [8, 9], [3, 5], [5, 9], [7, 8], [3, 7], [3, 8], [4, 9], [6, 7], [7, 9], [7, 10], [10, 11]] as const;
 const backErrors = (p: number, s: number) => {
   const f = (p / s) ** 2;
   return [(RE_KM * s) / p, RE_KM * (1 / f - 1), (RE_KM * (1 - f)) / 2];
@@ -482,6 +485,7 @@ const FRACTIONS = SQUARES.filter(([p, s]) => handOk(RE_KM * (s / p - 1)) && farF
 
 export const heightForG: Template<NumericQuestion> = {
   ...meta('height-for-g', 'g-height', 'medium'),
+  version: 2,
   kind: 'numeric',
   marks: 2,
   generate(rng) {
@@ -575,10 +579,11 @@ export const gDepth: Template<NumericQuestion> = {
 const TWINS: number[] = [];
 const twinErrors = (h: number) => [2 * h, h, RE_KM / (1 + h / RE_KM) ** 2];
 const twinDepth = (h: number) => RE_KM * (1 - 1 / (1 + h / RE_KM) ** 2);
-for (const h of [640, 1280, 1920, 2560, 4480, 4800, 5760, 8000, 9600, 16000]) if (handOk(twinDepth(h)) && farFrom(twinDepth(h), twinErrors(h))) TWINS.push(h);
+for (const h of [640, 1280, 1600, 1920, 2560, 4480, 4800, 5120, 5760, 8000, 8960, 9600, 11200, 14400, 16000]) if (handOk(twinDepth(h)) && farFrom(twinDepth(h), twinErrors(h))) TWINS.push(h);
 
 export const depthHeight: Template<NumericQuestion> = {
   ...meta('depth-height', 'g-depth', 'complex', ENTRANCE),
+  version: 2,
   kind: 'numeric',
   marks: 4,
   generate(rng) {

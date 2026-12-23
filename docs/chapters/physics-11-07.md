@@ -13,8 +13,9 @@ These are plain curriculum facts (master prompt §5.2). The source text is not q
 - **geostationary satellites** are in neither the CBSE lines nor the reprint. Only JEE Advanced names them, so the
   `synchronous` generator and hw 35 are tagged `jee-adv` alone. They are taught in one paragraph of `satellites`, marked
   as JEE Advanced;
-- **the change of g with latitude** is named by no exam. It gets two sentences in `g-surface` and no question; every
-  question on g says that the rotation of the Earth is ignored;
+- **the change of g with latitude** is named by no exam. It gets two sentences in `g-surface` and no question; the
+  lab mode `latitude` says that it is an extra in no syllabus; every question on g says that the rotation of the Earth is
+  ignored;
 - every board item carries `cbse11` (Class XI). The four entrance-form generators (`density-g`, `depth-height`,
   `rise-height`, `synchronous`) and hw 35 and 36 carry no cbse11 and sit only in the optional Entrance form level.
 
@@ -41,8 +42,8 @@ Choices the chapter makes:
   that a hand-written question sets. Nor is any generator case one of the labs' opening cases: a height of 1600 km with
   8.5 km/s; an orbit with a = 25 600 km and e = 0.6 (distance ratio 4); a height and a depth of 3200 km; latitude 30°;
   the Earth and the Moon at 384 000 km; 60 kg in a lift at 2 m/s² and in a station at 400 km; 400 kg at a height R,
-  moved to 4R. (A height of 3200 km
-  stays in the tables of energy, which the distance mode does not show.)
+  moved to 4R; g at 1, 2, 3 and 4 radii from the centre (the lab's experiment). (A height of 3200 km
+  stays in the tables of energy and potential, which the distance mode does not show.)
 - **Storyboard marks** equal the exam note's and the long answer's (or the steps in order), 3 each: `sb-areas` (hw 3),
   `sb-g-depth` (hw 16), `sb-pe` (hw 18), `sb-escape` (hw 23), `sb-orbit` (hw 26).
 

@@ -298,22 +298,22 @@ export const handwritten: Question[] = [
     ],
   }),
   mcq(13, 'g-height', 'practice', {
-    prompt: 'At what height above the surface of the Earth is the acceleration due to gravity half of its value at the surface? R is the radius of the Earth.',
+    prompt: 'At what height above the surface of the Earth is the acceleration due to gravity one fifth of its value at the surface? R is the radius of the Earth.',
     options: [
-      { id: 'a', text: '0.41R' },
-      { id: 'b', text: '1.41R' },
-      { id: 'c', text: 'R' },
-      { id: 'd', text: '0.25R' },
+      { id: 'a', text: '1.24R' },
+      { id: 'b', text: '2.24R' },
+      { id: 'c', text: '4R' },
+      { id: 'd', text: '0.4R' },
     ],
     answer: 'a',
-    conventions: ['Treat the Earth as a uniform sphere and ignore its rotation.', 'Take √2 = 1.41.'],
-    hints: ['Put R²/(R + h)² equal to ½, and take the square root.'],
-    working: [{ title: 'Solve', text: '$\\dfrac{R + h}{R} = \\sqrt{2} = 1.41$, so $h = 0.41R$.' }],
-    explanation: 'This is about 2600 km: much higher than any mountain, but still near the Earth compared with the Moon.',
+    conventions: ['Treat the Earth as a uniform sphere and ignore its rotation.', 'Take √5 = 2.24.'],
+    hints: ['Put R²/(R + h)² equal to 1/5, and take the square root.'],
+    working: [{ title: 'Solve', text: '$\\dfrac{R + h}{R} = \\sqrt{5} = 2.24$, so $h = 1.24R$.' }],
+    explanation: 'This is about 7900 km: more than the radius of the Earth, but still near the Earth compared with the Moon.',
     errors: [
-      { value: 'b', mistake: 'Gave the distance from the centre', why: '1.41R is R + h; subtract R for the height above the surface.', misconceptionId: 'centre-for-surface', key: true },
-      { value: 'c', mistake: 'Forgot the square root', why: 'If (R + h)/R were 2, g would be one quarter; it is the square of this ratio that equals 2.', misconceptionId: 'root-forgotten' },
-      { value: 'd', mistake: 'Used g(1 − 2h/R)', why: '2h/R = ½ gives 0.25R, but the short rule holds only for heights very small compared with R.', misconceptionId: 'small-h-formula' },
+      { value: 'b', mistake: 'Gave the distance from the centre', why: '2.24R is R + h; subtract R for the height above the surface.', misconceptionId: 'centre-for-surface', key: true },
+      { value: 'c', mistake: 'Forgot the square root', why: '4R comes from (R + h)/R = 5; it is the square of this ratio that equals 5.', misconceptionId: 'root-forgotten' },
+      { value: 'd', mistake: 'Used g(1 − 2h/R)', why: '2h/R = 4/5 gives 0.4R, but the short rule holds only for heights very small compared with R.', misconceptionId: 'small-h-formula' },
     ],
   }),
   ar(14, 'g-depth', {
@@ -603,7 +603,7 @@ export const handwritten: Question[] = [
     explanation: 'The potential energy rises by twice as much as the kinetic energy falls.',
     errors: [
       { value: 'A', mistake: 'Let the total energy fall with the kinetic energy', why: 'The potential energy rises by twice as much as the kinetic energy falls, so the total rises: Statement II is false.', misconceptionId: 'higher-means-less-energy' },
-      { value: 'D', mistake: 'Thought a higher satellite moves faster', why: 'v = √(GM/r) is smaller in a higher orbit, so Statement I is true; and E is larger there, so Statement II is false.', misconceptionId: 'speed-unchanged-lower' },
+      { value: 'D', mistake: 'Thought a higher satellite moves faster', why: 'v = √(GM/r) is smaller in a higher orbit, so Statement I is true; and E is larger there, so Statement II is false.', misconceptionId: 'higher-is-faster' },
     ],
   }),
   match(33, 'satellites', 'medium', {
