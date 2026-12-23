@@ -9,8 +9,8 @@ import { agrees, ENTRANCE, farFrom, g, g_NOTE, given, gOf, handOk, IDEAL, meta, 
  * lesson, a check, a card or a hand-written question works: diameters as 3 : 2, a shower that makes the water 5 times as
  * fast, speeds of 2 and 4 m/s in a level pipe, a hole 22.5 cm or 8.1 m below the surface, a jet from 0.9 m below the
  * surface and 1.6 m above the floor, a Venturi tube with areas as 4 : 1, air at 80 and 70 m/s round a wing. Nor
- * does one hold an opening case of the labs: water at 0.8 m/s before a throat of a half or a third of the area, and water
- * 1 m deep in a tank on the ground.
+ * does one hold a default or preset case of the labs: water at 0.8 or 1 m/s before a throat of a half or a third of the
+ * area, and water 1 m deep in a tank on the ground.
  */
 
 // ---------------------------------------------------------------- continuity
@@ -171,6 +171,7 @@ for (const [k, v1] of [[2, 1.5], [2, 2], [3, 1], [4, 1], [5, 1], [3, 1.5], [4, 1
 
 export const risingPipe: Template<NumericQuestion> = {
   ...meta('rising-pipe', 'bernoulli', 'complex'),
+  version: 2,
   kind: 'numeric',
   marks: 3,
   generate(rng) {
@@ -188,7 +189,7 @@ export const risingPipe: Template<NumericQuestion> = {
         { title: 'The two terms', text: `$\\tfrac{1}{2}\\times${WATER}\\times(${nt(v2 * v2, 4)} - ${nt(v1 * v1, 4)}) = ${nt(speed)}$ Pa and $${WATER}\\times${g}\\times${h} = ${nt(height)}$ Pa` },
         { title: 'Answer', text: `$P_2 = ${sciTex(P)} - ${nt(speed)} - ${nt(height)} = ${t3(P - speed - height)}$ Pa` },
       ],
-      explanation: 'Most of the pressure is spent on lifting the water, a little on making it faster.',
+      explanation: 'Most of the fall in pressure goes into lifting the water, the rest into making it faster.',
       exact: P - speed - height,
       unit: 'Pa',
       errors: [
@@ -212,10 +213,11 @@ export const risingPipe: Template<NumericQuestion> = {
 const HOLES: { h: number; y: number }[] = [];
 const holeErrors = (h: number, y: number) => [Math.sqrt(2 * g * y), Math.sqrt(2 * g * (h + y)), Math.sqrt(g * h)];
 for (const h of [0.4, 0.9, 1.6, 2.5, 3.6])
-  for (const y of [0.2, 0.3, 0.5, 0.6, 0.8, 1, 1.2, 1.4]) if (farFrom(Math.sqrt(2 * g * h), holeErrors(h, y))) HOLES.push({ h, y });
+  for (const y of [0.2, 0.3, 0.5, 0.6, 0.8, 1, 1.2, 1.4]) if (!near(h + y, 1, 1e-9) && farFrom(Math.sqrt(2 * g * h), holeErrors(h, y))) HOLES.push({ h, y });
 
 export const effluxSpeed: Template<NumericQuestion> = {
   ...meta('efflux-speed', 'bernoulli-uses', 'medium'),
+  version: 2,
   kind: 'numeric',
   marks: 2,
   generate(rng) {
@@ -313,11 +315,12 @@ for (const [A1, A2] of [[12, 8], [15, 10], [10, 5], [16, 8], [20, 10], [10, 4], 
   for (const v of [0.6, 0.8, 1, 1.2, 1.5, 2, 2.5, 3]) {
     const r = A1 / A2;
     const drop = throatDrop(r, v);
-    if (!(v === 0.8 && (r === 2 || r === 3)) && drop >= 0.5 && drop <= 40 && tidy(drop, 2) && r * v <= 9 && farFrom(v, throatErrors(r, v))) THROATS.push({ A1, A2, v });
+    if (!((v === 0.8 || v === 1) && (r === 2 || r === 3)) && drop >= 0.5 && drop <= 40 && tidy(drop, 2) && r * v <= 9 && farFrom(v, throatErrors(r, v))) THROATS.push({ A1, A2, v });
   }
 
 export const venturi: Template<NumericQuestion> = {
   ...meta('venturi', 'bernoulli-uses', 'medium', ENTRANCE),
+  version: 2,
   kind: 'numeric',
   marks: 4,
   generate(rng) {
@@ -356,10 +359,11 @@ export const venturi: Template<NumericQuestion> = {
 
 const WINGS: { over: number; under: number; S: number }[] = [];
 const AIR = 1.2;
-for (const [over, under] of [[55, 45], [60, 50], [65, 55], [75, 65], [90, 80], [100, 90], [65, 60], [85, 75]] as const) for (const S of [4, 5, 6, 8, 10, 12, 20, 25]) if (handOk(0.5 * AIR * (over ** 2 - under ** 2) * S)) WINGS.push({ over, under, S });
+for (const [over, under] of [[55, 45], [60, 50], [65, 55], [75, 65], [90, 80], [100, 90], [65, 60], [85, 75]] as const) for (const S of [0.5, 0.6, 0.8, 1.2, 1.5, 1.8, 2, 2.4]) if (handOk(0.5 * AIR * (over ** 2 - under ** 2) * S)) WINGS.push({ over, under, S });
 
 export const wingLift: Template<NumericQuestion> = {
   ...meta('wing-lift', 'bernoulli-uses', 'medium'),
+  version: 2,
   kind: 'numeric',
   marks: 3,
   generate(rng) {

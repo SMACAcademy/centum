@@ -7,9 +7,9 @@ import { agrees, apart, chosen, ENTRANCE, farFrom, g, g_NOTE, given, gOf, handOk
  * film and a soap bubble have two, a drop and an air bubble in a liquid one) and whether a radius or a diameter is given.
  * No table holds a case, or the ratio of a case, that a lesson, a check, a card or a hand-written question works: a film
  * 8 cm wide, a soap bubble of radius 2 cm, 8, 27 or 64 drops for one, a drop of diameter 1 mm, an air bubble of radius
- * 0.5 mm at a depth of 20 cm, water in a tube of radius 0.3 mm, a U-tube with radii of 0.5 and 1.5 mm. Nor does one hold an opening
- * case of the labs: soap bubbles of 3, 4 or 6 mm, a drop of mercury of radius 1 mm, water in a tube of radius 0.2, 0.25 or
- * 0.4 mm.
+ * 0.5 mm at a depth of 20 cm, water in a tube of radius 0.3 mm, a U-tube with radii of 0.5 and 1.5 mm. Nor does one hold a case of
+ * the labs: soap bubbles of 3, 4 or 6 mm, a drop of mercury or water of radius 1 mm, water in a tube of radius 0.15, 0.2,
+ * 0.25, 0.4 or 0.8 mm. Water in a tube of radius 0.5 mm is left out too: the lesson's U-tube gives its rise.
  */
 
 const SOAP = [0.024, 0.025, 0.028, 0.03, 0.032, 0.035] as const;
@@ -165,12 +165,13 @@ export const dropSplit: Template<NumericQuestion> = {
 // ---------------------------------------------------------------- drops-bubbles
 
 const DROPS: { name: string; S: number; D: number }[] = [];
-for (const [name, S] of [['water', 0.072], ['mercury', 0.465], ['olive oil', 0.032], ['alcohol', 0.022]] as const) for (const D of [0.2, 0.4, 0.5, 0.8, 1.6, 2, 2.5]) if (!(name === 'mercury' && D === 2) && handOk((4 * S) / (D * 1e-3))) DROPS.push({ name, S, D });
+for (const [name, S] of [['water', 0.072], ['mercury', 0.465], ['olive oil', 0.032], ['alcohol', 0.022]] as const) for (const D of [0.2, 0.4, 0.5, 0.8, 1.6, 2, 2.5]) if (!((name === 'mercury' || name === 'water') && D === 2) && handOk((4 * S) / (D * 1e-3))) DROPS.push({ name, S, D });
 const BUBBLES: { S: number; r: number }[] = [];
 for (const S of SOAP) for (const r of [0.5, 0.8, 1, 1.2, 1.5, 1.6, 2.5, 3, 4, 5]) if (handOk((4 * S) / (r / 100))) BUBBLES.push({ S, r });
 
 export const excessPressure: Template<NumericQuestion> = {
   ...meta('excess-pressure', 'drops-bubbles', 'easy'),
+  version: 2,
   kind: 'numeric',
   marks: 1,
   generate(rng) {
@@ -326,11 +327,12 @@ const TUBES: { f: (typeof RISING)[number]; D: number }[] = [];
 for (const f of RISING)
   for (const D of [0.2, 0.3, 0.4, 0.5, 0.8, 1, 1.2, 1.6, 2]) {
     const h = riseOf(f.S, f.cos, f.rho, D / 2);
-    if (!(f.name === 'water' && [0.4, 0.5, 0.6, 0.8].includes(D)) && h >= 0.5 && h <= 16 && tidy(h, 4) && handOk(h)) TUBES.push({ f, D });
+    if (!(f.name === 'water' && [0.3, 0.4, 0.5, 0.6, 0.8, 1, 1.6].includes(D)) && h >= 0.5 && h <= 16 && tidy(h, 4) && handOk(h)) TUBES.push({ f, D });
   }
 
 export const capillaryRise: Template<NumericQuestion> = {
   ...meta('capillary-rise', 'capillary-rise', 'medium'),
+  version: 2,
   kind: 'numeric',
   marks: 2,
   generate(rng) {
@@ -376,10 +378,12 @@ for (const a of [0.4, 0.8, 1.5, 2.5, 4, 5])
     const f = b / a;
     if (tidy(f, 4) && f !== 0.5 && Math.abs(f - 1) > 0.04 && apart([f, a * b, b / (a * a), 1 / a])) CHANGES.push({ a, b });
   }
-const timesH = (x: number) => `${n(x, 4)}h`;
+/** Five decimals where the value ends there (0.01875h), so that an option is exactly its named mistake; else four. */
+const timesH = (x: number) => `${n(x, tidy(x, 5) ? 5 : 4)}h`;
 
 export const capillaryRatio: Template<McqQuestion> = {
   ...meta('capillary-ratio', 'capillary-rise', 'medium'),
+  version: 2,
   kind: 'mcq',
   marks: 1,
   generate(rng) {

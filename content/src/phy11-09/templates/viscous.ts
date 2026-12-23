@@ -8,8 +8,9 @@ import { agrees, apart, chosen, ENTRANCE, farFrom, g, g_NOTE, given, gOf, handOk
  * the inner diameter of the pipe is used and gives the critical value it needs. No table holds a case, or the ratio of a
  * case, that a lesson, a check, a card or a hand-written question works: a film 1.5 mm thick, 2 kg on 1000 cm² of an oil of
  * 0.7 Pa s, a glass ball of diameter 3 mm in an oil of 900 kg/m³ and 0.49 Pa s, terminal speeds as 4 : 1 or 9 : 1, a
- * Reynolds number of 1500, a critical speed of 4 cm/s in a pipe of 5 cm. Nor does one hold an opening case of the labs: a
- * steel ball in glycerine, a glass ball in castor oil, water with the critical value 1000.
+ * Reynolds number of 1500, a critical speed of 4 cm/s in a pipe of 5 cm. Nor does one hold a case of the labs: a steel
+ * ball in glycerine, a glass ball in castor oil, water with the critical value 1000 or at a Reynolds number of 1000, and
+ * the speeds for 2000 that the lab shows for water in pipes of 1, 2, 2.5 and 4 cm.
  */
 
 // ---------------------------------------------------------------- viscosity
@@ -232,11 +233,12 @@ for (const ball of BALLS)
           const v = s / 100 / t;
           const eta = (2 * (r * 1e-3) ** 2 * (ball.rho - sigma) * g) / (9 * v);
           const own = (sigma * v * 2 * r * 1e-3) / eta;
-          if (eta >= 0.3 && eta <= 1.6 && own < 0.5 && handOk(eta) && farFrom(eta, [4 * eta, (eta * ball.rho) / (ball.rho - sigma)])) TIMED.push({ ball, sigma, r, s, t });
+          if (eta >= 0.3 && eta <= 1.6 && own < 0.5 && !(ball.name === 'glass' && sigma === 900 && r === 1.5 && near(eta, 0.49, 0.01)) && handOk(eta) && farFrom(eta, [4 * eta, (eta * ball.rho) / (ball.rho - sigma)])) TIMED.push({ ball, sigma, r, s, t });
         }
 
 export const viscosityFromFall: Template<NumericQuestion> = {
   ...meta('viscosity-from-fall', 'stokes-law', 'complex'),
+  version: 2,
   kind: 'numeric',
   marks: 3,
   generate(rng) {
@@ -274,6 +276,8 @@ export const viscosityFromFall: Template<NumericQuestion> = {
 
 // ---------------------------------------------------------------- critical-velocity (no JEE Advanced)
 
+/** CBSE, JEE Main and NEET name the critical velocity but not the Reynolds number, so an item that uses it defines it. */
+const RE_NOTE = 'The Reynolds number of the flow in a pipe is Rₑ = ρvd/η, with v the average speed and d the inner diameter.';
 const FLUIDS = [
   { name: 'water', rho: 1000, eta: 1e-3 },
   { name: 'milk', rho: 1030, eta: 2e-3 },
@@ -285,11 +289,12 @@ for (const f of FLUIDS)
   for (const v of [0.04, 0.05, 0.1, 0.2, 0.4, 0.5, 0.8, 1, 2])
     for (const d of [0.5, 0.8, 1, 1.5, 2, 2.5, 4, 5]) {
       const R = (f.rho * v * d) / 100 / f.eta;
-      if (R >= 100 && R <= 20000 && !near(R, 1500, 1e-9) && !(f.name === 'water' && d === 2.5 && (v === 0.04 || v === 0.2)) && tidy(R, 1) && handOk(R)) STREAMS.push({ f, v, d });
+      if (R >= 100 && R <= 20000 && !near(R, 1500, 1e-9) && !(f.name === 'water' && (near(R, 1000, 1e-9) || (d === 2.5 && v === 0.2))) && tidy(R, 1) && handOk(R)) STREAMS.push({ f, v, d });
     }
 
 export const reynoldsNumber: Template<NumericQuestion> = {
   ...meta('reynolds-number', 'critical-velocity', 'easy', NO_ADVANCED),
+  version: 2,
   kind: 'numeric',
   marks: 1,
   generate(rng) {
@@ -298,8 +303,8 @@ export const reynoldsNumber: Template<NumericQuestion> = {
     const R = (f.rho * v * d) / 100 / f.eta;
     return numeric({
       prompt: `${f.name.replace(/^./, (c) => c.toUpperCase())} flows with an average speed of ${v} m/s through a pipe of inner diameter ${d} cm. What is the Reynolds number of the flow?`,
-      conventions: [`Density of ${f.name} = ${f.rho} kg/m³.`, `Viscosity of ${f.name} = ${sci(f.eta)} Pa s.`, 'For a pipe, the Reynolds number is worked out with the inner diameter.', sig3],
-      hints: ['Rₑ = ρvd/η, with every quantity in SI units.'],
+      conventions: [`Density of ${f.name} = ${f.rho} kg/m³.`, `Viscosity of ${f.name} = ${sci(f.eta)} Pa s.`, RE_NOTE, sig3],
+      hints: ['Put every quantity in SI units first, the diameter too.'],
       working: [
         { title: 'Formula', text: `$R_e = \\dfrac{\\rho vd}{\\eta} = \\dfrac{${f.rho}\\times${v}\\times${nt(d / 100, 4)}}{${sciTex(f.eta)}}$` },
         { title: 'Answer', text: `$R_e = ${t3(R)}$, a number without a unit` },
@@ -326,11 +331,12 @@ for (const f of FLUIDS)
   for (const d of [0.5, 0.8, 1, 1.25, 1.6, 2, 2.5, 4, 5, 8, 10])
     for (const R of f.name === 'water' ? [2000] : [1000, 2000]) {
       const v = (100 * R * f.eta) / (f.rho * (d / 100)); // cm/s
-      if (f.name !== 'milk' && v >= 1 && v <= 500 && !(f.name === 'water' && near(v, 4, 1e-9)) && handOk(v)) LIMITS.push({ f, d, R });
+      if (f.name !== 'milk' && v >= 1 && v <= 500 && !(f.name === 'water' && [1, 2, 2.5, 4, 5].includes(d)) && handOk(v)) LIMITS.push({ f, d, R });
     }
 
 export const criticalSpeed: Template<NumericQuestion> = {
   ...meta('critical-speed', 'critical-velocity', 'medium', NO_ADVANCED),
+  version: 2,
   kind: 'numeric',
   marks: 2,
   generate(rng) {
@@ -338,7 +344,7 @@ export const criticalSpeed: Template<NumericQuestion> = {
     const v = (100 * R * f.eta) / (f.rho * (d / 100));
     return numeric({
       prompt: `${f.name.replace(/^./, (c) => c.toUpperCase())} is pumped through a straight pipe of inner diameter ${d} cm. Above what average speed is the flow no longer streamline, in cm/s?`,
-      conventions: [`The flow in this pipe stays streamline up to a Reynolds number of ${R}, worked out with the inner diameter.`, `Density of ${f.name} = ${f.rho} kg/m³.`, `Viscosity of ${f.name} = ${sci(f.eta)} Pa s.`, sig3],
+      conventions: [`The flow in this pipe stays streamline up to a Reynolds number of ${R}.`, `Density of ${f.name} = ${f.rho} kg/m³.`, `Viscosity of ${f.name} = ${sci(f.eta)} Pa s.`, RE_NOTE, sig3],
       hints: ['Put the critical value into Rₑ = ρvd/η.', 'v_c = Rₑη/(ρd), in m/s when all the values are in SI units.'],
       working: [
         { title: 'Formula', text: `$v_c = \\dfrac{R_e\\,\\eta}{\\rho d} = \\dfrac{${R}\\times${sciTex(f.eta)}}{${f.rho}\\times${nt(d / 100, 4)}}$` },
