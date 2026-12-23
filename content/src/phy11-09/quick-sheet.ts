@@ -1,0 +1,51 @@
+import type { QuickSheet } from '@centum/content-schema';
+
+/** The one-page revision sheet for XI-9 (master prompt §7.6). */
+export const quickSheet: QuickSheet = {
+  formulas: [
+    { id: 'pressure', name: 'Pressure at a depth', tex: 'P = P_0 + \\rho gh, \\quad P_{gauge} = P - P_0 = \\rho gh', symbols: 'h the depth below the free surface', validity: 'Liquid at rest.', why: 'The liquid below holds up the column above.' },
+    { id: 'pascal', name: 'Hydraulic lift', tex: '\\dfrac{F_1}{A_1} = \\dfrac{F_2}{A_2}, \\quad A_1x_1 = A_2x_2', symbols: 'x the distance a piston moves', validity: 'Enclosed liquid; pistons at one level; no friction.', why: 'Pascal’s law; no liquid is lost.' },
+    { id: 'upthrust', name: 'Upthrust (JEE Advanced)', tex: 'F_B = \\rho_l V_{under}\\,g, \\quad \\dfrac{V_{under}}{V} = \\dfrac{\\rho_b}{\\rho_l}', symbols: 'ρ_l of the liquid, ρ_b of the floating body', validity: 'The second formula: floating in one liquid.', why: 'The pressure is larger below.' },
+    { id: 'continuity', name: 'Continuity', tex: 'A_1v_1 = A_2v_2', symbols: 'Av in m³/s; add up all branches', validity: 'Steady flow, no compression.', why: 'Conservation of mass.' },
+    { id: 'bernoulli', name: 'Bernoulli’s equation', tex: 'P + \\tfrac{1}{2}\\rho v^2 + \\rho gh = \\text{constant}', symbols: 'h the height above a chosen level', validity: 'Steady, no viscosity, no compression; along a streamline.', why: 'Conservation of energy.' },
+    { id: 'efflux', name: 'Speed of efflux', tex: 'v = \\sqrt{2gh}, \\quad x = 2\\sqrt{hy}\\ \\text{(entrance)}', symbols: 'h below the surface, y above the ground', validity: 'Small hole, wide open tank.', why: 'ρgh turns into ½ρv².' },
+    { id: 'venturi', name: 'Venturi tube (entrance)', tex: 'v_1 = \\sqrt{\\dfrac{2(P_1 - P_2)}{\\rho\\left[(A_1/A_2)^2 - 1\\right]}}', symbols: '1 the wide part, 2 the throat', validity: 'Level tube, no viscosity.', why: 'Continuity and Bernoulli together.' },
+    { id: 'lift', name: 'Dynamic lift', tex: 'F = \\tfrac{1}{2}\\rho(v_1^2 - v_2^2)A', symbols: 'v₁ above, v₂ below, A the area of the wing', validity: 'Changes of the density of the air ignored.', why: 'Faster air has the lower pressure.' },
+    { id: 'viscosity', name: 'Viscous force', tex: 'F = \\eta A\\,\\dfrac{v}{l}', symbols: 'η in Pa s, l the thickness of the layer', validity: 'Laminar flow between flat plates.', why: 'Definition of η.' },
+    { id: 'stokes', name: 'Stokes’ law, terminal velocity', tex: 'F = 6\\pi\\eta rv, \\quad v_t = \\dfrac{2r^2(\\rho - \\sigma)g}{9\\eta}', symbols: 'ρ of the ball, σ of the fluid, r the radius', validity: 'Small, slow ball; laminar flow.', why: 'Weight = upthrust + drag.' },
+    { id: 'reynolds', name: 'Reynolds number, critical velocity', tex: 'R_e = \\dfrac{\\rho vd}{\\eta}, \\quad v_c = \\dfrac{R_e\\,\\eta}{\\rho d}', symbols: 'd the diameter of the pipe', validity: 'Streamline below about 1000, turbulent above about 2000.', why: 'Inertia against viscosity.' },
+    { id: 'surface', name: 'Surface tension', tex: 'S = \\dfrac{F}{l} = \\dfrac{W}{\\Delta A}, \\quad F_{film} = 2Sl', symbols: 'ΔA counts both sides of a film', validity: 'Constant temperature.', why: 'New surface costs energy.' },
+    { id: 'excess', name: 'Excess pressure', tex: '\\text{drop, air bubble: } \\dfrac{2S}{r}, \\quad \\text{soap bubble: } \\dfrac{4S}{r}', symbols: 'r the radius', validity: 'Spherical surfaces.', why: 'One surface or two.' },
+    { id: 'capillary', name: 'Capillary rise', tex: 'h = \\dfrac{2S\\cos\\theta}{\\rho ga}', symbols: 'a the radius of the tube, θ the angle of contact', validity: 'Narrow tube that is long enough.', why: 'The curved surface lowers the pressure below it.' },
+  ],
+  derivations: [
+    { title: 'Pressure at a depth, P = P₀ + ρgh', storyboardId: 'sb-depth' },
+    { title: 'Bernoulli’s equation', storyboardId: 'sb-bernoulli' },
+    { title: 'Torricelli’s law', storyboardId: 'sb-efflux' },
+    { title: 'Terminal velocity of a ball', storyboardId: 'sb-terminal' },
+    { title: 'Excess pressure in a drop and in a soap bubble', storyboardId: 'sb-excess' },
+    { title: 'Capillary rise', storyboardId: 'sb-capillary' },
+  ],
+  diagrams: [
+    { title: 'Hydraulic lift', labels: ['small piston A₁, F₁', 'large piston A₂, F₂', 'enclosed liquid', 'equal extra pressure'] },
+    { title: 'Pipe for Bernoulli’s equation', labels: ['A₁, v₁, P₁, h₁', 'A₂, v₂, P₂, h₂', 'equal volumes ΔV'] },
+    { title: 'Ball at its terminal velocity', labels: ['weight down', 'upthrust up', 'drag up', 'net force zero'] },
+    { title: 'Capillary rise', labels: ['tube of radius a', 'angle of contact θ', 'height h', 'pressure P₀ at the outer level'] },
+  ],
+  traps: [
+    'Absolute or gauge? Say which, and add P₀ only for the absolute pressure.',
+    'h is the depth below the free surface, not the height above the bottom.',
+    'Diameters given? Square their ratio to get the ratio of the areas.',
+    'A brake sends the full pressure to every wheel; it is not shared.',
+    'Narrow means fast, and fast means a lower pressure (at one height).',
+    'v₂² − v₁² is not (v₂ − v₁)².',
+    'Speed of efflux: no density in it, and no height of the hole above the base.',
+    'Liquids get thinner when heated; gases get thicker.',
+    'Terminal velocity goes as r²; use ρ − σ, and the radius.',
+    'At the terminal velocity the acceleration is zero, not the velocity.',
+    'Reynolds number: the diameter of the pipe, all in SI units, no unit in the answer.',
+    'A film and a soap bubble have two surfaces; a drop and an air bubble in a liquid have one.',
+    'The smaller bubble has the larger excess pressure.',
+    'Capillary formula: a is the radius of the tube; do not leave out cos θ.',
+  ],
+};
