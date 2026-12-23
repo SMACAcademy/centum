@@ -62,6 +62,9 @@ const PINNED: [FactId, number][] = [
   ['R_earth', 6.4e6],
   // NCERT Physics Part II 2026-27 reprint, chapter 9 (Mechanical Properties of Fluids).
   ['P_atm', 1.01e5],
+  // NCERT Physics Part II 2026-27 reprint, chapter 10 (Thermal Properties of Matter).
+  ['sigma_SB', 5.67e-8],
+  ['b_wien', 2.9e-3],
 ];
 
 describe('chapter XI-7 data', () => {
