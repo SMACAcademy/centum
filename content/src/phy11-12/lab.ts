@@ -933,7 +933,7 @@ const moleculesLab: LabSpec = {
     { title: 'Answer', modes: ['speeds'], md: '$v_{rms} = 670$ m s⁻¹; argon needs 720 K, which is 447 °C' },
     { title: 'Formula', modes: ['freedom'], md: '$C_v = \\dfrac{f}{2}R$, $C_p = C_v + R$; heat $Q = \\mu C\\,\\Delta T$' },
     { title: 'Substitution', modes: ['freedom'], md: '0.600 mol of hydrogen (rigid, $f = 5$) is warmed by 40.0 K. Fixed volume: $Q = 0.600 \\times \\dfrac{5}{2} \\times 8.314 \\times 40.0$ J. Fixed pressure: $Q = 0.600 \\times \\dfrac{7}{2} \\times 8.314 \\times 40.0$ J' },
-    { title: 'Answer', modes: ['freedom'], md: '499 J at fixed volume and 698 J at fixed pressure. The difference, 200 J, is the work $\\mu R\\,\\Delta T$; $\\gamma = \\dfrac{7}{5}$' },
+    { title: 'Answer', modes: ['freedom'], md: '499 J at fixed volume and 698 J at fixed pressure. The difference, about 200 J, is the work $\\mu R\\,\\Delta T$; $\\gamma = \\dfrac{7}{5}$' },
     { title: 'Formula', modes: ['path'], md: '$\\lambda = \\dfrac{1}{\\sqrt{2}\\,\\pi d^2 n}$; collisions in a second $= \\dfrac{\\text{average speed}}{\\lambda}$' },
     { title: 'Substitution', modes: ['path'], md: 'A gas has $2.00 \\times 10^{25}$ molecules in each m³, $3.00 \\times 10^{-10}$ m across, with an average speed of 450 m s⁻¹: $\\lambda = \\dfrac{1}{1.414 \\times 3.142 \\times 9.00 \\times 10^{-20} \\times 2.00 \\times 10^{25}}$ m' },
     { title: 'Answer', modes: ['path'], md: '$\\lambda = 1.25 \\times 10^{-7}$ m, over 400 diameters; $\\dfrac{450}{1.25 \\times 10^{-7}} = 3.60 \\times 10^9$ collisions in a second' },
