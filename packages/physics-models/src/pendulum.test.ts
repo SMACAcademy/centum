@@ -71,7 +71,7 @@ describe("the simple pendulum", () => {
 describe("the school experiment", () => {
   it("finds g = 9.8 from the slope with an exact watch", () => {
     for (const measureLength of MEASURE_LENGTHS) expect(derive({ measureLength, measureWatch: "exact" }).measureG).toBeCloseTo(9.8, 1);
-    expect(derive({ measureWatch: "exact" }).measureTotal).toBe(40.14);
+    expect(derive({ measureWatch: "exact", measureLength: 1 }).measureTotal).toBe(40.14);
   });
 
   it("is within 1% by hand with 20 oscillations, and worse with fewer", () => {
@@ -80,6 +80,8 @@ describe("the school experiment", () => {
     expect(off(20)).toBeLessThan(0.02);
     expect(off(5)).toBeGreaterThan(off(20));
     expect(off(1)).toBeGreaterThan(0.15);
+    // The slope too is worse with one oscillation, however many lengths are timed.
+    for (const measureLength of MEASURE_LENGTHS) expect(Math.abs(derive({ measureCount: 1, measureLength }).measureOff)).toBeGreaterThan(2 * Math.abs(derive({ measureLength }).measureOff));
     expect(Math.max(...MEASURE_SLIPS.map(Math.abs))).toBeLessThanOrEqual(0.2);
   });
 });

@@ -49,8 +49,8 @@ export const MEASURE_SWING = 5;
 export type MeasureWatch = "hand" | "exact";
 export const MEASURE_WATCH_ORDER: readonly MeasureWatch[] = ["hand", "exact"];
 export const MEASURE_LENGTHS: readonly number[] = [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2];
-/** Errors of a hand on the stopwatch, s, one for each length. Made up, not measured: a hand is up to about 0.2 s early or late. */
-export const MEASURE_SLIPS: readonly number[] = [0.15, -0.1, 0.18, -0.16, 0.06, -0.2, 0.12, -0.14, 0.2, -0.08];
+/** Errors of a hand on the stopwatch, s, one for each length. Made up, not measured: a hand is up to about 0.2 s off, more often late. */
+export const MEASURE_SLIPS: readonly number[] = [0.16, 0.05, 0.18, -0.06, 0.12, -0.1, 0.14, 0.08, 0.19, 0.1];
 
 export type PendulumParams = { [K in keyof typeof PENDULUM_LIMITS]: number } & { swingWorld: ShmWorld; measureCount: number; measureWatch: MeasureWatch };
 
@@ -140,7 +140,7 @@ export const pendulumModel: SimulationModel<PendulumState, PendulumParams, Pendu
     swingMass: 0.2,
     swingStart: 12,
     swingWorld: "earth",
-    measureLength: 1,
+    measureLength: 0.9,
     measureCount: 20,
     measureWatch: "hand",
     dampAmp: 0.1,

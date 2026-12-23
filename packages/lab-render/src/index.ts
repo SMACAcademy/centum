@@ -55,3 +55,5 @@ export { gasprocessRenderer, computeGasprocessLayout, type GasprocessLayout } fr
 export { heatengineRenderer, computeHeatengineLayout, type HeatengineLayout } from './heatengine/renderer';
 export { gasboxRenderer, computeGasboxLayout, type GasboxLayout } from './gasbox/renderer';
 export { moleculesRenderer, computeMoleculesLayout, type MoleculesLayout } from './molecules/renderer';
+export { springRenderer, computeSpringLayout, type SpringLayout } from './spring/renderer';
+export { pendulumRenderer, computePendulumLayout, type PendulumLayout } from './pendulum/renderer';
