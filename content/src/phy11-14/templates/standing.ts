@@ -222,7 +222,7 @@ export const reflectedWave: Template<McqQuestion> = {
 // ---------------------------------------------------------------- standing-waves
 
 const NODES: { gaps: number; D: number }[] = [];
-for (const gaps of [2, 3, 4, 5, 6]) for (const D of [36, 45, 54, 63, 72, 84, 90, 105, 126]) if (tidy(D / gaps, 1) && ok((2 * D) / gaps, [D / gaps, (2 * D) / (gaps + 1), (4 * D) / gaps])) NODES.push({ gaps, D });
+for (const gaps of [2, 3, 4, 5, 6]) for (const D of [36, 45, 54, 63, 72, 84, 90, 105, 126]) if (!(D === 84 && gaps === 6) && tidy(D / gaps, 1) && ok((2 * D) / gaps, [D / gaps, (2 * D) / (gaps + 1), (4 * D) / gaps])) NODES.push({ gaps, D });
 const NTH = ['', '', 'third', 'fourth', 'fifth', 'sixth', 'seventh'];
 
 export const nodeGap: Template<NumericQuestion> = {
@@ -265,7 +265,7 @@ type Wanted = 'speed' | 'gap';
 const STILL: { ask: Wanted; A: number; p: number; q: number }[] = [];
 const stillErrors = (ask: Wanted, A: number, p: number, q: number) => (ask === 'speed' ? [p / q, (A * q * Math.PI) / 1000] : [200 / p, 50 / p]);
 for (const A of [4, 6, 9])
-  for (const [p, q] of [[4, 90], [2.5, 60], [1.6, 80], [3, 150], [5, 220], [8, 340], [1.25, 50], [6, 270], [3.2, 96], [2.5, 200]] as const)
+  for (const [p, q] of [[4, 90], [2.5, 60], [1.6, 80], [3, 150], [5, 220], [8, 360], [1.25, 50], [6, 270], [3.2, 96], [2.5, 210]] as const)
     for (const ask of ['speed', 'gap'] as const) if (ok(ask === 'speed' ? q / p : 100 / p, stillErrors(ask, A, p, q))) STILL.push({ ask, A, p, q });
 
 export const standingEquation: Template<NumericQuestion> = {

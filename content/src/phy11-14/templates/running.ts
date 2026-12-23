@@ -433,7 +433,7 @@ export const snapshotGraph: Template<NumericQuestion> = {
 
 const GAPS: { f: number; v: number; d: number }[] = [];
 const gapErrors = (f: number, v: number, d: number) => [(180 * f * d) / v, (2 * Math.PI * f * d) / v, (360 * v) / (f * d)];
-for (const [f, v] of [[170, 340], [250, 350], [425, 340], [55, 330], [200, 320], [165, 330], [850, 340]] as const)
+for (const [f, v] of [[175, 350], [250, 350], [440, 352], [55, 330], [200, 320], [165, 330], [860, 344]] as const)
   for (const d of [0.08, 0.1, 0.12, 0.15, 0.25, 0.35, 0.45, 0.7]) {
     const x = (360 * f * d) / v;
     if (x > 15 && x < 175 && ok(x, gapErrors(f, v, d))) GAPS.push({ f, v, d });
@@ -569,7 +569,7 @@ export const stringSpeed: Template<NumericQuestion> = {
 /** The tension becomes `t` times as large and the string `d` times as thick (same material). */
 const CHANGES: { t: number; d: number }[] = [];
 const changeErrors = (t: number, d: number) => (d === 1 ? [t, 1 / Math.sqrt(t)] : t === 1 ? [1 / Math.sqrt(d), d, 1 / (d * d)] : [Math.sqrt(t / d), t / d, Math.sqrt(t), Math.sqrt(t) * d]);
-for (const [t, d] of [[9, 1], [16, 1], [2.25, 1], [1.44, 1], [6.25, 1], [0.36, 1], [0.64, 1], [1, 3], [1, 1.5], [1, 0.5], [1, 0.4], [1, 5], [9, 2], [4, 3], [2.25, 3], [16, 5], [9, 0.5], [2.25, 0.5], [1.44, 2], [0.36, 0.5]] as const) if (ok(Math.sqrt(t) / d, [...changeErrors(t, d), 1])) CHANGES.push({ t, d });
+for (const [t, d] of [[9, 1], [16, 1], [1.96, 1], [1.44, 1], [6.25, 1], [0.36, 1], [0.64, 1], [1, 3], [1, 1.5], [1, 0.5], [1, 0.4], [1, 5], [9, 2], [4, 3], [2.25, 3], [16, 5], [9, 0.5], [2.25, 0.5], [1.44, 2], [0.36, 0.5]] as const) if (ok(Math.sqrt(t) / d, [...changeErrors(t, d), 1])) CHANGES.push({ t, d });
 const factor = (x: number) => (x === 1 ? 'It stays the same.' : `It becomes ${Number(show(x, 3).display)} times as large.`);
 
 export const stringChange: Template<McqQuestion> = {

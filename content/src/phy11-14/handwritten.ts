@@ -342,7 +342,7 @@ export const handwritten: Question[] = [
       answer: 'a',
       hints: ['At the end the incoming and the reflected pulse add up.'],
       working: [{ title: 'Superposition at the end', text: 'At a free end the pulse is reflected without a change of phase. When its top is at the end, both displacements are h, and the sum is 2h.' }],
-      explanation: 'This is why the end of a whip moves so far.',
+      explanation: 'A fixed end is the opposite case: there the pulse and its reflection add up to zero.',
       errors: [
         { value: 'c', mistake: 'Described a fixed end', why: 'This end is free, so nothing holds it at rest.', misconceptionId: 'ends-swapped', key: true },
         { value: 'b', mistake: 'Forgot the reflected pulse at the end', why: 'At the end the hump and its reflection are there at the same time, and their displacements add.', misconceptionId: 'wave-altered' },

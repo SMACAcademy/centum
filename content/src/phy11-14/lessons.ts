@@ -182,7 +182,7 @@ export const lessons: ChapterPack['lessons'] = [
       {
         type: 'example',
         title: 'Worked examples',
-        md: '**From air into water.** A whistle of 1250 Hz has in air (345 m/s) the wavelength $\\dfrac{345}{1250} = 0.276$ m. In water (1480 m/s) the same tone has $\\dfrac{1480}{1250} = 1.18$ m.\n\n**Phase difference.** Two points in the air lie 4.6 cm apart along the way of this sound. That is $\\dfrac{4.6}{27.6} = \\dfrac{1}{6}$ of a wavelength, so their phases differ by $\\dfrac{360^\\circ}{6} = 60^\\circ$, or π/3.\n\n**From an equation.** For $y = 0.015\\sin(14x - 4200t)$ in SI units: $\\lambda = \\dfrac{2\\pi}{14} = 0.449$ m, $f = \\dfrac{4200}{2\\pi} = 668$ Hz, $v = \\dfrac{4200}{14} = 300$ m/s.',
+        md: '**From air into water.** A whistle of 1250 Hz has in air (345 m/s) the wavelength $\\dfrac{345}{1250} = 0.276$ m. In water (1450 m/s) the same tone has $\\dfrac{1450}{1250} = 1.16$ m.\n\n**Phase difference.** Two points in the air lie 4.6 cm apart along the way of this sound. That is $\\dfrac{4.6}{27.6} = \\dfrac{1}{6}$ of a wavelength, so their phases differ by $\\dfrac{360^\\circ}{6} = 60^\\circ$, or π/3.\n\n**From an equation.** For $y = 0.015\\sin(14x - 4200t)$ in SI units: $\\lambda = \\dfrac{2\\pi}{14} = 0.449$ m, $f = \\dfrac{4200}{2\\pi} = 668$ Hz, $v = \\dfrac{4200}{14} = 300$ m/s.',
       },
       check(3, 'wavelength-frequency', ALL, {
         prompt: 'A guitar string swings and makes a sound in the air. What have the wave on the string and the sound in the air in common?',
