@@ -11,6 +11,8 @@ import {
   dcCircuitModel,
   efieldModel,
   energyModel,
+  flowModel,
+  fluidsModel,
   forcesModel,
   hydrogenModel,
   inductionModel,
@@ -76,6 +78,8 @@ const LAB_MODELS = {
   orbitfield: orbitFieldModel,
   materials: materialsModel,
   moduli: moduliModel,
+  fluids: fluidsModel,
+  flow: flowModel,
 } as const;
 
 describe('real chapters (registered and staged)', () => {
