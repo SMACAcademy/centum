@@ -140,7 +140,7 @@ function drawProcess(v: FlowView, { chart, compact, width }: GasprocessLayout) {
       : r("cold") === 1
         ? `${gasFixed(t2)} K: colder than any place on Earth, yet still a gas`
         : process === "isochoric"
-          ? "The volume slider does nothing while the piston is locked"
+          ? "The volume slider does nothing: the piston is locked"
           : "A slow process: one pressure all through the gas";
   caption(v, note, 3, r("stopped") === 1 || r("cold") === 1 || process === "isochoric" ? theme.angle : theme.muted);
   caption(v, heatWay > 0 ? "Q is plus: heat goes into the gas" : heatWay < 0 ? "Q is minus: heat comes out of the gas" : "Q = 0: no heat passes", 2, theme.secant);

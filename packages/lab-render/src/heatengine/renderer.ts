@@ -187,7 +187,7 @@ function drawFridge(v: FlowView, { chart, compact, width }: HeatengineLayout) {
   drawLoop(v, plane, loop, [theme.secant, theme.muted, theme.curve, theme.muted], -v.clock * HEATENGINE_PACE, true);
   drawLetters(v, plane, loop);
 
-  caption(v, `Area inside = W: the smaller the gap (${flowPlain(room - inside)} K), the less work`, 3, theme.sine);
+  caption(v, "Area inside = W: the smaller the gap, the less work", 3, theme.sine);
   if (!numbers) return;
   caption(v, `Q₁ = Q₂ + W = ${q2} + ${w} = ${q2 + w} J in one round`, 2);
   caption(v, `Q₂/W = T₂/(T₁ − T₂) = ${flowPlain(inside)}/${flowPlain(room - inside)} = ${gasFixed(r("cop"), 2)}`, 1, theme.angle);

@@ -58,11 +58,11 @@ export function drawCompare(v: FlowView, { chart, compact, width }: GasprocessLa
     }
   }
   if (numbers) {
-    caption(v, `At the start, for each litre, the isotherm falls ${gasFixed(r("isoSlope"), 1)} kPa`, 3);
+    caption(v, `At the start, per litre, the isotherm falls ${gasFixed(r("isoSlope"), 1)} kPa`, 3);
     caption(v, `and the adiabat ${gasFixed(r("adiaSlope"), 1)} kPa: γ = ${gasFixed(gamma, 2)} times as steep`, 2);
     caption(v, way === 0 ? "No change of volume: no work" : `Shaded: ${gasFixed(r("extraWork"))} J, the difference between the works`, 1, theme.sine);
   }
-  caption(v, r("adiaTemp", 227) < GASPROCESS_EARTH_COLD ? `Without heat it cools to ${gasFixed(r("adiaTemp"))} K: no place on Earth is so cold` : way > 0 ? "Without heat the gas cools, so its pressure falls more" : way < 0 ? "Without heat the gas warms, so its pressure rises more" : "Both curves pass through the starting point", 0, theme.cosine);
+  caption(v, r("adiaTemp", 227) < GASPROCESS_EARTH_COLD ? `It cools to ${gasFixed(r("adiaTemp"))} K: colder than any place on Earth` : way > 0 ? "Without heat the gas cools, so its pressure falls more" : way < 0 ? "Without heat the gas warms, so its pressure rises more" : "Both curves pass through the starting point", 0, theme.cosine);
 }
 
 /** Ends of the axes of the two small diagrams, L and kPa. */
