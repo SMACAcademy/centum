@@ -2,16 +2,20 @@ import type { GraphFigure as Graph } from '@centum/content-schema';
 
 const W = 480;
 const H = 300;
-const PAD = { left: 56, right: 16, top: 16, bottom: 48 };
+const PAD = { left: 56, right: 24, top: 16, bottom: 48 };
 const HUES = ['var(--phy)', 'var(--chem)', 'var(--math)', 'var(--bio)'];
 
-/** Five even steps when the figure does not give its own grid. */
+/** Five even steps when the figure does not give its own grid. Each mark is counted from the start, not added up: a sum of steps misses zero by a hair. */
 function ticks([lo, hi]: [number, number], step?: number): number[] {
   const s = step ?? (hi - lo) / 5;
-  const out: number[] = [];
-  for (let v = lo; v <= hi + s * 1e-9; v += s) out.push(Number(v.toPrecision(10)));
-  return out;
+  const count = Math.floor((hi - lo) / s + 1e-6);
+  return Array.from({ length: count + 1 }, (_, i) => {
+    const v = lo + i * s;
+    return Math.abs(v) < s * 1e-6 ? 0 : Number(v.toPrecision(10));
+  });
 }
+const mark = (v: number) => String(v).replace('-', '−');
+const inside = ([lo, hi]: [number, number]) => lo < 0 && hi > 0;
 
 /**
  * A graph drawn from data to scale (figures as data, master prompt §6.4), on the design tokens. Each series has a
@@ -32,7 +36,7 @@ export function GraphFigure({ figure }: { figure: Graph }) {
           <g key={`x${x}`}>
             <line x1={sx(x)} x2={sx(x)} y1={PAD.top} y2={PAD.top + plotH} stroke="var(--line)" strokeWidth={1} />
             <text x={sx(x)} y={PAD.top + plotH + 16} textAnchor="middle" className="graph-tick">
-              {x}
+              {mark(x)}
             </text>
           </g>
         ))}
@@ -40,12 +44,14 @@ export function GraphFigure({ figure }: { figure: Graph }) {
           <g key={`y${y}`}>
             <line x1={PAD.left} x2={PAD.left + plotW} y1={sy(y)} y2={sy(y)} stroke="var(--line)" strokeWidth={1} />
             <text x={PAD.left - 6} y={sy(y) + 4} textAnchor="end" className="graph-tick">
-              {y}
+              {mark(y)}
             </text>
           </g>
         ))}
         <line x1={PAD.left} x2={PAD.left + plotW} y1={PAD.top + plotH} y2={PAD.top + plotH} stroke="var(--ink-soft)" strokeWidth={1.5} />
         <line x1={PAD.left} x2={PAD.left} y1={PAD.top} y2={PAD.top + plotH} stroke="var(--ink-soft)" strokeWidth={1.5} />
+        {inside(figure.y) && <line data-zero="y" x1={PAD.left} x2={PAD.left + plotW} y1={sy(0)} y2={sy(0)} stroke="var(--ink-soft)" strokeWidth={1} />}
+        {inside(figure.x) && <line data-zero="x" x1={sx(0)} x2={sx(0)} y1={PAD.top} y2={PAD.top + plotH} stroke="var(--ink-soft)" strokeWidth={1} />}
         {figure.series.map((s, i) => (
           <path
             key={s.label}
