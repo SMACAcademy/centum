@@ -5,7 +5,7 @@
  * appendix (2026-27 reprint). Re-check every session (docs/content-plan.md §1).
  */
 
-export type FactId = 'e' | 'c' | 'h' | 'eps0' | 'k' | 'mu0' | 'me' | 'mp' | 'NA' | 'u_MeV' | 'g' | 'n_cu' | 'D_near' | 'u' | 'mp_u' | 'mn_u' | 'mH_u';
+export type FactId = 'e' | 'c' | 'h' | 'eps0' | 'k' | 'mu0' | 'me' | 'mp' | 'NA' | 'u_MeV' | 'g' | 'n_cu' | 'D_near' | 'u' | 'mp_u' | 'mn_u' | 'mH_u' | 'G' | 'M_earth' | 'R_earth';
 
 export interface Fact {
   id: FactId;
@@ -23,6 +23,7 @@ const SQP = 'CBSE Physics sample question paper 2026-27, constants list';
 const APPENDIX = 'NCERT Physics 2026-27 reprint, appendix and text';
 const CHECKED = '2026-11-27';
 const NUCLEI = 'NCERT Physics Part II 2026-27 reprint, chapter 13 (atomic masses)';
+const GRAVITATION = 'NCERT Physics Part I 2026-27 reprint, chapter 7 (Gravitation)';
 
 export const FACTS: Record<FactId, Fact> = {
   e: { id: 'e', symbol: 'e', value: 1.6e-19, unit: 'C', tex: 'e = 1.6\\times10^{-19}\\,\\mathrm{C}', source: SQP, checked: CHECKED },
@@ -113,6 +114,35 @@ export const FACTS: Record<FactId, Fact> = {
     tex: 'm_H = 1.007825\\,\\mathrm{u}',
     source: `${NUCLEI} (hydrogen atom, used with atomic masses)`,
     checked: '2026-12-11',
+  },
+  G: {
+    id: 'G',
+    symbol: 'G',
+    value: 6.67e-11,
+    unit: 'N m^2 kg^-2',
+    tex: 'G = 6.67\\times10^{-11}\\,\\mathrm{N\\,m^2\\,kg^{-2}}',
+    source: GRAVITATION,
+    checked: '2026-12-23',
+  },
+  // The rounded values the textbook’s gravitation exercises and appendix use. With them GM/R² = 9.77 m s^-2, so a
+  // question gives either g and R or G, M and R, never both.
+  M_earth: {
+    id: 'M_earth',
+    symbol: 'M_E',
+    value: 6.0e24,
+    unit: 'kg',
+    tex: 'M_E = 6.0\\times10^{24}\\,\\mathrm{kg}',
+    source: GRAVITATION,
+    checked: '2026-12-23',
+  },
+  R_earth: {
+    id: 'R_earth',
+    symbol: 'R_E',
+    value: 6.4e6,
+    unit: 'm',
+    tex: 'R_E = 6.4\\times10^{6}\\,\\mathrm{m}',
+    source: GRAVITATION,
+    checked: '2026-12-23',
   },
 };
 

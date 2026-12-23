@@ -56,7 +56,18 @@ const PINNED: [FactId, number][] = [
   ['mp_u', 1.00727],
   ['mn_u', 1.008665],
   ['mH_u', 1.007825],
+  // NCERT Physics Part I 2026-27 reprint, chapter 7 (Gravitation).
+  ['G', 6.67e-11],
+  ['M_earth', 6.0e24],
+  ['R_earth', 6.4e6],
 ];
+
+describe('chapter XI-7 data', () => {
+  it('g and GM/R² of the Earth agree within half a percent, so an answer does not depend on which a learner uses', () => {
+    const fromG = (fact('G').value * fact('M_earth').value) / fact('R_earth').value ** 2;
+    expect(Math.abs(fromG / fact('g').value - 1)).toBeLessThan(0.005);
+  });
+});
 
 describe('FACTS', () => {
   it.each(PINNED)('%s has the house-rule value %d', (id, value) => {

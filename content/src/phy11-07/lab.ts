@@ -26,17 +26,17 @@ const G0 = fact('g').value;
 
 /**
  * The chapter's concept ids, as this file names them: the labs' conceptIds and the equations' topics both read them.
- * Placeholders until the chapter is written.
  */
 const CONCEPTS = {
-  kepler: 'kepler-laws',
-  law: 'universal-gravitation',
-  variation: 'variation-of-g',
-  field: 'gravitational-field',
+  kepler: 'kepler',
+  law: 'universal-law',
+  surface: 'g-surface',
+  height: 'g-height',
+  depth: 'g-depth',
+  field: 'potential-field',
   escape: 'escape-speed',
-  satellites: 'earth-satellites',
+  satellites: 'satellites',
   energy: 'satellite-energy',
-  weightless: 'weightlessness',
 };
 
 type Variable = LabSpec['variables'][number];
@@ -452,7 +452,7 @@ const gravityLab: LabSpec = {
   schemaVersion: 1,
   id: `${CH}.lab.gravity`,
   title: 'The Earth’s gravity: g, field, weightlessness and energy',
-  conceptIds: [CONCEPTS.variation, CONCEPTS.law, CONCEPTS.field, CONCEPTS.weightless, CONCEPTS.energy],
+  conceptIds: [CONCEPTS.law, CONCEPTS.surface, CONCEPTS.height, CONCEPTS.depth, CONCEPTS.field, CONCEPTS.satellites, CONCEPTS.energy],
   variables: [
     slider('probeR', 'r', 'Distance from the Earth’s centre', '6400 km is the surface. Below it the point is underground, at a depth d = R − r; above it, at a height h = r − R.', 'km', [0, 25600, 50], 'angle', { presets: [3200, 6400, 9600, 12800] }),
     slider('latitude', 'λ', 'Latitude', '0° is the equator and 90° a pole. Kanyakumari is near 8° N and Delhi near 29° N.', 'deg', [0, 90, 1], 'cosine', { presets: [0, 30, 60, 90] }),
@@ -516,7 +516,7 @@ const gravityLab: LabSpec = {
   equations: [
     {
       id: 'g-outside',
-      topic: CONCEPTS.variation,
+      topic: CONCEPTS.height,
       title: 'g above the surface',
       words: 'g = surface value × (Earth’s radius ÷ distance from the centre)²',
       tokens: [{ kind: 'ref', id: 'g' }, { kind: 'op', value: '=' }, { kind: 'text', value: 'g₀R²/r²' }],
@@ -526,7 +526,7 @@ const gravityLab: LabSpec = {
     },
     {
       id: 'g-height',
-      topic: CONCEPTS.variation,
+      topic: CONCEPTS.height,
       title: 'g at a small height',
       words: 'g ≈ surface value × (1 − 2 × height ÷ Earth’s radius)',
       tokens: [{ kind: 'ref', id: 'gApprox' }, { kind: 'op', value: '=' }, { kind: 'text', value: 'g₀(1 − 2h/R)' }],
@@ -535,7 +535,7 @@ const gravityLab: LabSpec = {
     },
     {
       id: 'g-depth',
-      topic: CONCEPTS.variation,
+      topic: CONCEPTS.depth,
       title: 'g at a depth',
       words: 'g = surface value × (1 − depth ÷ Earth’s radius)',
       tokens: [{ kind: 'text', value: 'g(d)' }, { kind: 'op', value: '=' }, { kind: 'text', value: 'g₀(1 − d/R)' }],
@@ -544,7 +544,7 @@ const gravityLab: LabSpec = {
     },
     {
       id: 'g-latitude',
-      topic: CONCEPTS.variation,
+      topic: CONCEPTS.surface,
       title: 'g and the Earth’s spin (entrance extra)',
       words: 'g at a latitude = surface value − what the spin takes off',
       tokens: [{ kind: 'ref', id: 'gLatitude' }, { kind: 'op', value: '=' }, { kind: 'text', value: 'g₀' }, { kind: 'op', value: '−' }, { kind: 'ref', id: 'latitudeDrop' }],
@@ -580,7 +580,7 @@ const gravityLab: LabSpec = {
     },
     {
       id: 'machine-reading',
-      topic: CONCEPTS.weightless,
+      topic: CONCEPTS.satellites,
       title: 'What a weighing machine reads',
       words: 'reading = mass × (g − downward acceleration of the floor)',
       tokens: [{ kind: 'ref', id: 'reading' }, { kind: 'op', value: '=' }, { kind: 'ref', id: 'bodyMass' }, { kind: 'op', value: '·' }, { kind: 'text', value: '(g − a)' }],
