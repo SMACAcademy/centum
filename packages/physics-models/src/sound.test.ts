@@ -26,8 +26,12 @@ describe("standing waves", () => {
   });
 
   it("an open pipe has the same notes; a closed one starts an octave lower and has odd harmonics only", () => {
-    for (const standN of [1, 2, 3, 4, 5]) expect(derive({ standSystem: "open", standN }).standF).toBe(derive({ standN }).standF);
-    expect([1, 2, 3, 4, 5].map((standN) => derive({ standSystem: "closed", standN }).standF)).toEqual([100, 300, 500, 700, 900]);
+    for (const standN of [1, 2, 3, 4, 5]) expect(derive({ standAir: 340, standSystem: "open", standN }).standF).toBe(derive({ standV: 340, standN }).standF);
+    expect([1, 2, 3, 4, 5].map((standN) => derive({ standSystem: "closed", standL: 0.5, standN }).standF)).toEqual([170, 510, 850, 1190, 1530]);
+    // The speed set for the string does not reach the air in a pipe, and the other way round.
+    expect(derive({ standSystem: "closed", standV: 400 }).standSpeed).toBe(340);
+    expect(derive({ standSystem: "open", standAir: 350 }).standSpeed).toBe(350);
+    expect(derive({ standAir: 350 }).standSpeed).toBe(240);
     // The third harmonic is the second overtone of a string, but the first overtone of a closed pipe.
     expect(derive({ standN: 3 })).toMatchObject({ standHarm: 3, standOver: 2 });
     expect(derive({ standSystem: "closed", standN: 2 })).toMatchObject({ standHarm: 3, standOver: 1, standNodes: 2, standAnti: 2 });
@@ -35,13 +39,13 @@ describe("standing waves", () => {
 
   it("nodes lie where nothing moves, antinodes where the swing is greatest, λ/4 apart; an open end is an antinode", () => {
     for (const standSystem of STAND_SYSTEMS) for (const standN of [1, 2, 3, 4, 5]) {
-      const { standLambda, standF } = derive({ standSystem, standN, standL: 0.8 });
+      const { standLambda, standF, standSpeed } = derive({ standSystem, standN, standL: 0.8 });
       const { nodes, antinodes } = standPoints(standSystem, standN);
       for (const u of nodes) expect(standShape(standSystem, standN, 0.8, 0.8 * u)).toBeCloseTo(0, 9);
       for (const u of antinodes) expect(Math.abs(standShape(standSystem, standN, 0.8, 0.8 * u))).toBeCloseTo(1, 9);
       const all = [...nodes, ...antinodes].sort((a, b) => a - b);
       all.slice(1).forEach((u, i) => expect(0.8 * (u - all[i]!)).toBeCloseTo(standLambda / 4, 9));
-      expect(standF * standLambda).toBeCloseTo(P.standV, 9);
+      expect(standF * standLambda).toBeCloseTo(standSpeed, 9);
       expect(antinodes.includes(1)).toBe(standSystem !== "string");
       expect(nodes.includes(0)).toBe(standSystem !== "open");
     }

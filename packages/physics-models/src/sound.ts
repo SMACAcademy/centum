@@ -23,6 +23,7 @@ export const SOUND_LIMITS = {
   standN: [1, 5],
   standL: [0.3, 1.2],
   standV: [240, 400],
+  standAir: [320, 360],
   tubeF: [300, 600],
   tubeColumn: [5, 100],
   tubeD: [2, 6],
@@ -64,7 +65,7 @@ export type SoundResults = Record<(typeof OUTPUTS)[number], number>;
 
 const OUTPUTS = [
   "t",
-  "standSystem", "standN", "standL", "standV", "standHarm", "standOver", "standF", "standF1", "standLambda", "standNodes", "standAnti",
+  "standSystem", "standN", "standL", "standV", "standAir", "standSpeed", "standHarm", "standOver", "standF", "standF1", "standLambda", "standNodes", "standAnti",
   "tubeF", "tubeColumn", "tubeD", "tubeTemp", "tubeTrue", "tubeLambda", "tubeE", "tubeFirst", "tubeSecond", "tubeSpeed", "tubeNaive", "tubeFound", "tubeLoud", "tubeNear",
   "beatT", "beatF1", "beatF2", "beatFreq", "beatPeriod", "beatMean", "beatSlow", "beatNow",
   "dopT", "dopF", "dopVs", "dopVo", "dopHeard", "dopShift", "dopAhead", "dopBehind", "dopMeet",
@@ -117,6 +118,7 @@ export const soundModel: SimulationModel<SoundState, SoundParams, SoundResults> 
     standN: 2,
     standL: 0.6,
     standV: 240,
+    standAir: 340,
     tubeF: 480,
     tubeColumn: 30,
     tubeD: 4,
@@ -138,9 +140,11 @@ export const soundModel: SimulationModel<SoundState, SoundParams, SoundResults> 
     const p = (key: keyof typeof SOUND_LIMITS) => shmClamp(params[key], SOUND_LIMITS[key]);
 
     const system = shmPick(STAND_SYSTEMS, params.standSystem);
-    const [n, standL, standV] = [Math.round(p("standN")), p("standL"), p("standV")];
+    const [n, standL, standV, standAir] = [Math.round(p("standN")), p("standL"), p("standV"), p("standAir")];
+    // The waves in a pipe are sound in air: they never have the speed that was set for the string.
+    const standSpeed = system === "string" ? standV : standAir;
     const harmonic = standHarmonic(system, n);
-    const f1 = standV / ((system === "closed" ? 4 : 2) * standL);
+    const f1 = standSpeed / ((system === "closed" ? 4 : 2) * standL);
     const { nodes, antinodes } = standPoints(system, n);
 
     const [tubeF, column, tubeD, tubeTemp] = [p("tubeF"), p("tubeColumn"), p("tubeD"), p("tubeTemp")];
@@ -163,11 +167,13 @@ export const soundModel: SimulationModel<SoundState, SoundParams, SoundResults> 
       standN: n,
       standL,
       standV,
+      standAir,
+      standSpeed,
       standHarm: harmonic,
       standOver: n - 1,
       standF: shmTidy(harmonic * f1),
       standF1: shmTidy(f1),
-      standLambda: shmTidy(standV / (harmonic * f1)),
+      standLambda: shmTidy(standSpeed / (harmonic * f1)),
       standNodes: nodes.length,
       standAnti: antinodes.length,
 

@@ -25,7 +25,7 @@ describe("standing", () => {
   it("names the harmonic and the overtone, and letters every node and antinode", () => {
     expect(words("standing")).toContain("2nd harmonic, 1st overtone: 400 Hz");
     expect(words("standing", { standN: 1 })).toContain("1st harmonic, the fundamental: 200 Hz");
-    expect(words("standing", { standSystem: "closed", standN: 3 })).toContain("5th harmonic, 2nd overtone: 500 Hz");
+    expect(words("standing", { standSystem: "closed", standN: 3, standL: 0.5 })).toContain("5th harmonic, 2nd overtone: 850 Hz");
     for (const standSystem of STAND_SYSTEMS) for (const standN of [1, 2, 3, 4, 5]) {
       const [r, all] = [results({ standSystem, standN }), texts("standing", { standSystem, standN })];
       expect(all.filter((t) => t === "N")).toHaveLength(r.standNodes);
@@ -78,7 +78,7 @@ describe("doppler", () => {
 
 describe("every setting", () => {
   const CASES: Record<SoundScene, Partial<SoundParams>[]> = {
-    standing: STAND_SYSTEMS.flatMap((standSystem) => [1, 2, 3, 4, 5].flatMap((standN) => [0.3, 0.6, 0.85, 1, 1.05, 1.2].flatMap((standL) => ends("standV").map((standV) => ({ standSystem, standN, standL, standV }))))),
+    standing: STAND_SYSTEMS.flatMap((standSystem) => [1, 2, 3, 4, 5].flatMap((standN) => [0.3, 0.6, 0.85, 1, 1.05, 1.2].flatMap((standL) => [0, 1].map((i) => ({ standSystem, standN, standL, standV: ends("standV")[i]!, standAir: ends("standAir")[i]! }))))),
     tube: ends("tubeF").flatMap((tubeF) => ends("tubeColumn").flatMap((tubeColumn) => ends("tubeD").flatMap((tubeD) => ends("tubeTemp").map((tubeTemp) => ({ tubeF, tubeColumn, tubeD, tubeTemp }))))),
     beats: [244, 249.5, 256].flatMap((beatF1) => [244, 249, 256].map((beatF2) => ({ beatF1, beatF2 }))),
     doppler: ends("dopF").flatMap((dopF) => ends("dopVs").flatMap((dopVs) => ends("dopVo").map((dopVo) => ({ dopF, dopVs, dopVo })))),

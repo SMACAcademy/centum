@@ -67,7 +67,7 @@ export const ordinal = (n: number) => `${n}${["th", "st", "nd", "rd"][n > 3 ? 0 
 function drawStanding(v: FlowView, { chart, compact }: SoundLayout) {
   const { theme, r, numbers } = v;
   const system = STAND_SYSTEMS[r("standSystem")] ?? "string";
-  const [n, L, speed, harmonic, f, lambda] = [r("standN", 2), r("standL", 0.6), r("standV", 240), r("standHarm", 2), r("standF", 400), r("standLambda", 0.6)];
+  const [n, L, speed, harmonic, f, lambda] = [r("standN", 2), r("standL", 0.6), r("standSpeed", 240), r("standHarm", 2), r("standF", 400), r("standLambda", 0.6)];
   const pipe = system !== "string";
   title(v, { string: "A string fixed at both ends", open: "A pipe open at both ends", closed: "A pipe closed at one end" }[system]);
   const turn = (2 * Math.PI * v.clock) / STAND_SHOWN;
