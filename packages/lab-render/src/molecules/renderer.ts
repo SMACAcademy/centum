@@ -106,11 +106,11 @@ function drawSpeeds(v: FlowView, { chart, width }: MoleculesLayout) {
   const [a, b] = kinds as [(typeof kinds)[0], (typeof kinds)[0]];
   if (numbers) {
     const [keA, keB] = [flowFigures(r("keA")), flowFigures(r("keB"))];
-    caption(v, a.T === b.T ? `Average ½mv²: ${keA} J for A and for B` : `Average ½mv²: ${keA} J for A, ${keB} J for B`, 3, theme.secant);
-    caption(v, `Extra: average speeds ${gasFixed(r("averageA"))} and ${gasFixed(r("averageB"))} m/s: lower than rms`, 2, theme.muted);
+    caption(v, a.T === b.T ? `Average ½mv²: ${keA} J for A and for B` : `Average ½mv²: A ${keA} J, B ${keB} J`, 3, theme.secant);
+    caption(v, `Extra: average speeds ${gasFixed(r("averageA"))} and ${gasFixed(r("averageB"))} m/s (below rms)`, 2, theme.muted);
   }
   caption(v, a.T === b.T ? (a.rms === b.rms ? "The same gas at the same temperature: one curve" : "Same temperature, same energy, but not the same speed") : "The hotter gas has more energy for each molecule", 1);
-  caption(v, "Dots: too big and far too slow, but to one scale of speed", 0, theme.muted);
+  caption(v, "Dots too big and too slow, but to one scale of speed", 0, theme.muted);
 }
 
 // ── Degrees of freedom ──────────────────────────────────────────────────────
@@ -320,7 +320,7 @@ function drawPath(v: FlowView, { chart, view, compact }: MoleculesLayout) {
     caption(v, `${flowFigures(r("pathRate"))} collisions a second, one every ${gasFixed(r("pathTime") * 1e12)} ps`, 2);
   }
   caption(v, sealed ? "Sealed in: heating changes neither n nor λ" : T === 300 ? "At one pressure: heat it, and n falls" : `At one pressure; ring: the same gas at 300 K`, 1, theme.secant);
-  caption(v, "Path to scale, but flat; dots too big; 5 × 10⁹ times slower", 0, theme.muted);
+  caption(v, "Flat, but to scale; dots too big, 5 × 10⁹ times slower", 0, theme.muted);
 }
 
 export const moleculesRenderer: SimulationRenderer<MoleculesLayout> = {
