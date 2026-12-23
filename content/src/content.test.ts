@@ -38,10 +38,12 @@ import {
   rollingModel,
   rotationModel,
   semiconductorModel,
+  soundModel,
   springModel,
   thermalModel,
   vectorModel,
   waveOpticsModel,
+  waveModel,
 } from '@centum/physics-models';
 import { buildQuestion, runHarness } from '@centum/generators';
 import { levelTemplates, planSession } from '@centum/learning';
@@ -96,6 +98,8 @@ const LAB_MODELS = {
   gasbox: gasboxModel,
   spring: springModel,
   pendulum: pendulumModel,
+  wave: waveModel,
+  sound: soundModel,
   molecules: moleculesModel,
 } as const;
 

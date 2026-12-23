@@ -46,7 +46,7 @@ export const concepts: Concept[] = [
     id: 'progressive-wave',
     title: 'The equation of a progressive wave',
     oneLiner: 'A sine wave that runs towards +x is y = a sin(kx − ωt + φ); with a plus sign between kx and ωt it runs towards −x. The bracket is the phase. Each particle carries out a simple harmonic motion with the amplitude a, and its greatest speed is ωa. That is not the speed of the wave, ω/k.',
-    buildsOn: ['wave-types'],
+    buildsOn: ['wave-types', 'phy11-13:shm-equation'],
     exams: ALL,
     depth: 'full',
     ncertSection: '14.3, 14.3.1',

@@ -49,7 +49,7 @@ Choices the chapter makes:
 | id | Title | Builds on | Exams | Depth | NCERT | Marks typically | Lab mode |
 |---|---|---|---|---|---|---|---|
 | `wave-types` | Transverse and longitudinal waves | `phy11-08:shear-modulus`, `phy11-08:bulk-modulus` | all | full | 14.1, 14.2 | 1–2 | `phy11-14.lab.wave` mode `travelling` |
-| `progressive-wave` | The equation of a progressive wave | `wave-types` | all | full | 14.3, 14.3.1 | 1–2 | `phy11-14.lab.wave` mode `travelling` |
+| `progressive-wave` | The equation of a progressive wave | `wave-types`, `phy11-13:shm-equation` | all | full | 14.3, 14.3.1 | 1–2 | `phy11-14.lab.wave` mode `travelling` |
 | `wavelength-frequency` | Wavelength, frequency and speed | `progressive-wave` | all | full | 14.3.2, 14.3.3, 14.4 | 1–2 | `phy11-14.lab.wave` mode `travelling` |
 | `wave-speed-string` | Speed of a wave on a string | `wavelength-frequency`, `phy11-04:common-forces` | cbse11, jee-main, neet | formula-only | 14.4.1 | 1–3 | `phy11-14.lab.wave` mode `string` |
 | `sound-speed` | Speed of sound | `wavelength-frequency`, `phy11-08:bulk-modulus`, `phy11-11:adiabatic`, `phy11-12:ideal-gas-equation` | all | full | 14.4.2 | 1–3 | `phy11-14.lab.wave` mode `air` |
@@ -129,7 +129,7 @@ Long answers without a storyboard: Newton's formula and Laplace's correction (3 
 
 ## Labs
 
-Two labs, written on the branch `xi14-lab`; `content/src/phy11-14/lab.ts` here is an empty placeholder:
+Two labs, in `content/src/phy11-14/lab.ts`:
 `phy11-14.lab.wave` (modes `travelling`, `string`, `air`, `reflect`, `superpose`) and `phy11-14.lab.sound` (modes `standing`,
 `tube`, `beats`, `doppler`). Every lesson opens on the lab mode the concept table names: `travelling` serves three lessons and
 `standing` two, the other seven modes one each. The Discover level opens `phy11-14.lab.wave`.

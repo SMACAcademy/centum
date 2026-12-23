@@ -52,4 +52,6 @@ export const LAB_MODELS: Record<string, () => Promise<LabModule>> = {
   molecules: () => import('./models/molecules').then((m) => m.moleculesLab),
   spring: () => import('./models/spring').then((m) => m.springLab),
   pendulum: () => import('./models/pendulum').then((m) => m.pendulumLab),
+  wave: () => import('./models/wave').then((m) => m.waveLab),
+  sound: () => import('./models/sound').then((m) => m.soundLab),
 };

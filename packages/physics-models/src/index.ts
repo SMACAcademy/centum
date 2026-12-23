@@ -43,3 +43,6 @@ export * from "./molecules";
 export * from "./shm";
 export * from "./spring";
 export * from "./pendulum";
+export * from "./wave-constants";
+export * from "./wave";
+export * from "./sound";
