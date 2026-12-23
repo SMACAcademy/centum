@@ -7,9 +7,10 @@ import { ADVANCED, agrees, apart, CALCULATOR_NOTE, chosen, ENTRANCE, given, K_NO
  * laws and on Newton's law of cooling carry jee-adv alone: CBSE wants the first two in words, and JEE Main and NEET name only
  * "radiation". No table holds a case, or the ratio of a case, that a lesson, a check, a card or a hand-written question works:
  * a brass rod, aluminium joined to brass with equal lengths, an icebox of 0.8 m² or 4 cm, conductivities 205 and 109, a star
- * at 10 000 K, a body of emissivity 0.5 at 400 K, a sphere 10 times as wide, a surface that reflects 35%, a room at 25 °C,
+ * at 10 000 K, a body at 400 K among walls at 300 K, a sphere 10 times as wide, a surface that reflects 35%, a room at 25 °C,
  * an excess that falls to 3/4 or to 1/2 in the first step; nor a default, preset, challenge or exam example of the labs (a
- * copper rod of 0.5 m, a room at 26 °C, absolute temperatures in the ratio 2 or 1.5 for Wien's law).
+ * copper rod of 0.5 m, a room at 26 °C, absolute temperatures in the ratio 2 or 1.5 for Wien's law,
+ * nor a peak asked at 1000 K or 2000 K).
  */
 
 // ---------------------------------------------------------------- conduction
@@ -288,7 +289,8 @@ const HOTS = [
   { T: 2000, l: 1.45 },
 ];
 for (const { T, l } of HOTS)
-  for (const T2 of [500, 580, 600, 725, 800, 900, 1000, 1160, 1200, 1450, 1500, 1800, 2000]) {
+  // Nor a second temperature of 1000 K or 2000 K: the labs print those peaks, 2.9 and 1.45 μm.
+  for (const T2 of [500, 580, 600, 725, 800, 900, 1160, 1200, 1450, 1500, 1800, 2400]) {
     const [t1, t2] = [T - ZERO, T2 - ZERO];
     // Not the ratios 2 and 1.5, up or down: the labs compare 1000 K with 2000 K, and peaks at 0.40 and 0.60 μm.
     if (T !== T2 && ![2, 0.5, 1.5, 2 / 3].some((r) => near(T / T2, r, 1e-9)) && ok((l * T) / T2, peakErrors(t1, t2, l))) PEAKS.push({ t1, t2, l1: l });
@@ -296,6 +298,7 @@ for (const { T, l } of HOTS)
 
 export const wienShift: Template<NumericQuestion> = {
   ...meta('wien-shift', 'radiation', 'medium', ADVANCED),
+  version: 2,
   kind: 'numeric',
   marks: 4,
   generate(rng) {
@@ -330,7 +333,7 @@ export const wienShift: Template<NumericQuestion> = {
 };
 
 const SPHERES: { a: number; b: number }[] = [];
-for (const a of [2, 3, 4, 5, 0.5, 1.5])
+for (const a of [2, 2.5, 3, 4, 5, 6, 8, 0.5, 1.5])
   for (const b of [2, 3, 0.5, 1.5]) {
     const f = a * a * b ** 4;
     if (f !== 1 && tidy(f, 3) && apart([f, a * b ** 4, a * a * b, b ** 4, a ** 3 * b ** 4])) SPHERES.push({ a, b });
@@ -338,6 +341,7 @@ for (const a of [2, 3, 4, 5, 0.5, 1.5])
 
 export const stefanRatio: Template<McqQuestion> = {
   ...meta('stefan-ratio', 'radiation', 'medium', ADVANCED),
+  version: 2,
   kind: 'mcq',
   marks: 3,
   generate(rng) {
@@ -374,10 +378,12 @@ const net = (e: number, A: number, T: number, Ts: number) => e * SIGMA * A * (T 
 const netErrors = (e: number, A: number, t: number, ts: number) => [net(e, A, t + ZERO, 0), net(e, A, t, ts), e * SIGMA * A * (t - ts) ** 4, net(1, A, t + ZERO, ts + ZERO)];
 for (const e of [0.6, 0.7, 0.8, 0.9])
   for (const A of [0.2, 0.4, 0.5, 1.2, 1.5])
-    for (const t of [77, 127, 177, 227, 327]) for (const ts of [17, 27, 37]) if (e !== 0.5 && ok(net(e, A, t + ZERO, ts + ZERO), netErrors(e, A, t, ts))) BODIES.push({ e, A, t, ts });
+    for (const t of [77, 127, 177, 227, 327]) for (const ts of [17, 27, 37]) // Not 127 °C among walls at 27 °C, whose fourth powers the lesson works out.
+      if (!(t === 127 && ts === 27) && ok(net(e, A, t + ZERO, ts + ZERO), netErrors(e, A, t, ts))) BODIES.push({ e, A, t, ts });
 
 export const netRadiation: Template<NumericQuestion> = {
   ...meta('net-radiation', 'radiation', 'complex', ADVANCED),
+  version: 2,
   kind: 'numeric',
   marks: 4,
   generate(rng) {

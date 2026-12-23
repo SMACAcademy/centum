@@ -22,7 +22,7 @@ Choices the chapter makes:
   before solids, since the kelvin is needed first.
 - **T in K = t in °C + 273** is printed in every numerical that needs it; the lessons give 273.15.
 - **Values are in the questions.** Coefficients in 10⁻⁵ per K: steel 1.2, copper 1.7, brass 1.8, aluminium 2.5, glass 0.9 (the
-  figures of the labs, too). Specific heats: water 4200 (the lessons and labs also show 4186), iron 450, aluminium 900, glass
+  figures of the labs, too, except glass: they show Pyrex, 0.32, and name ordinary glass beside it). Specific heats: water 4200 (the lessons and labs also show 4186), iron 450, aluminium 900, glass
   840. Conductivities: copper 385, aluminium 205, brass 109, glass and concrete 0.8, foam 0.02 to 0.04. The lessons say why
   printed tables differ.
 - **Latent heat of fusion** is printed as 3.33 × 10⁵ J/kg, and as 3.36 × 10⁵ J/kg where L/s = 80 K makes the work by hand short.
@@ -137,13 +137,15 @@ the lab mode the concept table names. `scales`, `bar` and `curve` serve two less
 
 ## Open points for the examiner
 
+Ruled on in `docs/plans/rulings-xi-10.md`.
+
 1. **Tags of radiation and cooling.** The numericals on Wien, Stefan, Kirchhoff and Newton's law of cooling carry `jee-adv`
    only. If "radiation" in the JEE Main and NEET lines is read more widely, four or six generators would gain two tags.
 2. **Scales and gas law as `cbse11`.** Sections 10.3 and 10.4 are not named in the CBSE theory line, but their items join the
    cbse11 levels.
 3. **Two values of the latent heat of fusion**, 3.33 and 3.36 × 10⁵ J/kg, each printed in its question.
 4. **Unknown alloy.** `find-capacity` draws values from 120 to 920 J/(kg K), so it says "an alloy" and not "a metal".
-5. **Stefan's ratio** has 15 distinct cases, the smallest number allowed.
+5. **Stefan's ratio** had 15 distinct cases, the smallest number allowed; the examiner widened its table to 23.
 6. **Cards and long answers.** Cards 28 to 30 state the definition and the two laws that hw 33 asks for, as the cards of
    earlier chapters do with laws.
 7. **Forty hand-written questions**, a little above the usual 32 to 38; hw 39 and 40 were added for the Cₚ, Cᵥ line and for

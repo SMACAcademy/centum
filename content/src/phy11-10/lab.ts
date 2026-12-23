@@ -113,14 +113,14 @@ const heatingLab: LabSpec = {
   title: 'Where does the heat go? Heating curves and mixtures',
   conceptIds: [CONCEPTS.specific, CONCEPTS.latent, CONCEPTS.calorimetry],
   variables: [
-    choice('substance', 'what', 'Substance', 'All at 1 atm. Each run starts 20 K below the melting point and ends 100 K above the boiling point.', [['water', 'Water'], ['mercury', 'Mercury'], ['lead', 'Lead']]),
+    choice('substance', 'what', 'Substance', 'All at 1 atm. Each run starts 20 K below the melting point and ends 100 K above the boiling point, so both axes of the graph change with the substance.', [['water', 'Water'], ['mercury', 'Mercury'], ['lead', 'Lead']]),
     slider('mass', 'm', 'Mass', 'Twice the mass gives a curve twice as long.', 'kg', [0.05, 0.2, 0.01], 'curve', { presets: [0.05, 0.1, 0.2] }),
     slider('heat', 'Q', 'Heat put in', 'Play moves this too. If it is more than the run needs, the rest is not used and the picture says so.', 'kJ', [0, 660, 1], 'secant', { state: true, presets: [31, 100, 300] }),
     slider('power', 'P', 'Power of the heater', 'It changes how long the heating takes, not how much heat is needed.', 'W', [200, 2000, 100], 'cosine', { presets: [500, 1000, 2000] }),
     choice('mixSolid', 'solid', 'Solid', 'Specific heats: aluminium 900, glass 840, iron 450, copper 386.4, lead 127.7 J/(kg K).', [['aluminium', 'Aluminium'], ['glass', 'Glass'], ['iron', 'Iron'], ['copper', 'Copper'], ['lead', 'Lead']]),
     slider('solidMass', 'm_1', 'Mass of the solid', 'It is hot all through when it goes in.', 'kg', [0.05, 0.3, 0.01], 'cosine', { presets: [0.1, 0.2, 0.3] }),
     slider('solidTemp', 'T_1', 'Temperature of the solid', 'Solids are usually heated in boiling water, at 100 °C.', 'degC', [50, 100, 1], 'cosine', { presets: [60, 80, 100] }),
-    slider('waterMass', 'm_2', 'Mass of the water', 'Its specific heat is 4186 J/(kg K).', 'kg', [0.1, 0.5, 0.01], 'sine', { presets: [0.1, 0.2, 0.4] }),
+    slider('waterMass', 'm_2', 'Mass of the water', 'Its specific heat is 4186 J/(kg K). Many questions round it to 4200.', 'kg', [0.1, 0.5, 0.01], 'sine', { presets: [0.1, 0.2, 0.4] }),
     slider('waterTemp', 'T_2', 'Temperature of the water', 'The calorimeter starts at this temperature too.', 'degC', [5, 40, 1], 'sine', { presets: [10, 25, 40] }),
     slider('cupMass', 'm_3', 'Mass of the calorimeter', 'Copper, with its stirrer. At 0 it is left out of the sum.', 'kg', [0, 0.2, 0.01], 'secant', { presets: [0, 0.1, 0.2] }),
   ],
@@ -238,7 +238,7 @@ const heatingLab: LabSpec = {
       {
         id: 'mercury',
         prompt: 'Change the substance to mercury. The dashed line is as much water with the same heat.',
-        hint: 'The heat axis is now about 9 times finer.',
+        hint: 'Both axes have changed. The heat axis is about 9 times finer, and the temperatures are those of mercury: it melts at −39 °C and boils at 357 °C.',
         condition: all(inMode('curve'), compare('substance', 'eq', 1)),
       },
       { id: 'try-mix', prompt: 'Switch to Mixtures.', condition: inMode('mix') },
@@ -335,8 +335,8 @@ const heatingLab: LabSpec = {
       },
       {
         id: 'metal-card',
-        title: 'Metals need little',
-        body: 'The dashed line is the same mass of water with the same heat. A metal warms far more for each joule, and changes state with less heat for each kilogram than water does. Your textbook’s table gives the melting and boiling points and the latent heats used here.',
+        title: 'These metals need little',
+        body: 'The dashed line is the same mass of water with the same heat. Mercury and lead warm far more for each joule, and they melt and boil with less heat for each kilogram than water does. Read both axes again: their scales are not those for water. Your textbook’s table gives the melting and boiling points and the latent heats used here.',
         when: all(inMode('curve'), compare('substance', 'gte', 1)),
       },
       {
@@ -426,7 +426,7 @@ const heatingLab: LabSpec = {
 
 // ── Expansion ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-const BAR_NOTE = 'Average values from 0 to 100 °C, in 10⁻⁵ per K: Pyrex 0.32, steel 1.2 (the table’s value for iron), copper 1.7, brass 1.8, aluminium 2.5, lead 2.9. Your textbook’s table prints 0.29 for lead, ten times too small. In a question use the value it gives.';
+const BAR_NOTE = 'Average values from 0 to 100 °C, in 10⁻⁵ per K: Pyrex 0.32 (ordinary glass 0.8 to 0.9), steel 1.2 (the table’s value for iron), copper 1.7, brass 1.8, aluminium 2.5, lead 2.9. Your textbook’s table prints 0.29 for lead, ten times too small. In a question use the value it gives.';
 
 const expansionLab: LabSpec = {
   schemaVersion: 1,
@@ -682,7 +682,7 @@ const expansionLab: LabSpec = {
       {
         id: 'exam-scales',
         title: 'In the exam',
-        body: 'Convert with $\\dfrac{T_F - 32}{180} = \\dfrac{T_C}{100}$ and $T = T_C + 273.15$. For a difference drop the 32 and the 273.15.',
+        body: 'Convert with $\\dfrac{T_F - 32}{180} = \\dfrac{T_C}{100}$ and $T = T_C + 273.15$. In numericals 273 is usually good enough. For a difference drop the 32 and the 273.',
         when: inMode('scales'),
       },
       {
@@ -930,7 +930,7 @@ const transferLab: LabSpec = {
     {
       id: 'radiation',
       label: 'Hot bodies glow',
-      description: 'Heat a body and see its glow and its spectrum change: Wien’s and Stefan’s laws. CBSE asks for the ideas only; the numbers are an Entrance extra',
+      description: 'Heat a body and see its glow and its spectrum change: Wien’s and Stefan’s laws. CBSE asks for the ideas only; the numbers are for JEE Advanced',
       variables: ['bodyTemp', 'emissivity'],
       quantities: ['peakWavelength', 'peakBand', 'glow', 'radiated', 'netRadiated', 'timesRoom'],
       layers: ['radiation', 'labels'],
@@ -941,7 +941,7 @@ const transferLab: LabSpec = {
     {
       id: 'cooling',
       label: 'Cooling down',
-      description: 'Entrance extra: JEE Advanced names Newton’s law of cooling; the CBSE, JEE Main and NEET syllabuses do not, though it is in the textbook and CBSE practicals plot a cooling curve',
+      description: 'Watch a hot can cool, fast at first and then slowly: Newton’s law of cooling. CBSE practicals plot this curve; numericals on it come in JEE Advanced. JEE Main and NEET do not name the law',
       variables: ['startTemp', 'roomTemp', 'coolingConstant', 'coolTime'],
       quantities: ['coolTemp', 'excess', 'coolingRate', 'halfTime', 'lnExcess', 'stillAir'],
       layers: ['cooling', 'labels'],
@@ -1183,13 +1183,13 @@ const transferLab: LabSpec = {
       {
         id: 'exam-radiation',
         title: 'In the exam',
-        body: 'For CBSE state the two laws in words and explain the change of colour. Entrance papers add numbers, usually as ratios: $\\lambda_m T$ = constant and $\\dfrac{P_1}{P_2} = \\left(\\dfrac{T_1}{T_2}\\right)^4$ for equal areas. Always use kelvin.',
+        body: 'For CBSE state the two laws in words and explain the change of colour. JEE Advanced adds numbers, often as ratios: $\\lambda_m T$ = constant and $\\dfrac{P_1}{P_2} = \\left(\\dfrac{T_1}{T_2}\\right)^4$ for equal areas. Always use kelvin.',
         when: inMode('radiation'),
       },
       {
         id: 'exam-cooling',
         title: 'In the exam',
-        body: 'If a body cools from $T_1$ to $T_2$ in a time $t$, use the mean temperature: $\\dfrac{T_1 - T_2}{t} = k\\left(\\dfrac{T_1 + T_2}{2} - T_s\\right)$. Write it twice and divide to remove $k$. For the practical, plot temperature against time; the curve gets flatter as the body cools.',
+        body: 'In a JEE Advanced numerical a body cools from $T_1$ to $T_2$ in a time $t$. Use the mean temperature: $\\dfrac{T_1 - T_2}{t} = k\\left(\\dfrac{T_1 + T_2}{2} - T_s\\right)$. Write it twice and divide to remove $k$. For the practical, plot temperature against time; the curve gets flatter as the body cools.',
         when: inMode('cooling'),
       },
     ],
@@ -1261,10 +1261,10 @@ const transferLab: LabSpec = {
     { title: 'Formula', modes: ['breeze'], md: 'The same heat $Q$ goes into 1 kg of dry sand and 1 kg of sea water: $\\Delta T = \\dfrac{Q}{ms}$' },
     { title: 'Substitution', modes: ['breeze'], md: '$Q = 2.0 \\times 10^4$ J, $s_{sand} = 800$ and $s_{water} = 4186$ J kg⁻¹ K⁻¹: $\\Delta T_{sand} = \\dfrac{2.0 \\times 10^4}{800}$ K; $\\Delta T_{water} = \\dfrac{2.0 \\times 10^4}{4186}$ K' },
     { title: 'Answer', modes: ['breeze'], md: 'Sand: 25 K; water: 4.8 K. The land is hotter, the air over it rises, and cool air blows in from the sea' },
-    { title: 'Formula', modes: ['radiation'], md: '$\\lambda_m T = b$ and power for each square metre $\\propto T^4$ (numbers in entrance papers)' },
+    { title: 'Formula', modes: ['radiation'], md: '$\\lambda_m T = b$ and power for each square metre $\\propto T^4$ (numbers in JEE Advanced)' },
     { title: 'Substitution', modes: ['radiation'], md: 'Two stars, black bodies, have their peaks at 0.40 µm and 0.60 µm; $b = 2.9 \\times 10^{-3}$ m K: $T_1 = \\dfrac{2.9 \\times 10^{-3}}{0.40 \\times 10^{-6}}$ K, $T_2 = \\dfrac{2.9 \\times 10^{-3}}{0.60 \\times 10^{-6}}$ K' },
     { title: 'Answer', modes: ['radiation'], md: '$T_1 = 7250$ K and $T_2 = 4830$ K. Each square metre of the first radiates $1.5^4 = 5.1$ times as much' },
-    { title: 'Formula', modes: ['cooling'], md: '$\\dfrac{T_1 - T_2}{t} = k\\left(\\dfrac{T_1 + T_2}{2} - T_s\\right)$ (entrance papers)' },
+    { title: 'Formula', modes: ['cooling'], md: '$\\dfrac{T_1 - T_2}{t} = k\\left(\\dfrac{T_1 + T_2}{2} - T_s\\right)$ (JEE Advanced)' },
     { title: 'Substitution', modes: ['cooling'], md: 'A body cools from 70 °C to 66 °C in 3.0 min in a room at 26 °C. How long from 50 °C to 46 °C? $\\dfrac{4}{3.0} = k(68 - 26)$ and $\\dfrac{4}{t} = k(48 - 26)$' },
     { title: 'Answer', modes: ['cooling'], md: '$t = 3.0 \\times \\dfrac{42}{22} = 5.7$ min' },
   ],

@@ -705,14 +705,14 @@ export const handwritten: Question[] = [
   }),
   ar(31, 'radiation', {
     assertion: 'A panel that is to give off the waste heat of a satellite into empty space should have a brightly polished surface.',
-    reason: 'A surface that absorbs radiation well also emits radiation well.',
+    reason: 'A surface that reflects most of the radiation falling on it is also a good emitter.',
     answer: 'D',
     hints: ['In empty space only one way of heat transfer is left.', 'Does a polished surface absorb well?'],
-    working: [{ title: 'Judge each', text: 'R is true: good absorbers are good emitters. A polished surface reflects most radiation, so it is a poor absorber and therefore a poor emitter. The panel would lose little heat: A is false. It needs a surface that is a good absorber for infrared waves.' }],
+    working: [{ title: 'Judge each', text: 'R is false: what reflects most radiation absorbs little, and a poor absorber is a poor emitter. A polished panel is such a surface, so it would lose little heat: A is false too. The panel needs a surface that absorbs infrared waves well, because this one also emits them well.' }],
     explanation: 'Real panels are turned away from the sun, so that they do not take in more than they give off.',
     errors: [
       { value: 'A', mistake: 'Took a shiny surface for a good emitter', why: 'A polished surface reflects well, so it absorbs little, and therefore it also emits little.', misconceptionId: 'reflector-as-emitter', key: true },
-      { value: 'C', mistake: 'Thought that a good absorber keeps its heat', why: 'If it only absorbed and did not emit, it would get hotter than its surroundings by itself.', misconceptionId: 'reflector-as-emitter' },
+      { value: 'C', mistake: 'Saw that a good reflector emits little, but not what this means for the panel', why: 'In empty space radiation is the only way out for the heat. A panel that emits little keeps the satellite hot.', misconceptionId: 'reflector-as-emitter' },
     ],
   }),
   mcq(
