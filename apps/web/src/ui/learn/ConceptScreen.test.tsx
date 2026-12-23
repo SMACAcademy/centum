@@ -1,6 +1,8 @@
+import { CHAPTERS } from '@centum/content';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { stubCanvas } from '@/ui/lab/testing';
+import { spreadOptions } from '@/ui/play/checkOptions';
 import { ConceptScreen } from './ConceptScreen';
 
 let params = new URLSearchParams();
@@ -33,6 +35,19 @@ describe('ConceptScreen (/learn/concept/?chapter=&concept=)', () => {
     const check = (await screen.findByText('Quick check')).closest('section')!;
     expect(check.getAttribute('aria-label')).toBe('Check yourself');
     expect(within(check).getByRole('button', { name: /^check$/i })).toBeTruthy();
+  });
+
+  it('shows the check with its options spread, not in the order they were written (every one had its answer at A)', async () => {
+    params = new URLSearchParams({ chapter: 'phy11-05', concept: 'kinetic-energy' });
+    render(<ConceptScreen />);
+    const check = (await screen.findByText('Quick check')).closest<HTMLElement>('.check-block')!;
+    const { pack } = await CHAPTERS.find((c) => c.id === 'phy11-05')!.load();
+    const written = pack.lessons.find((l) => l.conceptId === 'kinetic-energy')!.blocks.flatMap((b) => (b.type === 'check' && b.question.kind === 'mcq' ? [b.question] : []))[0]!;
+    const plain = (t: string) => t.replace(/\$[^$]*\$/g, '').replace(/\s+/g, ' ').trim();
+    const shown = within(check).getAllByRole('radio').map((r) => plain(r.textContent ?? ''));
+    const want = spreadOptions(written).options.map((o) => plain(o.text));
+    expect(want).not.toEqual(written.options.map((o) => plain(o.text)));
+    want.forEach((text, i) => expect(shown[i]).toContain(text));
   });
 
   it('a concept that does not exist says so and links to Learn', async () => {

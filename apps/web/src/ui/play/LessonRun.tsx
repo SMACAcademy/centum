@@ -5,7 +5,7 @@ import { mark } from '@centum/play';
 import { eventsForReading } from '@centum/play';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '@/state/StoreProvider';
 import { LazyLab } from '@/ui/lab/LazyLab';
 import { Button } from '@/ui/primitives/Button';
@@ -14,12 +14,14 @@ import { FigureView } from '@/ui/rich/FigureView';
 import { RichText } from '@/ui/rich/RichText';
 import { StepPlayer } from '@/ui/story/StepPlayer';
 import { AnswerInput, initialResponse } from './AnswerInput';
+import { spreadOptions } from './checkOptions';
 import { Feedback } from './Feedback';
 import { QuestionView } from './QuestionView';
 import './LessonRun.css';
 
 export function CheckBlock({ block }: { block: Extract<LessonBlock, { type: 'check' }> }) {
-  const [draft, setDraft] = useState<Response | null>(() => initialResponse(block.question));
+  const question = useMemo(() => (block.question.kind === 'mcq' ? spreadOptions(block.question) : block.question), [block.question]);
+  const [draft, setDraft] = useState<Response | null>(() => initialResponse(question));
   const [result, setResult] = useState<ReturnType<typeof mark> | null>(null);
   const box = useRef<HTMLDivElement>(null);
   // The Check button goes away, so focus moves to the verdict instead of dropping to the page (backlog 1B).
@@ -29,12 +31,12 @@ export function CheckBlock({ block }: { block: Extract<LessonBlock, { type: 'che
   return (
     <div ref={box} className="card check-block">
       <p className="label">Quick check</p>
-      <QuestionView question={block.question} />
-      <AnswerInput question={block.question} value={draft} onChange={setDraft} disabled={Boolean(result)} revealed marked={Boolean(result)} />
+      <QuestionView question={question} />
+      <AnswerInput question={question} value={draft} onChange={setDraft} disabled={Boolean(result)} revealed marked={Boolean(result)} />
       {result ? (
-        <Feedback question={block.question} result={result} />
+        <Feedback question={question} result={result} />
       ) : (
-        <Button variant="secondary" disabled={!draft} onClick={() => draft && setResult(mark(block.question, draft))}>
+        <Button variant="secondary" disabled={!draft} onClick={() => draft && setResult(mark(question, draft))}>
           Check
         </Button>
       )}
