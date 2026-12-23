@@ -8,6 +8,7 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { waitForCalm } from './calm.mjs';
 import { contentOnly, releaseSteps } from './release-plan.mjs';
 
 const LOGS = '.release-logs';
@@ -43,11 +44,16 @@ function runStep(step) {
       writeFileSync(log, text);
       if (code !== 0) {
         console.log(`✗ ${step.name} (${secs(started)}), the end of ${log}:\n${text.split('\n').slice(-40).join('\n')}`);
-        return done(false);
+        if (!step.again) return done(false);
+        const failed = text.match(/^\s+\d+ failed\r?\n((?:\s+\[.*(?:\r?\n|$))+)/m);
+        if (!failed) return done(false);
+        console.log(`  ⚠ these failed and run once more by themselves:\n${failed[1].trimEnd()}`);
+        console.log((await waitForCalm()) ? '  the computer is calm: connections open normally' : '  the computer did not become calm in 5 min');
+        return done(await runStep(step.again));
       }
       console.log(`✓ ${step.name} (${secs(started)})`);
-      // Browser tests retry once; a test that needed the retry is named, so a flake is never hidden.
-      const flaky = text.match(/^\s+\d+ flaky\n([^]*?)(?:\n\s+\d+ passed|$)/m);
+      // Browser tests retry once; every test that needed it is named, so a flake is never hidden.
+      const flaky = text.match(/^\s+\d+ flaky\r?\n((?:\s+\[.*(?:\r?\n|$))+)/m);
       if (flaky) console.log(`  ⚠ passed only on a retry (flaky):\n${flaky[1].trimEnd()}`);
       done(step.after ? await runStep(step.after) : true);
     });

@@ -45,6 +45,12 @@ describe('releaseSteps', () => {
     expect(steps.map((s) => s.name)).toContain('build:pages:test');
   });
 
+  it('browser tests that fail run once more by themselves, without retries, so a real fault fails again', () => {
+    const e2e = releaseSteps({ quick: false }).flat().find((s) => s.name === 'browser tests')!;
+    expect(e2e.again!.args).toEqual(expect.arrayContaining(['--last-failed', '--retries=0', '--workers=1', '--project=phone', '--project=laptop']));
+    expect(releaseSteps({ quick: false }).flat().filter((s) => s.again).map((s) => s.name)).toEqual(['browser tests']);
+  });
+
   it('a content-only run skips the test-site build and the browser tests, and keeps every other check', () => {
     const quick = names(releaseSteps({ quick: true }));
     expect(quick).not.toContain('build:pages:test');

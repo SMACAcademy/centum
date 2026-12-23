@@ -51,3 +51,5 @@ export { fluidsRenderer, computeFluidsLayout, type FluidsLayout } from './fluids
 export { flowRenderer, computeFlowLayout, type FlowLayout } from './flow/renderer';
 export { thermalRenderer, computeThermalLayout, type ThermalLayout } from './thermal/renderer';
 export { heatflowRenderer, computeHeatflowLayout, type HeatflowLayout } from './heatflow/renderer';
+export { gasprocessRenderer, computeGasprocessLayout, type GasprocessLayout } from './gasprocess/renderer';
+export { heatengineRenderer, computeHeatengineLayout, type HeatengineLayout } from './heatengine/renderer';

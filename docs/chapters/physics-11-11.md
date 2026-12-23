@@ -128,8 +128,8 @@ of a cycle (2; hw 26), the two statements of the second law (3; hw 28), reversib
 
 ## Labs
 
-Two labs, written apart from the text on branch `xi11-lab`: `phy11-11.lab.gas` (modes `process`, `compare`, `contact`, `free`) and
-`phy11-11.lab.engine` (modes `cycle`, `carnot`, `fridge`). Until they are joined, `content/src/phy11-11/lab.ts` is a placeholder.
+Two labs, in `content/src/phy11-11/lab.ts`: `phy11-11.lab.gas` (modes `process`, `compare`, `contact`, `free`) and
+`phy11-11.lab.engine` (modes `cycle`, `carnot`, `fridge`).
 Every lesson opens on the lab mode the concept table names: `process` serves five lessons and `cycle` two, and the other
 five modes one lesson each. The Discover level opens `phy11-11.lab.gas`.
 
