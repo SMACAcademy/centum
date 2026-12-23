@@ -5,7 +5,7 @@
  * appendix (2026-27 reprint). Re-check every session (docs/content-plan.md §1).
  */
 
-export type FactId = 'e' | 'c' | 'h' | 'eps0' | 'k' | 'mu0' | 'me' | 'mp' | 'NA' | 'u_MeV' | 'g' | 'n_cu' | 'D_near' | 'u' | 'mp_u' | 'mn_u' | 'mH_u' | 'G' | 'M_earth' | 'R_earth' | 'P_atm' | 'sigma_SB' | 'b_wien';
+export type FactId = 'e' | 'c' | 'h' | 'eps0' | 'k' | 'mu0' | 'me' | 'mp' | 'NA' | 'u_MeV' | 'g' | 'n_cu' | 'D_near' | 'u' | 'mp_u' | 'mn_u' | 'mH_u' | 'G' | 'M_earth' | 'R_earth' | 'P_atm' | 'sigma_SB' | 'b_wien' | 'R_gas';
 
 export interface Fact {
   id: FactId;
@@ -172,6 +172,16 @@ export const FACTS: Record<FactId, Fact> = {
     unit: 'm K',
     tex: 'b = 2.9\\times10^{-3}\\,\\mathrm{m\\,K}',
     source: THERMAL,
+    checked: '2026-12-23',
+  },
+  // The textbook rounds it to 8.31 (chapter 10) and 8.3 (an exercise of chapter 11). A question prints the value it uses.
+  R_gas: {
+    id: 'R_gas',
+    symbol: 'R',
+    value: 8.314,
+    unit: 'J mol^-1 K^-1',
+    tex: 'R = 8.314\\,\\mathrm{J\\,mol^{-1}\\,K^{-1}}',
+    source: 'CODATA 2018 molar gas constant, 8.314 462 618 J mol^-1 K^-1, rounded to four figures',
     checked: '2026-12-23',
   },
 };

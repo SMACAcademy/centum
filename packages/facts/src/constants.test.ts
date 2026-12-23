@@ -65,6 +65,8 @@ const PINNED: [FactId, number][] = [
   // NCERT Physics Part II 2026-27 reprint, chapter 10 (Thermal Properties of Matter).
   ['sigma_SB', 5.67e-8],
   ['b_wien', 2.9e-3],
+  // CODATA 2018, rounded to four figures.
+  ['R_gas', 8.314],
 ];
 
 describe('chapter XI-7 data', () => {
