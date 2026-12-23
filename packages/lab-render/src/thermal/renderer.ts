@@ -27,7 +27,7 @@ export function computeThermalLayout(width: number, layers: ReadonlySet<string> 
   const compact = width < 560;
   const mix = layers.has("mix");
   return compact
-    ? { width, height: 570, compact, chart: { x: 46, y: 300, width: width - 62, height: 160 }, mix }
+    ? { width, height: 590, compact, chart: { x: 46, y: 300, width: width - 62, height: 160 }, mix }
     : { width, height: 430, compact, chart: { x: 330, y: 74, width: width - 350, height: 232 }, mix };
 }
 

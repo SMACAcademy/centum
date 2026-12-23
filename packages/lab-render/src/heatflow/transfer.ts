@@ -213,7 +213,7 @@ export function drawRadiation(v: FlowView) {
     if (Math.abs(Math.log(T / kelvin)) < 0.25) continue;
     trace(v, curve(T, 1), theme.muted, 1.5, { dash: [4, 4] });
     const [x, y] = plane.toPx(Math.log10(2898 / T), Math.log10(heatflowSpectrum(2898 / T, T)));
-    words(v, name, x + 12, y - 9, theme.muted);
+    words(v, name, x, y + 14, theme.muted, "center");
   }
   trace(v, curve(kelvin, e), theme.secant, 3);
   const [px, py] = plane.toPx(Math.log10(peak), Math.log10(e * heatflowSpectrum(peak, kelvin)));

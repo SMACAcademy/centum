@@ -127,7 +127,7 @@ const heatingLab: LabSpec = {
   quantities: [
     quantity('temperature', 'T', 'Temperature', 'It stands still while the substance melts or boils.', 'degC', SIG3, 'curve', { headline: true }),
     quantity('phase', 'state', 'State', 'What the heat is doing now.', undefined, names({ '0': 'solid', '1': 'melting', '2': 'liquid', '3': 'boiling', '4': 'vapour' }), 'angle', { headline: true }),
-    quantity('specificHeat', 's', 'Specific heat of this state', 'Heat that warms 1 kg by 1 K. A small value means a steep line.', 'J/kgK', SIG3, 'secant', { headline: true, unavailable: [{ when: compare('changing', 'eq', 1), text: 'the temperature does not change' }] }),
+    quantity('specificHeat', 's', 'Specific heat of this state', 'Heat that warms 1 kg by 1 K. A small value means a steep line.', 'J/kgK', { kind: 'sig', figures: 4 }, 'secant', { headline: true, unavailable: [{ when: compare('changing', 'eq', 1), text: 'the temperature does not change' }] }),
     quantity('minutes', 't', 'Time on the heater', 'Heat ÷ power, if no heat is lost. In Play, 1 s stands for 20 s.', 'min', SIG3, 'neutral', { headline: true }),
     quantity('heatUsed', 'Q', 'Heat used so far', 'It stops at the end of the run.', 'kJ', SIG3, 'secant', { result: 'heat' }),
     quantity('meltedPercent', 'melted', 'Share that has melted', 'It grows while the temperature stands still.', '%', num(0), 'sine'),
@@ -227,7 +227,7 @@ const heatingLab: LabSpec = {
       {
         id: 'all-melted',
         prompt: 'Half of the ice has melted and the thermometer shows 0 °C. Put in more heat until all of it has melted.',
-        hint: 'For 0.15 kg that is at 56 kJ. The temperature begins to rise only after that.',
+        hint: 'For 0.15 kg that takes just over 56 kJ. The temperature begins to rise only after that.',
         condition: all(inMode('curve'), compare('meltedPercent', 'gte', 100)),
       },
       {
@@ -330,7 +330,7 @@ const heatingLab: LabSpec = {
       {
         id: 'slope-card',
         title: 'Steep or gentle',
-        body: 'Here 1 kg needs {{specificHeat}} for each kelvin. Water needs more than ice and more than steam, so its line is the least steep of the three. It needs about 30 times as much as liquid mercury. That is why it is used to cool engines and to fill hot water bags.',
+        body: 'The specific heat here is {{specificHeat}}. Liquid water has a larger one than ice or steam, so its line is the least steep of the three. It is about 30 times that of liquid mercury. That is why it is used to cool engines and to fill hot water bags.',
         when: all(inMode('curve'), compare('changing', 'eq', 0)),
       },
       {
@@ -493,7 +493,7 @@ const expansionLab: LabSpec = {
       title: 'Volume expansion',
       words: 'share by which the volume grows ≈ 3 × α × change of temperature',
       tokens: [{ kind: 'ref', id: 'volumePercent' }, { kind: 'op', value: '≈' }, { kind: 'text', value: '3αΔT' }],
-      reading: 'Length, width and height each grow by αΔT. For an area it is 2αΔT. The products left out are thousands of times smaller.',
+      reading: 'Length, width and height each grow by αΔT. For an area it is 2αΔT. The products left out are far smaller still.',
       assumptions: ['The solid expands equally in all directions', 'αΔT is much smaller than 1'],
     },
     {
@@ -977,7 +977,7 @@ const transferLab: LabSpec = {
       {
         id: 'white-hot',
         prompt: 'In Hot bodies glow, find a temperature at which the strongest radiation is visible light.',
-        hint: 'It must be nearly as hot as the Sun: above about 3900 K.',
+        hint: 'It must be hotter than the filament of a lamp: above about 3900 K.',
         condition: all(inMode('radiation'), compare('peakBand', 'eq', 1)),
       },
       {
@@ -1141,7 +1141,7 @@ const transferLab: LabSpec = {
       {
         id: 'dark-card',
         title: 'It radiates, but you cannot see it',
-        body: 'Each square metre still gives out {{radiated}}, nearly all of it infrared. A night camera sees people by it. The body also takes in radiation from the room, so what counts for its cooling is the difference, {{netRadiated}} in a room at 300 K.',
+        body: 'Each square metre still gives out {{radiated}}, nearly all of it infrared. A thermal camera sees people by it, even in the dark. The body also takes in radiation from the room, so what counts for its cooling is the difference, {{netRadiated}} in a room at 300 K.',
         when: all(inMode('radiation'), compare('glow', 'eq', 0)),
       },
       {
