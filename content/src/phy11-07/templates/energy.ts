@@ -4,8 +4,8 @@ import { agrees, chosen, circleSpeed, farFrom, g, g_NOTE, gOf, handOk, INF_NOTE,
 
 /**
  * The energy of a satellite (concept `satellite-energy`; reprint 7.10). Every item prints its zero of potential energy.
- * No table holds a case that a lesson, a check, a card or a hand-written question works: heights of 1792 km and of one
- * radius, a move from 4R to 5R, 400 kg, or a move from 2R to 4R.
+ * No table holds a case that a lesson, a check, a card, a lab or a hand-written question works: heights of 1792 km, of
+ * one radius and of three, a move from 4R to 5R, 400 kg, or a move from 2R to 4R.
  */
 
 const SIZES = [1.2, 1.4, 1.6, 1.8, 2.4, 2.6, 3.2, 3.6, 4.2, 4.4, 4.8, 5.2, 5.6] as const;
@@ -53,10 +53,11 @@ const FLIGHTS: { m: number; h: number }[] = [];
 /** In units of the total energy −mgR²/(2r): sign, potential energy, height as radius, surface orbit. */
 const flightErrors = (h: number) => [-1, 2, (RE_KM + h) / h, (RE_KM + h) / RE_KM];
 for (const m of [200, 250, 300, 500, 600, 800, 1000])
-  for (const h of [1280, 3200, 3840, 4800, 9600, 12800, 16000, 19200]) if (handOk((m * g * RE * RE_KM) / (2 * (RE_KM + h))) && farFrom(1, flightErrors(h))) FLIGHTS.push({ m, h });
+  for (const h of [1280, 3200, 3840, 4800, 8000, 9600, 12800, 16000, 22400]) if (handOk((m * g * RE * RE_KM) / (2 * (RE_KM + h))) && farFrom(1, flightErrors(h))) FLIGHTS.push({ m, h });
 
 export const satelliteEnergy: Template<NumericQuestion> = {
   ...meta('satellite-energy', 'satellite-energy', 'medium'),
+  version: 2,
   kind: 'numeric',
   marks: 2,
   generate(rng) {
@@ -80,7 +81,7 @@ export const satelliteEnergy: Template<NumericQuestion> = {
         { value: E * sign!, mistake: 'Left out the minus sign', why: 'The potential energy is negative and twice the kinetic energy in size, so the total is negative.', key: true, misconceptionId: 'total-positive' },
         { value: E * potential!, mistake: 'Gave the potential energy', why: 'The satellite also has the kinetic energy GMm/(2r), which is positive.', misconceptionId: 'potential-for-total' },
         { value: E * asRadius!, mistake: 'Used the height as the radius of the orbit', why: 'r is measured from the centre of the Earth: r = R + h.', misconceptionId: 'height-for-distance' },
-        { value: E * surface!, mistake: 'Used an orbit close to the surface', why: '−mgR/2 is for r = R; this orbit is much larger.', misconceptionId: 'surface-orbit-energy' },
+        { value: E * surface!, mistake: 'Used an orbit close to the surface', why: '−mgR/2 is for r = R; the radius of this orbit is R + h.', misconceptionId: 'surface-orbit-energy' },
       ],
     });
   },
