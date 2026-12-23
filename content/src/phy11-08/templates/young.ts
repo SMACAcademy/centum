@@ -6,9 +6,10 @@ import { agrees, apart, CALCULATOR_NOTE, chosen, ENTRANCE, farFrom, g, g_NOTE, g
  * Young's modulus and the shear modulus (reprint 8.5.1 and 8.5.2). Every modulus is printed in the question. The shear
  * numerical and the two forms that only the entrance papers set (a wire that hangs by itself, a load in a lift) carry no
  * cbse11. No table holds a case, or the ratio of a case, that a lesson, a check, a card or a hand-written question works:
- * a wire of diameter 3 mm and length 3.5 m, length and diameter both doubled or both trebled, a stress of 10 MPa in two
+ * a wire of diameter 3 mm and length 3.5 m, length and diameter changed by the same factor, the labs' steel wire of 1 mm, a
+ * stress of 10 MPa in two
  * wires joined end to end, a graph with a slope of 200 GPa, aluminium at 20 or 35 MPa (lesson, lab), steel at 70 MPa,
- * equal wires of steel and copper side by side (tensions 20 : 11, also the ratio of the lab), a hanging wire of 60 m, a
+ * equal wires of steel and copper side by side (tensions 20 : 11, also the ratio of the lab), a hanging steel wire of 60 or 600 m, a
  * lift at 3 m/s², a block 30 cm by 20 cm by 12 cm or a shearing strain of 0.015, the hoist of the case study (500 kg,
  * 0.7 cm², 20 m).
  */
@@ -72,11 +73,12 @@ for (const metal of ['steel', 'copper', 'brass', 'aluminium'] as const)
     for (const d of [1, 2, 4])
       for (const L of [1.5, 2, 2.5, 3, 4, 5]) {
         const [s, e] = [k / (d / 2) ** 2, extensionOf(metal, k, d, L)];
-        if (s >= 10 && s <= METALS[metal].max && !(metal === 'aluminium' && (s === 20 || s === 35)) && !(metal === 'steel' && s === 70) && tidy(e, 3) && handOk(e)) WIRES.push({ metal, k, d, L });
+        if (s >= 10 && s <= METALS[metal].max && !(metal === 'aluminium' && (s === 20 || s === 35)) && !(metal === 'steel' && (s === 70 || d === 1)) && tidy(e, 3) && handOk(e)) WIRES.push({ metal, k, d, L });
       }
 
 export const extension: Template<NumericQuestion> = {
   ...meta('extension', 'youngs-modulus', 'medium'),
+  version: 2,
   kind: 'numeric',
   marks: 3,
   generate(rng) {
@@ -94,7 +96,7 @@ export const extension: Template<NumericQuestion> = {
         { title: 'Formula', text: `$\\Delta L = \\dfrac{FL}{AY} = \\dfrac{${nt(F, 2)}\\times${L}}{${nt(PI_HAND * r * r, 4)}\\times10^{-6}\\times${sciTex(METALS[metal].Y * 1e9)}}$` },
         { title: 'Answer', text: `$${t3(e / 1000)}$ m $= ${t3(e)}$ mm` },
       ],
-      explanation: `The stress is ${nt(k / (r * r))} MPa, far below the stress at which the wire would break.`,
+      explanation: `The stress is ${nt(k / (r * r))} MPa, below the stress at which the metal yields.`,
       exact: e,
       unit: 'mm',
       errors: [
@@ -308,10 +310,11 @@ export const sharedLoad: Template<NumericQuestion> = {
 const HANGING: { metal: keyof typeof DENSITY; L: number }[] = [];
 const ownExtension = (metal: keyof typeof DENSITY, L: number) => ((DENSITY[metal] * g * L * L) / (2 * METALS[metal].Y * 1e9)) * 1000;
 for (const metal of ['steel', 'copper', 'aluminium'] as const)
-  for (const L of [100, 150, 200, 250, 300, 400, 500, 600, 800]) if (handOk(ownExtension(metal, L))) HANGING.push({ metal, L });
+  for (const L of [100, 150, 200, 250, 300, 400, 500, 600, 800]) if (!(metal === 'steel' && L === 600) && handOk(ownExtension(metal, L))) HANGING.push({ metal, L });
 
 export const ownWeight: Template<NumericQuestion> = {
   ...meta('own-weight', 'youngs-modulus', 'medium', ENTRANCE),
+  version: 2,
   kind: 'numeric',
   marks: 4,
   generate(rng) {

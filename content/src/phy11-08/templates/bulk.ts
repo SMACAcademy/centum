@@ -277,6 +277,7 @@ for (const metal of ['steel', 'copper', 'aluminium', 'brass'] as const) {
 
 export const energyDensity: Template<NumericQuestion> = {
   ...meta('energy-density', 'elastic-energy', 'medium', BOARD_ONLY),
+  version: 2,
   kind: 'numeric',
   marks: 2,
   generate(rng) {
@@ -291,8 +292,10 @@ export const energyDensity: Template<NumericQuestion> = {
       conventions: [yNote(metal), LINEAR, ...(by === 'stress' ? ['1 MPa = 10⁶ Pa.'] : [PA_NOTE]), sig3],
       hints: ['Energy per unit volume = ½ × stress × strain.', by === 'strain' ? 'Find the stress from Y × strain.' : 'Find the strain from stress/Y.'],
       working: [
-        by === 'strain' ? { title: 'Stress', text: `$Y\\times\\text{strain} = ${sciTex(Y)}\\times${v}\\times10^{-4} = ${t3(stress)}$ Pa` } : { title: 'Strain', text: `$\\dfrac{\\text{stress}}{Y} = \\dfrac{${v}\\times10^6}{${sciTex(Y)}} = ${t3(strain)}$` },
-        { title: 'Energy per unit volume', text: `$u = \\tfrac{1}{2}\\times${t3(stress)}\\times${t3(strain)} = ${t3(u)}\\ \\text{J/m}^3$` },
+        by === 'strain' ? { title: 'Stress', text: `$Y\\times\\text{strain} = ${sciTex(Y)}\\times${v}\\times10^{-4} = ${t3(stress)}$ Pa` } : { title: 'Strain', text: '$\\text{strain} = \\dfrac{\\text{stress}}{Y}$, so $u = \\tfrac{1}{2}\\times\\text{stress}\\times\\text{strain} = \\dfrac{(\\text{stress})^2}{2Y}$' },
+        by === 'strain'
+          ? { title: 'Energy per unit volume', text: `$u = \\tfrac{1}{2}\\times${t3(stress)}\\times${t3(strain)} = ${t3(u)}\\ \\text{J/m}^3$` }
+          : { title: 'Energy per unit volume', text: `$u = \\dfrac{(${v}\\times10^6)^2}{2\\times${sciTex(Y)}} = ${t3(u)}\\ \\text{J/m}^3$` },
       ],
       explanation: 'A real wire has a volume of only a few cubic centimetres, so it stores very little.',
       exact: u,
