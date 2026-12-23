@@ -7,8 +7,10 @@ import { agrees, ENTRANCE, farFrom, g, g_NOTE, given, gOf, handOk, IDEAL, meta, 
  * that the flow is steady and the viscosity ignored, whether a pressure is absolute, and that a hole is small in a wide
  * tank. The Venturi tube and the range of a jet are entrance forms. No table holds a case, or the ratio of a case, that a
  * lesson, a check, a card or a hand-written question works: diameters as 3 : 2, a shower that makes the water 5 times as
- * fast, speeds of 2 and 4 m/s in a level pipe, a hole 22.5 cm or 10 m below the surface, a jet from 0.9 m below the
- * surface and 1.6 m above the floor, a Venturi tube with areas as 4 : 1, air at 80 and 70 m/s round a wing.
+ * fast, speeds of 2 and 4 m/s in a level pipe, a hole 22.5 cm or 8.1 m below the surface, a jet from 0.9 m below the
+ * surface and 1.6 m above the floor, a Venturi tube with areas as 4 : 1, air at 80 and 70 m/s round a wing. Nor
+ * does one hold an opening case of the labs: water at 0.8 m/s before a throat of a half or a third of the area, and water
+ * 1 m deep in a tank on the ground.
  */
 
 // ---------------------------------------------------------------- continuity
@@ -259,7 +261,7 @@ for (let i = 1; i <= 25; i++)
   for (let j = 1; j <= 25; j++) {
     const [h, y] = [i / 10, j / 10];
     const x = 2 * Math.sqrt(h * y);
-    if (i !== j && x >= 0.6 && tidy(x, 3) && !near(i / j, 9 / 16, 1e-9) && !near(i / j, 16 / 9, 1e-9) && handOk(x) && farFrom(x, jetErrors(h, y))) JETS.push({ h, y });
+    if (i !== j && i + j !== 10 && x >= 0.6 && tidy(x, 3) && !near(i / j, 9 / 16, 1e-9) && !near(i / j, 16 / 9, 1e-9) && handOk(x) && farFrom(x, jetErrors(h, y))) JETS.push({ h, y });
   }
 
 export const jetRange: Template<NumericQuestion> = {
@@ -310,7 +312,7 @@ for (const [A1, A2] of [[12, 8], [15, 10], [10, 5], [16, 8], [20, 10], [10, 4], 
   for (const v of [0.6, 0.8, 1, 1.2, 1.5, 2, 2.5, 3]) {
     const r = A1 / A2;
     const drop = throatDrop(r, v);
-    if (drop >= 0.5 && drop <= 40 && tidy(drop, 2) && r * v <= 9 && farFrom(v, throatErrors(r, v))) THROATS.push({ A1, A2, v });
+    if (!(v === 0.8 && (r === 2 || r === 3)) && drop >= 0.5 && drop <= 40 && tidy(drop, 2) && r * v <= 9 && farFrom(v, throatErrors(r, v))) THROATS.push({ A1, A2, v });
   }
 
 export const venturi: Template<NumericQuestion> = {

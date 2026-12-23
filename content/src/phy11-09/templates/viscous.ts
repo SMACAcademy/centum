@@ -8,7 +8,8 @@ import { agrees, apart, chosen, ENTRANCE, farFrom, g, g_NOTE, given, gOf, handOk
  * the inner diameter of the pipe is used and gives the critical value it needs. No table holds a case, or the ratio of a
  * case, that a lesson, a check, a card or a hand-written question works: a film 1.5 mm thick, 2 kg on 1000 cm² of an oil of
  * 0.7 Pa s, a glass ball of diameter 3 mm in an oil of 900 kg/m³ and 0.49 Pa s, terminal speeds as 4 : 1 or 9 : 1, a
- * Reynolds number of 1500, a critical speed of 4 cm/s in a pipe of 5 cm.
+ * Reynolds number of 1500, a critical speed of 4 cm/s in a pipe of 5 cm. Nor does one hold an opening case of the labs: a
+ * steel ball in glycerine, a glass ball in castor oil, water with the critical value 1000.
  */
 
 // ---------------------------------------------------------------- viscosity
@@ -111,8 +112,8 @@ const BALLS = [
 ] as const;
 /** Thick liquids near room temperature, with typical viscosities that keep the working short. */
 const THICK = [
-  { name: 'castor oil', rho: 960, eta: 0.98 },
-  { name: 'glycerine', rho: 1260, eta: 1.4 },
+  { name: 'gear oil', rho: 920, eta: 0.98 },
+  { name: 'syrup', rho: 1320, eta: 1.4 },
   { name: 'heavy machine oil', rho: 900, eta: 0.49 },
 ] as const;
 const terminal = (r: number, rho: number, sigma: number, eta: number) => (2 * (r * 1e-3) ** 2 * (rho - sigma) * g) / (9 * eta); // r in mm
@@ -168,7 +169,8 @@ export const terminalSpeed: Template<NumericQuestion> = {
 };
 
 const SPEEDS: { a: number; b: number }[] = [];
-for (const a of [0.5, 1.5, 2, 2.5, 4, 5])
+/** No radius is doubled or halved: the labs’ prediction does that. */
+for (const a of [0.4, 0.6, 1.5, 2.5, 4, 5])
   for (const b of [0.4, 0.5, 0.8, 1.5, 2, 2.5, 5, 8]) {
     const f = (a * a) / b;
     if (tidy(f, 4) && ![1, 4, 9, 0.25].some((x) => near(f, x, 1e-9)) && apart([f, a / b, a * a * b, a * a])) SPEEDS.push({ a, b });
@@ -281,7 +283,7 @@ for (const f of FLUIDS)
   for (const v of [0.04, 0.05, 0.1, 0.2, 0.4, 0.5, 0.8, 1, 2])
     for (const d of [0.5, 0.8, 1, 1.5, 2, 2.5, 4, 5]) {
       const R = (f.rho * v * d) / 100 / f.eta;
-      if (R >= 100 && R <= 20000 && !near(R, 1500, 1e-9) && tidy(R, 1) && handOk(R)) STREAMS.push({ f, v, d });
+      if (R >= 100 && R <= 20000 && !near(R, 1500, 1e-9) && !(f.name === 'water' && d === 2.5 && (v === 0.04 || v === 0.2)) && tidy(R, 1) && handOk(R)) STREAMS.push({ f, v, d });
     }
 
 export const reynoldsNumber: Template<NumericQuestion> = {
@@ -320,7 +322,7 @@ export const reynoldsNumber: Template<NumericQuestion> = {
 const LIMITS: { f: (typeof FLUIDS)[number]; d: number; R: number }[] = [];
 for (const f of FLUIDS)
   for (const d of [0.5, 0.8, 1, 1.25, 1.6, 2, 2.5, 4, 5, 8, 10])
-    for (const R of [1000, 2000]) {
+    for (const R of f.name === 'water' ? [2000] : [1000, 2000]) {
       const v = (100 * R * f.eta) / (f.rho * (d / 100)); // cm/s
       if (f.name !== 'milk' && v >= 1 && v <= 500 && !(f.name === 'water' && near(v, 4, 1e-9)) && handOk(v)) LIMITS.push({ f, d, R });
     }

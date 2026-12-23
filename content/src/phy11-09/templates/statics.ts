@@ -8,7 +8,9 @@ import { ADVANCED, agrees, farFrom, g, g_NOTE, given, gOf, handOk, layers, meta,
  * table holds a case, or the ratio of a case, that a lesson, a check, a card or a hand-written question works: 12 kg on
  * each cm² of the feet, a depth of 10 or 15 m of water, 3 m of a liquid of 800 kg/m³, an oil of 850 kg/m³ in a U-tube, a
  * mercury difference of 5 cm, pistons with diameters as 7 : 1 (or areas as 49 : 1), brake pistons with areas as 2, 2.5 or
- * 5 to 1, a liquid of 800 kg/m³ found by weighing, a block that floats half in each liquid.
+ * 5 to 1, a liquid of 800 kg/m³ found by weighing, a block that floats half in each liquid. Nor does one hold an opening
+ * case of the labs: water 5, 10 or 12 m deep, a
+ * lift with areas as 50 : 1 or 100 : 1.
  */
 
 // ---------------------------------------------------------------- fluid-pressure
@@ -58,7 +60,7 @@ for (const H of [16, 18, 20, 24, 25, 28, 30, 32, 36, 40, 45, 50])
   for (const d of [2, 4, 5, 6, 8, 10, 12]) {
     const h = H - d;
     const p = P0 + WATER * g * h;
-    if (h > 10 && h !== 15 && handOk(p) && farFrom(p, lakeErrors(H, d))) LAKES.push({ H, d });
+    if (h > 10 && h !== 12 && h !== 15 && handOk(p) && farFrom(p, lakeErrors(H, d))) LAKES.push({ H, d });
   }
 
 export const depthPressure: Template<NumericQuestion> = {
@@ -101,11 +103,11 @@ const LIQUIDS = [
   { name: 'kerosene', rho: 800 },
   { name: 'petrol', rho: 750 },
   { name: 'brine', rho: 1200 },
-  { name: 'glycerine', rho: 1250 },
+  { name: 'glycerine', rho: 1260 },
 ] as const;
 const TANKS: { name: string; rho: number; h: number }[] = [];
 for (const { name, rho } of LIQUIDS)
-  for (const h of [1.5, 2, 2.5, 3, 3.5, 4, 5, 6]) if (!(rho === 800 && h === 3) && tidy((rho * g * h) / 1000, 2)) TANKS.push({ name, rho, h });
+  for (const h of [1.5, 2, 2.5, 3, 3.5, 4, 5, 6]) if (!(rho === 800 && h === 3) && !(rho === 1000 && h === 5) && tidy((rho * g * h) / 1000, 2)) TANKS.push({ name, rho, h });
 
 export const gaugeDepth: Template<NumericQuestion> = {
   ...meta('gauge-depth', 'fluid-pressure', 'medium'),
@@ -253,7 +255,7 @@ export const manometer: Template<NumericQuestion> = {
 const JACKS: { m: number; d1: number; r: number }[] = [];
 for (const m of [800, 900, 1000, 1200, 1500, 1600, 1800, 2000, 2400])
   for (const d1 of [2, 2.5, 3, 4])
-    for (const r of [4, 5, 6, 8, 10]) {
+    for (const r of [4, 5, 6, 8]) {
       const F = (m * g) / (r * r);
       if (d1 * r <= 30 && F >= 60 && F <= 500 && tidy(F, 1) && handOk(F)) JACKS.push({ m, d1, r });
     }

@@ -6,8 +6,10 @@ import { agrees, apart, chosen, ENTRANCE, farFrom, g, g_NOTE, given, gOf, handOk
  * Surface tension, drops and bubbles, capillary rise (reprint 9.6). Every item says how many surfaces there are (a soap
  * film and a soap bubble have two, a drop and an air bubble in a liquid one) and whether a radius or a diameter is given.
  * No table holds a case, or the ratio of a case, that a lesson, a check, a card or a hand-written question works: a film
- * 8 cm wide, a soap bubble of radius 2 cm, 64 droplets from one drop, a drop of diameter 1 mm, an air bubble of radius
- * 0.5 mm at a depth of 20 cm, water in a tube of radius 0.3 mm, a U-tube with radii of 0.5 and 1.5 mm.
+ * 8 cm wide, a soap bubble of radius 2 cm, 8, 27 or 64 drops for one, a drop of diameter 1 mm, an air bubble of radius
+ * 0.5 mm at a depth of 20 cm, water in a tube of radius 0.3 mm, a U-tube with radii of 0.5 and 1.5 mm. Nor does one hold an opening
+ * case of the labs: soap bubbles of 3, 4 or 6 mm, a drop of mercury of radius 1 mm, water in a tube of radius 0.2, 0.25 or
+ * 0.4 mm.
  */
 
 const SOAP = [0.024, 0.025, 0.028, 0.03, 0.032, 0.035] as const;
@@ -115,9 +117,9 @@ export const bubbleWork: Template<NumericQuestion> = {
 };
 
 const SPLITS: { name: string; S: number; R: number; k: number }[] = [];
-for (const [name, S] of [['water', 0.072], ['mercury', 0.48], ['olive oil', 0.032]] as const)
-  for (const R of [1, 2, 3, 4, 5])
-    for (const k of [2, 3, 5, 10]) {
+for (const [name, S] of [['water', 0.072], ['mercury', 0.465], ['olive oil', 0.032]] as const)
+  for (const R of [0.5, 1, 1.5, 2, 2.5, 3])
+    for (const k of [5, 6, 8, 10]) {
       const [exact, hand] = [Math.PI, PI_HAND].map((pi) => 4 * pi * (R * 1e-3) ** 2 * S * (k - 1));
       if (handOk(exact!, hand!)) SPLITS.push({ name, S, R, k });
     }
@@ -163,7 +165,7 @@ export const dropSplit: Template<NumericQuestion> = {
 // ---------------------------------------------------------------- drops-bubbles
 
 const DROPS: { name: string; S: number; D: number }[] = [];
-for (const [name, S] of [['water', 0.072], ['mercury', 0.48], ['olive oil', 0.032], ['alcohol', 0.022]] as const) for (const D of [0.2, 0.4, 0.5, 0.8, 1.6, 2, 2.5, 4]) if (handOk((4 * S) / (D * 1e-3))) DROPS.push({ name, S, D });
+for (const [name, S] of [['water', 0.072], ['mercury', 0.465], ['olive oil', 0.032], ['alcohol', 0.022]] as const) for (const D of [0.2, 0.4, 0.5, 0.8, 1.6, 2, 2.5]) if (!(name === 'mercury' && D === 2) && handOk((4 * S) / (D * 1e-3))) DROPS.push({ name, S, D });
 const BUBBLES: { S: number; r: number }[] = [];
 for (const S of SOAP) for (const r of [0.5, 0.8, 1, 1.2, 1.5, 1.6, 2.5, 3, 4, 5]) if (handOk((4 * S) / (r / 100))) BUBBLES.push({ S, r });
 
@@ -269,7 +271,8 @@ export const bubbleDepth: Template<NumericQuestion> = {
   },
 };
 
-const MULTIPLES = [1.5, 2, 2.5, 3, 4, 5, 6, 8, 10] as const;
+/** Not 2: the labs’ prediction doubles a radius. */
+const MULTIPLES = [1.5, 2.5, 3, 4, 5, 6, 8, 10] as const;
 /** The ratio 1 : k^p in whole numbers. */
 const oneTo = (k: number, p: number) => (Number.isInteger(k) ? `1 : ${k ** p}` : `${2 ** p} : ${(2 * k) ** p}`);
 const toOne = (k: number, p: number) => (Number.isInteger(k) ? `${k ** p} : 1` : `${(2 * k) ** p} : ${2 ** p}`);
@@ -323,7 +326,7 @@ const TUBES: { f: (typeof RISING)[number]; D: number }[] = [];
 for (const f of RISING)
   for (const D of [0.2, 0.3, 0.4, 0.5, 0.8, 1, 1.2, 1.6, 2]) {
     const h = riseOf(f.S, f.cos, f.rho, D / 2);
-    if (!(f.name === 'water' && D === 0.6) && h >= 0.5 && h <= 16 && tidy(h, 4) && handOk(h)) TUBES.push({ f, D });
+    if (!(f.name === 'water' && [0.4, 0.5, 0.6, 0.8].includes(D)) && h >= 0.5 && h <= 16 && tidy(h, 4) && handOk(h)) TUBES.push({ f, D });
   }
 
 export const capillaryRise: Template<NumericQuestion> = {
@@ -367,10 +370,11 @@ export const capillaryRise: Template<NumericQuestion> = {
 };
 
 const CHANGES: { a: number; b: number }[] = [];
-for (const a of [0.4, 0.5, 0.8, 1.5, 2, 2.5, 4, 5])
+/** No radius is doubled or halved: the labs’ prediction does that. */
+for (const a of [0.4, 0.8, 1.5, 2.5, 4, 5])
   for (const b of [0.3, 0.4, 0.5, 0.6, 0.8]) {
     const f = b / a;
-    if (tidy(f, 4) && Math.abs(f - 1) > 0.04 && apart([f, a * b, b / (a * a), 1 / a])) CHANGES.push({ a, b });
+    if (tidy(f, 4) && f !== 0.5 && Math.abs(f - 1) > 0.04 && apart([f, a * b, b / (a * a), 1 / a])) CHANGES.push({ a, b });
   }
 const timesH = (x: number) => `${n(x, 4)}h`;
 
