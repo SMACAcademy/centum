@@ -45,6 +45,6 @@ AVG installed no new definitions at that time, which weakens that part of the su
 
 10:22 to 10:35 and 10:37 to 10:43, two more full checks: every step before the browser tests passed; the browser tests failed on
 timeouts, in the second run only one of 153, in a freeze that lasted from 10:39:45 to 10:41:44. Another project's tests ran on
-the computer in 63 of that run's 74 samples, frozen or not, so they do not explain it alone. No freeze was seen while no browser
-tests ran. The browser tests' limits (30 s for a page, 10 s for an element) were shorter than a freeze (up to 40 s), so a freeze alone
+the computer in 63 of that run's 74 samples, frozen or not, so they do not explain it alone. No freeze was seen in the two
+55 s spells without Centum's tests (10:15 and 10:36). The browser tests' limits (30 s for a page, 10 s for an element) were shorter than a freeze (up to 40 s), so a freeze alone
 could fail them. They are now 90 s and 45 s, and 240 s for a test: only a hang meets them. What the tests check is the same.
