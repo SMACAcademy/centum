@@ -28,3 +28,6 @@ export * from "./orbitfield";
 export * from "./elastic-constants";
 export * from "./materials";
 export * from "./moduli";
+export * from "./fluid-constants";
+export * from "./fluids";
+export * from "./flow";

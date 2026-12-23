@@ -36,6 +36,8 @@ const ART: Record<string, [main: string, accent: string]> = {
   orbitfield: [`${o(16, 28, 10)}M16 28L30 14`, 'M40 8v12M36 16l4 4 4-4M32 30v7M29 34l3 3 3-3M40 34v5M37.5 36.5l2.5 2.5 2.5-2.5'],
   materials: ['M8 6h16M16 6v26M10 32h12v9H10z', 'M28 6v34h16M28 40l5-20c2-6 6-7 11-7'],
   moduli: ['M8 40h24L42 14H18z', 'M8 40V14h10M20 7h14M30 3l4 4-4 4'],
+  fluids: ['M6 8v34h36V8M6 16h10M32 16h10', 'M16 9h16v16H16zM24 40v-9M21 34l3-3 3 3'],
+  flow: ['M4 14c10 0 10 6 20 6s10-6 20-6M4 36c10 0 10-6 20-6s10 6 20 6', 'M4 25h34M34 21l4 4-4 4M12 14V5M24 20v-8'],
   'kinematics-1d': ['M6 4v30h38M6 30C20 29 30 18 40 6', `${o(7, 42, 2)}${o(13, 42, 2)}${o(21, 42, 2)}${o(31, 42, 2)}${o(43, 42, 2)}`],
 };
 const FALLBACK: [string, string] = ['M6 38l10-20 8 12 6-8 12 16z', o(34, 12, 4)];

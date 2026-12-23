@@ -47,3 +47,5 @@ export { orbitsRenderer, computeOrbitsLayout, type OrbitsLayout } from './orbits
 export { orbitFieldRenderer, computeOrbitFieldLayout, orbitFieldSci, type OrbitFieldLayout } from './orbitfield/renderer';
 export { materialsRenderer, computeMaterialsLayout, elasticFactor, materialsFigures, materialsLoadPlane, materialsMagnification, type MaterialsLayout } from './materials/renderer';
 export { moduliRenderer, computeModuliLayout, moduliBar, moduliFigures, moduliShearFactor, moduliSqueezeFactor, moduliStretchFactor, type ModuliLayout } from './moduli/renderer';
+export { fluidsRenderer, computeFluidsLayout, type FluidsLayout } from './fluids/renderer';
+export { flowRenderer, computeFlowLayout, type FlowLayout } from './flow/renderer';
