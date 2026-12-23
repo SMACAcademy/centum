@@ -191,6 +191,7 @@ export const concepts: Concept[] = [
       { id: 'larger-g-leans-more', text: 'Thinks a larger shear modulus means a larger change of shape.' },
       { id: 'same-stress-same-strain', text: 'Thinks equal shearing stresses give equal strains in different materials.' },
       { id: 'shear-for-liquids', text: 'Thinks a liquid at rest can resist a change of shape.' },
+      { id: 'shear-not-linked', text: 'Does not connect the shear modulus with the resistance to a change of shape.' },
       { id: 'spring-by-young', text: 'Thinks the wire of a helical spring is mainly stretched along its length.' },
       { id: 'bulk-for-shape', text: 'Uses the bulk modulus for a change of shape.' },
       { id: 'poisson-for-stiffness', text: 'Thinks Poisson’s ratio decides how stiff a body is.' },
