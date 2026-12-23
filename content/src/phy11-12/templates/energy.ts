@@ -599,7 +599,6 @@ export const freePath: Template<NumericQuestion> = {
   },
 };
 
-type Change = 'sealed' | 'open' | 'squeezed' | 'amount' | 'cooled';
 const FACTORS = [2.5, 3, 5, 6, 8] as const;
 const CHANGES = (['sealed', 'open', 'squeezed', 'amount', 'cooled'] as const).flatMap((c) => FACTORS.map((k) => ({ c, k })));
 const by = (x: number) => `It becomes ${n(x, 3)} times as large.`;
