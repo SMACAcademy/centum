@@ -55,6 +55,20 @@ for (const chapter of LABS) {
   });
 }
 
+test('a formula with room to spare never shows a scroll bar (23 Dec: a last subscript hung 2 px over its box)', async ({ page }) => {
+  await seed(page);
+  await page.goto('./learn/concept/?chapter=phy11-05&concept=collisions-2d');
+  await expect(page.locator('.lab-exam .math-inline .katex').first()).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const scrolling = await page.locator('.math-inline').evaluateAll((all) =>
+    all
+      // A formula as wide as its line may scroll: that is what the box is for.
+      .filter((e) => e.scrollWidth > e.clientWidth && e.scrollWidth < (e.parentElement?.clientWidth ?? 0))
+      .map((e) => `${e.querySelector('annotation')?.textContent ?? ''}: ${e.scrollWidth} in ${e.clientWidth}`),
+  );
+  expect(scrolling).toEqual([]);
+});
+
 const OFFLINE = ['phy12-01', 'phy12-02', 'phy12-04', 'phy12-05', 'phy12-06', 'phy12-07', 'phy12-11', 'phy12-12', 'phy12-13', 'phy12-14'];
 
 test('after Save Physics, a practice level of each electrostatics, magnetism, EMI and AC chapter plays with no connection', async ({ page, context }) => {

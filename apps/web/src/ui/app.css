@@ -893,6 +893,8 @@
     max-width: 100%;
     overflow-x: auto;
     overflow-y: hidden;
+    /* Room for a last subscript, which KaTeX lets hang about 2 px over: without it a short formula shows a scroll bar. */
+    padding-inline-end: 0.15em;
     vertical-align: middle;
   }
   .option > :not(.option-key) {
