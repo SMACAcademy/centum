@@ -67,6 +67,8 @@ const PINNED: [FactId, number][] = [
   ['b_wien', 2.9e-3],
   // CODATA 2018, rounded to four figures.
   ['R_gas', 8.314],
+  // NCERT Physics Part II 2026-27 reprint, chapter 12 (Kinetic Theory).
+  ['k_B', 1.38e-23],
 ];
 
 describe('chapter XI-7 data', () => {
