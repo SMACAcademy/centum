@@ -104,7 +104,7 @@ export const concepts: Concept[] = [
       { id: 'empty-part-given', text: 'Gives the empty part of a vessel for the filled part.' },
       { id: 'water-regular', text: 'Thinks that water expands at every temperature when it is warmed.' },
       { id: 'freezes-from-below', text: 'Thinks that a lake freezes from the bottom, or that its coldest water sinks all through the winter.' },
-      { id: 'ice-smaller', text: 'Thinks that water shrinks when it freezes.' },
+      { id: 'density-volume-mixed', text: 'Mixes up the smallest volume of water with its smallest density.' },
     ],
   },
   {
@@ -181,6 +181,7 @@ export const concepts: Concept[] = [
       { id: 'mass-ignored', text: 'Leaves out the mass of the body that gives out the heat.' },
       { id: 'units-not-matched', text: 'Gives a mass in the wrong unit.' },
       { id: 'wrong-end-temperature', text: 'Lets one body go all the way to the first temperature of the other.' },
+      { id: 'flat-part-misread', text: 'Counts the time of warming as a part of the change of state.' },
       { id: 'temperature-must-rise', text: 'Thinks that the temperature must rise whenever heat goes in.' },
       { id: 'all-ice-melts', text: 'Assumes that all the ice melts without testing it.' },
       { id: 'state-does-not-matter', text: 'Thinks that ice and water at 0 °C, or steam and water at 100 °C, have the same effect.' },
@@ -237,7 +238,7 @@ export const concepts: Concept[] = [
     ncertSection: '10.9.3, 10.9.4',
     misconceptions: [
       { id: 'needs-matter', text: 'Thinks that heat radiation needs a medium, or that a vacuum stops every loss of heat.' },
-      { id: 'cold-does-not-radiate', text: 'Thinks that only hot bodies radiate.' },
+      { id: 'material-decides', text: 'Thinks that the radiation of a blackbody depends on its material.' },
       { id: 'reflector-as-emitter', text: 'Thinks that a good reflector is a good emitter, or that a good absorber is a poor one.' },
       { id: 'celsius-in-radiation', text: 'Uses temperatures in °C in the laws of radiation.' },
       { id: 'wien-inverted', text: 'Thinks that a hotter body radiates most at a longer wavelength.' },
@@ -265,6 +266,7 @@ export const concepts: Concept[] = [
       { id: 'rate-inverted', text: 'Lets a body cool faster when its excess of temperature is smaller.' },
       { id: 'room-ignored', text: 'Uses the temperature of the body instead of its excess over the surroundings.' },
       { id: 'excess-as-temperature', text: 'Gives the excess over the surroundings as the temperature.' },
+      { id: 'hotter-overtakes', text: 'Thinks that a hotter body, because it cools faster, must end up colder than a cooler one.' },
       { id: 'cools-past-room', text: 'Thinks that a body cools to 0 °C, or below the temperature of the surroundings.' },
     ],
   },

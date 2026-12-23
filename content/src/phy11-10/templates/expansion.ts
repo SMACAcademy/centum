@@ -5,7 +5,7 @@ import { agrees, apart, chosen, ENTRANCE, given, lead, mcq, meta, n, near, nt, n
 /**
  * Expansion of solids and liquids, and thermal stress (reprint 10.5). Every item prints the coefficient it needs, since
  * printed tables differ. No table holds a case, or the ratio of a case, that a lesson, a check, a card or a hand-written
- * question works: 4 m of aluminium or 40 K for a rod, a copper sheet, a ring 75 cm wide, a clock 30 K too hot, rods of
+ * question works: 4 m of aluminium or 40 K for a rod (nor 280 m K, the pipe of the case study), a copper sheet, a ring 75 cm wide, a clock 30 K too hot, rods of
  * brass and glass, a flask of 600 cm³, a bulb of 250 mm³, a vessel whose mercury fills 1/20 of it, a clamped copper rod, an
  * aluminium rod with a gap.
  */
@@ -27,7 +27,7 @@ const rodErrors = (a: number, L: number, t1: number, dT: number) => [t1 + dT, dT
 for (const rod of RODS)
   for (const L of rod.lengths)
     for (const t1 of [5, 10, 15, 20])
-      for (const dT of [15, 20, 25, 30, 35, 45]) if (ok(1000 * rod.a * E5 * L * dT, rodErrors(rod.a, L, t1, dT))) ROD_CASES.push({ rod, L, t1, dT });
+      for (const dT of [15, 20, 25, 30, 35, 45]) if (L * dT !== 280 && ok(1000 * rod.a * E5 * L * dT, rodErrors(rod.a, L, t1, dT))) ROD_CASES.push({ rod, L, t1, dT });
 
 export const rodExpansion: Template<NumericQuestion> = {
   ...meta('rod-expansion', 'solid-expansion', 'easy'),
@@ -526,7 +526,8 @@ for (const m of CLAMPED.slice(0, 2))
       for (const dT of [20, 25, 30, 35, 40, 45, 50]) {
         const [free, g] = [m.a * E5 * dT, gap / 1000 / L];
         const s = press(m, free - g);
-        if (s >= 10 && s <= 100 && tidy(g * 1e5, 2) && ok(s, [press(m, free), press(m, g), press(m, free + g)])) LOOSE.push({ m, L, gap, dT });
+        // Not the lesson's gap of 1 mm for 4 m and 30 K, with any metal.
+        if (s >= 10 && s <= 100 && !(L === 4 && gap === 1 && dT === 30) && tidy(g * 1e5, 2) && ok(s, [press(m, free), press(m, g), press(m, free + g)])) LOOSE.push({ m, L, gap, dT });
       }
 
 export const gapStress: Template<NumericQuestion> = {

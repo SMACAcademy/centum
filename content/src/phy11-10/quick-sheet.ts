@@ -1,0 +1,51 @@
+import type { QuickSheet } from '@centum/content-schema';
+
+/** The one-page revision sheet for XI-10 (master prompt §7.6). */
+export const quickSheet: QuickSheet = {
+  formulas: [
+    { id: 'scales', name: 'Temperature scales', tex: 't_F = \\tfrac{9}{5}t_C + 32, \\quad T = t_C + 273.15', symbols: 't_C in °C, t_F in °F, T in K', validity: 'Temperatures. In a difference 32 and 273 cancel.', why: 'The same fraction of the way from ice to steam.' },
+    { id: 'gas', name: 'Ideal gas', tex: 'PV = \\mu RT, \\quad \\dfrac{P_1V_1}{T_1} = \\dfrac{P_2V_2}{T_2}', symbols: 'μ in mol, R = 8.31 J/(mol K), T in K, P absolute', validity: 'Thin gas; the second form for a fixed amount.', why: 'All thin gases point to the same absolute zero.' },
+    { id: 'gas-gamma', name: 'Expansion of a gas', tex: '\\gamma = \\dfrac{1}{T}', symbols: 'T in K', validity: 'Ideal gas at constant pressure.', why: 'V ∝ T.' },
+    { id: 'expansion', name: 'Expansion of solids', tex: '\\Delta L = \\alpha L\\,\\Delta T, \\quad \\Delta A = 2\\alpha A\\,\\Delta T, \\quad \\Delta V = 3\\alpha V\\,\\Delta T', symbols: 'α per K, ΔT the change', validity: 'Free body, small change.', why: 'Every length grows by the same fraction.' },
+    { id: 'overflow', name: 'Liquid in a vessel', tex: '\\Delta V_{seen} = V(\\gamma_l - 3\\alpha_v)\\,\\Delta T', symbols: 'l liquid, v vessel', validity: 'Vessel full at the start.', why: 'The space inside grows as well.' },
+    { id: 'stress', name: 'Thermal stress', tex: '\\dfrac{F}{A} = Y\\alpha\\,\\Delta T, \\quad \\text{with a gap: } Y\\left(\\alpha\\,\\Delta T - \\dfrac{g}{L}\\right)', symbols: 'Y Young’s modulus, g the gap', validity: 'Rigid walls; the rod does not bend.', why: 'The prevented growth is the strain.' },
+    { id: 'heat', name: 'Heat to warm a body', tex: 'Q = ms\\,\\Delta T, \\quad Q = \\mu C\\,\\Delta T', symbols: 's in J/(kg K), C in J/(mol K)', validity: 'No change of state. Gas: Cₚ or Cᵥ.', why: 'Definition of s and C.' },
+    { id: 'mixture', name: 'Method of mixtures', tex: 'm_1s_1(T_1 - T) = m_2s_2(T - T_2)', symbols: 'T the final temperature', validity: 'No heat lost to the surroundings, no change of state.', why: 'Conservation of energy.' },
+    { id: 'latent', name: 'Change of state', tex: 'Q = mL', symbols: 'water: L_f = 3.33 × 10⁵, L_v = 22.6 × 10⁵ J/kg', validity: 'At the melting or boiling point; T constant.', why: 'The heat separates the molecules.' },
+    { id: 'conduction', name: 'Conduction', tex: 'H = KA\\,\\dfrac{T_1 - T_2}{L}, \\quad R = \\dfrac{L}{KA}', symbols: 'H in W, K in W/(m K)', validity: 'Steady state, no loss at the sides.', why: 'H is proportional to the temperature gradient.' },
+    { id: 'junction', name: 'Junction of two rods', tex: 'T_0 = \\dfrac{K_1T_1/L_1 + K_2T_2/L_2}{K_1/L_1 + K_2/L_2}', symbols: 'equal cross-sections', validity: 'Steady state, lagged rods.', why: 'The same heat current in both.' },
+    { id: 'plates', name: 'Two equal plates as one (entrance)', tex: '\\text{series: } \\dfrac{2K_1K_2}{K_1 + K_2}, \\quad \\text{side by side: } \\dfrac{K_1 + K_2}{2}', symbols: 'equal thickness and area', validity: 'Steady state.', why: 'Resistances add, or heat currents add.' },
+    { id: 'wien', name: 'Wien’s law (CBSE: in words)', tex: '\\lambda_mT = 2.9\\times10^{-3}\\ \\text{m K}', symbols: 'λ_m the wavelength of the peak', validity: 'Blackbody; T in K.', why: 'Hotter means shorter waves.' },
+    { id: 'stefan', name: 'Stefan’s law (CBSE: in words)', tex: 'P = e\\sigma A(T^4 - T_s^4)', symbols: 'e emissivity (1 for a blackbody), σ = 5.67 × 10⁻⁸ W/(m² K⁴)', validity: 'T in K; surroundings at T_s.', why: 'The body emits and absorbs.' },
+    { id: 'cooling', name: 'Newton’s law of cooling (JEE Advanced)', tex: '\\dfrac{T_1 - T_2}{t} = k\\left(\\dfrac{T_1 + T_2}{2} - T_0\\right), \\quad T - T_0 = (T_1 - T_0)e^{-kt}', symbols: 'T₀ of the surroundings', validity: 'Small excess; the first form is an approximation.', why: 'The rate goes with the excess.' },
+  ],
+  derivations: [
+    { title: 'Expansion of a gas, γ = 1/T', storyboardId: 'sb-gas' },
+    { title: 'γ = 3α', storyboardId: 'sb-gamma' },
+    { title: 'Thermal stress in a clamped rod', storyboardId: 'sb-stress' },
+    { title: 'Temperature of the junction of two rods', storyboardId: 'sb-junction' },
+  ],
+  diagrams: [
+    { title: 'P–t lines of three gases', labels: ['pressure', 'temperature in °C', 'three slopes', 'one zero, −273 °C'] },
+    { title: 'Volume of water near 4 °C', labels: ['0 °C', '4 °C', 'smallest volume', 'largest density'] },
+    { title: 'Calorimeter', labels: ['metal cup', 'stirrer', 'thermometer', 'insulating jacket'] },
+    { title: 'Heating curve of water', labels: ['ice', 'melting at 0 °C', 'water', 'boiling at 100 °C', 'steam'] },
+    { title: 'Cooling curve', labels: ['temperature', 'time', 'steep at first', 'room temperature T₀'] },
+  ],
+  traps: [
+    'ΔT is a difference: the same number in °C and in K. Never add 273 to it.',
+    'Gas laws, Wien and Stefan need kelvin.',
+    'A rise is asked, or a temperature? Add the rise to the first temperature.',
+    'α for a length, 2α for an area, 3α for a volume. A hole grows too.',
+    'The vessel expands as well: subtract 3α.',
+    'Water is densest at 4 °C, not at 0 °C.',
+    'Thermal stress does not depend on the length, unless there is a gap.',
+    'The final temperature of a mixture is not the plain average: weigh with ms.',
+    'Does the calorimeter count? Use its water equivalent.',
+    'Melted ice must still be warmed, and condensed steam must still cool.',
+    'Test whether all the ice melts. If not, the answer is 0 °C.',
+    'Put the thickness in metres, and an hour is 3600 s.',
+    'T⁴ − Tₛ⁴ is not (T − Tₛ)⁴.',
+    'Cooling: count every temperature from that of the surroundings.',
+  ],
+};

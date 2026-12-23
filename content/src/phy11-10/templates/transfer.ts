@@ -8,7 +8,8 @@ import { ADVANCED, agrees, apart, CALCULATOR_NOTE, chosen, ENTRANCE, given, K_NO
  * "radiation". No table holds a case, or the ratio of a case, that a lesson, a check, a card or a hand-written question works:
  * a brass rod, aluminium joined to brass with equal lengths, an icebox of 0.8 m² or 4 cm, conductivities 205 and 109, a star
  * at 10 000 K, a body of emissivity 0.5 at 400 K, a sphere 10 times as wide, a surface that reflects 35%, a room at 25 °C,
- * an excess that falls to 3/4 or to 1/2 in the first step.
+ * an excess that falls to 3/4 or to 1/2 in the first step; nor a default, preset, challenge or exam example of the labs (a
+ * copper rod of 0.5 m, a room at 26 °C, absolute temperatures in the ratio 2 or 1.5 for Wien's law).
  */
 
 // ---------------------------------------------------------------- conduction
@@ -118,13 +119,15 @@ export const rodRatio: Template<McqQuestion> = {
 };
 
 const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
+/** The ratios of the two resistances in the labs' slabs, either way round. */
+const LAB_SLABS = [3 / 4, 4 / 3, 3 / 20, 20 / 3];
 const JOINTS: { k: number; L1: number; L2: number; hot: number; cold: number }[] = [];
 const joint = (k1: number, k2: number, L1: number, L2: number, hot: number, cold: number) => ((k1 * hot) / L1 + (k2 * cold) / L2) / (k1 / L1 + k2 / L2);
 for (const k of [2, 3, 4, 5, 8])
   for (const [L1, L2] of [[10, 20], [20, 10], [30, 20], [20, 30], [40, 10], [10, 30], [30, 10], [15, 20], [10, 40], [40, 20]] as const)
     for (const [hot, cold] of [[100, 0], [100, 20], [90, 10], [120, 20], [110, 0], [100, 30], [80, 20]] as const) {
       const t = joint(k, 1, L1, L2, hot, cold);
-      if (tidy(t, 1) && ok(t, [joint(1, k, L1, L2, hot, cold), joint(k, 1, 1, 1, hot, cold), joint(1, 1, L1, L2, hot, cold), hot + cold - t])) JOINTS.push({ k, L1, L2, hot, cold });
+      if (tidy(t, 1) && !LAB_SLABS.some((r) => near(L1 / (k * L2), r, 1e-9)) && ok(t, [joint(1, k, L1, L2, hot, cold), joint(k, 1, 1, 1, hot, cold), joint(1, 1, L1, L2, hot, cold), hot + cold - t])) JOINTS.push({ k, L1, L2, hot, cold });
     }
 
 export const junctionTemperature: Template<NumericQuestion> = {
@@ -286,7 +289,8 @@ const HOTS = [
 for (const { T, l } of HOTS)
   for (const T2 of [500, 580, 600, 725, 800, 900, 1000, 1160, 1200, 1450, 1500, 1800, 2000]) {
     const [t1, t2] = [T - ZERO, T2 - ZERO];
-    if (T !== T2 && ok((l * T) / T2, peakErrors(t1, t2, l))) PEAKS.push({ t1, t2, l1: l });
+    // Not the ratios 2 and 1.5, up or down: the labs compare 1000 K with 2000 K, and peaks at 0.40 and 0.60 μm.
+    if (T !== T2 && ![2, 0.5, 1.5, 2 / 3].some((r) => near(T / T2, r, 1e-9)) && ok((l * T) / T2, peakErrors(t1, t2, l))) PEAKS.push({ t1, t2, l1: l });
   }
 
 export const wienShift: Template<NumericQuestion> = {

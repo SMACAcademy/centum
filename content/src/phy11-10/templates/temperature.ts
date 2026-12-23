@@ -5,7 +5,7 @@ import { agrees, br, given, K_NOTE, meta, n, near, NO_ADVANCED, nt, numeric, ok,
 /**
  * Temperature scales, wrongly marked thermometers and gases at different temperatures (reprint 10.2 to 10.4). JEE Advanced
  * does not name temperature scales, so those three carry no jee-adv. No table holds a case, or the ratio of a case, that a
- * lesson, a check, a card or a hand-written question works: 45 °C and 14 °F, a change of 50 K or 90 °F, the thermometer that
+ * lesson, a check, a card or a hand-written question works: 45 °C and 14 °F with their steps 45 × 9/5 = 81 and 18 × 5/9 = 10, a change of 50 K or 90 °F, the thermometer that
  * reads 6° and 86°, a pressure that grows by 1.1 or a gas at 17 °C.
  */
 
@@ -76,10 +76,10 @@ export const scaleConvert: Template<NumericQuestion> = {
 };
 
 const RISES: { to: 'F' | 'K'; x: number; what: string }[] = [
-  ...[4, 5, 8, 12, 15].map((x) => ({ to: 'F' as const, x, what: 'Between sunrise and noon the air' })),
-  ...[20, 25, 35, 40, 45, 60].map((x) => ({ to: 'F' as const, x, what: 'On a gas flame a pan of water' })),
-  ...[9, 18, 27, 36].map((x) => ({ to: 'K' as const, x, what: 'Between sunrise and noon the air' })),
-  ...[45, 54, 63, 72, 81, 108, 126].map((x) => ({ to: 'K' as const, x, what: 'On a gas flame a pan of water' })),
+  ...[4, 8, 12, 15].map((x) => ({ to: 'F' as const, x, what: 'Between sunrise and noon the air' })),
+  ...[20, 25, 30, 35, 40, 55, 60].map((x) => ({ to: 'F' as const, x, what: 'On a gas flame a pan of water' })),
+  ...[27, 36].map((x) => ({ to: 'K' as const, x, what: 'Between sunrise and noon the air' })),
+  ...[45, 54, 63, 72, 99, 108, 117, 126].map((x) => ({ to: 'K' as const, x, what: 'On a gas flame a pan of water' })),
 ];
 
 export const scaleDifference: Template<NumericQuestion> = {
@@ -104,8 +104,8 @@ export const scaleDifference: Template<NumericQuestion> = {
       unit: toF ? '°F' : 'K',
       errors: [
         ...(toF
-          ? [{ value: 1.8 * x + 32, mistake: 'Added 32 to a difference', why: 'The 32 belongs to a temperature. In a difference of two temperatures it cancels.', key: true, misconceptionId: 'offset-in-difference' }]
-          : [{ value: x / 1.8 + ZERO, mistake: 'Added 273 to a difference', why: 'The 273 belongs to a temperature. A rise by 1 °C is a rise by 1 K.', key: true, misconceptionId: 'offset-in-difference' }]),
+          ? [{ value: 1.8 * x + 32, mistake: 'Added 32 to a difference', why: 'The 32 belongs to a temperature. In a difference of two temperatures it cancels.', key: true as const, misconceptionId: 'offset-in-difference' }]
+          : [{ value: x / 1.8 + ZERO, mistake: 'Added 273 to a difference', why: 'The 273 belongs to a temperature. A rise by 1 °C is a rise by 1 K.', key: true as const, misconceptionId: 'offset-in-difference' }]),
         { value: x, mistake: 'Took all degrees as equally large', why: 'A Fahrenheit degree is only 5/9 of a Celsius degree or of a kelvin.', misconceptionId: 'degrees-same-size' },
         { value: toF ? x / 1.8 : 1.8 * x, mistake: toF ? 'Used 5/9 instead of 9/5' : 'Used 9/5 instead of 5/9', why: 'Fahrenheit degrees are the smaller ones, so the same change has more of them.', misconceptionId: 'factor-inverted' },
       ],
