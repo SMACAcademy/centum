@@ -302,6 +302,8 @@ for (const p of POWERS)
   for (const squeeze of [true, false])
     for (const X of squeeze ? [100, 120, 150] : [600, 800, 1200, 2000, 3200, 6400]) {
       const P2 = squeeze ? X * p.r * p.x : X / (p.r * p.x);
+      // The labs compress air at 100 kPa to a quarter of its volume.
+      if (squeeze && X === 100 && p.kind === 'di' && p.r === 4) continue;
       if (P2 >= 20 && P2 <= 8000 && ok(P2, pressureErrors({ p, X, squeeze }))) PRESSURES.push({ p, X, squeeze });
     }
 const gammaNote = (p: (typeof POWERS)[number]) => `γ = ${KINDS[p.kind].text}.`;
@@ -359,6 +361,8 @@ for (const p of POWERS)
   for (const squeeze of [true, false])
     for (const t of squeeze ? [17, 27, 47] : [87, 127, 177, 227, 327]) {
       const T2 = squeeze ? (t + ZERO) * p.x : (t + ZERO) / p.x;
+      // Cases of the labs: air at 290 K to a quarter of its volume; expansions to twice the volume from 360 K and 400 K.
+      if (squeeze ? t === 17 && p.kind === 'di' && p.r === 4 : p.r === 2 && (t === 87 || t === 127)) continue;
       if (T2 >= 180 && T2 <= 1300 && ok(T2, temperatureErrors({ p, t, squeeze }))) TEMPERATURES.push({ p, t, squeeze });
     }
 

@@ -42,7 +42,6 @@ export const concepts: Concept[] = [
       { id: 'plain-average', text: 'Takes the plain average of the temperatures although the heat capacities differ.' },
       { id: 'capacities-swapped', text: 'Gives each temperature the heat capacity of the other body.' },
       { id: 'one-goes-all-the-way', text: 'Lets one body go all the way to the first temperature of the other.' },
-      { id: 'wall-confused', text: 'Mixes up a wall that lets heat pass and one that does not.' },
     ],
   },
   {

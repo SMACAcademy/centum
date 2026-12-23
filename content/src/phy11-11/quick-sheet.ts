@@ -1,0 +1,50 @@
+import type { QuickSheet } from '@centum/content-schema';
+
+/** The one-page revision sheet for XI-11 (master prompt §7.6). */
+export const quickSheet: QuickSheet = {
+  formulas: [
+    { id: 'state', name: 'Equation of state', tex: 'PV = \\mu RT', symbols: 'μ in mol, R = 8.31 J/(mol K), T in K, V in m³', validity: 'Ideal gas in equilibrium.', why: 'It links the state variables.' },
+    { id: 'first-law', name: 'First law', tex: '\\Delta Q = \\Delta U + \\Delta W', symbols: 'ΔQ heat given to the gas, ΔW work done by the gas', validity: 'Every process. Chemistry: ΔU = q + w, w on the system.', why: 'Conservation of energy.' },
+    { id: 'energy', name: 'Internal energy of an ideal gas', tex: '\\Delta U = \\mu C_v\\,\\Delta T', symbols: 'Cᵥ molar heat capacity at constant volume', validity: 'Ideal gas, every path.', why: 'U depends on T only.' },
+    { id: 'work', name: 'Work of a gas', tex: 'W = \\int_{V_1}^{V_2}P\\,dV', symbols: 'area under the P–V curve; 1 kPa × 1 litre = 1 J', validity: 'Gas in equilibrium on the way.', why: 'Force PA times distance.' },
+    { id: 'isobaric', name: 'Constant pressure', tex: 'W = P\\,\\Delta V = \\mu R\\,\\Delta T, \\quad \\Delta Q = \\mu C_p\\,\\Delta T', symbols: 'Cₚ at constant pressure', validity: 'P constant; the forms with μ for an ideal gas.', why: 'Rectangle in the P–V diagram.' },
+    { id: 'isochoric', name: 'Constant volume', tex: 'W = 0, \\quad \\Delta Q = \\mu C_v\\,\\Delta T = \\dfrac{V\\,\\Delta P}{\\gamma - 1}', symbols: 'γ = Cₚ/Cᵥ', validity: 'V constant, ideal gas.', why: 'No change of volume, no work.' },
+    { id: 'isothermal', name: 'Isothermal', tex: 'W = \\Delta Q = \\mu RT\\,\\ln\\dfrac{V_2}{V_1} = P_1V_1\\ln\\dfrac{V_2}{V_1}', symbols: 'natural logarithm, T in K', validity: 'Ideal gas, T constant, slow.', why: 'ΔU = 0 and P = μRT/V.' },
+    { id: 'adiabatic', name: 'Adiabatic', tex: 'PV^\\gamma = \\text{const}, \\quad TV^{\\gamma - 1} = \\text{const}', symbols: 'γ: 5/3 helium, 1.4 air', validity: 'Ideal gas, no heat, slow (not in a free expansion).', why: 'First law with ΔQ = 0.' },
+    { id: 'adiabatic-work', name: 'Adiabatic work', tex: 'W = \\dfrac{P_1V_1 - P_2V_2}{\\gamma - 1} = \\dfrac{\\mu R\\,(T_1 - T_2)}{\\gamma - 1}', symbols: 'T₁ first, T₂ last', validity: 'Ideal gas, no heat.', why: 'W = −ΔU.' },
+    { id: 'mayer', name: 'Two heat capacities', tex: 'C_p - C_v = R, \\quad C_v = \\dfrac{R}{\\gamma - 1}', symbols: 'molar, in J/(mol K)', validity: 'Ideal gas.', why: 'PΔV = RΔT for one mole.' },
+    { id: 'cycle', name: 'Cycle', tex: '\\Delta U = 0, \\quad W_{net} = Q_{net}', symbols: 'area inside the P–V curve; clockwise: by the gas', validity: 'Any cyclic process.', why: 'U is a state variable.' },
+    { id: 'free', name: 'Free expansion', tex: 'W = 0,\\ Q = 0,\\ \\Delta U = 0, \\quad P_1V_1 = P_2V_2', symbols: 'V₂ the volume of both vessels', validity: 'Ideal gas, insulated, into a vacuum.', why: 'Nothing is pushed away.' },
+    { id: 'modulus', name: 'Bulk modulus of a gas (JEE Advanced)', tex: 'B_{isothermal} = P, \\quad B_{adiabatic} = \\gamma P', symbols: 'in Pa', validity: 'Ideal gas, small change.', why: 'Slope of the two curves.' },
+    { id: 'engine', name: 'Engine and refrigerator (entrance extra)', tex: '\\eta = \\dfrac{W}{Q_1} = 1 - \\dfrac{Q_2}{Q_1}, \\quad \\alpha = \\dfrac{Q_2}{W}', symbols: 'Q₁ hot side, Q₂ cold side, Q₁ = Q₂ + W', validity: 'One cycle.', why: 'What we get divided by what we pay for.' },
+    { id: 'carnot', name: 'Carnot (entrance extra, JEE Advanced)', tex: '\\eta = 1 - \\dfrac{T_2}{T_1}, \\quad \\alpha = \\dfrac{T_2}{T_1 - T_2}', symbols: 'T₁ source, T₂ sink, in kelvin', validity: 'Reversible engine; the upper limit for all others.', why: 'Q₂/Q₁ = T₂/T₁.' },
+  ],
+  derivations: [
+    { title: 'Work in an isothermal expansion', storyboardId: 'sb-isothermal' },
+    { title: 'Work in an adiabatic expansion', storyboardId: 'sb-adiabatic' },
+    { title: 'Cₚ − Cᵥ = R', storyboardId: 'sb-cp-cv' },
+  ],
+  diagrams: [
+    { title: 'Work as an area', labels: ['pressure', 'volume', 'V₁ and V₂', 'shaded area down to P = 0'] },
+    { title: 'Isotherm and adiabat from one point', labels: ['isotherm', 'adiabat, steeper', 'common first state'] },
+    { title: 'A cycle', labels: ['closed curve', 'arrows', 'area inside = net work'] },
+    { title: 'Engine and refrigerator', labels: ['source T₁', 'sink T₂', 'Q₁', 'Q₂', 'W'] },
+    { title: 'Carnot cycle', labels: ['isothermal at T₁', 'adiabatic', 'isothermal at T₂', 'adiabatic'] },
+  ],
+  traps: [
+    'Write ΔQ and ΔW with their signs before anything else.',
+    'Physics: ΔW is the work done by the gas. Chemistry: w is the work done on it.',
+    'Isothermal does not mean “no heat”. Adiabatic does not mean “constant temperature”.',
+    'μRT, TV^(γ − 1) and Carnot need kelvin. A difference has the same number in °C and in K.',
+    'ΔU of an ideal gas takes Cᵥ, also when the volume changes.',
+    'Work needs a change of volume: V₂ − V₁, not V₂.',
+    'Litres into m³, or kPa × litre = J.',
+    'ln is the natural logarithm: 2.303 times the common one.',
+    'P goes with V^γ, T goes with V^(γ − 1).',
+    'In a free expansion T stays the same; never use PV^γ there.',
+    'After a cycle ΔU = 0, but the net work is not zero.',
+    'The second law: do not leave out “only result”.',
+    'Slow is not enough for reversible: friction must be absent too.',
+    'Efficiency: divide by the heat taken in, Q₁.',
+  ],
+};

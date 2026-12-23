@@ -1,13 +1,13 @@
 import type { McqQuestion, NumericQuestion } from '@centum/content-schema';
 import type { Template } from '@centum/generators';
 import { pvGraph } from './energy';
-import { ADVANCED, agrees, chosen, given, IDEAL, K_NOTE, KPA_LITRE, loopArea, mcq, meta, n, nt, numeric, ok, readNumbers, sig3, SIGNS, t3, tidy, ZERO } from './kit';
+import { ADVANCED, agrees, chosen, given, IDEAL, K_NOTE, KPA_LITRE, loopArea, mcq, meta, n, near, nt, numeric, ok, readNumbers, sig3, SIGNS, t3, tidy, ZERO } from './kit';
 
 /**
  * Cycles, the second law, free expansion, engines, refrigerators and the Carnot cycle (reprint 11.8.6 to 11.11). A cycle is
  * the first law with ΔU = 0, so its items carry all tags; the numericals on engines, refrigerators and Carnot carry jee-adv
- * alone, the one syllabus that names the Carnot engine and its efficiency. The temperatures of the lessons, the cards and the
- * hand-written questions (600 K with 300 K, 500 K, 400 K with 300 K …) are left out of the tables.
+ * alone, the one syllabus that names the Carnot engine and its efficiency. An efficiency 1 − T₂/T₁ that a lesson, a
+ * hand-written question or a lab already shows (its presets and its exam example too) is left out of the table: TAKEN.
  */
 
 // ---------------------------------------------------------------- cyclic
@@ -427,6 +427,8 @@ export const fridgeHeat: Template<NumericQuestion> = {
 
 // ---------------------------------------------------------------- carnot
 
+/** T₂/T₁ of the labs (hot 400, 500, 600 K; cold 250, 300, 320 K; 294 with 420 K), the lessons and the hand-written questions. */
+const TAKEN = [250 / 400, 300 / 400, 320 / 400, 250 / 500, 300 / 500, 320 / 500, 250 / 600, 300 / 600, 320 / 600, 294 / 420, 270 / 750, 350 / 1000, 320 / 800, 600 / 900];
 const SOURCES: { t1: number; t2: number }[] = [];
 const carnotErrors = (t1: number, t2: number) => {
   const [T1, T2] = [t1 + ZERO, t2 + ZERO];
@@ -435,7 +437,7 @@ const carnotErrors = (t1: number, t2: number) => {
 for (const t1 of [177, 207, 227, 277, 307, 327, 407, 427, 477, 527])
   for (const t2 of [7, 17, 27, 47, 57, 77, 87]) {
     const eta = 100 * (1 - (t2 + ZERO) / (t1 + ZERO));
-    if (ok(eta, carnotErrors(t1, t2))) SOURCES.push({ t1, t2 });
+    if (!TAKEN.some((x) => near(1 - eta / 100, x, 2e-3)) && ok(eta, carnotErrors(t1, t2))) SOURCES.push({ t1, t2 });
   }
 
 export const carnotEfficiency: Template<NumericQuestion> = {
@@ -479,6 +481,8 @@ const raise = (t2: number, a: number, b: number) => (t2 + ZERO) * (100 / (100 - 
 const raiseErrors = (t2: number, a: number, b: number) => [t2 * (100 / (100 - b) - 100 / (100 - a)), ((t2 + ZERO) * 100 * (b / a - 1)) / (100 - a), (t2 + ZERO) * (100 / (100 - b))];
 for (const t2 of [7, 17, 27, 37, 47, 57])
   for (const [a, b] of [[20, 25], [20, 40], [25, 40], [25, 50], [30, 40], [20, 36], [36, 50], [40, 52]] as const) {
+    // A sink at 300 K or 320 K with 50% leads to a source that the labs or the lesson name.
+    if ((t2 === 27 || t2 === 47) && (a === 50 || b === 50)) continue;
     if (ok(raise(t2, a, b), raiseErrors(t2, a, b))) RAISES.push({ t2, a, b });
   }
 
@@ -529,7 +533,7 @@ export const carnotSource: Template<NumericQuestion> = {
 };
 
 const CYCLES: { t1: number; t2: number; Q: number; ask: 'W' | 'Q2' }[] = [];
-for (const [t1, t2] of [[227, 27], [327, 87], [427, 77], [527, 47], [177, 27], [287, 7], [477, 27], [367, 47]] as const)
+for (const [t1, t2] of [[207, 27], [327, 87], [427, 77], [527, 87], [177, 27], [287, 7], [477, 27], [357, 57]] as const)
   for (const Q of [600, 800, 1200, 1500, 2000, 2500]) {
     const [T1, T2] = [t1 + ZERO, t2 + ZERO];
     const [W, Q2] = [Q * (1 - T2 / T1), (Q * T2) / T1];
@@ -584,7 +588,7 @@ const leakErrors = (t2: number, t1: number, H: number) => {
   const [T1, T2] = [t1 + ZERO, t2 + ZERO];
   return [(H * (t1 - t2)) / Math.abs(t2), (H * (T1 - T2)) / T1, (H * T2) / (T1 - T2)];
 };
-for (const t2 of [-23, -13, -3, 2, 4, 7])
+for (const t2 of [-23, -13, -3, 1, 4, 7])
   for (const t1 of [22, 27, 32, 37, 42])
     for (const H of [90, 120, 150, 260, 350, 540]) {
       const W = (H * (t1 - t2)) / (t2 + ZERO);
