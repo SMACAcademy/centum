@@ -37,3 +37,6 @@ export * from "./heatflow";
 export * from "./gas-constants";
 export * from "./gasprocess";
 export * from "./heatengine";
+export * from "./gascrowd";
+export * from "./gasbox";
+export * from "./molecules";

@@ -124,7 +124,7 @@ hw 8), equipartition with Cᵥ, Cₚ and γ of two kinds of gas (3; hw 25), the 
 
 ## Labs
 
-Two labs, written on the branch `xi12-lab`; this branch holds a placeholder `content/src/phy11-12/lab.ts`:
+Two labs, in `content/src/phy11-12/lab.ts`:
 `phy11-12.lab.box` (modes `box`, `laws`, `mix`) and `phy11-12.lab.molecules` (modes `speeds`, `freedom`, `path`).
 Every lesson opens on the lab mode the concept table names: `box` serves four lessons and `freedom` three, the other four modes
 one each. The Discover level opens `phy11-12.lab.box`.

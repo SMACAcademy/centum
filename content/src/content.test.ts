@@ -14,8 +14,10 @@ import {
   flowModel,
   fluidsModel,
   forcesModel,
+  gasboxModel,
   gasprocessModel,
   heatengineModel,
+  moleculesModel,
   heatflowModel,
   hydrogenModel,
   inductionModel,
@@ -89,6 +91,8 @@ const LAB_MODELS = {
   heatflow: heatflowModel,
   gasprocess: gasprocessModel,
   heatengine: heatengineModel,
+  gasbox: gasboxModel,
+  molecules: moleculesModel,
 } as const;
 
 describe('real chapters (registered and staged)', () => {
