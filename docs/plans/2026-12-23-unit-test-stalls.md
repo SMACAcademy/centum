@@ -22,3 +22,18 @@ project, the other release checks) made it worse, but was not needed for it.
 while another project's checks ran, and it did not come back), the disk and the antivirus
 (no processor time during the stalls), and, for the web tests alone, the kind of pool (25 s against 23 s: the stall only
 comes with the whole set).
+
+## Later the same morning: the computer itself freezes at times
+
+The full check at df9972e passed every step but the browser tests (three tests failed on timeouts, on the retry too).
+
+- 10:05 to 10:12: 34 of those browser tests run alone: 23 failed on timeouts, in 433 s. Processor 9% busy, 36 GB free.
+- 10:13 to 10:14, one small probe program per kind of operation: opening a network connection froze for up to 29.5 s and
+  starting a program for up to 40 s. A plain timer, reading and writing files never froze.
+- 10:15, no Centum tests running: no freezes in 55 s.
+- 10:16, the same 34 tests, nothing changed: all passed in 55 s, no freezes.
+
+So the freezes are on the computer, not in Centum, and they come and go. They probably also explain part of the unit-test
+stalls above: threads start far fewer programs, so they meet the freezes less often. **Suspected, not proven:** the AVG
+antivirus, whose drivers check new connections and new programs; it installed new definitions at 09:56 and 10:14.
+If the browser tests time out again, run them again before looking for a fault in the code, and note the time.
