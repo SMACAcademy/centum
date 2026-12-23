@@ -415,7 +415,7 @@ export const handwritten: Question[] = [
     answer: 'a',
     hints: ['ΔQ is nearly zero. What does the air do while the pressure around it falls?'],
     working: [{ title: 'Adiabatic expansion', text: 'The rising air expands and pushes the air around it away, so ΔW is positive. With ΔQ = 0, ΔU = −ΔW is negative, and the air cools.' }],
-    explanation: 'Dry air cools by about 1 °C for every 100 m. This is why mountains are cold.',
+    explanation: 'Dry air cools by about 1 °C for every 100 m. This is one reason why mountains are cold.',
     errors: [
       { value: 'c', mistake: 'Thought that without heat the temperature cannot change', why: 'The work of the expansion lowers the internal energy, and with it the temperature.', misconceptionId: 'temperature-constant', key: true },
       { value: 'b', mistake: 'Explained the cooling by heat', why: 'The large mass of air gives out hardly any heat, as the question says. The work is what counts.', misconceptionId: 'temperature-constant' },

@@ -458,7 +458,7 @@ export const lessons: ChapterPack['lessons'] = [
       { type: 'lab', labId: `${CH}.lab.engine`, mode: 'fridge' },
       {
         type: 'text',
-        md: 'A stone on the ground could cool a little and jump up with this energy. The first law would allow it, and yet it never happens. The **second law of thermodynamics** says which processes that keep the energy are possible. It has two classical forms.\n\n**Kelvin and Planck.** No process is possible whose **only result** is that heat is taken from one reservoir and turned **completely** into work.\n\n**Clausius.** No process is possible whose **only result** is that heat passes from a colder body to a hotter one.\n\nThe words “only result” matter. A refrigerator does move heat from cold to hot, but it also uses up work. And work may be turned completely into heat: friction does it all the time.',
+        md: 'A pendulum hangs at rest. The air around it could cool a little and set it swinging with this energy. The first law would allow it, and yet it never happens. The **second law of thermodynamics** says which processes that keep the energy are possible. It has two classical forms.\n\n**Kelvin and Planck.** No process is possible whose **only result** is that heat is taken from one reservoir and turned **completely** into work.\n\n**Clausius.** No process is possible whose **only result** is that heat passes from a colder body to a hotter one.\n\nThe words “only result” matter. A refrigerator does move heat from cold to hot, but it also uses up work. And work may be turned completely into heat: friction does it all the time.',
       },
       {
         type: 'table',
@@ -499,7 +499,7 @@ export const lessons: ChapterPack['lessons'] = [
           { value: 'd', mistake: 'Forbade too much', why: 'Every engine turns a part of its heat into work. Only a complete change in a cycle is forbidden.', misconceptionId: 'work-heat-ban' },
         ],
       }),
-      { type: 'exam', md: 'Learn both statements with the words **only result** and **completely**; without them the sentence is false and the mark is lost. The statements and one example make a **3-mark** answer. No CBSE theory line names engines or refrigerators; here they only serve as examples of the law. Their efficiency is an entrance extra, for JEE Advanced.' },
+      { type: 'exam', md: 'Learn both statements with the words **only result** and **completely**; without them the sentence is false and the mark is lost. The statements and one example make a **3-mark** answer. No CBSE theory line names engines or refrigerators; here they only serve as examples of the law. Their efficiency is for JEE Advanced.' },
     ],
   },
   {
@@ -523,7 +523,7 @@ export const lessons: ChapterPack['lessons'] = [
           ['The same with a piston that rubs', 'irreversible', 'friction turns work into heat'],
           ['A sudden push', 'irreversible', 'no equilibrium on the way'],
           ['Tea that cools in a room', 'irreversible', 'heat across a real difference of temperature'],
-          ['Free expansion', 'irreversible', 'no equilibrium, no work done'],
+          ['Free expansion', 'irreversible', 'no equilibrium on the way'],
         ],
       },
       {
@@ -575,7 +575,7 @@ export const lessons: ChapterPack['lessons'] = [
       },
       {
         type: 'example',
-        title: 'Worked examples (entrance extra)',
+        title: 'Worked examples (JEE Advanced)',
         md: '**Efficiency.** An engine does 7 kJ of work per cycle and gives 33 kJ to the air. It takes in 40 kJ, so η = 7/40 = 17.5%.\n\n**Waste heat.** An engine with a power of 50 kW has η = 32%. In each second it takes in $\\dfrac{50}{0.32} = 156$ kJ and gives 156 − 50 = 106 kJ to the surroundings.\n\n**A refrigerator.** With α = 3.5 a refrigerator takes 70 kJ out of its food. The work is $\\dfrac{70}{3.5} = 20$ kJ, and the kitchen gets 90 kJ.',
       },
       check(
@@ -602,7 +602,7 @@ export const lessons: ChapterPack['lessons'] = [
         },
         ADVANCED,
       ),
-      { type: 'exam', md: '**Entrance extra.** The textbook has engines and refrigerators, but no CBSE theory line, nor JEE Main or NEET, names them. JEE Advanced names the Carnot engine and its efficiency, so questions on efficiency belong there. Draw source, engine and sink with three arrows Q₁, W, Q₂ before you calculate. Watch which heat is given: the one taken in or the one thrown away.' },
+      { type: 'exam', md: '**For JEE Advanced.** The textbook has engines and refrigerators, but no CBSE theory line, nor JEE Main or NEET, names them. JEE Advanced names the Carnot engine and its efficiency, so questions on efficiency belong there. Draw source, engine and sink with three arrows Q₁, W, Q₂ before you calculate. Watch which heat is given: the one taken in or the one thrown away.' },
     ],
   },
   {
@@ -629,7 +629,7 @@ export const lessons: ChapterPack['lessons'] = [
       },
       {
         type: 'example',
-        title: 'Worked examples (entrance extra)',
+        title: 'Worked examples (JEE Advanced)',
         md: '**Limit.** Source at 477 °C, sink at −3 °C: 750 K and 270 K. $\\eta = 1 - \\dfrac{270}{750} = 64\\%$. With °C the formula would give a number above 100%, which is nonsense.\n\n**Heat and work.** If this engine takes in 1000 J, it gives $1000\\times\\dfrac{270}{750} = 360$ J to the sink and does 640 J of work.\n\n**A hotter source.** With the sink at 320 K, η = 50% needs $\\dfrac{320}{0.5} = 640$ K and η = 60% needs $\\dfrac{320}{0.4} = 800$ K, so the source must get hotter by 160 K.\n\n**A freezer.** Inside −18 °C (255 K), outside 33 °C (306 K): α is at most 255/51 = 5. To pump out 400 J in each second takes at least 80 W.',
       },
       check(
@@ -656,7 +656,7 @@ export const lessons: ChapterPack['lessons'] = [
         },
         ADVANCED,
       ),
-      { type: 'exam', md: '**Entrance extra.** **JEE Advanced** names the Carnot engine and its efficiency; no CBSE theory line, nor JEE Main or NEET, does. Write both temperatures in kelvin first. A difference T₁ − T₂ is the same in °C, but the T below the line is not. For the four steps give the name **and** the place: “isothermal expansion at T₁”. Efficiency: T₁ below the line; refrigerator: T₂ on top.' },
+      { type: 'exam', md: '**JEE Advanced** alone names the Carnot engine and its efficiency; no CBSE theory line, nor JEE Main or NEET, does. Write both temperatures in kelvin first. A difference T₁ − T₂ is the same in °C, but the T below the line is not. For the four steps give the name **and** the place: “isothermal expansion at T₁”. Efficiency: T₁ below the line; refrigerator: T₂ on top.' },
     ],
   },
 ];

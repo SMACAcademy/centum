@@ -121,16 +121,18 @@ export const cycleArea: Template<NumericQuestion> = {
   },
 };
 
+/** More heat goes in than out (q1 > q2): the cycle runs clockwise, with A to B above the adiabat through A. */
 const RETURNS: { q1: number; w1: number; q2: number }[] = [];
 for (const q1 of [500, 620, 700, 800, 950])
   for (const w1 of [240, 320, 380, 460])
     for (const q2 of [350, 420, 540, 650]) {
       const W = q2 - (q1 - w1);
-      if (W >= 60 && q1 - w1 >= 60 && ok(W, [q2, w1, q1 + q2 - w1])) RETURNS.push({ q1, w1, q2 });
+      if (q1 > q2 && W >= 60 && q1 - w1 >= 60 && ok(W, [q2, w1, q1 + q2 - w1])) RETURNS.push({ q1, w1, q2 });
     }
 
 export const cycleReturn: Template<NumericQuestion> = {
   ...meta('cycle-return', 'cyclic', 'complex'),
+  version: 2,
   kind: 'numeric',
   marks: 3,
   generate(rng) {
@@ -483,11 +485,14 @@ for (const t2 of [7, 17, 27, 37, 47, 57])
   for (const [a, b] of [[20, 25], [20, 40], [25, 40], [25, 50], [30, 40], [20, 36], [36, 50], [40, 52]] as const) {
     // A sink at 300 K or 320 K with 50% leads to a source that the labs or the lesson name.
     if ((t2 === 27 || t2 === 47) && b === 50) continue;
+    // So do these two: the lab's presets show 25% and 40% (300 K), 20% and 36% (320 K), always from 400 K to 500 K.
+    if ((t2 === 27 && a === 25 && b === 40) || (t2 === 47 && a === 20 && b === 36)) continue;
     if (ok(raise(t2, a, b), raiseErrors(t2, a, b))) RAISES.push({ t2, a, b });
   }
 
 export const carnotSource: Template<NumericQuestion> = {
   ...meta('carnot-source', 'carnot', 'complex', ADVANCED),
+  version: 2,
   kind: 'numeric',
   marks: 4,
   generate(rng) {
