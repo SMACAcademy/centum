@@ -34,3 +34,6 @@ export * from "./flow";
 export * from "./heat-constants";
 export * from "./thermal";
 export * from "./heatflow";
+export * from "./gas-constants";
+export * from "./gasprocess";
+export * from "./heatengine";
