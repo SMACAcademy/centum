@@ -20,7 +20,7 @@ const words = (params: Partial<HeatengineParams>, scene: Scene, stroke = 0.5) =>
 describe("the rectangle", () => {
   it("gives the area, the heats and the efficiency, marked as an extra", () => {
     const text = words({}, "cycle");
-    for (const part of ["W = 60 kPa × 8 L = 480 J, the area inside", "Q₁ − Q₂ = 4100 − 3620 = 480 J", "Entrance extra: efficiency W/Q₁ = 11.7%", "A 301 K", "C 866 K", "steel that hot glows red"]) expect(text).toContain(part);
+    for (const part of ["W = 60 kPa × 8 L = 480 J, the area inside", "Q₁ − Q₂ = 4100 − 3620 = 480 J", "JEE Advanced: efficiency W/Q₁ = 11.7%", "A 301 K", "C 866 K", "steel that hot glows red"]) expect(text).toContain(part);
     expect(words({ highPressure: 110, largeVolume: 12 }, "cycle")).toContain("0.40 mol of gas; A is at 100 kPa and 10 L");
   });
 

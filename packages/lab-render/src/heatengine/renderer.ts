@@ -118,7 +118,7 @@ function drawCycle(v: FlowView, { chart, compact, width }: HeatengineLayout) {
   if (!numbers) return;
   caption(v, `W = ${flowPlain(high - pressure)} kPa × ${flowPlain(large - volume)} L = ${gasFixed(work)} J, the area inside`, 2, theme.sine);
   caption(v, `Q₁ − Q₂ = ${gasFixed(heat)} − ${gasFixed(waste)} = ${gasFixed(work)} J, the same`, 1);
-  caption(v, `Entrance extra: efficiency W/Q₁ = ${gasFixed(r("cycleEta"), 1)}%`, 0, theme.angle);
+  caption(v, `JEE Advanced: efficiency W/Q₁ = ${gasFixed(r("cycleEta"), 1)}%`, 0, theme.angle);
 }
 
 const STROKES = ["isothermal expansion", "adiabatic expansion", "isothermal compression", "adiabatic compression"] as const;

@@ -16,8 +16,8 @@ export const quickSheet: QuickSheet = {
     { id: 'cycle', name: 'Cycle', tex: '\\Delta U = 0, \\quad W_{net} = Q_{net}', symbols: 'area inside the P–V curve; clockwise: by the gas', validity: 'Any cyclic process.', why: 'U is a state variable.' },
     { id: 'free', name: 'Free expansion', tex: 'W = 0,\\ Q = 0,\\ \\Delta U = 0, \\quad P_1V_1 = P_2V_2', symbols: 'V₂ the volume of both vessels', validity: 'Ideal gas, insulated, into a vacuum.', why: 'Nothing is pushed away.' },
     { id: 'modulus', name: 'Bulk modulus of a gas (JEE Advanced)', tex: 'B_{isothermal} = P, \\quad B_{adiabatic} = \\gamma P', symbols: 'in Pa', validity: 'Ideal gas, small change.', why: 'Slope of the two curves.' },
-    { id: 'engine', name: 'Engine and refrigerator (entrance extra)', tex: '\\eta = \\dfrac{W}{Q_1} = 1 - \\dfrac{Q_2}{Q_1}, \\quad \\alpha = \\dfrac{Q_2}{W}', symbols: 'Q₁ hot side, Q₂ cold side, Q₁ = Q₂ + W', validity: 'One cycle.', why: 'What we get divided by what we pay for.' },
-    { id: 'carnot', name: 'Carnot (entrance extra, JEE Advanced)', tex: '\\eta = 1 - \\dfrac{T_2}{T_1}, \\quad \\alpha = \\dfrac{T_2}{T_1 - T_2}', symbols: 'T₁ source, T₂ sink, in kelvin', validity: 'Reversible engine; the upper limit for all others.', why: 'Q₂/Q₁ = T₂/T₁.' },
+    { id: 'engine', name: 'Engine and refrigerator (JEE Advanced)', tex: '\\eta = \\dfrac{W}{Q_1} = 1 - \\dfrac{Q_2}{Q_1}, \\quad \\alpha = \\dfrac{Q_2}{W}', symbols: 'Q₁ hot side, Q₂ cold side, Q₁ = Q₂ + W', validity: 'One cycle.', why: 'What we get divided by what we pay for.' },
+    { id: 'carnot', name: 'Carnot (JEE Advanced)', tex: '\\eta = 1 - \\dfrac{T_2}{T_1}, \\quad \\alpha = \\dfrac{T_2}{T_1 - T_2}', symbols: 'T₁ source, T₂ sink, in kelvin', validity: 'Reversible engine; the upper limit for all others.', why: 'Q₂/Q₁ = T₂/T₁.' },
   ],
   derivations: [
     { title: 'Work in an isothermal expansion', storyboardId: 'sb-isothermal' },

@@ -156,6 +156,7 @@ const worth = (x: number) => (x === 1 ? 'W' : `${n(x)}W`);
 
 export const isothermalSteps: Template<McqQuestion> = {
   ...meta('isothermal-steps', 'isothermal', 'medium'),
+  version: 2,
   kind: 'mcq',
   marks: 1,
   generate(rng) {
@@ -179,7 +180,7 @@ export const isothermalSteps: Template<McqQuestion> = {
         errors: [
           { value: worth(wrong[0]!), mistake: 'Took the work as proportional to the change of the volume', why: 'The pressure falls on the way, so later litres bring less work than the first ones.', key: true, misconceptionId: 'work-by-volume' },
           { value: worth(wrong[1]!), mistake: 'Took the work as proportional to the final volume', why: 'The work goes with the logarithm of the ratio of the volumes, not with the volume.', misconceptionId: 'work-by-volume' },
-          { value: worth(wrong[2]!), mistake: 'Gave the ratio of the volumes', why: 'The logarithm of the ratio counts, not the ratio itself.', misconceptionId: 'ln-forgotten' },
+          { value: worth(wrong[2]!), mistake: total ? 'Gave the ratio of the volumes' : 'Compared the last volume with the very first one, and left out the logarithm', why: total ? 'The logarithm of the ratio counts, not the ratio itself.' : `The second way begins at ${a}V, and the logarithm of the ratio counts, not the ratio itself.`, misconceptionId: 'ln-forgotten' },
           { value: worth(wrong[3]!), mistake: total ? 'Counted only the part after the first step' : 'Counted the first step again', why: total ? 'The whole way begins at V, so the first W belongs to it.' : `The second way begins at ${a}V. The first W is already done.`, misconceptionId: 'work-by-volume' },
         ],
       },
@@ -518,6 +519,7 @@ for (const cv of [12.6, 20.3, 20.7, 21.4, 25.2, 25.6, 27.1, 27.8, 28.7, 33.9]) {
 
 export const capacityDifference: Template<NumericQuestion> = {
   ...meta('capacity-difference', 'isobaric-isochoric', 'easy'),
+  version: 2,
   kind: 'numeric',
   marks: 1,
   generate(rng) {
@@ -554,7 +556,7 @@ export const capacityDifference: Template<NumericQuestion> = {
       unit: 'J/(mol K)',
       errors: [
         { value: toCp ? C - R : C + R, mistake: toCp ? 'Subtracted R' : 'Added R', why: 'At a constant pressure the gas also does work, so Cₚ is the larger one.', key: true, misconceptionId: 'cp-cv-swapped' },
-        { value: C, mistake: 'Took the two heat capacities as equal', why: 'For a gas they differ by R, about a third of these values or more.', misconceptionId: 'cp-cv-equal' },
+        { value: C, mistake: 'Took the two heat capacities as equal', why: 'For a gas they differ by R: at a constant pressure one mole also does the work R for each kelvin.', misconceptionId: 'cp-cv-equal' },
       ],
     });
   },

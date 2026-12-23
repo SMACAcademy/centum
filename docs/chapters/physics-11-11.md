@@ -17,7 +17,8 @@ These are plain curriculum facts (master prompt §5.2). The source text is not q
 - **cycles** carry all four tags. CBSE names cyclic processes; for the entrance syllabuses a cycle is the first law with ΔU = 0;
 - **heat engines, refrigerators and the Carnot engine** (11.9, 11.11) are in the reprint and in no CBSE theory line. JEE Advanced
   alone names the Carnot engine and its efficiency; JEE Main and NEET do not. So these items carry `jee-adv` only (the strict
-  reading, as for Wien and Stefan in XI-10). Lessons, cards and labs call them "entrance extra";
+  reading, as for Wien and Stefan in XI-10). Lessons, cards and labs say "JEE Advanced"
+  (examiner, Fixed 1);
 - **the isothermal and adiabatic bulk modulus of a gas** is named by JEE Advanced alone: `jee-adv`;
 - entropy and thermodynamic potentials are left out: no syllabus line asks for them.
 
