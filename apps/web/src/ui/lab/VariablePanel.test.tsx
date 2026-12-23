@@ -9,10 +9,14 @@ import { stubCanvas } from './testing';
 /** Phase A W1 Task 1: the XII-1 dipole angle is stored in degrees, shows as stored, and its slider reaches 180°. */
 let spec: LabSpec;
 let lab: LabModule;
+let orbits: LabSpec;
+let orbitsLab: LabModule;
 beforeAll(async () => {
   const { pack } = await CHAPTERS.find((c) => c.id === 'phy12-01')!.load();
   spec = pack.labs!.find((l) => l.id === 'phy12-01.lab.fields')! as LabSpec;
   lab = await LAB_MODELS[spec.simulation.model]!();
+  orbits = (await CHAPTERS.find((c) => c.id === 'phy11-07')!.load()).pack.labs!.find((l) => l.id === 'phy11-07.lab.orbits')! as LabSpec;
+  orbitsLab = await LAB_MODELS[orbits.simulation.model]!();
   stubCanvas();
 }, 30_000);
 beforeEach(() => document.documentElement.setAttribute('data-motion', 'reduce'));
@@ -64,10 +68,8 @@ describe('a mode that lists its readouts (XI-2, 23 Dec)', () => {
 });
 
 describe('a readout made of words (XI-8, 23 Dec)', () => {
-  it('is set as words, not in the large figures, so a phrase does not stack up in its card', async () => {
-    const { pack } = await CHAPTERS.find((c) => c.id === 'phy11-07')!.load();
-    const orbits = pack.labs!.find((l) => l.id === 'phy11-07.lab.orbits')! as LabSpec;
-    const { container } = render(<LabView spec={orbits} lab={await LAB_MODELS[orbits.simulation.model]!()} initialTab="play" initialMode="launch" />);
+  it('is set as words, not in the large figures, so a phrase does not stack up in its card', () => {
+    const { container } = render(<LabView spec={orbits} lab={orbitsLab} initialTab="play" initialMode="launch" />);
     expect([...container.querySelectorAll('.lab-value-words')].map((e) => e.textContent)).toEqual(['an ellipse']);
     expect(container.querySelectorAll('.lab-value-number').length).toBeGreaterThan(1);
   });

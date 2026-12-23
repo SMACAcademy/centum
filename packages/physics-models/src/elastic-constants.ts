@@ -7,6 +7,7 @@ import { GRAV_SURFACE_G } from "./gravity-constants";
  * Sources:
  * - Young's modulus, yield strength and ultimate strength of steel, copper, aluminium and glass: NCERT Physics XI, Table 8.1
  *   (2026-27 reprint). The table gives glass no yield strength, since it breaks without yielding.
+ *   Its glass was tested in compression; the lab pulls the glass and uses the same 50 MPa, a realistic tensile strength too.
  * - Shear modulus: the same chapter, Table 8.2. Bulk modulus, with water and air: Table 8.3.
  * - Poisson's ratio: steel 0.28 to 0.30 and aluminium alloys about 0.33 in the same chapter (8.5.4); copper 0.34 and
  *   soda-lime glass 0.22 are typical handbook values.

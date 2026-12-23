@@ -92,6 +92,10 @@ interface Harness {
   request: (url: string, init?: { method?: string; mode?: string; headers?: Record<string, string> }) => Promise<Response | undefined>;
 }
 
+// Every test writes and builds a small export on the real disk: under 0.2 s alone, but over 5 s once when the disk was
+// busy with an install (23 Dec). The limit only has to catch a hang.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
+
 let outDir: string;
 /** The base path of the worker built last ('' at a domain's root). */
 let base = '';
