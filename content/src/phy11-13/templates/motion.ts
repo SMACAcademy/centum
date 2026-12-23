@@ -265,6 +265,7 @@ for (const A of [3, 4, 5, 6, 8, 12])
 
 export const placeAtTime: Template<NumericQuestion> = {
   ...meta('place-at-time', 'shm-equation', 'medium'),
+  version: 2,
   kind: 'numeric',
   marks: 2,
   generate(rng) {
@@ -286,7 +287,7 @@ export const placeAtTime: Template<NumericQuestion> = {
       hand: A * byHand(Math.cos(angle)),
       unit: 'cm',
       errors: [
-        { value: degrees!, mistake: 'Read the phase in degrees', why: 'The phase is in radians. Set the calculator to RAD, or turn π into 180°.', key: true, misconceptionId: 'degrees-for-radians' },
+        { value: degrees!, mistake: 'Read the phase in degrees', why: 'The phase is in radians: π stands for 180°, not for 3.14°.', key: true, misconceptionId: 'degrees-for-radians' },
         { value: sine!, mistake: 'Took the sine of the phase', why: 'The equation of this motion has a cosine.', misconceptionId: 'sine-for-cosine' },
         { value: noPhase!, mistake: 'Left out the phase at the start', why: `At t = 0 the phase is ${piText(f[0], f[1])}, not zero.`, misconceptionId: 'phase-left-out' },
       ],
@@ -355,6 +356,7 @@ const SUMS = TRIPLES.flatMap(([a, b, c]) => [{ a, b, c }, { a: b, b: a, c }]).fi
 
 export const sumAmplitude: Template<NumericQuestion> = {
   ...meta('sum-amplitude', 'shm-equation', 'medium'),
+  version: 2,
   kind: 'numeric',
   marks: 2,
   generate(rng) {
@@ -375,7 +377,7 @@ export const sumAmplitude: Template<NumericQuestion> = {
       errors: [
         { value: added!, mistake: 'Added the two amplitudes', why: 'Sine and cosine are never greatest at the same moment.', key: true, misconceptionId: 'amplitudes-added' },
         { value: less!, mistake: 'Took the difference of the two amplitudes', why: 'This would be right for two motions in opposite phase. Here they are a quarter of a period apart.', misconceptionId: 'amplitudes-added' },
-        { value: larger!, mistake: 'Kept the larger part only', why: 'When the larger part is just past its peak, the other one still adds to it.', misconceptionId: 'amplitudes-added' },
+        { value: larger!, mistake: 'Kept the larger part only', why: 'On one side of the peak of the larger part the other one adds to it, so the sum rises higher.', misconceptionId: 'amplitudes-added' },
       ],
     });
   },
@@ -627,12 +629,14 @@ export const greatestSpeed: Template<NumericQuestion> = {
   },
 };
 
+// Not 15 rad/s with 4 cm: the exam form of the spring lab prints 15² × 0.040 = 9.0 m/s².
 const PULLS: { A: number; x: number; w: number }[] = [];
 const pullErrors = (A: number, x: number, w: number) => [(w * w * A) / 100, (w * x) / 100, w * w * x];
-for (const [A, xs] of [[5, [2, 3]], [6, [2, 4]], [8, [3, 5]], [9, [4, 7]], [12, [5, 7]]] as const) for (const x of xs) for (const w of [5, 6, 10, 12, 15, 20]) if (ok((w * w * x) / 100, pullErrors(A, x, w))) PULLS.push({ A, x, w });
+for (const [A, xs] of [[5, [2, 3]], [6, [2, 4]], [8, [3, 5]], [9, [4, 7]], [12, [5, 7]]] as const) for (const x of xs) for (const w of [5, 6, 10, 12, 15, 20]) if (!(w === 15 && x === 4) && ok((w * w * x) / 100, pullErrors(A, x, w))) PULLS.push({ A, x, w });
 
 export const accelerationAt: Template<NumericQuestion> = {
   ...meta('acceleration-at', 'shm-velocity-acceleration', 'easy'),
+  version: 2,
   kind: 'numeric',
   marks: 1,
   generate(rng) {

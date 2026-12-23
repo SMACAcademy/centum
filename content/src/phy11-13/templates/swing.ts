@@ -111,6 +111,7 @@ for (const ride of RIDES)
 
 export const pendulumLift: Template<NumericQuestion> = {
   ...meta('pendulum-lift', 'simple-pendulum', 'complex'),
+  version: 2,
   kind: 'numeric',
   marks: 3,
   generate(rng) {
@@ -119,7 +120,7 @@ export const pendulumLift: Template<NumericQuestion> = {
     const x = T * Math.sqrt(G10 / g);
     const [wrongWay, same, rootless] = liftErrors(T, a, ride.up);
     return numeric({
-      prompt: `A simple pendulum hangs in the cage of a mine lift. While the cage stands still, its period is ${n(T)} s. What is the period, in seconds, while the cage ${ride.text}, with an acceleration of ${n(a)} m/s² in size?`,
+      prompt: `A simple pendulum hangs in the cage of a fast test lift. While the cage stands still, its period is ${n(T)} s. What is the period, in seconds, while the cage ${ride.text}, with an acceleration of ${n(a)} m/s² in size?`,
       conventions: [SMALL, G10_NOTE, sig3],
       hints: ['In which direction does the acceleration of the cage point?', ride.up > 0 ? 'With an upward acceleration everything in the cage is heavier: g + a.' : 'With a downward acceleration everything in the cage is lighter: g − a.'],
       working: [
@@ -149,7 +150,7 @@ export const pendulumLift: Template<NumericQuestion> = {
 
 const FOUR_PI2 = 39.5;
 const PLANETS: { s: number; L: number }[] = [];
-const planetErrors = (s: number) => [4 * Math.PI ** 2 * s, Math.PI ** 2 / s, 1 / s];
+const planetErrors = (s: number) => [4 * Math.PI ** 2 * s, (2 * Math.PI ** 2) / s, 1 / s];
 for (const s of [2.5, 3, 3.5, 5, 6, 7.5, 8, 10, 12.5, 16, 20]) for (const L of [0.8, 1.2, 1.6]) if (ok((4 * Math.PI ** 2) / s, planetErrors(s), FOUR_PI2 / s)) PLANETS.push({ s, L });
 function planetGraph(s: number, L: number): GraphFigure {
   const top = s * L;
@@ -170,6 +171,7 @@ function planetGraph(s: number, L: number): GraphFigure {
 
 export const gravityGraph: Template<NumericQuestion> = {
   ...meta('gravity-graph', 'simple-pendulum', 'medium'),
+  version: 2,
   kind: 'numeric',
   marks: 2,
   generate(rng) {
@@ -210,10 +212,12 @@ const CLOCKS = [
   { story: (p: string) => `A pendulum clock is taken to a hill station, where g is ${p}% smaller.`, ask: 'loses', sign: 1, why: 'T goes with 1/√g' },
 ] as const;
 const clockErrors = (p: number) => [(DAY * p) / 100, (DAY * 2 * p) / 100, (3600 * p) / 200];
-const RATES = [0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.1, 0.12, 0.15].filter((p) => ok((DAY * p) / 200, clockErrors(p)));
+// A metal rod changes by no more than about 0.06% between the seasons, and g by no more than that up to a hill station.
+const RATES = [0.02, 0.025, 0.03, 0.035, 0.04, 0.045, 0.05, 0.055, 0.06].filter((p) => ok((DAY * p) / 200, clockErrors(p)));
 
 export const clockError: Template<NumericQuestion> = {
   ...meta('clock-error', 'simple-pendulum', 'complex'),
+  version: 2,
   kind: 'numeric',
   marks: 3,
   generate(rng) {
@@ -226,8 +230,8 @@ export const clockError: Template<NumericQuestion> = {
       conventions: ['The changes are small, so a root changes by half as many per cent as the number under it.', `One day has ${DAY} s.`, sig3],
       hints: [`${c.why}. By how many per cent does T change?`, 'The clock counts oscillations. If each takes a little longer, it counts fewer.'],
       working: [
-        { title: 'Period', text: `${c.why}, so T changes by $\\tfrac{1}{2}\\times${nt(p)}\\% = ${nt(p / 2)}\\%$` },
-        { title: 'One day', text: `$${DAY}\\times\\dfrac{${nt(p / 2)}}{100} = ${t3(x)}$ s` },
+        { title: 'Period', text: `${c.why}, so T changes by $\\tfrac{1}{2}\\times${nt(p)}\\% = ${nt(p / 2, 4)}\\%$` },
+        { title: 'One day', text: `$${DAY}\\times\\dfrac{${nt(p / 2, 4)}}{100} = ${t3(x)}$ s` },
       ],
       explanation: `The clock ${c.ask} time because its pendulum swings more ${c.sign > 0 ? 'slowly' : 'quickly'} than it should.`,
       exact: x,

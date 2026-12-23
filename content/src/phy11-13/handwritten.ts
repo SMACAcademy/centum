@@ -3,8 +3,8 @@ import { CH } from './concepts';
 
 /**
  * Hand-written questions for XI-13 Oscillations: qualitative MCQs and assertion–reason items; long answers with marks per point
- * on the circle behind SHM, the hanging spring and the simple pendulum (5 marks); the derivation of its period in order; a case
- * study on the weighing chair of a space station (three 1-mark MCQs); the Phase B entrance kinds (integer, Statement I/II, match,
+ * on the circle behind SHM, the hanging spring, the energy in SHM and the simple pendulum (5 marks); the derivation of its
+ * period in order; a case study on the weighing chair of a space station (three 1-mark MCQs); the Phase B entrance kinds (integer, Statement I/II, match,
  * one-or-more-correct); and five entrance MCQs. Springs in series carry no cbse11; damped and driven swings and bodies that turn
  * to and fro carry jee-adv only. Original wording (ADR 0005).
  */
@@ -544,7 +544,7 @@ export const handwritten: Question[] = [
     'simple-pendulum',
     'entrance',
     {
-      prompt: 'A simple pendulum hangs from the ceiling of a bus that speeds up on a level road at 7.5 m/s². Its period at rest was T. What is the period of small swings now?',
+      prompt: 'A simple pendulum hangs from the roof of a racing car that speeds up on a level road at 7.5 m/s². Its period at rest was T. What is the period of small swings now?',
       conventions: ['Take g = 10 m/s², and √0.8 = 0.894.'],
       options: [
         { id: 'a', text: '0.894 T' },
@@ -553,14 +553,14 @@ export const handwritten: Question[] = [
         { id: 'd', text: '1.12 T' },
       ],
       answer: 'a',
-      hints: ['In the bus the bob also feels a push backwards, 7.5 N for each kilogram.', 'The two are at right angles to each other.'],
+      hints: ['In the car the bob also feels a push backwards, 7.5 N for each kilogram.', 'The two are at right angles to each other.'],
       working: [
         { title: 'Effective g', text: '$\\sqrt{10^2 + 7.5^2} = \\sqrt{156.25} = 12.5\\ \\text{m/s}^2$' },
         { title: 'Period', text: '$T\' = T\\sqrt{\\dfrac{10}{12.5}} = \\sqrt{0.8}\\,T = 0.894\\,T$' },
       ],
-      explanation: 'The pendulum swings about a slanting line, not about the vertical one. It is the same whether the bus speeds up or brakes.',
+      explanation: 'The pendulum swings about a slanting line, not about the vertical one. It is the same whether the car speeds up or brakes.',
       errors: [
-        { value: 'b', mistake: 'Let only a vertical acceleration count', why: 'In the accelerated bus the bob is pulled more strongly, along a slanting line.', misconceptionId: 'lift-sign', key: true },
+        { value: 'b', mistake: 'Let only a vertical acceleration count', why: 'In the accelerated car the bob is pulled more strongly, along a slanting line.', misconceptionId: 'lift-sign', key: true },
         { value: 'c', mistake: 'Added the two accelerations as numbers', why: '10 + 7.5 = 17.5 holds only if both have the same direction. Here they are at right angles.', misconceptionId: 'lift-sign' },
         { value: 'd', mistake: 'Turned the ratio upside down', why: 'A stronger pull makes the swing faster, so the period becomes shorter.', misconceptionId: 'ratio-inverted' },
       ],
@@ -810,4 +810,15 @@ export const handwritten: Question[] = [
     },
     BOARD,
   ),
+  long(37, 'shm-energy', 'medium', {
+    prompt: 'A block of mass m on a light spring of force constant k does simple harmonic motion on a smooth table, with x = A cos(ωt + φ). Find its potential and its kinetic energy, and show that their sum does not change with time. (3 marks)',
+    hints: ['The potential energy is the work done against the force −kx, from 0 to x.', 'Find v from x, and use mω² = k.'],
+    working: [{ title: 'Points', text: 'The potential energy; the kinetic energy; the sum.' }],
+    explanation: 'The energy goes to and fro between the spring and the motion; only its share changes.',
+    model: [
+      { text: 'The work against the force −kx from 0 to x is the area under F = kx, so U = ½kx² = ½kA² cos²(ωt + φ).', marks: 1 },
+      { text: 'v = −ωA sin(ωt + φ), so K = ½mv² = ½mω²A² sin²(ωt + φ). With mω² = k this is K = ½kA² sin²(ωt + φ) = ½k(A² − x²).', marks: 1 },
+      { text: 'E = U + K = ½kA²(cos² + sin²) = ½kA². There is no time in it, so the total energy is constant.', marks: 1 },
+    ],
+  }),
 ];

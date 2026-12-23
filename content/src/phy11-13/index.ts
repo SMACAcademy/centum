@@ -63,7 +63,7 @@ const ladder: LevelSpec[] = [
     },
   },
   { id: `${CH}.L08`, kind: 'complex', title: 'Complex problems', count: 6, passMark: 0.6, source: { templateIds: t('travel-time', 'two-speeds', 'added-mass', 'release-depth', 'amplitude-from-energies', 'pendulum-lift', 'clock-error') } },
-  { id: `${CH}.L09`, kind: 'board', title: 'Board form: derivations and long answers', count: 6, passMark: 0.6, source: { handwrittenIds: hw(2, 7, 8, 11, 13, 15, 20, 21, 27, 28), stages: ['board'] } },
+  { id: `${CH}.L09`, kind: 'board', title: 'Board form: derivations and long answers', count: 6, passMark: 0.6, source: { handwrittenIds: hw(2, 7, 8, 11, 13, 15, 20, 21, 27, 28, 37), stages: ['board'] } },
   {
     id: `${CH}.L10`,
     kind: 'entrance',

@@ -25,7 +25,8 @@ Choices the chapter makes:
 - **Twelve concepts**, with the ids that the labs use. None was changed.
 - **Letters.** x = A cos(ωt + φ), φ in radians; every question that needs it says whether a cosine or a sine is used.
   Angles on the circle are also given in degrees where only a share of the turn is needed. k is the constant of any force
-  law F = −kx, κ that of a torque, s the stretch of a hanging spring at rest.
+  law F = −kx, κ that of a torque, s the stretch of a hanging spring at rest. K and U in lessons are the KE and PE of the lab and
+  the generators; the lesson says so, and that the lab's "spring constant" is the force constant.
 - **Constants.** g = 9.8 m/s² or, where it makes the root come out, 10 m/s², always printed. π = 3.14 is printed wherever it
   is needed. **π² = 10 is not used**: it is 1.3% off and would mark a learner wrong who uses the full π. Periods are
   multiples of 6.28 instead, and the slope of T² against L has 4π² = 39.5 printed.
@@ -41,7 +42,7 @@ Choices the chapter makes:
   lesson sum, check, figure, card, quick-sheet line, hand-written question and line of the lab file, by quantity and unit. The
   lab's own ratios (mass or length times 4, twice the amplitude, half a spring, A to A/2, x = A/2 and 0.707 A for energies,
   bob of five times the mass, disc of twice the radius) are not asked as ratios.
-- **Storyboard marks** equal the hand-written items': `sb-shm-energy` 3; `sb-pendulum-period` 3 (hw 21, and part (a) of
+- **Storyboard marks** equal the hand-written items': `sb-shm-energy` 3 (hw 37); `sb-pendulum-period` 3 (hw 21, and part (a) of
   hw 28).
 
 ## Concepts
@@ -95,7 +96,7 @@ moment of inertia about the wrong axis.
 ## Derivations the board expects
 
 1. **Period of the simple pendulum** (3 marks; `sb-pendulum-period`, hw 21 in order, hw 28 with two short parts for 5 marks).
-2. **Energy in SHM** (3 marks; `sb-shm-energy`).
+2. **Energy in SHM** (3 marks; `sb-shm-energy`, hw 37).
 
 Long answers beside these: projection of uniform circular motion with v and a (3 marks; hw 8), the hanging spring (3; hw 15).
 
@@ -119,8 +120,8 @@ Long answers beside these: projection of uniform circular motion with v and a (3
 | Period; what changes it; hanging load; added load; let go from the empty spring; a slab lifted off | numeric / mcq / long / multi | foundation to entrance |
 | Two springs on a block; one taken away | numeric / mcq | foundation to practice |
 | Springs in series; a piece of a spring; two ways to hang a block | numeric / mcq | entrance |
-| Total energy; energy and speed at a place; amplitude from two energies; three times the amplitude; clay that sticks | numeric / mcq / ar / integer | foundation to entrance |
-| What changes T; length of the thread; lift; g from a graph; a clock that goes wrong; a bus that speeds up; free fall | mcq / numeric / ar / order / long / statements | foundation to entrance |
+| Total energy; energy and speed at a place; amplitude from two energies; three times the amplitude; clay that sticks; the derivation | numeric / mcq / ar / integer / long | foundation to entrance |
+| What changes T; length of the thread; lift; g from a graph; a clock that goes wrong; a racing car that speeds up; free fall | mcq / numeric / ar / order / long / statements | foundation to entrance |
 | Fading swing; steady driven swing; halving times | numeric / mcq / multi | entrance (JEE Advanced) |
 | Added moment of inertia; ring, disc and rod on a nail; a longer wire | numeric / mcq | entrance (JEE Advanced) |
 | Case study: the weighing chair of a space station (period, mass, why it works) | mcq (case) | board |
@@ -135,13 +136,15 @@ Discover level opens `phy11-13.lab.spring`.
 
 ## Open points for the examiner
 
+All eight are ruled on in `docs/plans/rulings-xi-13.md`.
+
 1. **`shm-circle` with all four tags**, although only CBSE names the link in words.
 2. **`springs-both`, hw 18 and check 8 with `cbse11`**; series and a piece of a spring without it.
 3. **π² = 10 is not offered**, so numericals use periods that are multiples of 6.28 (see above).
-4. **hw 25, a bus that speeds up**, has entrance tags only: CBSE names the pendulum, but the slanting effective g is an
+4. **hw 25, a racing car that speeds up**, has entrance tags only: CBSE names the pendulum, but the slanting effective g is an
    entrance form. The lift generator `pendulum-lift` carries `cbse11`, because the pseudo force of a lift is taught in XI-4.
 5. **`clock-error` tells the learner that a root halves a small percentage.** The exact value differs by less than 0.2%.
 6. **`driven-amplitude` prints the formula of the steady amplitude.** The skill asked is to use it and to see what happens
    at the natural frequency.
 7. **hw 23** needs momentum conservation (XI-4) beside the energy.
-8. **The energy derivation has no hand-written long answer**; its storyboard and exam note carry it.
+8. **The energy derivation had no hand-written long answer.** The examiner added hw 37.

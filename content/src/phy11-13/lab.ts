@@ -16,8 +16,9 @@ import type { LabSpec } from '@centum/content-schema';
  *
  * Exam scope: CBSE, JEE Main and NEET name periodic motion, SHM and its equation, phase, the spring, energy in SHM and the simple
  * pendulum with the derivation of its period; CBSE also names SHM with uniform circular motion. JEE Advanced names linear and angular
- * SHM, damped and forced oscillation (in one dimension) and resonance; no other syllabus line does. No line names springs in series or
- * parallel: the copy calls them extra. Finding g with a pendulum is practical work of CBSE and JEE Advanced.
+ * SHM, damped and forced oscillation (in one dimension) and resonance; no other syllabus line does. Two springs on the block are
+ * the loaded spring with Hooke's law used twice; springs in series are named by no line, and the copy calls them extra. Finding g with a
+ * pendulum is practical work of CBSE and JEE Advanced.
  *
  * Simplifications, said in the copy or on the canvas: springs, strings and wires have no mass; only the damped and driven blocks feel
  * drag, and it is proportional to the speed; the driven block is shown long after the start; the stopwatch errors are made up.
@@ -163,7 +164,7 @@ const springLab: LabSpec = {
     quantity('motionForce', 'F', 'Force of the spring', '−kx: always towards the middle.', 'N', num(2), 'cosine'),
     quantity('motionTop', 'v_max', 'Greatest speed', 'ωA, in the middle.', 'm/s', num(2), 'secant'),
     quantity('motionMost', 'a_max', 'Greatest acceleration', 'ω²A, at the two ends.', 'm/s2', num(2), 'angle'),
-    quantity('motionSag', 'x_0', 'Stretch if it hung', 'If this spring hung with the block at rest on it, it would be stretched by mg/k.', 'm', num(3), 'cosine'),
+    quantity('motionSag', 's', 'Stretch if it hung', 'If this spring hung with the block at rest on it, it would be stretched by mg/k.', 'm', num(3), 'cosine'),
     quantity('circleX', 'x', 'Place of the shadow', 'A cos(ωt + φ).', 'm', num(3), 'sine', { headline: true }),
     quantity('circleAngle', 'ωt + φ', 'Phase now', 'The angle of the point from the positive x-axis. Whole turns of 2π are left out.', 'rad', ANGLE, 'curve', { headline: true }),
     quantity('circleOmega', 'ω', 'Angular speed of the point', '2π/T. For the shadow it is the angular frequency.', 'rad/s', num(2), 'angle', { headline: true }),
@@ -192,7 +193,7 @@ const springLab: LabSpec = {
       title: 'Displacement in SHM',
       words: 'displacement = amplitude × cos(phase)',
       tokens: [{ kind: 'ref', id: 'motionX' }, { kind: 'op', value: '=' }, { kind: 'ref', id: 'motionAmp' }, { kind: 'op', value: '·' }, { kind: 'text', value: 'cos' }, { kind: 'ref', id: 'motionAngle', symbolic: '(ωt + φ)' }],
-      reading: 'The phase ωt + φ is in radians: set the calculator to RAD. A sine works as well; it only has another φ.',
+      reading: 'The phase ωt + φ is in radians: π means 180°. A sine works as well; it only has another φ.',
       assumptions: ['x is measured from the middle, where the force is zero'],
     },
     {
@@ -239,7 +240,7 @@ const springLab: LabSpec = {
       words: 'place of the shadow = radius × cos(angle of the point)',
       tokens: [{ kind: 'ref', id: 'circleX' }, { kind: 'op', value: '=' }, { kind: 'ref', id: 'circleAmp' }, { kind: 'op', value: '·' }, { kind: 'text', value: 'cos' }, { kind: 'ref', id: 'circleAngle', symbolic: '(ωt + φ)' }],
       reading: 'φ is the angle at t = 0 and ωt the angle turned since then. The shadow on any other diameter also does SHM, with another φ.',
-      assumptions: ['The point goes round against the clock, at a steady speed'],
+      assumptions: ['The point goes round anticlockwise, at a steady speed'],
     },
     {
       id: 'energy-total',
@@ -328,7 +329,7 @@ const springLab: LabSpec = {
     {
       id: 'springs',
       label: 'Two springs',
-      description: 'Extra: no syllabus line names springs in series or in parallel. They follow from Hooke’s law, and the textbook works out two equal springs with the block between them',
+      description: 'Two springs on one block: Hooke’s law used twice, as in the textbook’s block between two equal springs. Extra: springs in series, which no syllabus line names but entrance papers ask',
       variables: ['springsMass', 'springsK1', 'springsK2', 'springsSide'],
       quantities: ['springsOne', 'springsSeries', 'springsParallel', 'springsSeriesK', 'springsParallelK'],
       layers: ['springs', 'labels'],
@@ -553,7 +554,7 @@ const springLab: LabSpec = {
       {
         id: 'exam-circle',
         title: 'In the exam',
-        body: 'When $x$ and the direction of motion at $t = 0$ are given, draw the circle: $x$ fixes two points on it and the direction chooses one. The point goes round against the clock, so on the upper half the shadow moves to the left. Questions like "how long from $A$ to $A/2$" are angles: $\\tfrac{\\pi}{3}$ out of $2\\pi$, one sixth of $T$.',
+        body: 'When $x$ and the direction of motion at $t = 0$ are given, draw the circle: $x$ fixes two points on it and the direction chooses one. The point goes round anticlockwise, so on the upper half the shadow moves to the left. Questions like "how long from $A$ to $A/2$" are angles: $\\tfrac{\\pi}{3}$ out of $2\\pi$, one sixth of $T$.',
         when: inMode('circle'),
       },
       {
@@ -586,7 +587,7 @@ const springLab: LabSpec = {
         title: 'Start in the middle',
         prompt: 'At t = 0 the shadow must be in the middle and move to the right. Choose the phase φ.',
         goal: all(compare('circleT', 'eq', 0, 0.001), compare('circleX', 'gte', -0.001), compare('circleX', 'lte', 0.001), compare('circleV', 'gt', 0)),
-        hint: 'The point goes round against the clock. At the top of the circle the shadow moves to the left.',
+        hint: 'The point goes round anticlockwise. At the top of the circle the shadow moves to the left.',
         success: 'φ = −π/2: the point is at the lowest place of the circle, and x = A sin ωt.',
         controls: ['circlePhase'],
         given: { circleAmp: 0.08, circlePeriod: 2, circlePhase: 0, circleShow: 'velocity', circleT: 0 },
@@ -611,7 +612,7 @@ const springLab: LabSpec = {
         hint: '1/20 = 1/60 + 1/k₂.',
         success: '30 N/m: 60 × 30 ÷ 90 = 20.',
         controls: ['springsK2'],
-        given: { springsMass: 0.6, springsK1: 60, springsK2: 60, springsSide: 'same' },
+        given: { springsMass: 0.6, springsK1: 60, springsK2: 20, springsSide: 'same' },
         mode: 'springs',
       },
     ],
@@ -625,19 +626,19 @@ const springLab: LabSpec = {
     { narration: 'Half a second later, with the acceleration: the point’s arrow looks to the centre, and the shadow gets the part along the diameter, 0.68 m/s² to the right.', set: { circleShow: 'acceleration', circleT: 0.5 } },
     { narration: 'Energy. At the end of the swing all 0.200 J are in the spring.', set: { energyAmp: 0.1, energyMass: 0.5, energyK: 40, energyT: 0 }, mode: 'energy' },
     { narration: 'In the middle all of it is kinetic. This happens twice in one period, so the energies repeat after 0.351 s, and the block after 0.702 s.', set: { energyT: 0.18 } },
-    { narration: 'Extra: one block of 0.6 kg on 30 N/m needs 0.889 s. With a spring of 20 N/m in series it needs 1.405 s, with both on the block only 0.688 s.', set: { springsMass: 0.6, springsK1: 30, springsK2: 20, springsSide: 'same' }, mode: 'springs' },
+    { narration: 'One block of 0.6 kg on 30 N/m needs 0.889 s. With a spring of 20 N/m also on the block it needs only 0.688 s. Extra: with the two in series it needs 1.405 s.', set: { springsMass: 0.6, springsK1: 30, springsK2: 20, springsSide: 'same' }, mode: 'springs' },
   ],
   examForm: [
     { title: 'Formula', modes: ['motion'], md: '$T = 2\\pi\\sqrt{\\dfrac{m}{k}}$, $\\omega = \\sqrt{\\dfrac{k}{m}}$, $v_{max} = \\omega A$, $a_{max} = \\omega^2A$' },
     { title: 'Substitution', modes: ['motion'], md: 'A block of 0.20 kg on a spring of 45 N/m is pulled out by 4.0 cm and let go. $\\omega = \\sqrt{\\dfrac{45}{0.20}} = 15$ rad/s; $T = \\dfrac{2\\pi}{15}$ s; $v_{max} = 15 \\times 0.040$ m/s; $a_{max} = 15^2 \\times 0.040$ m/s²' },
     { title: 'Answer', modes: ['motion'], md: '$T = 0.42$ s, $v_{max} = 0.60$ m/s, $a_{max} = 9.0$ m/s². Let go at $+A$ means $\\varphi = 0$: $x = 0.040\\cos(15t)$ m' },
     { title: 'Formula', modes: ['circle'], md: '$x = A\\cos(\\omega t + \\varphi)$, $v = -\\omega A\\sin(\\omega t + \\varphi)$, $\\omega = \\dfrac{2\\pi}{T}$' },
-    { title: 'Substitution', modes: ['circle'], md: 'A point goes round a circle of radius 6.0 cm in 3.0 s, against the clock. At $t = 0$ its angle is $\\dfrac{\\pi}{6}$. After 1.0 s the phase is $\\dfrac{2\\pi}{3} + \\dfrac{\\pi}{6} = \\dfrac{5\\pi}{6}$: $x = 0.060\\cos\\dfrac{5\\pi}{6}$ m; $v = -\\dfrac{2\\pi}{3.0} \\times 0.060 \\times \\sin\\dfrac{5\\pi}{6}$ m/s' },
+    { title: 'Substitution', modes: ['circle'], md: 'A point goes round a circle of radius 6.0 cm in 3.0 s, anticlockwise. At $t = 0$ its angle is $\\dfrac{\\pi}{6}$. After 1.0 s the phase is $\\dfrac{2\\pi}{3} + \\dfrac{\\pi}{6} = \\dfrac{5\\pi}{6}$: $x = 0.060\\cos\\dfrac{5\\pi}{6}$ m; $v = -\\dfrac{2\\pi}{3.0} \\times 0.060 \\times \\sin\\dfrac{5\\pi}{6}$ m/s' },
     { title: 'Answer', modes: ['circle'], md: '$x = -0.052$ m, $v = -0.063$ m/s: the shadow is left of the middle and still moves to the left' },
     { title: 'Formula', modes: ['energy'], md: '$E = \\dfrac{1}{2}kA^2$, $PE = \\dfrac{1}{2}kx^2$, $KE = E - PE$' },
     { title: 'Substitution', modes: ['energy'], md: 'A block of 0.20 kg on a spring of 80 N/m swings with $A = 5.0$ cm. At $x = 3.0$ cm: $E = \\dfrac{1}{2} \\times 80 \\times 0.050^2 = 0.100$ J; $PE = \\dfrac{1}{2} \\times 80 \\times 0.030^2 = 0.036$ J; $KE = 0.064$ J' },
     { title: 'Answer', modes: ['energy'], md: '$v = \\sqrt{\\dfrac{2 \\times 0.064}{0.20}} = 0.80$ m/s. The sign of $v$ is open: the block passes this place in both directions' },
-    { title: 'Formula', modes: ['springs'], md: 'Extra. Series: $k = \\dfrac{k_1k_2}{k_1 + k_2}$; both on the block: $k = k_1 + k_2$; $T = 2\\pi\\sqrt{\\dfrac{m}{k}}$' },
+    { title: 'Formula', modes: ['springs'], md: 'Both on the block: $k = k_1 + k_2$. Extra, in series: $k = \\dfrac{k_1k_2}{k_1 + k_2}$. In both cases $T = 2\\pi\\sqrt{\\dfrac{m}{k}}$' },
     { title: 'Substitution', modes: ['springs'], md: 'A block of 0.64 kg, springs of 20 N/m and 80 N/m. Series: $k = \\dfrac{20 \\times 80}{100} = 16$ N/m; both on the block: $k = 100$ N/m' },
     { title: 'Answer', modes: ['springs'], md: 'Series: $T = 2\\pi\\sqrt{0.040} = 1.26$ s. Both on the block: $T = 2\\pi\\sqrt{0.0064} = 0.50$ s' },
   ],

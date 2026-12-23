@@ -197,7 +197,7 @@ export const lessons: ChapterPack['lessons'] = [
           { value: 'd', mistake: 'Took the same period for the same way', why: 'In one period a body covers four amplitudes: 12 cm and 24 cm.', misconceptionId: 'way-for-place' },
         ],
       }),
-      { type: 'exam', md: 'The usual **2-mark** item: “x = … Find the amplitude, the period and the displacement at t = …” Write the general equation above the given one and compare. Set the calculator to **RAD** for JEE; in a CBSE paper turn π into 180°. For a sum of sine and cosine write “both have the same ω, so the sum is SHM”. All four exams use this equation.' },
+      { type: 'exam', md: 'The usual **2-mark** item: “x = … Find the amplitude, the period and the displacement at t = …” Write the general equation above the given one and compare. There is no scientific calculator in the exam hall: turn π into **180°** and use the values of 30°, 45° and 60°. For a sum of sine and cosine write “both have the same ω, so the sum is SHM”. All four exams use this equation.' },
     ],
   },
   {
@@ -391,7 +391,7 @@ export const lessons: ChapterPack['lessons'] = [
       { type: 'lab', labId: `${CH}.lab.spring`, mode: 'motion' },
       {
         type: 'text',
-        md: 'A spring that follows **Hooke’s law** pulls back with F = −kx. So a block of mass m on a smooth table, held by a spring of negligible mass, does SHM with $$T = 2\\pi\\sqrt{\\dfrac{m}{k}}.$$\n\n- A **heavier** block swings more slowly, with the **root** of the mass.\n- A **stiffer** spring makes it faster.\n- The **amplitude** is not in the formula. As long as Hooke’s law holds, a wide and a narrow swing take exactly the same time.\n- **g** is not in it either.',
+        md: 'A spring that follows **Hooke’s law** pulls back with F = −kx. So a block of mass m on a smooth table, held by a spring of negligible mass, does SHM with $$T = 2\\pi\\sqrt{\\dfrac{m}{k}}.$$ k is the **force constant** of the spring. The lab calls it the spring constant; both names are in use.\n\n- A **heavier** block swings more slowly, with the **root** of the mass.\n- A **stiffer** spring makes it faster.\n- The **amplitude** is not in the formula. As long as Hooke’s law holds, a wide and a narrow swing take exactly the same time.\n- **g** is not in it either.',
       },
       {
         type: 'steps',
@@ -490,7 +490,7 @@ export const lessons: ChapterPack['lessons'] = [
       { type: 'lab', labId: `${CH}.lab.spring`, mode: 'energy' },
       {
         type: 'text',
-        md: 'A block on a spring has **potential** energy when the spring is stretched or squeezed, and **kinetic** energy when it moves. Both change all the time, but without friction their sum does not: $$\\tfrac{1}{2}mv^2 + \\tfrac{1}{2}kx^2 = \\tfrac{1}{2}kA^2.$$ In the **middle** all of it is kinetic, at the **ends** all of it is potential. The potential energy is counted from the middle position.\n\n**How often do the energies change?** In one period the block passes the middle twice and turns twice. Each energy depends on a **square**, so it does not know left from right. Both therefore run through their values with **twice the frequency** of x. They are never negative.\n\n**What fixes the total?** Only k and the amplitude, squared. A heavier block on the same spring with the same amplitude has the **same** energy; it is just slower. With the same ω and A, however, a heavier body has more: then the force constant mω² is larger. Always ask what is kept the same.',
+        md: 'A block on a spring has **potential** energy when the spring is stretched or squeezed, and **kinetic** energy when it moves. Both change all the time, but without friction their sum does not: $$\\tfrac{1}{2}mv^2 + \\tfrac{1}{2}kx^2 = \\tfrac{1}{2}kA^2.$$ In the **middle** all of it is kinetic, at the **ends** all of it is potential. The potential energy is counted from the middle position. K and U below are the KE and PE of the lab and the questions.\n\nOn a **hanging** spring count x from the rest position. The same formulas hold, and ½kx² then stands for the energy of the spring and of gravity together.\n\n**How often do the energies change?** In one period the block passes the middle twice and turns twice. Each energy depends on a **square**, so it does not know left from right. Both therefore run through their values with **twice the frequency** of x. They are never negative.\n\n**What fixes the total?** Only k and the amplitude, squared. A heavier block on the same spring with the same amplitude has the **same** energy; it is just slower. With the same ω and A, however, a heavier body has more: then the force constant mω² is larger. Always ask what is kept the same.',
       },
       {
         type: 'storyboard',
