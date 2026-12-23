@@ -96,7 +96,7 @@ function HeadlineValue({ quantity }: { quantity: Quantity }) {
       <div className="lab-value-name">
         <span className="lab-symbol"><LabSymbol text={quantity.symbol} /></span> <span className="soft small">{quantity.name}</span>
       </div>
-      <div className="lab-value-number">{formatQuantity(quantity, snap.results, ui.angleUnit)}</div>
+      <div className={quantity.format.kind === 'label' ? 'lab-value-words' : 'lab-value-number'}>{formatQuantity(quantity, snap.results, ui.angleUnit)}</div>
     </div>
   );
 }

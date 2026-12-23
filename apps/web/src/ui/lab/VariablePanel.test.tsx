@@ -63,6 +63,16 @@ describe('a mode that lists its readouts (XI-2, 23 Dec)', () => {
   });
 });
 
+describe('a readout made of words (XI-8, 23 Dec)', () => {
+  it('is set as words, not in the large figures, so a phrase does not stack up in its card', async () => {
+    const { pack } = await CHAPTERS.find((c) => c.id === 'phy11-07')!.load();
+    const orbits = pack.labs!.find((l) => l.id === 'phy11-07.lab.orbits')! as LabSpec;
+    const { container } = render(<LabView spec={orbits} lab={await LAB_MODELS[orbits.simulation.model]!()} initialTab="play" initialMode="launch" />);
+    expect([...container.querySelectorAll('.lab-value-words')].map((e) => e.textContent)).toEqual(['an ellipse']);
+    expect(container.querySelectorAll('.lab-value-number').length).toBeGreaterThan(1);
+  });
+});
+
 describe('exam form items that name their modes (XI-4, 23 Dec)', () => {
   it('shows a mode only its own items and the shared ones', () => {
     const [first, second] = spec.modes;

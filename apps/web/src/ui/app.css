@@ -1075,6 +1075,11 @@
     font: 600 22px var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
+  /* A readout that is a phrase ("goes all the way round") reads as text; in the large figures it stacked up. */
+  .lab-value-words {
+    font-weight: 600;
+    line-height: 1.3;
+  }
   .lab-symbol {
     font-style: italic;
     font-weight: 600;
