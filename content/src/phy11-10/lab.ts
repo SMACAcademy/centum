@@ -665,7 +665,7 @@ const expansionLab: LabSpec = {
         id: 'strip-card',
         title: 'Two metals, one bend',
         body: 'For each metre brass changes by {{mismatch}} more than steel. Since they are fixed together, the longer metal takes the outside of the curve. The strip is 20 cm long and 0.5 mm thick. Its bend is drawn as large as it is.',
-        when: all(inMode('bar'), compare('deltaT', 'neq', 0)),
+        when: all(inMode('bar'), compare('deltaT', 'gt', 0)),
       },
       {
         id: 'pond-card',
@@ -1112,7 +1112,7 @@ const transferLab: LabSpec = {
         id: 'roof-card',
         title: 'Which slab matters',
         body: 'Of the {{slabDrop}} in all, {{dropA}} is across A and {{dropB}} across B. The steeper line is in the poorer conductor. Slab A alone would let {{aloneHeat}} through. Real faces also have a thin layer of still air on them, which this lab leaves out.',
-        when: all(inMode('slabs'), compare('slabHeat', 'neq', 0)),
+        when: all(inMode('slabs'), compare('slabHeat', 'gt', 0)),
       },
       {
         id: 'side-card',
@@ -1141,7 +1141,7 @@ const transferLab: LabSpec = {
       {
         id: 'dark-card',
         title: 'It radiates, but you cannot see it',
-        body: 'Each square metre still gives out {{radiated}}, nearly all of it infrared. A thermal camera sees people by it, even in the dark. The body also takes in radiation from the room, so what counts for its cooling is the difference, {{netRadiated}} in a room at 300 K.',
+        body: 'The surface still radiates {{radiated}}, nearly all of it infrared. A thermal camera sees people by it, even in the dark. The body also takes in radiation from the room, so what counts for its cooling is the difference, {{netRadiated}} in a room at 300 K.',
         when: all(inMode('radiation'), compare('glow', 'eq', 0)),
       },
       {
