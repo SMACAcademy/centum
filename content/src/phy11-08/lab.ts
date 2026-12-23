@@ -118,7 +118,7 @@ const wireLab: LabSpec = {
   title: 'A loaded wire: stretch it until it yields and breaks',
   conceptIds: [CONCEPTS.stress, CONCEPTS.hooke, CONCEPTS.young, CONCEPTS.curve, CONCEPTS.energy],
   variables: [
-    choice('material', 'wire', 'Material of the wire', 'Each material has its own stress–strain curve.', [
+    choice('material', 'wire', 'Material of the wire', 'Each material has its own stress–strain curve. The values are typical ones: real wires of one material differ.', [
       ['steel', 'Steel'],
       ['copper', 'Copper'],
       ['aluminium', 'Aluminium'],
@@ -148,7 +148,7 @@ const wireLab: LabSpec = {
     quantity('proportionalLimit', 'σ_P', 'Proportional limit', 'Point A, where the straight line ends. Tables do not give it: here it is taken as 80% of the yield strength.', 'MPa', num(0), 'angle', { unavailable: [unless('ductile', 0, 'the line is straight up to the break')] }),
     quantity('yieldStress', 'σ_y', 'Yield strength', 'Point B, the elastic limit. Up to here the wire goes back to its old length.', 'MPa', num(0), 'secant', { unavailable: NEVER_YIELDS }),
     quantity('ultimateStress', 'σ_u', 'Ultimate tensile strength', 'Point D, the greatest stress the material can take.', 'MPa', num(0), 'cosine'),
-    quantity('fractureStrainPercent', 'ε_E', 'Strain at fracture, in per cent', 'Point E. Large for a ductile material, tiny for a brittle one.', '%', SIG3, 'cosine'),
+    quantity('fractureStrainPercent', 'ε_E', 'Strain at fracture, in per cent', 'Point E. Large for a ductile material, tiny for a brittle one. A typical value: for a metal it depends a lot on how the wire was made.', '%', SIG3, 'cosine'),
     quantity('whole', 'intact', 'Wires still whole', 'How many of the five materials can carry this stress.', undefined, { kind: 'integer' }, 'neutral'),
   ],
   equations: [
@@ -363,7 +363,7 @@ const wireLab: LabSpec = {
       {
         id: 'bend-card',
         title: 'Elastic, but no longer proportional',
-        body: 'The wire is between its proportional limit, {{proportionalLoad}}, and its yield point, {{yieldLoad}}. It still goes back to its old length, but ΔL = FL/AY no longer gives the extension.',
+        body: 'The wire is between its proportional limit, {{proportionalLoad}}, and its yield point, {{yieldLoad}}. It still goes back to its old length, but ΔL = FL/AY no longer gives the extension. Tables do not say where the bend begins, so this lab puts it at 80% of the yield load. In most metals the bend is shorter.',
         when: all(inMode('stretch'), compare('region', 'eq', 1)),
       },
       {
@@ -381,7 +381,7 @@ const wireLab: LabSpec = {
       {
         id: 'read-curve-card',
         title: 'Four points on the curve',
-        body: 'O to A is straight: Hooke’s law holds up to {{proportionalLimit}}. B is the yield point, {{yieldStress}}. D is the ultimate tensile strength, {{ultimateStress}}. A wire under a hanging load breaks at D; in a testing machine, which can ease off, it goes on to E. The bend between A and B is drawn a little wider than in most metals.',
+        body: 'O to A is straight: Hooke’s law holds up to {{proportionalLimit}}, which is taken here as 80% of the yield strength. B is the yield point, {{yieldStress}}. D is the ultimate tensile strength, {{ultimateStress}}. A wire under a hanging load breaks at D; in a testing machine, which can ease off, it goes on to E. The bend between A and B is drawn a little wider than in most metals.',
         when: all(inMode('curves'), compare('ductile', 'eq', 1)),
       },
       {
@@ -399,7 +399,7 @@ const wireLab: LabSpec = {
       {
         id: 'exam-stretch',
         title: 'In the exam',
-        body: 'Write $Y = \\dfrac{FL}{A\\,\\Delta L}$, change the diameter to a radius in metres, and find $A = \\pi r^2$ first. For the energy use $U = \\tfrac12F\\,\\Delta L$, or $\\tfrac12 \\times$ stress $\\times$ strain $\\times$ volume. Strain has no unit; stress and $Y$ are in N m⁻² (Pa).',
+        body: 'Write $Y = \\dfrac{FL}{A\\,\\Delta L}$, change the diameter to a radius in metres, and find $A = \\pi r^2$ first. For the energy, which only the CBSE syllabus names, use $U = \\tfrac12F\\,\\Delta L$, or $\\tfrac12 \\times$ stress $\\times$ strain $\\times$ volume. Strain has no unit; stress and $Y$ are in N m⁻² (Pa).',
         when: inMode('stretch'),
       },
       {
@@ -517,7 +517,7 @@ const moduliLab: LabSpec = {
     quantity('shearModulus', 'G', 'Shear modulus', 'Shearing stress ÷ shearing strain. Also called the modulus of rigidity.', 'GPa', num(0), 'curve', { headline: true, unavailable: [unless('flows', 1, 'none: it flows')] }),
     quantity('slide', 'Δx', 'Slide of the top face', 'θ × L. 1 µm is a thousandth of a millimetre.', 'um', SIG3, 'angle', { headline: true, unavailable: FLOWS }),
     quantity('faceArea', 'A', 'Area of the face', 'L², the face that the force acts along.', 'cm2', num(0), 'neutral'),
-    quantity('poisson', 'σ', 'Poisson’s ratio', 'Lateral strain ÷ longitudinal strain. It has no unit.', undefined, num(2), 'curve', { headline: true }),
+    quantity('poisson', 'σ', 'Poisson’s ratio', 'Lateral strain ÷ longitudinal strain. It has no unit. The values are typical ones.', undefined, num(2), 'curve', { headline: true }),
     quantity('thinner', 'Δd', 'Loss of thickness', 'How much thinner the wire is.', 'um', SIG3, 'angle', { headline: true, unavailable: OVER }),
     quantity('wireExtension', 'ΔL', 'Extension', 'How much longer the whole wire is.', 'mm', SIG3, 'sine', { headline: true, unavailable: OVER }),
     quantity('longStrain', 'ΔL/L', 'Longitudinal strain', 'Along the pull.', undefined, SIG3, 'sine', { unavailable: OVER }),

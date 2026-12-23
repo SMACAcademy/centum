@@ -2,8 +2,8 @@ import type { ChapterPack, ExamTag, GraphFigure, McqQuestion } from '@centum/con
 import { CH } from './concepts';
 
 /**
- * Lessons for XI-8 Mechanical Properties of Solids: the teaching blocks and one check per concept. The lab blocks are
- * added when the labs are merged (docs/chapters/physics-11-08.md names the mode of each lesson). The stress–strain curve,
+ * Lessons for XI-8 Mechanical Properties of Solids: the teaching blocks and one check per concept. Seven lessons
+ * open on a lab mode (docs/chapters/physics-11-08.md names the mode of each lesson). The stress–strain curve,
  * the energy of a stretched wire and the shape of a beam are storyboards whose marks equal their exam notes' and their
  * long answers' or ordering item's. The shear modulus and the applications are qualitative for CBSE: their calculations
  * are marked as entrance. No number here is a case, or the ratio of a case, that a generator can draw or a hand-written
@@ -188,7 +188,7 @@ export const lessons: ChapterPack['lessons'] = [
       { type: 'lab', labId: `${CH}.lab.wire`, mode: 'stretch' },
       {
         type: 'text',
-        md: '**Hooke’s law**: for small deformations, the stress is proportional to the strain, $$\\text{stress} = k\\times\\text{strain}.$$ The constant k is the **modulus of elasticity**. Because strain has no unit, k has the unit of stress, N/m² or Pa.\n\n- k depends on the **material** and on the kind of strain, not on the load, the length or the thickness of the body.\n- A large k means a stiff material: a large stress makes only a small strain.\n- The law is found by experiment. It holds for most solids up to the **proportional limit** and fails beyond it. A few materials, such as rubber and the tissue of blood vessels, do not follow it over most of their range, although they return when the force is removed.',
+        md: '**Hooke’s law**: for small deformations, the stress is proportional to the strain, $$\\text{stress} = k\\times\\text{strain}.$$ The constant k is the **modulus of elasticity**. Because strain has no unit, k has the unit of stress, N/m² or Pa.\n\n- k depends on the **material** and on the kind of strain, not on the load, the length or the thickness of the body.\n- A large k means a stiff material: a large stress makes only a small strain.\n- The law is found by experiment. It holds for most solids up to the **proportional limit** and fails beyond it: in the lab above the graph then begins to bend. A few materials, such as rubber and the tissue of blood vessels, do not follow it over most of their range, although they return when the force is removed.',
       },
       {
         type: 'why',
@@ -274,11 +274,11 @@ export const lessons: ChapterPack['lessons'] = [
       { type: 'lab', labId: `${CH}.lab.wire`, mode: 'stretch' },
       {
         type: 'text',
-        md: '**Young’s modulus** is the longitudinal stress divided by the longitudinal strain, for a pull or a push within the proportional limit: $$Y = \\dfrac{F/A}{\\Delta L/L} = \\dfrac{FL}{A\\,\\Delta L}, \\qquad \\Delta L = \\dfrac{FL}{AY}.$$ Its unit is N/m² or Pa. Typical values: steel 2 × 10¹¹, copper 1.1 × 10¹¹, aluminium 0.7 × 10¹¹ Pa; wood, bone and concrete have about a tenth of this.\n\nY belongs to the **material**. Cut a wire in two, or take a thicker one: Y stays the same, although the extension changes. Steel is preferred in bridges and machines because its large Y keeps the changes of size small.',
+        md: '**Young’s modulus** is the longitudinal stress divided by the longitudinal strain, for a pull or a push within the proportional limit: $$Y = \\dfrac{F/A}{\\Delta L/L} = \\dfrac{FL}{A\\,\\Delta L}, \\qquad \\Delta L = \\dfrac{FL}{AY}.$$ Its unit is N/m² or Pa. Typical values: steel 2 × 10¹¹, copper 1.1 × 10¹¹, aluminium 0.7 × 10¹¹ Pa; wood, bone and concrete have about a tenth of this.\n\nY belongs to the **material**. Cut a wire in two, or take a thicker one: Y stays the same, although the extension changes. Try it in the lab above and watch the readout of Y. Steel is preferred in bridges and machines because its large Y keeps the changes of size small.',
       },
       {
         type: 'why',
-        md: '**What makes a wire stretch more?** Read it from $\\Delta L = FL/(AY)$:\n\n- a larger load and a longer wire: in proportion;\n- a thicker wire: less, as 1/A and so as 1/(diameter)²;\n- a stiffer metal: less, as 1/Y.\n\nFor two wires of one metal with the same load, $\\dfrac{\\Delta L_1}{\\Delta L_2} = \\dfrac{L_1}{L_2}\\left(\\dfrac{d_2}{d_1}\\right)^2$. A wire 3 times as long and 3 times as thick stretches $\\dfrac{3}{3^2} = \\dfrac{1}{3}$ as much. For the **same extension**, turn it round: F = YAΔL/L, so a short, thick piece needs a much larger pull.',
+        md: '**What makes a wire stretch more?** Read it from $\\Delta L = FL/(AY)$:\n\n- a larger load and a longer wire: in proportion;\n- a thicker wire: less, as 1/A and so as 1/(diameter)²;\n- a stiffer metal: less, as 1/Y.\n\nFor two wires of one metal with the same load, $\\dfrac{\\Delta L_1}{\\Delta L_2} = \\dfrac{L_1}{L_2}\\left(\\dfrac{d_2}{d_1}\\right)^2$. A wire 10 times as long and 5 times as thick stretches $\\dfrac{10}{5^2} = \\dfrac{2}{5}$ as much. For the **same extension**, turn it round: F = YAΔL/L, so a short, thick piece needs a much larger pull.',
       },
       {
         type: 'text',
@@ -290,22 +290,22 @@ export const lessons: ChapterPack['lessons'] = [
         md: '**One wire.** An aluminium wire (Y = 7 × 10¹⁰ Pa) of length 3.5 m and diameter 3 mm is pulled with 141.3 N. $A = 7.065\\times10^{-6}\\ \\text{m}^2$, so the stress is $2.0\\times10^7$ Pa and $\\Delta L = \\dfrac{2.0\\times10^7\\times3.5}{7\\times10^{10}} = 1.0\\times10^{-3}$ m, or 1.0 mm.\n\n**End to end.** A load of 15 N hangs from 4 m of steel (2 × 10¹¹ Pa) joined to 4.5 m of brass (9 × 10¹⁰ Pa), both of 1.5 mm². The stress is 10⁷ Pa in both. The extensions are 0.2 mm and 0.5 mm: together 0.7 mm.\n\n**Side by side.** Steel and copper wires of equal length and thickness hold a level bar with 62 N. The tensions are as 2 : 1.1, or 20 : 11: 40 N in the steel, 22 N in the copper.\n\n**Its own weight.** 60 m of steel wire (7800 kg/m³) stretches by $\\dfrac{7800\\times9.8\\times60^2}{2\\times2\\times10^{11}} = 6.9\\times10^{-4}$ m, about 0.7 mm. **In a lift** that accelerates upwards at 3 m/s², the wire of a 10 kg lamp pulls with 10 × 12.8 = 128 N.',
       },
       check(6, 'youngs-modulus', {
-        prompt: 'A load stretches a wire by x. The wire is replaced by one of the same metal that has twice the length and twice the diameter. By how much does the same load stretch the new wire?',
+        prompt: 'A load stretches a wire by x. The wire is replaced by one of the same metal that has 3 times the length and 3 times the diameter. By how much does the same load stretch the new wire?',
         options: [
-          { id: 'a', text: 'x/2' },
+          { id: 'a', text: 'x/3' },
           { id: 'b', text: 'x' },
-          { id: 'c', text: '2x' },
-          { id: 'd', text: '8x' },
+          { id: 'c', text: '3x' },
+          { id: 'd', text: '27x' },
         ],
         answer: 'a',
         conventions: ['Ignore the weight of the wires. The stress stays within the proportional limit.'],
         hints: ['ΔL = FL/(AY). How many times as large is the area?'],
-        working: [{ title: 'Compare', text: 'The length is 2 times and the area 2² = 4 times as large, so $\\Delta L = \\dfrac{2}{4}x = \\dfrac{x}{2}$.' }],
+        working: [{ title: 'Compare', text: 'The length is 3 times and the area 3² = 9 times as large, so $\\Delta L = \\dfrac{3}{9}x = \\dfrac{x}{3}$.' }],
         explanation: 'The thickness wins, because the diameter counts squared.',
         errors: [
-          { value: 'b', mistake: 'Did not square the diameter', why: '2/2 = 1 takes the area as proportional to the diameter; it goes as its square.', misconceptionId: 'area-not-squared', key: true },
+          { value: 'b', mistake: 'Did not square the diameter', why: '3/3 = 1 takes the area as proportional to the diameter; it goes as its square.', misconceptionId: 'area-not-squared', key: true },
           { value: 'c', mistake: 'Counted only the length', why: 'The new wire is also thicker, which makes the stress smaller.', misconceptionId: 'thickness-ignored' },
-          { value: 'd', mistake: 'Multiplied by the area', why: '2 × 4 = 8 puts the area in the numerator; a thicker wire stretches less.', misconceptionId: 'area-direct' },
+          { value: 'd', mistake: 'Multiplied by the area', why: '3 × 9 = 27 puts the area in the numerator; a thicker wire stretches less.', misconceptionId: 'area-direct' },
         ],
       }),
       { type: 'exam', md: 'The definition with the formula Y = FL/(AΔL) and its unit is worth up to 3 marks. In numericals write A = πr² on a line of its own, with r half the diameter. For wires joined end to end write “the tension is the same in both” before you calculate; that sentence earns a mark. Check the size: Y of a metal is near 10¹¹ Pa.' },
@@ -439,7 +439,7 @@ export const lessons: ChapterPack['lessons'] = [
       { type: 'lab', labId: `${CH}.lab.wire`, mode: 'stretch' },
       {
         type: 'text',
-        md: 'To stretch a wire you must do work against the forces between its atoms. If the wire stays elastic, none of this work is lost: it is stored in the wire as **elastic potential energy**, and comes back when the wire is let go.\n\nHow much is it? Not force × extension, because the pull is not constant. It must grow from 0 to F while the wire stretches, in proportion to the extension. Its average is ½F, so $$U = \\tfrac{1}{2}F\\,\\Delta L.$$ On a graph of the pull against the extension, U is the area of the triangle under the line.',
+        md: 'To stretch a wire you must do work against the forces between its atoms. If the wire stays elastic, none of this work is lost: it is stored in the wire as **elastic potential energy**, and comes back when the wire is let go.\n\nHow much is it? Not force × extension, because the pull is not constant. It must grow from 0 to F while the wire stretches, in proportion to the extension. Its average is ½F, so $$U = \\tfrac{1}{2}F\\,\\Delta L.$$ On a graph of the pull against the extension, U is the area of the triangle under the line: the shaded area in the lab above.',
       },
       {
         type: 'storyboard',
@@ -455,27 +455,27 @@ export const lessons: ChapterPack['lessons'] = [
       {
         type: 'example',
         title: 'Worked examples',
-        md: '**A wire.** A pull that grows slowly to 45 N makes a wire 0.4 mm longer. $U = \\tfrac{1}{2}\\times45\\times0.4\\times10^{-3} = 9.0\\times10^{-3}$ J.\n\n**For each cubic metre.** With stress = Y × strain there are three forms: $$u = \\tfrac{1}{2}\\times\\text{stress}\\times\\text{strain} = \\tfrac{1}{2}Y\\,(\\text{strain})^2 = \\dfrac{(\\text{stress})^2}{2Y}.$$ Steel (Y = 2 × 10¹¹ Pa) at a stress of 50 MPa stores $\\dfrac{(5\\times10^7)^2}{4\\times10^{11}} = 6250\\ \\text{J/m}^3$.\n\n**Stretching further.** For one wire $U\\propto(\\Delta L)^2$. If 0.1 J stretches a wire by 1 mm, then at 1.2 mm it holds $0.1\\times1.2^2 = 0.144$ J: the last 0.2 mm needs 0.044 J more.\n\n**Same load, different metals.** From $U = \\tfrac{1}{2}F\\,\\Delta L$, the wire that stretches more stores more.',
+        md: '**A wire.** A pull that grows slowly to 45 N makes a wire 0.4 mm longer. $U = \\tfrac{1}{2}\\times45\\times0.4\\times10^{-3} = 9.0\\times10^{-3}$ J.\n\n**For each cubic metre.** With stress = Y × strain there are three forms: $$u = \\tfrac{1}{2}\\times\\text{stress}\\times\\text{strain} = \\tfrac{1}{2}Y\\,(\\text{strain})^2 = \\dfrac{(\\text{stress})^2}{2Y}.$$ Steel (Y = 2 × 10¹¹ Pa) at a stress of 50 MPa stores $\\dfrac{(5\\times10^7)^2}{4\\times10^{11}} = 6250\\ \\text{J/m}^3$.\n\n**Stretching further.** For one wire $U\\propto(\\Delta L)^2$. If 0.1 J stretches a wire by 1 mm, then at 1.2 mm it holds $0.1\\times1.2^2 = 0.144$ J: the last 0.2 mm needs 0.044 J more.\n\n**Same extension, different metals.** For wires of equal size the stiffer metal needs the larger pull, so from $U = \\tfrac{1}{2}F\\,\\Delta L$ it stores more. If the **loads** are equal instead, compare the extensions first.',
       },
       check(
         10,
         'elastic-energy',
         {
-          prompt: 'A wire that is stretched by a load stores an energy U. The load is doubled, and the stress is still within the proportional limit. How much energy does the wire store now?',
+          prompt: 'A wire that is stretched by a load stores an energy U. The load is made 5 times as large, and the stress is still within the proportional limit. How much energy does the wire store now?',
           options: [
-            { id: 'a', text: '4U' },
-            { id: 'b', text: '2U' },
-            { id: 'c', text: '8U' },
+            { id: 'a', text: '25U' },
+            { id: 'b', text: '5U' },
+            { id: 'c', text: '50U' },
             { id: 'd', text: 'U' },
           ],
           answer: 'a',
           conventions: ['Ignore the weight of the wire.'],
-          hints: ['U = ½FΔL. What happens to the extension when the load is doubled?'],
-          working: [{ title: 'Both factors change', text: 'The load is doubled, and by Hooke’s law the extension is doubled too: ½ × 2F × 2ΔL = 4U.' }],
-          explanation: 'The second half of the stretch needs three times as much work as the first half.',
+          hints: ['U = ½FΔL. What happens to the extension when the load is 5 times as large?'],
+          working: [{ title: 'Both factors change', text: 'The load is 5 times as large, and by Hooke’s law the extension is 5 times as large too: ½ × 5F × 5ΔL = 25U.' }],
+          explanation: 'The energy grows much faster than the load.',
           errors: [
-            { value: 'b', mistake: 'Doubled only one of the two factors', why: 'With twice the load the extension is also twice as large, so the energy is 2 × 2 times as large.', misconceptionId: 'linear-energy', key: true },
-            { value: 'c', mistake: 'Left out the ½ for the new load only', why: '2F × 2ΔL = 8U. The ½ stays, because the pull again grows from zero.', misconceptionId: 'half-forgotten' },
+            { value: 'b', mistake: 'Changed only one of the two factors', why: 'With 5 times the load the extension is also 5 times as large, so the energy is 5 × 5 times as large.', misconceptionId: 'linear-energy', key: true },
+            { value: 'c', mistake: 'Left out the ½ for the new load only', why: '5F × 5ΔL = 50U. The ½ stays, because the pull again grows from zero.', misconceptionId: 'half-forgotten' },
             { value: 'd', mistake: 'Took the energy as fixed by the wire', why: 'The stored energy is the work done in stretching it, and this depends on the load.', misconceptionId: 'energy-fixed' },
           ],
         },

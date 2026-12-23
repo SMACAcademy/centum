@@ -36,8 +36,8 @@ Choices the chapter makes:
 - **Verification.** `verify` finds the answer another way than the closed formula: a section cut in thin fibres or rings, a
   hanging wire cut in 1000 pieces, a load shared by halving the interval, energy as the sum of small steps of work.
 - **No given-away answers.** No number set, and no ratio, of a lesson example, a check or a card is a case that a generator
-  can draw or that a hand-written question sets. Nor is any generator case one of the labs' opening cases: a steel wire of
-  2 m and 1 mm with 80 N or 110 N; an aluminium wire of 1 mm; a 10 cm cube of water at 33 MPa or of copper sheared with
+  can draw or that a hand-written question sets. Nor is any generator case one of the labs' opening cases: a steel wire
+  of 1 mm (80 N and 110 N in the labs); an aluminium wire of 1 mm at 35 MPa; a 10 cm cube of water at 33 MPa or of copper sheared with
   42 kN; copper and steel compared at the same load (20 : 11).
 - **Storyboard marks** equal the exam note's and the long answer's (or the steps in order), 3 each: `sb-curve` (hw 11),
   `sb-energy` (hw 10), `sb-beam` (hw 26).
