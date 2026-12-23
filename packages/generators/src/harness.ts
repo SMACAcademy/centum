@@ -1,6 +1,6 @@
 import { THIN_ELEMENT_SCENES, drawsImage, isSceneFigure, parseRich, sceneProblems, type OpticsFigure, type Question, type SceneFigure } from '@centum/content-schema/lite';
 import { traceThinElement, type ThinImage, type ThinKind } from '@centum/optics-sim';
-import { UNITS, isRoundingBoundary, parseNumber } from '@centum/units';
+import { UNITS, isRoundingBoundary, parseNumber, plainUnit } from '@centum/units';
 import { SeedRejectedError, buildQuestion, type Template } from './api';
 import { HARNESS_DEFAULTS, type HarnessOptions } from './config';
 
@@ -122,7 +122,7 @@ function checkThinElementFigure(q: Question, figure: OpticsFigure, add: (rule: s
     return add('figure-params', `the ${kind} figure cannot be traced: ${error instanceof Error ? error.message : String(error)}`);
   }
   if (!drawsImage(figure)) return;
-  const answer = q.kind === 'numeric' ? q.answer : q.kind === 'mcq' ? optionValue(q.options.find((o) => o.id === q.answer)?.text ?? '') : null;
+  const answer = q.kind === 'numeric' ? q.answer : q.kind === 'mcq' ? (optionValue(q.options.find((o) => o.id === q.answer)?.text ?? '')?.value ?? null) : null;
   if (answer === null) return;
   const tol = Math.max((q.kind === 'numeric' ? (q.tolerance?.rel ?? 0.01) : 0.01) * Math.abs(answer), q.kind === 'numeric' ? (q.tolerance?.abs ?? 0) : 0, 1e-12);
   const drawn: [string, number][] = [
@@ -301,11 +301,13 @@ function checkOptions(q: Question, minGap: number, add: (rule: string, detail: s
   if (new Set(texts).size !== texts.length || new Set(q.options.map((o) => o.id)).size !== q.options.length) add('options-distinct', texts.join(' | '));
   const values = q.options.map((o) => optionValue(o.text));
   if (values.some((v) => v === null)) return;
-  const nums = values as number[];
+  const nums = values as { value: number; unit: string }[];
   for (let i = 0; i < nums.length; i++) {
     for (let j = i + 1; j < nums.length; j++) {
-      const a = nums[i]!;
-      const b = nums[j]!;
+      // Two units are two quantities (4 C/m and 4 C/m²): only the same unit, or a missing one, makes numbers comparable.
+      if (nums[i]!.unit !== nums[j]!.unit && nums[i]!.unit && nums[j]!.unit) continue;
+      const a = nums[i]!.value;
+      const b = nums[j]!.value;
       const scale = Math.max(Math.abs(a), Math.abs(b));
       const gap = scale === 0 ? 0 : Math.abs(a - b) / scale;
       if (gap < 1e-12 && texts[i] !== texts[j]) add('option-equivalent', `"${q.options[i]!.text}" and "${q.options[j]!.text}" are the same value`);
@@ -314,14 +316,15 @@ function checkOptions(q: Question, minGap: number, add: (rule: string, detail: s
   }
 }
 
-/** A number shown as an option, including a fraction a/b; null when the option is not a single number. */
-function optionValue(text: string): number | null {
+/** A number shown as an option, including a fraction a/b, with its unit; null when the option is not a single number. */
+function optionValue(text: string): { value: number; unit: string } | null {
   const fraction = /^\s*(-?\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)\s*(.*)$/.exec(text);
   if (fraction) {
     const den = Number(fraction[2]);
-    return den === 0 ? null : Number(fraction[1]) / den;
+    return den === 0 ? null : { value: Number(fraction[1]) / den, unit: plainUnit(fraction[3] ?? '') };
   }
-  return parseNumber(text)?.value ?? null;
+  const parsed = parseNumber(text);
+  return parsed && { value: parsed.value, unit: plainUnit(parsed.unitText) };
 }
 
 function answerPosition(q: Question): number | null {

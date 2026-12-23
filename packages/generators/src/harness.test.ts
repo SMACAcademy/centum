@@ -154,6 +154,21 @@ describe('runHarness', () => {
     ).toContain('option-equivalent');
   });
 
+  it('does not call two options equal, or too close, when their units differ (a line and a surface density, 23 Dec)', () => {
+    const pair = (x: string, y: string) =>
+      rules(
+        speedMcq((o) => {
+          o.options[0]!.text = x;
+          o.options[1]!.text = y;
+        }),
+      );
+    expect(pair('4 × 10⁻⁶ C/m', '4 × 10⁻⁶ C/m²')).not.toContain('option-equivalent');
+    expect(pair('4.00 N', '4.01 J')).not.toContain('option-gap');
+    // The same unit, however its power is written, is still compared.
+    expect(pair('0.5 m/s²', '1/2 m/s^2')).toContain('option-equivalent');
+    expect(pair('4.00 m/s²', '4.01 m/s²')).toContain('option-gap');
+  });
+
   it('reports answer-position when the answer sits in one place more than 40% of the time', () => {
     expect(
       rules(

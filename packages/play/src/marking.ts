@@ -13,7 +13,7 @@ import type {
   Response,
   StatementsQuestion,
 } from '@centum/content-schema';
-import { parseNumber } from '@centum/units';
+import { parseNumber, plainUnit } from '@centum/units';
 import { PLAY_CONFIG } from './config';
 
 /** Marks a response (ported in structure from CA_Foundation src/play/marking.ts; science kinds and units added). */
@@ -78,16 +78,6 @@ export function markAr(q: ArQuestion, r: Extract<Response, { kind: 'ar' }>): Mar
 export function toleranceFor(q: NumericQuestion): number {
   const rel = q.tolerance?.rel ?? PLAY_CONFIG.defaultRelTolerance;
   return Math.max(rel * Math.abs(q.answer), q.tolerance?.abs ?? 0, parseNumber(q.display)?.lastPlace ?? 0);
-}
-
-const RAISED = '⁰¹²³⁴⁵⁶⁷⁸⁹';
-
-/** A unit with its powers written plainly, so m/s², m/s^2, m/s^{2} and m/s2 compare equal. */
-function plainUnit(unit: string): string {
-  return unit
-    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, (c) => String(RAISED.indexOf(c)))
-    .replace(/[⁻−–]/g, '-')
-    .replace(/[\s^{}()⁺]/g, '');
 }
 
 export function markNumeric(q: NumericQuestion, r: Extract<Response, { kind: 'numeric' }>): MarkResult {

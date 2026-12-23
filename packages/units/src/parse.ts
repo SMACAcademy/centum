@@ -54,3 +54,13 @@ const UNIT_POWER = /(?<=\p{L})(?:\^[({]?[+-]?\d+[)}]?|[⁻⁺]?[⁰¹²³⁴⁵�
 
 /** Text after a number that is really a broken exponent, not a unit. */
 const EXPONENT_LEFTOVER = /^[×xX*·^{(]|10\s*\^|\^|[{}]|[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]|^[eE]\s*[+-]?\s*\d*$/;
+
+const RAISED = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+
+/** A unit with its powers written plainly, so m/s², m/s^2, m/s^{2} and m/s2 compare equal. */
+export function plainUnit(unit: string): string {
+  return unit
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, (c) => String(RAISED.indexOf(c)))
+    .replace(/[⁻−–]/g, '-')
+    .replace(/[\s^{}()⁺]/g, '');
+}
