@@ -31,3 +31,6 @@ export * from "./moduli";
 export * from "./fluid-constants";
 export * from "./fluids";
 export * from "./flow";
+export * from "./heat-constants";
+export * from "./thermal";
+export * from "./heatflow";

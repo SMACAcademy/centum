@@ -49,3 +49,5 @@ export { materialsRenderer, computeMaterialsLayout, elasticFactor, materialsFigu
 export { moduliRenderer, computeModuliLayout, moduliBar, moduliFigures, moduliShearFactor, moduliSqueezeFactor, moduliStretchFactor, type ModuliLayout } from './moduli/renderer';
 export { fluidsRenderer, computeFluidsLayout, type FluidsLayout } from './fluids/renderer';
 export { flowRenderer, computeFlowLayout, type FlowLayout } from './flow/renderer';
+export { thermalRenderer, computeThermalLayout, type ThermalLayout } from './thermal/renderer';
+export { heatflowRenderer, computeHeatflowLayout, type HeatflowLayout } from './heatflow/renderer';

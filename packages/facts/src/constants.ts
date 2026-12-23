@@ -5,7 +5,7 @@
  * appendix (2026-27 reprint). Re-check every session (docs/content-plan.md §1).
  */
 
-export type FactId = 'e' | 'c' | 'h' | 'eps0' | 'k' | 'mu0' | 'me' | 'mp' | 'NA' | 'u_MeV' | 'g' | 'n_cu' | 'D_near' | 'u' | 'mp_u' | 'mn_u' | 'mH_u' | 'G' | 'M_earth' | 'R_earth' | 'P_atm';
+export type FactId = 'e' | 'c' | 'h' | 'eps0' | 'k' | 'mu0' | 'me' | 'mp' | 'NA' | 'u_MeV' | 'g' | 'n_cu' | 'D_near' | 'u' | 'mp_u' | 'mn_u' | 'mH_u' | 'G' | 'M_earth' | 'R_earth' | 'P_atm' | 'sigma_SB' | 'b_wien';
 
 export interface Fact {
   id: FactId;
@@ -25,6 +25,7 @@ const CHECKED = '2026-11-27';
 const NUCLEI = 'NCERT Physics Part II 2026-27 reprint, chapter 13 (atomic masses)';
 const GRAVITATION = 'NCERT Physics Part I 2026-27 reprint, chapter 7 (Gravitation)';
 const FLUIDS = 'NCERT Physics Part II 2026-27 reprint, chapter 9 (Mechanical Properties of Fluids)';
+const THERMAL = 'NCERT Physics Part II 2026-27 reprint, chapter 10 (Thermal Properties of Matter)';
 
 export const FACTS: Record<FactId, Fact> = {
   e: { id: 'e', symbol: 'e', value: 1.6e-19, unit: 'C', tex: 'e = 1.6\\times10^{-19}\\,\\mathrm{C}', source: SQP, checked: CHECKED },
@@ -153,6 +154,24 @@ export const FACTS: Record<FactId, Fact> = {
     unit: 'Pa',
     tex: 'P_0 = 1.01\\times10^{5}\\,\\mathrm{Pa}',
     source: FLUIDS,
+    checked: '2026-12-23',
+  },
+  sigma_SB: {
+    id: 'sigma_SB',
+    symbol: 'σ',
+    value: 5.67e-8,
+    unit: 'W m^-2 K^-4',
+    tex: '\\sigma = 5.67\\times10^{-8}\\,\\mathrm{W\\,m^{-2}\\,K^{-4}}',
+    source: THERMAL,
+    checked: '2026-12-23',
+  },
+  b_wien: {
+    id: 'b_wien',
+    symbol: 'b',
+    value: 2.9e-3,
+    unit: 'm K',
+    tex: 'b = 2.9\\times10^{-3}\\,\\mathrm{m\\,K}',
+    source: THERMAL,
     checked: '2026-12-23',
   },
 };

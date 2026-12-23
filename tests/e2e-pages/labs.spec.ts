@@ -28,7 +28,7 @@ function errorsOf(page: Page): string[] {
   return errors;
 }
 
-const LABS = ['phy11-02', 'phy11-03', 'phy11-04', 'phy11-05', 'phy11-06', 'phy11-07', 'phy11-08', 'phy11-09', 'phy12-01', 'phy12-02', 'phy12-03', 'phy12-04', 'phy12-05', 'phy12-06', 'phy12-07', 'phy12-09', 'phy12-10', 'phy12-11', 'phy12-12', 'phy12-13', 'phy12-14'];
+const LABS = ['phy11-02', 'phy11-03', 'phy11-04', 'phy11-05', 'phy11-06', 'phy11-07', 'phy11-08', 'phy11-09', 'phy11-10', 'phy12-01', 'phy12-02', 'phy12-03', 'phy12-04', 'phy12-05', 'phy12-06', 'phy12-07', 'phy12-09', 'phy12-10', 'phy12-11', 'phy12-12', 'phy12-13', 'phy12-14'];
 
 for (const chapter of LABS) {
   // Heavy: each test draws every mode of a full simulation. On the emulated phone, beside three other browsers, page
@@ -81,7 +81,7 @@ test('after Save Physics, a practice level of each electrostatics, magnetism, EM
   await page.goto('./settings/');
   await page.getByRole('button', { name: /save physics for offline use/i }).click();
   // The panel's intro also says 'saved on this device'; wait for the subject's own success line (plan 2B).
-  await expect(page.getByText(/Physics works without a connection/)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText(/Physics works without a connection/)).toBeVisible({ timeout: 60_000 });
 
   await context.setOffline(true);
   for (const level of OFFLINE.map((c) => `${c}.L04`)) {

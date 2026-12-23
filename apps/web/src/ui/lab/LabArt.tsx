@@ -38,6 +38,8 @@ const ART: Record<string, [main: string, accent: string]> = {
   moduli: ['M8 40h24L42 14H18z', 'M8 40V14h10M20 7h14M30 3l4 4-4 4'],
   fluids: ['M6 8v34h36V8M6 16h10M32 16h10', 'M16 9h16v16H16zM24 40v-9M21 34l3-3 3 3'],
   flow: ['M4 14c10 0 10 6 20 6s10-6 20-6M4 36c10 0 10-6 20-6s10 6 20 6', 'M4 25h34M34 21l4 4-4 4M12 14V5M24 20v-8'],
+  thermal: ['M6 6v36h38M8 40l5-10h9l9-17h7l5-6', `${o(17, 30, 3)}M22 42v5M30 42v5M14 42v5`],
+  heatflow: ['M4 14h10v20H4zM34 14h10v20H34zM14 20h20v8H14z', 'M17 24h13M26 20l4 4-4 4M9 10c-3-3 3-4 0-7M39 38v6'],
   'kinematics-1d': ['M6 4v30h38M6 30C20 29 30 18 40 6', `${o(7, 42, 2)}${o(13, 42, 2)}${o(21, 42, 2)}${o(31, 42, 2)}${o(43, 42, 2)}`],
 };
 const FALLBACK: [string, string] = ['M6 38l10-20 8 12 6-8 12 16z', o(34, 12, 4)];

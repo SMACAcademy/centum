@@ -14,6 +14,7 @@ import {
   flowModel,
   fluidsModel,
   forcesModel,
+  heatflowModel,
   hydrogenModel,
   inductionModel,
   kinematicsModel,
@@ -32,6 +33,7 @@ import {
   rollingModel,
   rotationModel,
   semiconductorModel,
+  thermalModel,
   vectorModel,
   waveOpticsModel,
 } from '@centum/physics-models';
@@ -81,6 +83,8 @@ const LAB_MODELS = {
   moduli: moduliModel,
   fluids: fluidsModel,
   flow: flowModel,
+  thermal: thermalModel,
+  heatflow: heatflowModel,
 } as const;
 
 describe('real chapters (registered and staged)', () => {
