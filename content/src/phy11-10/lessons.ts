@@ -2,8 +2,8 @@ import type { ChapterPack, ExamTag, GraphFigure, McqQuestion } from '@centum/con
 import { CH } from './concepts';
 
 /**
- * Lessons for XI-10 Thermal Properties of Matter: the teaching blocks and one check per concept. There is room for one lab
- * block in each (docs/chapters/physics-11-10.md names the lab mode). The expansion of a gas, γ = 3α, the thermal stress and
+ * Lessons for XI-10 Thermal Properties of Matter: the teaching blocks and one check per concept. Each opens on a lab
+ * mode (docs/chapters/physics-11-10.md lists them). The expansion of a gas, γ = 3α, the thermal stress and
  * the junction of two rods are storyboards whose marks equal their exam notes' and their long answers' or ordering item's.
  * No number here is a case, or the ratio of a case, that a generator can draw or a hand-written question sets. Checked
  * against the 2026-27 reprint, whose wording, examples and figures are not used (ADR 0005).
@@ -60,6 +60,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'temperature',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.expansion`, mode: 'scales' },
       {
         type: 'text',
         md: '**Temperature** tells how hot a body is. Put a hot body and a cold one together: energy passes from the hot one to the cold one until both have the same temperature. This energy, **on its way because of a difference of temperature**, is called **heat**. Its SI unit is the joule (J); the unit of temperature is the kelvin (K), and °C is in daily use.\n\nThe direction is decided by the temperatures alone, not by the sizes of the bodies. A red-hot needle gives heat to a bath full of warm water, although the bath has far more internal energy. So we do not say that a body “contains heat”: it contains internal energy, and heat is what passes from one body to another.\n\nA **thermometer** uses a property that changes evenly with temperature: the length of a liquid thread, the pressure of a gas, the resistance of a wire.',
@@ -113,6 +114,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'gas-temperature',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.expansion`, mode: 'scales' },
       {
         type: 'text',
         md: 'Liquids in glass disagree a little between the fixed points, because each liquid expands in its own way. Gases that are thin enough all behave **alike**. That is why a gas thermometer serves as the standard.\n\nKeep the volume of a gas constant and plot its pressure against the temperature: a straight line. Different gases, or different amounts, give different slopes, but all the lines, continued backwards, meet the axis at one temperature: **−273.15 °C**. This is the **absolute zero**. Counting from there gives the absolute scale: $$T\\ \\text{(in K)} = t\\ \\text{(in °C)} + 273.15.$$ In numericals 273 is good enough. A real gas turns liquid before it gets there, so only the continued line reaches the zero.',
@@ -161,6 +163,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'solid-expansion',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.expansion`, mode: 'bar' },
       {
         type: 'text',
         md: 'When a solid gets warmer, its atoms swing more widely and sit a little farther apart on average. So **every length** in the body grows by the same small fraction: $$\\dfrac{\\Delta L}{L} = \\alpha\\,\\Delta T, \\qquad \\Delta L = \\alpha L\\,\\Delta T.$$ α is the **coefficient of linear expansion**, in K⁻¹. It belongs to the material. Average values between 0 °C and 100 °C, in 10⁻⁵ per K: aluminium 2.5, brass 1.8, copper 1.7, iron and steel 1.2, pyrex glass 0.32.\n\nThe thickness of a rod does not appear: a wire and a thick bar of one metal, equally long, grow by the same length. Each metre grows, so twice the length gives twice the growth.\n\nTwo strips of different metals joined face to face (a **bimetallic strip**) bend when they are heated, because one side gets longer than the other. Many thermostats use this.',
@@ -210,6 +213,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'liquid-expansion',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.expansion`, mode: 'water' },
       {
         type: 'text',
         md: 'A liquid has no length of its own, so only its **volume** counts: $$\\Delta V = \\gamma V\\,\\Delta T.$$ In 10⁻⁵ per K: mercury 18.2, glycerine 49, alcohol 110. Solids have less: iron 3.55, ordinary glass about 2.5, pyrex 1.\n\nA liquid is always in a vessel, and the vessel grows as well. The space inside it grows like a solid body of the same material, with $\\gamma_v = 3\\alpha$. What we see is the **difference**: $$\\Delta V_{seen} = V(\\gamma_l - \\gamma_v)\\,\\Delta T.$$ So much runs over from a full flask, or climbs into the tube of a thermometer.\n\nPrinted tables differ a little, because γ and α change with the temperature and with the kind of glass. For aluminium one table has γ = 7 × 10⁻⁵, while 3 × 2.5 gives 7.5. Use the value that the question prints.',
@@ -249,6 +253,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'thermal-stress',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.expansion`, mode: 'bar' },
       {
         type: 'text',
         md: 'A free rod that is warmed gets longer, and there is no stress in it. Now fix it between two rigid walls. It cannot grow, so the walls push on it and keep it shorter than it wants to be. The rod is **compressed**, although its length has not changed: its natural length at the new temperature would be larger. This stress is the **thermal stress**.\n\nWhen a clamped rod is cooled, it wants to be shorter. The walls hold it stretched, so the stress is a tension, and the rod pulls on the walls.\n\nThe forces are huge. Rails can bend, and thick glass can crack when hot water is poured into it: the inner side grows before the outer side gets warm.',
@@ -301,6 +306,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'specific-heat',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.heating`, mode: 'curve' },
       {
         type: 'text',
         md: 'To warm a body by ΔT takes more heat if its mass is larger, if ΔT is larger, and for some materials more than for others: $$Q = ms\\,\\Delta T.$$ s is the **specific heat capacity**: the heat for 1 kg and 1 K, in J kg⁻¹ K⁻¹. It belongs to the **material**. The product S = ms is the **heat capacity** of the whole body, in J K⁻¹. When a body cools by ΔT, it gives out the same heat.\n\n**The same heat for two bodies** warms the one with the smaller heat capacity more: $m_1s_1\\Delta T_1 = m_2s_2\\Delta T_2$. In a graph of temperature against heat the slope is 1/(ms): a large heat capacity gives a flat line.\n\n**A heater** of power P gives the energy Pt in the time t. If only a part of it reaches the body, use that part: $\\eta Pt = ms\\,\\Delta T$.',
@@ -354,6 +360,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'calorimetry',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.heating`, mode: 'mix' },
       {
         type: 'text',
         md: 'Put a hot body into cold water in a well-insulated vessel. Heat passes until all have one temperature T. If nothing is lost to the surroundings, energy is conserved: $$\\text{heat lost by the hot bodies} = \\text{heat gained by the cold bodies},$$ $$m_1s_1(T_1 - T) = m_2s_2(T - T_2).$$ This is the principle of the **method of mixtures**. Both differences are written so that they are positive, and T is the same on both sides.\n\nThe instrument is the **calorimeter**: a metal cup with a stirrer, set in an insulating jacket, with a thermometer. It warms together with the water, so it belongs on the side of the heat gained.',
@@ -396,6 +403,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'latent-heat',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.heating`, mode: 'curve' },
       {
         type: 'text',
         md: 'Heat ice at a steady rate. Its temperature rises to 0 °C and then **stops**, although heat goes in all the time. Only when all the ice has melted does the temperature rise again, until the water boils at 100 °C (at 1 atm), and there it stops once more.\n\nDuring a **change of state** the heat separates the molecules instead of making them faster. So the temperature stays the same, and both states exist side by side. The heat needed is $$Q = mL.$$ L is the **latent heat**, in J kg⁻¹. For water: fusion (melting) $L_f = 3.33\\times10^5$ J/kg, vaporisation (boiling) $L_v = 22.6\\times10^5$ J/kg.\n\nThe same heat comes **out** when water freezes and when steam condenses. Some solids, such as dry ice or iodine, turn into vapour directly: **sublimation**.',
@@ -445,6 +453,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'conduction',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.transfer`, mode: 'rod' },
       {
         type: 'text',
         md: 'Hold a metal spoon in hot tea: its handle gets warm too. The fast atoms and electrons at the hot end pass energy on to their neighbours. This is **conduction**: heat moves through matter, and the matter itself stays where it is.\n\nTake a rod between a hot end T₁ and a cold end T₂. At first every part warms up. Later the temperatures stay constant in time, and fall evenly from T₁ to T₂ along the rod: the **steady state**. If the rod is **lagged** (wrapped so that no heat leaves through its sides), the same heat passes every section in each second. This **heat current** is $$H = KA\\,\\dfrac{T_1 - T_2}{L},$$ in J/s = W. $\\dfrac{T_1 - T_2}{L}$ is the temperature gradient. K is the **thermal conductivity**, in W m⁻¹ K⁻¹: silver 406, copper 385, aluminium 205, brass 109, steel 50.2, but concrete and glass 0.8, wood 0.12, glass wool 0.04, still air 0.024.\n\nFor a wall or a window, L is the thickness.',
@@ -494,6 +503,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'convection',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.transfer`, mode: 'breeze' },
       {
         type: 'text',
         md: 'Water in a pot on a flame gets hot at the top as well, although water is a **poor** conductor. The heat does not creep through the water: the water itself moves. This is **convection**: heat carried by the flow of matter. It is possible only in liquids and gases.\n\nThe water at the bottom is warmed, expands and becomes less dense. The colder, denser water around it sinks below it and pushes it up. The rising water carries its energy along; at the top it cools and comes down again. A closed loop forms, a **convection current**.\n\nThis is **natural** convection. It needs two things: a difference of density and **gravity**. In a spacecraft that coasts in orbit there is no natural convection. If a pump or a fan drives the flow, it is **forced** convection: the cooling water of a car engine, and the blood in our body.',
@@ -536,6 +546,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'radiation',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.transfer`, mode: 'radiation' },
       {
         type: 'text',
         md: 'The heat of the sun reaches us through empty space. So there is a third way: **radiation**. Every body, hot or cold, sends out electromagnetic waves because of its temperature; at everyday temperatures they are mostly infrared. They travel with the speed of light and need **no matter**.\n\nWhat falls on a body is partly **absorbed**, partly reflected, and partly let through. Dark, dull surfaces absorb much and also **emit** much. Bright, polished ones do neither. So cooking pots are black below, summer clothes are light, and the silver walls of a thermos flask keep radiation in.\n\nA **blackbody** absorbs all the radiation that falls on it, at every wavelength. At a given temperature no body emits more by its heat. A small hole in a hollow, heated box comes very close: what goes in hardly ever finds its way out. A blackbody need not look black: when it is hot enough, it glows.',
@@ -583,6 +594,7 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'newton-cooling',
     blocks: [
+      { type: 'lab', labId: `${CH}.lab.transfer`, mode: 'cooling' },
       {
         type: 'text',
         md: 'Hot water cools quickly at first, then more and more slowly, until it has the temperature of the room. **Newton’s law of cooling**: the rate at which a body loses heat is proportional to the **difference** between its temperature T and the temperature T₀ of the surroundings, $$-\\dfrac{dT}{dt} = k(T - T_0).$$ k depends on the surface (area, colour), on the mass and on the specific heat capacity.\n\n**When it holds.** The difference must be **small**, about 30 K or less, and the surroundings must stay the same. The law sums up conduction, convection and radiation. For radiation alone it follows from Stefan’s law when T is close to T₀.\n\nThe derivation and numericals are not in the CBSE theory paper, but the **cooling curve** is in the practicals. JEE Advanced names the law.',

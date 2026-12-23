@@ -130,11 +130,10 @@ blackbody, Wien and Stefan in words (3; hw 33).
 
 ## Labs
 
-Three labs, in `content/src/phy11-10/lab.ts` (written on the branch `xi10-lab`; a placeholder until that is merged):
-`phy11-10.lab.heating` (modes `curve`, `mix`), `phy11-10.lab.expansion` (modes `scales`, `bar`, `water`) and
-`phy11-10.lab.transfer` (modes `rod`, `slabs`, `breeze`, `radiation`, `cooling`). The concept table above names the mode for each
-lesson; every lesson has one. `scales`, `bar` and `curve` serve two lessons each, and `slabs` goes with the second half of
-`conduction`. The lessons have no lab block yet: each has room for one. The Discover level opens `phy11-10.lab.heating`.
+Three labs, in `content/src/phy11-10/lab.ts`: `phy11-10.lab.heating` (modes `curve`, `mix`), `phy11-10.lab.expansion` (modes
+`scales`, `bar`, `water`) and `phy11-10.lab.transfer` (modes `rod`, `slabs`, `breeze`, `radiation`, `cooling`). Every lesson opens on
+the lab mode the concept table names. `scales`, `bar` and `curve` serve two lessons each, and `slabs` goes with the second half of
+`conduction`. The Discover level opens `phy11-10.lab.heating`.
 
 ## Open points for the examiner
 
