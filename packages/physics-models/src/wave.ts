@@ -129,7 +129,8 @@ export function addWaves(a1: number, a2: number, phi: number): { amp: number; le
   return { amp: shmTidy(Math.hypot(along, across)), lead: Math.abs(across) < 1e-9 ? (along < -1e-9 ? Math.PI : 0) : Math.atan2(across, along) };
 }
 
-const START: WaveState = { t: 0, travelT: 0, stringT: 0, airT: 0, reflectT: 0, superT: 0 };
+/** The pulse is already on the string at the start, so that the first picture shows it. */
+const START: WaveState = { t: 0, travelT: 0, stringT: 0, airT: 0, reflectT: 40, superT: 0 };
 const isClock = (id: string): id is Clock => id in WAVE_ENDS;
 
 function move(state: WaveState, dt: number): WaveState {

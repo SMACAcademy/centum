@@ -57,3 +57,5 @@ export { gasboxRenderer, computeGasboxLayout, type GasboxLayout } from './gasbox
 export { moleculesRenderer, computeMoleculesLayout, type MoleculesLayout } from './molecules/renderer';
 export { springRenderer, computeSpringLayout, type SpringLayout } from './spring/renderer';
 export { pendulumRenderer, computePendulumLayout, type PendulumLayout } from './pendulum/renderer';
+export { waveRenderer, computeWaveLayout, type WaveLayout } from './wave/renderer';
+export { soundRenderer, computeSoundLayout, type SoundLayout } from './sound/renderer';

@@ -164,7 +164,7 @@ describe("the clocks", () => {
   it("run at their rates and start again, without drifting", () => {
     let state = START;
     for (let i = 0; i < 100; i++) state = model.advance(state, 0.01, P);
-    for (const id of ["travelT", "stringT", "airT", "reflectT", "superT"] as const) expect(state[id]).toBeCloseTo(WAVE_RATES[id], 9);
+    for (const id of ["travelT", "stringT", "airT", "reflectT", "superT"] as const) expect(state[id]).toBeCloseTo(START[id] + WAVE_RATES[id], 9);
     expect(model.advance({ ...START, travelT: 19 }, 0.4, P).travelT).toBeCloseTo(1, 9);
     expect(model.setVariable(START, "reflectT", 900, P).reflectT).toBe(200);
     expect(model.setVariable(START, "stringV", 9, P)).toBe(START);
