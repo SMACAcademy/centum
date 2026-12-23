@@ -2,7 +2,7 @@ import type { GraphFigure as Graph } from '@centum/content-schema';
 
 const W = 480;
 const H = 300;
-const PAD = { left: 56, right: 16, top: 16, bottom: 48 };
+const PAD = { left: 56, right: 24, top: 16, bottom: 48 };
 const HUES = ['var(--phy)', 'var(--chem)', 'var(--math)', 'var(--bio)'];
 
 /** Five even steps when the figure does not give its own grid. Each mark is counted from the start, not added up: a sum of steps misses zero by a hair. */
