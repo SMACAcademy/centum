@@ -1,6 +1,6 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { LabSymbol } from './LabSymbol';
+import { LabSymbol, RaisedText } from './LabSymbol';
 
 afterEach(cleanup);
 const html = (text: string) => render(<LabSymbol text={text} />).container.innerHTML;
@@ -20,5 +20,17 @@ describe('LabSymbol: a symbol from a lab spec, with its subscripts lowered (23 D
   it('leaves a symbol without an underscore as it is', () => {
     expect(html('√(5gr)')).toBe('√(5gr)');
     expect(html('v₀')).toBe('v₀');
+  });
+});
+
+describe('RaisedText: the powers in a reading (23 Dec: 10²⁵ showed its digits in two sizes)', () => {
+  it('sets each power apart, so that one font draws all of it, and keeps the text', () => {
+    const { container } = render(<RaisedText text="7.00 × 10⁹ s⁻¹" />);
+    expect([...container.querySelectorAll('.lab-raised')].map((e) => e.textContent)).toEqual(['⁹', '⁻¹']);
+    expect(container.textContent).toBe('7.00 × 10⁹ s⁻¹');
+  });
+
+  it('leaves a reading without a power as it is', () => {
+    expect(render(<RaisedText text="68.1 nm" />).container.innerHTML).toBe('68.1 nm');
   });
 });
