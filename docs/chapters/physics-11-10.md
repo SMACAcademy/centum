@@ -23,19 +23,19 @@ Choices the chapter makes:
 - **T in K = t in °C + 273** is printed in every numerical that needs it; the lessons give 273.15.
 - **Values are in the questions.** Coefficients in 10⁻⁵ per K: steel 1.2, copper 1.7, brass 1.8, aluminium 2.5, glass 0.9 (the
   figures of the labs, too). Specific heats: water 4200 (the lessons and labs also show 4186), iron 450, aluminium 900, glass
-  840. Conductivities: copper 385, aluminium 205, brass 109, glass and concrete 0.8, foam 0.02 or 0.03. The lessons say why
+  840. Conductivities: copper 385, aluminium 205, brass 109, glass and concrete 0.8, foam 0.02 to 0.04. The lessons say why
   printed tables differ.
 - **Latent heat of fusion** is printed as 3.33 × 10⁵ J/kg, and as 3.36 × 10⁵ J/kg where L/s = 80 K makes the work by hand short.
 - **Lead is avoided.** The reprint's table has 0.29 × 10⁻⁵ per K for it, ten times too small.
 - **Conventions in every item:** free ends or rigid walls; no heat lost to the surroundings; the calorimeter counted or left
   out; steady state and lagged rods; surfaces, not room temperatures, for a wall; the temperature of the surroundings;
   the average-temperature form or the exponential form of the law of cooling.
-- **By hand (XI-3 Ruling 3).** The tables keep values that work by hand. No CBSE item needs a calculator; entrance items that
-  need one say so.
+- **By hand (XI-3 Ruling 3).** The tables keep values that work by hand. No CBSE item needs a calculator; `net-radiation`
+  (jee-adv) says that one may be used.
 - **Named mistakes (XI-3 Ruling 6).** Every wrong option is exactly its named mistake on every branch; tables are filtered
   so that no named mistake lands within 1.5% of the answer.
 - **Verification.** `verify` finds the answer another way than the closed formula: expansion degree by degree, a balance of
-  energy found by bisection, heat counted from 0 °C, a rod cut in thin slices, cooling in small steps.
+  energy found by bisection, heat counted from 0 °C, ice melted kelvin by kelvin, thermal resistances that share the drop.
 - **No given-away answers.** No number set, and no asked ratio, of a lesson example, a check, a card or a hand-written
   question is a case that a generator can draw, in reverse either; nor is a default, preset, prediction, challenge or exam
   example of the labs. The headers of the template files list what each table leaves out.
