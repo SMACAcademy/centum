@@ -13,8 +13,9 @@ export default defineConfig({
   testDir: 'tests/e2e-pages',
   fullyParallel: true,
   workers: 4,
-  timeout: 60_000,
-  expect: { timeout: 10_000 },
+  // Hang-only limits: this computer at times freezes every new connection for up to 40 s (docs/plans/2026-12-23-unit-test-stalls.md).
+  timeout: 240_000,
+  expect: { timeout: 45_000 },
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   outputDir: 'test-results/pages',
@@ -22,7 +23,7 @@ export default defineConfig({
   use: {
     // Relative paths in the tests resolve under the base path; a leading "/" would leave it.
     baseURL: `${ORIGIN}${PAGES_BASE}/`,
-    navigationTimeout: 30_000,
+    navigationTimeout: 90_000,
     trace: 'on-first-retry',
   },
   projects: [
