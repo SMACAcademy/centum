@@ -78,7 +78,8 @@ function drawSwing(v: FlowView, { chart, compact, width }: PendulumLayout) {
   title(v, `A simple pendulum on ${world === "Mars" ? "" : "the "}${world}`);
 
   const pivot: Point = [compact ? width / 2 : 190, 44];
-  const scale = compact ? 86 : 94;
+  // On a narrow canvas the longest string and its arrow still fit at the widest swing.
+  const scale = compact ? Math.min(86, (width / 2 - 32) / (2 * Math.sin(60 * DEG))) : 94;
   beam(v, pivot[0], pivot[1], 34);
   line(v, ...pivot, pivot[0], pivot[1] + L * scale, theme.muted, 1, [4, 4]);
   // The way of the bob.
@@ -113,9 +114,9 @@ function drawSwing(v: FlowView, { chart, compact, width }: PendulumLayout) {
   const excess = r("swingExcess");
   words(v, `dashed: 2π√(L/g)${numbers ? ` = ${gasFixed(r("swingFormula", 1.8), 3)} s` : ""}`, chart.x, row, theme.muted, "left", true);
   words(v, `solid: true period${numbers ? ` = ${gasFixed(r("swingTrue", 1.8), 3)} s` : ""}`, chart.x, row + 19, theme.sine, "left", true);
-  if (!compact && numbers) words(v, `pull along the way: mg sin θ = ${gasFixed(r("swingPull"), 3)} N`, 14, row, theme.angle, "left", true);
-  caption(v, excess < 1 ? `Small swing: the formula is ${gasFixed(excess, excess < 0.1 ? 2 : 1)}% too short, good enough` : `Wide swing: the formula is off, ${gasFixed(excess, 1)}% too short`, 1, excess < 1 ? theme.text : theme.secant);
-  caption(v, "Lengths to scale. Arrows: the weight mg and its two parts", 0, theme.muted);
+  if (!compact && numbers) words(v, `pull along the way: mg sin θ = ${gasFixed(r("swingPull"), 3)} N`, 14, row + 26, theme.angle, "left", true);
+  caption(v, excess < 1 ? `Small swing: the formula is ${gasFixed(excess, excess < 0.1 ? 2 : 1)}% too short` : `Wide swing: the formula is off, ${gasFixed(excess, 1)}% too short`, 1, excess < 1 ? theme.text : theme.secant);
+  caption(v, "Lengths to scale. Arrows: the weight and its two parts", 0, theme.muted);
 }
 
 // ── The school experiment ───────────────────────────────────────────────────
@@ -173,7 +174,7 @@ function drawMeasure(v: FlowView, { chart, compact }: PendulumLayout) {
 
   if (numbers) caption(v, `g = 4π² ÷ slope = 39.48 ÷ ${gasFixed(slope, 2)} = ${gasFixed(r("measureG", 9.8), 2)} m/s²`, 2, theme.angle);
   caption(v, `${points.length} length${points.length === 1 ? "" : "s"} timed so far, ${count === 1 ? "1 oscillation" : `${count} oscillations`} each`, 1);
-  caption(v, hand ? "The hand on the watch is up to 0.2 s off: made-up errors" : "A perfect watch, read to 0.01 s. No hand is so exact", 0, theme.muted);
+  caption(v, hand ? "Made-up errors: the hand is up to 0.2 s off" : "A perfect watch, read to 0.01 s. No hand is so exact", 0, theme.muted);
 }
 
 // ── Damped ──────────────────────────────────────────────────────────────────
@@ -265,8 +266,8 @@ function drawDriven(v: FlowView, { chart, compact }: PendulumLayout) {
   if (b > 0.55) words(v, "dashed: b = 0.5", chart.x + chart.width, chart.y - 12, theme.muted, "right");
 
   if (numbers) {
-    caption(v, `amplitude ${gasFixed(amp, 3)} m at ${gasFixed(rate, 2)} Hz; it lags the force by ${gasFixed(lag / DEG)}°`, 3);
-    caption(v, `f₀ = ${gasFixed(natural, 3)} Hz; ring: the largest amplitude, at ${gasFixed(best, 3)} Hz`, 2, theme.angle);
+    caption(v, `amplitude ${gasFixed(amp, 3)} m at ${gasFixed(rate, 2)} Hz; lags the force by ${gasFixed(lag / DEG)}°`, 3);
+    caption(v, `f₀ = ${gasFixed(natural, 3)} Hz; ring: the peak, at ${gasFixed(best, 3)} Hz`, 2, theme.angle);
   }
   caption(v, Math.abs(rate / best - 1) < 0.03 ? "Resonance: here a small force makes the widest swing" : rate < best ? "Too slow for resonance" : "Too fast for resonance", 1);
   caption(v, "Long after the start: only the steady swing is shown", 0, theme.muted);
@@ -338,9 +339,9 @@ function drawAngular(v: FlowView, { chart, compact }: PendulumLayout) {
     words(v, `κ = ${flowPlain(r("angularKappa", 0.08))} N m/rad`, chart.x, row + 20, theme.cosine);
     words(v, `rod = simple pendulum of ${gasFixed(r("rodEqual", 0.4), 2)} m`, chart.x, row + 40, theme.secant);
   }
-  caption(v, "Any twist gives the disc the same period, but the rod needs", 2);
-  caption(v, `small swings: here ${ROD_SWING}°. Every bar ends at 5 s`, 1);
-  caption(v, "Disc seen at a slant; disc and rod each have their own scale", 0, theme.muted);
+  caption(v, "The disc keeps its period for any twist; the rod only", 2);
+  caption(v, `for small swings: here ${ROD_SWING}°. Every bar ends at 5 s`, 1);
+  caption(v, "Disc seen at a slant. Disc and rod: two scales", 0, theme.muted);
 }
 
 export const pendulumRenderer: SimulationRenderer<PendulumLayout> = {

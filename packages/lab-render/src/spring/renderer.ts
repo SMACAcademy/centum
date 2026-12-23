@@ -56,8 +56,8 @@ function strip(v: FlowView, rest: number, table: number, scale: number, x: numbe
   line(v, left, table, rest + 0.1 * scale + half + 6, table, theme.neutral, 2);
   const at = rest + x * scale;
   coil(v, [left, table - half - 1], [at - half, table - half - 1], theme.cosine);
-  mass(v, at, table - half - 1, half);
   line(v, rest, table - 44, rest, table, theme.muted, 1, [3, 4]);
+  mass(v, at, table - half - 1, half);
   return at;
 }
 
@@ -116,7 +116,7 @@ function drawMotion(v: FlowView, { chart, compact }: SpringLayout) {
           : "On the way out: a points against v, slower";
   if (compact && numbers) caption(v, `ω = ${gasFixed(omega, 2)} rad/s, T = ${gasFixed(r("motionPeriod"), 3)} s`, 2);
   caption(v, note, 1, theme.angle);
-  caption(v, "Block to scale; each arrow has a fixed scale of its own", 0, theme.muted);
+  caption(v, "Place to scale; each arrow has its own fixed scale", 0, theme.muted);
 }
 
 // ── The reference circle ────────────────────────────────────────────────────
@@ -184,12 +184,12 @@ function drawCircle(v: FlowView, { chart, compact, width }: SpringLayout) {
 
   const formula = { place: "x = A cos(ωt + φ)", velocity: "v = −ωA sin(ωt + φ)", acceleration: "a = −ω²A cos(ωt + φ) = −ω²x" }[show];
   caption(v, formula, 1, ink);
-  caption(v, "Picture to scale; whole turns are left out of the rings", 0, theme.muted);
+  caption(v, "Picture to scale. The rings leave out whole turns", 0, theme.muted);
 }
 
 // ── Energy ──────────────────────────────────────────────────────────────────
 
-function drawEnergy(v: FlowView, { chart, compact }: SpringLayout) {
+function drawEnergy(v: FlowView, { chart, compact, width }: SpringLayout) {
   const { ctx, theme, r, numbers } = v;
   const [A, m, k, t, x] = [r("energyAmp", 0.1), r("energyMass", 0.5), r("energyK", 40), r("energyT"), r("energyX")];
   const [ke, pe, total, T] = [r("energyKe"), r("energyPe"), r("energyTotal", 0.2), r("energyPeriod", 0.7)];
@@ -198,7 +198,7 @@ function drawEnergy(v: FlowView, { chart, compact }: SpringLayout) {
   const top = SPRING_AXES.energy;
 
   // Against x, right under the block.
-  const across: Rect = compact ? { x: 58, y: 142, width: 268, height: 130 } : { x: 54, y: 128, width: 318, height: 180 };
+  const across: Rect = compact ? { x: 58, y: 142, width: width - 72, height: 130 } : { x: 54, y: 128, width: 318, height: 180 };
   const plane = drawGraph(v, across, [-SPRING_AXES.x, SPRING_AXES.x], [0, top], { x: [-0.1, -0.05, 0, 0.05, 0.1], y: [0, 0.1, 0.2], up: "energy, J", across: "place x, m" });
   const at = strip(v, plane.toPx(0, 0)[0], compact ? 94 : 88, plane.sx, x, 16);
   const energyOf = (s: number) => 0.5 * k * s * s;
@@ -270,7 +270,7 @@ function drawSprings(v: FlowView, { chart, compact, width }: SpringLayout) {
     wall(v, left, y - 22, y + half + 2);
     line(v, left, y + half + 1, compact ? width - 20 : 430, y + half + 1, theme.neutral, 2);
     line(v, rest, y - 24, rest, y + half, theme.muted, 1, [3, 4]);
-    const tag = (name: string, x: number, ink: string) => words(v, name, x, y - 16, ink, "center");
+    const tag = (name: string, x: number, ink: string) => words(v, name, x, y - 21, ink, "center");
     if (i === 0) coil(v, [left, y], [at - half, y], theme.cosine);
     if (i === 0) tag("k₁", left + 60, theme.cosine);
     if (i === 1) {
