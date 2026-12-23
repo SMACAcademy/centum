@@ -38,4 +38,6 @@ export const LAB_MODELS: Record<string, () => Promise<LabModule>> = {
   cmass: () => import('./models/cmass').then((m) => m.cmassLab),
   rotation: () => import('./models/rotation').then((m) => m.rotationLab),
   rolling: () => import('./models/rolling').then((m) => m.rollingLab),
+  orbits: () => import('./models/orbits').then((m) => m.orbitsLab),
+  orbitfield: () => import('./models/orbitfield').then((m) => m.orbitFieldLab),
 };

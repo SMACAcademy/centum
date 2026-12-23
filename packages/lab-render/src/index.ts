@@ -43,3 +43,5 @@ export { collisionsRenderer, computeCollisionsLayout, type CollisionsLayout } fr
 export { cmassRenderer, computeCmassLayout, type CmassLayout } from './cmass/renderer';
 export { rotationRenderer, computeRotationLayout, type RotationLayout } from './rotation/renderer';
 export { rollingRenderer, computeRollingLayout, type RollingLayout } from './rolling/renderer';
+export { orbitsRenderer, computeOrbitsLayout, type OrbitsLayout } from './orbits/renderer';
+export { orbitFieldRenderer, computeOrbitFieldLayout, orbitFieldSci, type OrbitFieldLayout } from './orbitfield/renderer';

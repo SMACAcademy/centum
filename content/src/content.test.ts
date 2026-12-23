@@ -18,6 +18,8 @@ import {
   lorentzModel,
   magMatterModel,
   nucleusModel,
+  orbitFieldModel,
+  orbitsModel,
   photoelectricModel,
   projectileModel,
   pulleysModel,
@@ -68,6 +70,8 @@ const LAB_MODELS = {
   cmass: cmassModel,
   rotation: rotationModel,
   rolling: rollingModel,
+  orbits: orbitsModel,
+  orbitfield: orbitFieldModel,
 } as const;
 
 describe('real chapters (registered and staged)', () => {
