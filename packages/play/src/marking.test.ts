@@ -97,6 +97,16 @@ describe('markNumeric', () => {
     expect(markNumeric(numeric({ unitChoices: ['m/s', 'km/h'] }), { kind: 'numeric', text: '36 m/s' }).correct).toBe(true);
   });
 
+  it.each(['36 m/s²', '36 m/s^2', '36 m/s2', '36 m / s^{2}'])('takes a typed unit however its power is written: %j', (text) => {
+    expect(markNumeric(numeric({ unit: 'm/s²', unitChoices: ['m/s', 'm/s²'] }), { kind: 'numeric', text }).correct).toBe(true);
+  });
+
+  it('a typed unit that is another choice is a wrong unit; one that is no choice asks for a choice, and is not marked', () => {
+    const q = numeric({ unit: 'm/s²', unitChoices: ['m/s', 'm/s²'] });
+    expect(markNumeric(q, { kind: 'numeric', text: '36 m/s' }).feedback?.misconceptionId).toBe('unit');
+    expect(markNumeric(q, { kind: 'numeric', text: '36 m s^-2' })).toMatchObject({ unreadable: true, ask: 'Choose a unit for your answer.' });
+  });
+
   it('accepts more significant figures than asked but says to round', () => {
     const r = markNumeric(numeric({ sigFigs: 2 }), { kind: 'numeric', text: '36.00' });
     expect(r.correct).toBe(true);

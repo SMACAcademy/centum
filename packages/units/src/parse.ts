@@ -6,7 +6,7 @@ import { countSigFigs } from './sigfig';
  * 3.2·10^-4, 3.2 × 10^{-4} or 3.2×10⁻⁴, and an optional unit after it.
  *
  * Returns null when the text is not clearly one number ("3,2"), or when what follows the number looks like a
- * mis-typed exponent ("3.2 x 10^", "10²"), so the caller asks again instead of marking the mantissa alone.
+ * mis-typed exponent ("3.2 x 10^", "10²"; a power on a unit, as in "3 m/s²", is fine), so the caller asks again instead of marking the mantissa alone.
  * `lastPlace` is the place value of the last digit written (3.2 × 10⁻⁴ → 1e-5; 250 → 1), used for tolerances.
  */
 export function parseNumber(text: string): { value: number; digits: number; unitText: string; lastPlace: number } | null {
@@ -18,7 +18,7 @@ export function parseNumber(text: string): { value: number; digits: number; unit
   if (!m) return null;
   const [, sign = '', mantissaRaw = '', eSign = '', eDigits, tSign = '', tDigits, rest = ''] = m;
   const unitText = rest.trim();
-  if (/^[\d.,]/.test(unitText) || EXPONENT_LEFTOVER.test(unitText)) return null;
+  if (/^[\d.,]/.test(unitText) || EXPONENT_LEFTOVER.test(unitText.replace(UNIT_POWER, ''))) return null;
   const mantissa = mantissaRaw.replace(/,/g, '');
   const exponent = Number(eDigits !== undefined ? `${eSign}${eDigits}` : tDigits !== undefined ? `${tSign}${tDigits}` : '0');
   const value = Number(`${sign}${mantissa}e${exponent}`);
@@ -48,6 +48,9 @@ const SUPERSCRIPT: Record<string, string> = {
  */
 const NUMBER =
   /^([+-]?)(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d*\.\d+|\d+\.?)(?:\s*[eE]\s*([+-]?)\s*(\d+)(?![\d.])|\s*[×xX*·]\s*10\s*\^?\s*[({]?\s*([+-]?)\s*(\d+)\s*[)}]?)?(.*)$/;
+
+/** A power written straight after a letter belongs to a unit: m², s^2, s⁻², s^-2, s^{-2}. */
+const UNIT_POWER = /(?<=\p{L})(?:\^[({]?[+-]?\d+[)}]?|[⁻⁺]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+)/gu;
 
 /** Text after a number that is really a broken exponent, not a unit. */
 const EXPONENT_LEFTOVER = /^[×xX*·^{(]|10\s*\^|\^|[{}]|[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]|^[eE]\s*[+-]?\s*\d*$/;

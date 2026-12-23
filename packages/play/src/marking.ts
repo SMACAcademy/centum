@@ -80,6 +80,16 @@ export function toleranceFor(q: NumericQuestion): number {
   return Math.max(rel * Math.abs(q.answer), q.tolerance?.abs ?? 0, parseNumber(q.display)?.lastPlace ?? 0);
 }
 
+const RAISED = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+
+/** A unit with its powers written plainly, so m/s², m/s^2, m/s^{2} and m/s2 compare equal. */
+function plainUnit(unit: string): string {
+  return unit
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, (c) => String(RAISED.indexOf(c)))
+    .replace(/[⁻−–]/g, '-')
+    .replace(/[\s^{}()⁺]/g, '');
+}
+
 export function markNumeric(q: NumericQuestion, r: Extract<Response, { kind: 'numeric' }>): MarkResult {
   const parsed = parseNumber(r.text);
   if (!parsed) return { correct: false, score: 0, maxScore: q.marks, unreadable: true };
@@ -87,7 +97,7 @@ export function markNumeric(q: NumericQuestion, r: Extract<Response, { kind: 'nu
   const valueRight = Math.abs(parsed.value - q.answer) <= tol + 1e-12;
 
   if (q.unitChoices) {
-    const unit = (r.unit ?? parsed.unitText).trim();
+    const unit = r.unit !== undefined ? r.unit.trim() : q.unitChoices.find((u) => plainUnit(u) === plainUnit(parsed.unitText));
     if (!unit) return { correct: false, score: 0, maxScore: q.marks, unreadable: true, ask: 'Choose a unit for your answer.' };
     if (valueRight && unit !== q.unit) {
       return { correct: false, score: 0, maxScore: q.marks, feedback: { mistake: 'Wrong unit', why: `The quantity asked for is measured in ${q.unit}.`, misconceptionId: 'unit' } };

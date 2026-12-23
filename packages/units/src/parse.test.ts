@@ -39,6 +39,25 @@ describe('parseNumber review fixes', () => {
     expect(parseNumber(text)?.value).toBeCloseTo(0.00032, 12);
   });
 
+  it.each([
+    ['3 m/s²', 3, 'm/s²'],
+    ['3 m/s^2', 3, 'm/s^2'],
+    ['3m/s^2', 3, 'm/s^2'],
+    ['15 kg m²/s', 15, 'kg m²/s'],
+    ['0.5 kg m^2', 0.5, 'kg m^2'],
+    ['4 rad s⁻²', 4, 'rad s⁻²'],
+    ['4 rad s^-2', 4, 'rad s^-2'],
+    ['4 rad s^{-2}', 4, 'rad s^{-2}'],
+    ['2 × 10^3 m^2', 2000, 'm^2'],
+    ['2 × 10³ m²', 2000, 'm²'],
+  ])('reads %j: a power on a unit is not a broken exponent (23 Dec)', (text, value, unitText) => {
+    expect(parseNumber(text)).toMatchObject({ value, unitText });
+  });
+
+  it.each(['3.2 x^4', '3.2 e^4', '3.2 x²', '3.2 ²', '3.2 m ^', '3.2 m^'])('still refuses %j', (text) => {
+    expect(parseNumber(text)).toBeNull();
+  });
+
   it.each(['10²', '3.2 x', '3.2 10^-4', '3.2 ^4', '3.2 {4}', '3.2 e-'])('refuses %j instead of reading the mantissa alone', (text) => {
     expect(parseNumber(text)).toBeNull();
   });
