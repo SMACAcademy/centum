@@ -19,7 +19,8 @@ These are plain curriculum facts (master prompt §5.2). The source text is not q
   v = ω × r, τ = r × F and l = r × p;
 - every board item carries `cbse11` (Class XI). The seven entrance-form generators (`cm-hole`, `burst-range`,
   `child-jump`, `axis-parallel`, `sheet-axis`, `roll-ke`, `roll-speed`) and hw 35 and 36 carry no cbse11 and sit only
-  in the optional Entrance form level.
+  in the optional Entrance form level. The reprint has one exercise on a piece cut out of a disc, so the lesson says a
+  board student should know the negative-mass method, although `cm-hole` stays an entrance generator.
 
 Choices the chapter makes:
 - **Twelve concepts.** The pack rules allow at most 12. The momentum of a system joins the motion of the centre of mass
@@ -51,7 +52,7 @@ Choices the chapter makes:
 
 ## Concepts
 
-| id | Title | Builds on | Exams | Depth | NCERT | Marks typically | Lab mode (to add at merge) |
+| id | Title | Builds on | Exams | Depth | NCERT | Marks typically | Lab mode |
 |---|---|---|---|---|---|---|---|
 | `centre-of-mass` | Centre of mass | `phy11-02:frame-position`, `phy11-03:scalars-vectors` | all | full | 6.1, 6.2 | 1–3 | `phy11-06.lab.com` mode `balance` |
 | `cm-motion` | Motion of the centre of mass; momentum of a system | `centre-of-mass`, `phy11-04:momentum-conservation` | all | full | 6.3, 6.4 | 1–3 | `phy11-06.lab.com` mode `burst` |
@@ -131,9 +132,7 @@ examples (hw 27), 3 marks each.
 
 ## Labs
 
-Labs are written separately (`content/src/phy11-06/lab.ts` is a placeholder until then): `phy11-06.lab.com` (modes
-`balance`, `burst`), `phy11-06.lab.rotation` (modes `torque`, `inertia`) and `phy11-06.lab.rolling` (modes
-`equilibrium`, `axes`, `race`, `wheel`). The lab mode for each concept's lesson is in the concept table above; no lesson
-has a lab block yet, and each lesson has room for one. The Discover level opens `phy11-06.lab.com`; until the labs
-merge, content:check reports “unknown lab phy11-06.lab.com” for L01, and the content test “phy11-06 validates with the
-full pack rules” fails on the same line.
+The labs are in `content/src/phy11-06/lab.ts`: `phy11-06.lab.com` (modes `balance`, `burst`),
+`phy11-06.lab.rotation` (modes `torque`, `inertia`) and `phy11-06.lab.rolling` (modes `equilibrium`, `axes`,
+`race`, `wheel`). Eight of the twelve lessons open on a lab block; the concept table above names the mode. The Discover
+level opens `phy11-06.lab.com`.
