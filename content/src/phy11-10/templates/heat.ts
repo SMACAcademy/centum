@@ -313,12 +313,14 @@ for (const { metal, s, Ms } of [{ metal: 'iron', s: 450, Ms: [0.2, 0.4, 0.5, 0.8
         for (const t1 of [15, 20, 25, 30]) {
           const ratio = (M * s) / (W * S_WATER);
           const t = (M * s * T + W * S_WATER * t1) / (M * s + W * S_WATER);
-          if (near(ratio, 1 / 9, 1e-6) || near(M, W, 1e-9) || !tidy(t, 1) || t < t1 + 4 || t > 80) continue;
+          // Not the 1 : 9 of the lesson, equal masses (its check), or what the presets of the labs show with no calorimeter.
+          if (near(ratio, 1 / 9, 1e-6) || near(M, W, 1e-9) || (T === 100 && t1 === 25) || !tidy(t, 1) || t < t1 + 4 || t > 80) continue;
           if (ok(t, dropErrors(s, M, T, W, t1))) DROPS.push({ metal, s, M, T, W, t1 });
         }
 
 export const mixMetal: Template<NumericQuestion> = {
   ...meta('mix-metal', 'calorimetry', 'complex'),
+  version: 2,
   kind: 'numeric',
   marks: 3,
   generate(rng) {
@@ -328,8 +330,8 @@ export const mixMetal: Template<NumericQuestion> = {
     const [byMass, plain, notCooled] = dropErrors(s, M, T, W, t1);
     const lump = metal === 'glass' ? 'A glass block' : metal === 'iron' ? 'An iron block' : 'An aluminium block';
     return numeric({
-      prompt: `${lump} with a mass of ${M} kg and a temperature of ${T} °C is lowered into ${W} kg of water at ${t1} °C in a large insulated tank. What temperature do the two reach together, in °C?`,
-      conventions: [S_NOTE, capacityNote(metal, s), NO_LOSS, 'The tank itself takes in no heat, and no water turns into steam.', sig3],
+      prompt: `${lump} with a mass of ${M} kg and a temperature of ${T} °C is lowered into ${W} kg of water at ${t1} °C in an insulated vessel. What temperature do the two reach together, in °C?`,
+      conventions: [S_NOTE, capacityNote(metal, s), NO_LOSS, 'The vessel itself takes in no heat, and no water turns into steam.', sig3],
       hints: ['Write the heat lost by the block and the heat gained by the water with the same final temperature t.', `The heat capacities are ${nt(a)} J/K for the block and ${nt(b)} J/K for the water.`],
       working: [
         { title: 'Balance', text: `$${nt(a)}\\,(${T} - t) = ${nt(b)}\\,(t - ${t1})$` },

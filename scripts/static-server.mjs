@@ -109,7 +109,10 @@ if (isCli) {
   const dir = process.argv[2] ?? join(ROOT, 'apps', 'web', 'out');
   const port = Number(process.argv[3] ?? 4173);
   const prefix = process.argv[4] ?? '';
-  createStaticServer(dir, prefix).listen(port, () => {
+  const server = createStaticServer(dir, prefix);
+  // Connections stay open for 2 min, not Node's 5 s: this computer at times freezes each new one (docs/plans/2026-12-23-unit-test-stalls.md).
+  server.keepAliveTimeout = 120_000;
+  server.listen(port, () => {
     console.log(`Serving ${resolve(dir)} at http://localhost:${port}${prefix}/`);
   });
 }
