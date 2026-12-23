@@ -25,3 +25,6 @@ export * from "./rolling";
 export * from "./gravity-constants";
 export * from "./orbits";
 export * from "./orbitfield";
+export * from "./elastic-constants";
+export * from "./materials";
+export * from "./moduli";
