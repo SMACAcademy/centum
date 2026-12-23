@@ -2,8 +2,8 @@ import type { ChapterPack, ExamTag, McqQuestion } from '@centum/content-schema';
 import { CH } from './concepts';
 
 /**
- * Lessons for XI-6 Systems of Particles and Rotational Motion: 4 teaching blocks and one check per concept, with room
- * for one lab block each when the labs merge (docs/chapters/physics-11-06.md names the lab mode). The motion of the
+ * Lessons for XI-6 Systems of Particles and Rotational Motion: the teaching blocks and one check per concept, and a
+ * lab block at the start of eight of them (docs/chapters/physics-11-06.md names the lab mode). The motion of the
  * centre of mass, dL/dt = τ, the kinetic energy of rotation and τ = Iα are storyboards whose marks equal their exam
  * notes' and their long answers'. No number here is a case a generator can draw or a hand-written question sets.
  * Checked against the 2026-27 reprint, whose wording, examples and figures are not used (ADR 0005).
@@ -53,7 +53,7 @@ export const lessons: ChapterPack['lessons'] = [
       },
       {
         type: 'why',
-        md: '**Choose the origin well.** Put it at one of the masses, or at the middle of the largest body, and that body drops out of Σmx. Measure every position from the same origin.\n\n**Entrance: a piece cut out.** A plate with a hole is the whole plate plus a **negative mass** at the centre of the hole. For a uniform sheet, mass goes with area. A disc of radius 3a with a hole of radius a centred 2a from its centre: masses in the ratio 9 to 1, so $X = \\dfrac{9\\times0 - 1\\times2a}{9 - 1} = -\\dfrac{a}{4}$: the centre of mass moves away from the hole.',
+        md: '**Choose the origin well.** Put it at one of the masses, or at the middle of the largest body, and that body drops out of Σmx. Measure every position from the same origin.\n\n**A piece cut out (mostly Entrance).** A plate with a hole is the whole plate plus a **negative mass** at the centre of the hole. For a uniform sheet, mass goes with area. A disc of radius 3a with a hole of radius a centred 2a from its centre: masses in the ratio 9 to 1, so $X = \\dfrac{9\\times0 - 1\\times2a}{9 - 1} = -\\dfrac{a}{4}$: the centre of mass moves away from the hole.',
       },
       check(1, 'centre-of-mass', {
         prompt: 'Two balls of masses 3 kg and 1 kg are joined by a light rod 2 m long. How far is their centre of mass from the 3 kg ball?',
@@ -74,7 +74,7 @@ export const lessons: ChapterPack['lessons'] = [
           { value: 'd', mistake: 'Divided by one mass', why: '(1 × 2)/3 = 0.67 m leaves the 1 kg ball out of the total mass.', misconceptionId: 'cm-one-mass' },
         ],
       }),
-      { type: 'exam', md: 'One-mark items ask where the centre of mass of a standard body is, or whether it must lie in the material. Numericals give two or three particles, or a rod with a load: state the origin first, then write $X = \\sum m_ix_i/M$ and substitute. A part removed is set only in the entrance papers.' },
+      { type: 'exam', md: 'One-mark items ask where the centre of mass of a standard body is, or whether it must lie in the material. Numericals give two or three particles, or a rod with a load: state the origin first, then write $X = \\sum m_ix_i/M$ and substitute. A part removed is mostly an entrance question, but the textbook has one among its exercises, so know the negative-mass method for the board too.' },
     ],
   },
   {
@@ -416,7 +416,7 @@ export const lessons: ChapterPack['lessons'] = [
       {
         type: 'example',
         title: 'Worked examples',
-        md: '**A cord on a wheel.** A uniform disc of 50 kg and radius 0.4 m turns on a smooth axle; a cord on its rim is pulled with 60 N. $I = \\tfrac{1}{2}MR^2 = 4$ kg m², $\\tau = 60\\times0.4 = 24$ N m, $\\alpha = 24/4 = 6$ rad/s².\n\n**A block on a cord** (g = 9.8 m/s²). A 10 kg block hangs from a cord round a uniform disc pulley of 20 kg. Block: $mg - T = ma$. Pulley: $TR = \\tfrac{1}{2}MR^2\\alpha$ and $a = R\\alpha$, so $T = \\tfrac{1}{2}Ma = 10a$. Then $98 - 10a = 10a$: $a = 4.9$ m/s² and $T = 49$ N, half the weight.\n\n**Power.** A torque of 30 N m on a shaft turning at 50 rad/s delivers $P = \\tau\\omega = 1500$ W.',
+        md: '**A cord on a wheel.** A uniform disc of 50 kg and radius 0.4 m turns on a smooth axle; a cord on its rim is pulled with 60 N. $I = \\tfrac{1}{2}MR^2 = 4$ kg m², $\\tau = 60\\times0.4 = 24$ N m, $\\alpha = 24/4 = 6$ rad/s².\n\n**A block on a cord** (g = 9.8 m/s²). A 10 kg block hangs from a cord round a uniform disc pulley of 36 kg. Block: $mg - T = ma$. Pulley: $TR = \\tfrac{1}{2}MR^2\\alpha$ and $a = R\\alpha$, so $T = \\tfrac{1}{2}Ma = 18a$. Then $98 - 18a = 10a$: $a = 3.5$ m/s² and $T = 63$ N, less than the weight of 98 N.\n\n**Power.** A torque of 30 N m on a shaft turning at 50 rad/s delivers $P = \\tau\\omega = 1500$ W.',
       },
       check(9, 'rotational-dynamics', {
         prompt: 'A flywheel of moment of inertia 0.5 kg m² turns at 12 rad/s about a fixed axle. A steady braking torque of 4 N m about the axle brings it to rest. Through what angle does it turn while it is being braked?',
@@ -499,22 +499,22 @@ export const lessons: ChapterPack['lessons'] = [
         11,
         'axes-theorems',
         {
-          prompt: 'A thin uniform ring of mass M and radius R has moment of inertia MR² about the axis through its centre at right angles to its plane. What is its moment of inertia about a diameter?',
+          prompt: 'A thin uniform rod of mass M and length L has moment of inertia ML²/12 about the axis through its middle at right angles to it. What is its moment of inertia about the parallel axis through the point of the rod L/6 from its middle?',
           options: [
-            { id: 'a', text: '$\\tfrac{1}{2}MR^2$' },
-            { id: 'b', text: '$MR^2$' },
-            { id: 'c', text: '$\\tfrac{1}{4}MR^2$' },
-            { id: 'd', text: '$2MR^2$' },
+            { id: 'a', text: '$\\tfrac{1}{9}ML^2$' },
+            { id: 'b', text: '$\\tfrac{1}{12}ML^2$' },
+            { id: 'c', text: '$\\tfrac{1}{36}ML^2$' },
+            { id: 'd', text: '$\\tfrac{7}{36}ML^2$' },
           ],
           answer: 'a',
           conventions: [],
-          hints: ['All diameters of the ring are alike; two at right angles lie in its plane.'],
-          working: [{ title: 'Perpendicular axes', text: '$I_x + I_y = I_z$ with $I_x = I_y = I$: $2I = MR^2$, so $I = \\tfrac{1}{2}MR^2$.' }],
-          explanation: 'About a diameter much of the ring is close to the axis, so I is smaller.',
+          hints: ['The axis through the middle passes through the centre of mass, so I = I_cm + Md² starts from it.'],
+          working: [{ title: 'Parallel axes', text: '$I = \\tfrac{1}{12}ML^2 + M\\left(\\tfrac{L}{6}\\right)^2 = \\tfrac{3}{36}ML^2 + \\tfrac{1}{36}ML^2 = \\tfrac{1}{9}ML^2$.' }],
+          explanation: 'Moving the axis away from the centre of mass always adds Md², here ML²/36.',
           errors: [
-            { value: 'b', mistake: 'Used the value about the central axis', why: 'About a diameter the points of the ring are not all a distance R from the axis.', misconceptionId: 'axis-unchanged', key: true },
-            { value: 'c', mistake: 'Used the disc’s value', why: '¼MR² is for a disc about a diameter; a ring has all its mass at the rim.', misconceptionId: 'disc-for-ring' },
-            { value: 'd', mistake: 'Doubled instead of halving', why: 'The two diameters add up to the central value, so each is half of it.', misconceptionId: 'sum-inverted' },
+            { value: 'b', mistake: 'Left out the Md² term', why: 'ML²/12 is about the axis through the middle; the new axis is L/6 away, so add M(L/6)².', misconceptionId: 'md2-dropped', key: true },
+            { value: 'c', mistake: 'Gave only Md²', why: 'M(L/6)² is the part for moving the axis; the rod also has ML²/12 about the parallel axis through its middle.', misconceptionId: 'cm-term-dropped' },
+            { value: 'd', mistake: 'Measured d from the end of the rod', why: 'The point is L/3 from the nearer end, but d runs from the centre of mass: L/6.', misconceptionId: 'wrong-axis-distance' },
           ],
         },
         ['jee-main', 'jee-adv', 'neet'],
@@ -542,21 +542,21 @@ export const lessons: ChapterPack['lessons'] = [
         12,
         'rolling',
         {
-          prompt: 'A uniform solid sphere rolls without slipping along a level floor. What fraction of its total kinetic energy is in its turning about its centre? About a diameter its moment of inertia is (2/5)mR².',
+          prompt: 'A bicycle wheel of mass m and radius R rolls without slipping along a level road. Its moment of inertia about its axle is ¾mR². What fraction of its total kinetic energy is in its turning about the axle?',
           options: [
-            { id: 'a', text: '2/7' },
-            { id: 'b', text: '2/5' },
-            { id: 'c', text: '5/7' },
+            { id: 'a', text: '3/7' },
+            { id: 'b', text: '3/4' },
+            { id: 'c', text: '4/7' },
             { id: 'd', text: '1/2' },
           ],
           answer: 'a',
           conventions: [],
           hints: ['Write both parts in terms of ½mv².'],
-          working: [{ title: 'Two parts', text: 'Turning: $\\tfrac{2}{5}\\left(\\tfrac{1}{2}mv^2\\right)$. Total: $\\left(1 + \\tfrac{2}{5}\\right)\\left(\\tfrac{1}{2}mv^2\\right)$. Fraction: $\\dfrac{2/5}{7/5} = \\dfrac{2}{7}$.' }],
-          explanation: 'In general the fraction is β/(1 + β): ½ for a ring, 1/3 for a disc, 2/7 for a solid sphere.',
+          working: [{ title: 'Two parts', text: 'Turning: $\\tfrac{3}{4}\\left(\\tfrac{1}{2}mv^2\\right)$. Total: $\\left(1 + \\tfrac{3}{4}\\right)\\left(\\tfrac{1}{2}mv^2\\right)$. Fraction: $\\dfrac{3/4}{7/4} = \\dfrac{3}{7}$.' }],
+          explanation: 'In general the fraction is β/(1 + β). It is less than the ½ of a ring, because the spokes and the hub are nearer the axle than the rim.',
           errors: [
-            { value: 'b', mistake: 'Compared with the translational part instead of the total', why: '2/5 is turning energy ÷ ½mv²; the total also contains the turning energy.', misconceptionId: 'fraction-of-translation', key: true },
-            { value: 'c', mistake: 'Gave the fraction in the forward motion', why: '5/7 is the share of ½mv²; the turning has the rest.', misconceptionId: 'translation-ignored' },
+            { value: 'b', mistake: 'Compared with the translational part instead of the total', why: '3/4 is turning energy ÷ ½mv²; the total also contains the turning energy.', misconceptionId: 'fraction-of-translation', key: true },
+            { value: 'c', mistake: 'Gave the fraction in the forward motion', why: '4/7 is the share of ½mv²; the turning has the rest.', misconceptionId: 'rotation-ignored' },
             { value: 'd', mistake: 'Shared the energy equally', why: 'Equal shares hold only for a ring or a thin hollow cylinder, with I = mR².', misconceptionId: 'equal-shares' },
           ],
         },

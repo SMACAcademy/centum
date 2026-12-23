@@ -197,6 +197,7 @@ for (const body of ROLLERS)
 
 export const rollKe: Template<NumericQuestion> = {
   ...meta('roll-ke', 'rolling', 'medium', JEE_ADV),
+  version: 2,
   kind: 'numeric',
   marks: 4,
   generate(rng) {
@@ -218,7 +219,7 @@ export const rollKe: Template<NumericQuestion> = {
       errors: [
         { value: slide!, mistake: 'Left out the energy of turning', why: '½mv² is the energy of the centre’s motion alone; a rolling body also has ½Iω².', key: true, misconceptionId: 'rotation-ignored' },
         { value: rotOnly!, mistake: 'Left out the energy of moving forward', why: '½Iω² is the energy of turning about the centre; add ½mv² for the motion of the centre.', misconceptionId: 'translation-ignored' },
-        { value: other!, mistake: `Used the moment of inertia of ${swapName(body)}`, why: `This body has I = ${b.text.replace('M', 'm')} about the axis it rolls on.`, misconceptionId: 'wrong-shape' },
+        { value: other!, mistake: `Used the moment of inertia of ${swapName(body)}`, why: `This body has I = ${b.text.replace('M', 'm')} about the axis through its centre.`, misconceptionId: 'wrong-shape' },
       ],
     });
   },
@@ -241,6 +242,7 @@ for (const body of ROLLERS)
 
 export const rollSpeed: Template<NumericQuestion> = {
   ...meta('roll-speed', 'rolling', 'complex', JEE_ADV),
+  version: 2,
   kind: 'numeric',
   marks: 4,
   generate(rng) {
@@ -262,7 +264,7 @@ export const rollSpeed: Template<NumericQuestion> = {
       unit: 'm/s',
       errors: [
         { value: slide!, mistake: 'Treated the body as sliding', why: '√(2gh) puts all the energy into ½mv²; a rolling body also stores ½Iω², so it is slower.', key: true, misconceptionId: 'rotation-ignored' },
-        { value: other!, mistake: `Used the moment of inertia of ${swapName(body)}`, why: `This body has I = ${b.text.replace('M', 'm')} about the axis it rolls on.`, misconceptionId: 'wrong-shape' },
+        { value: other!, mistake: `Used the moment of inertia of ${swapName(body)}`, why: `This body has I = ${b.text.replace('M', 'm')} about the axis through its centre.`, misconceptionId: 'wrong-shape' },
         { value: squared!, mistake: 'Forgot the square root', why: '2gh/(1 + I/mR²) is v².', misconceptionId: 'root-forgotten' },
       ],
     });

@@ -871,7 +871,7 @@ const rollingLab: LabSpec = {
     {
       id: 'race',
       label: 'Race',
-      description: 'Entrance extra: four round bodies roll down one slope, and the one with the least of its energy in turning wins',
+      description: 'Entrance extra (JEE Advanced): four round bodies roll down one slope, and the one with the least of its energy in turning wins',
       variables: ['roller', 'angle', 'height', 'mass', 'radius', 'mu', 't'],
       quantities: ['accel', 'vBottom', 'tBottom', 'muNeeded', 'friction', 'keTrans', 'keRot', 'rotPercent'],
       layers: ['race', 'labels'],
@@ -882,7 +882,7 @@ const rollingLab: LabSpec = {
     {
       id: 'wheel',
       label: 'Wheel',
-      description: 'Entrance extra: the velocity of each point of a rolling wheel, from the ground, at rest, to the top, at twice the speed of the centre',
+      description: 'Entrance extra (JEE Advanced): the velocity of each point of a rolling wheel, from the ground, at rest, to the top, at twice the speed of the centre',
       variables: ['roller', 'radius', 'mu', 'vcm', 'omega', 'phi'],
       quantities: ['topSpeed', 'wheelSlip', 'pointSpeed', 'settleSpeed'],
       layers: ['wheel', 'labels'],
@@ -969,15 +969,15 @@ const rollingLab: LabSpec = {
       },
       {
         id: 'higher-start',
-        question: 'A disc rolls down a 30° slope from a height of 0.6 m, then from 2.4 m. What happens to the speed at the bottom?',
+        question: 'A disc rolls down a 30° slope from a height of 0.7 m, then from 2.8 m. What happens to the speed at the bottom?',
         variable: 'height',
-        from: 0.6,
-        to: 2.4,
+        from: 0.7,
+        to: 2.8,
         quantity: 'vBottom',
         options: ['increase', 'decrease', 'same'],
         mode: 'race',
         given: { roller: 'disc', angle: deg(30), mu: 0.4 },
-        explanation: 'v² = 4gh/3 for a disc: from 2.8 m/s to 5.6 m/s. Four times the height, twice the speed.',
+        explanation: 'v² = 4gh/3 for a disc: from 3.02 m/s to 6.05 m/s. Four times the height, twice the speed.',
       },
       {
         id: 'top-to-ground',
@@ -1006,7 +1006,7 @@ const rollingLab: LabSpec = {
           { id: 'sums', label: 'Weight + distance is the same on both sides', correct: false },
         ],
         reveals: 'moments',
-        insight: '24 kg at 1.5 m balances 36 kg at 1 m, 18 kg at 2 m and 30 kg at 1.2 m: the product m × x is 36 kg m every time.',
+        insight: '24 kg at 1.5 m balances 36 kg at 1 m, 18 kg at 2 m and 60 kg at 0.6 m: the product m × x is 36 kg m every time.',
       },
     },
     explain: [
@@ -1079,13 +1079,13 @@ const rollingLab: LabSpec = {
       {
         id: 'exam-race',
         title: 'In the exam',
-        body: 'Entrance papers: rolling without slipping from rest, $v = \\sqrt{\\dfrac{2gh}{1 + k^2/R^2}}$ and $a = \\dfrac{g\\sin\\theta}{1 + k^2/R^2}$. The order down a slope is solid sphere, disc, hollow sphere, ring, whatever their masses and radii. To roll, $\\mu \\ge \\dfrac{\\tan\\theta}{1 + R^2/k^2}$.',
+        body: 'JEE Advanced: rolling without slipping from rest, $v = \\sqrt{\\dfrac{2gh}{1 + k^2/R^2}}$ and $a = \\dfrac{g\\sin\\theta}{1 + k^2/R^2}$. The order down a slope is solid sphere, disc, hollow sphere, ring, whatever their masses and radii. To roll, $\\mu \\ge \\dfrac{\\tan\\theta}{1 + R^2/k^2}$.',
         when: inMode('race'),
       },
       {
         id: 'exam-wheel',
         title: 'In the exam',
-        body: 'Entrance papers: with $v = \\omega R$ the contact point is at rest, the centre moves at $v$ and the top at $2v$. A point level with the centre has $v$ forward and $v$ up or down, so $\\sqrt2\\,v$. Kinetic energy: $\\tfrac12Mv^2\\left(1 + \\dfrac{k^2}{R^2}\\right)$.',
+        body: 'JEE Advanced: with $v = \\omega R$ the contact point is at rest, the centre moves at $v$ and the top at $2v$. A point level with the centre has $v$ forward and $v$ up or down, so $\\sqrt2\\,v$. Kinetic energy: $\\tfrac12Mv^2\\left(1 + \\dfrac{k^2}{R^2}\\right)$.',
         when: inMode('wheel'),
       },
     ],

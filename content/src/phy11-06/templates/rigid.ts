@@ -132,6 +132,7 @@ for (const M of [8, 10, 12, 15, 16, 18])
 
 export const ladder: Template<NumericQuestion> = {
   ...meta('ladder', 'rigid-equilibrium', 'complex'),
+  version: 2,
   kind: 'numeric',
   marks: 3,
   generate(rng) {
@@ -153,7 +154,7 @@ export const ladder: Template<NumericQuestion> = {
       unit: 'N',
       errors: [
         { value: end!, mistake: 'Took the weight as acting at the top of the ladder', why: 'A uniform ladder’s weight acts at its middle, b/2 from the foot, not b.', key: true, misconceptionId: 'weight-not-at-middle' },
-        { value: swapped!, mistake: 'Swapped the two arms', why: 'The wall’s force is horizontal, so its arm is the height h; the weight is vertical, so its arm is the horizontal distance b/2.', misconceptionId: 'arms-inverted' },
+        { value: swapped!, mistake: 'Swapped the height and the distance of the foot from the wall', why: 'The wall’s force is horizontal, so its arm about the foot is the height h; the weight is vertical, so its arm is half the distance of the foot from the wall, b/2.', misconceptionId: 'arms-inverted' },
         { value: normal!, mistake: 'Gave the weight, the size of the floor’s normal force', why: 'Mg balances the vertical forces; the wall’s push comes from the moments.', misconceptionId: 'forces-only' },
       ],
     });

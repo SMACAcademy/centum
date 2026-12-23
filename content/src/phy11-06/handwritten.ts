@@ -344,7 +344,7 @@ export const handwritten: Question[] = [
     working: [{ title: 'Judge each', text: 'A is false: two equal and opposite forces along different lines add to zero, yet they turn the body. R is false too: the torques of such a pair are in the same sense and add to F × d.' }],
     explanation: 'Translational and rotational equilibrium are separate conditions; a couple meets the first and not the second.',
     errors: [
-      { value: 'A', mistake: 'Took zero net force as enough for equilibrium', why: 'The sum of the torques must be zero as well; a couple shows the difference.', misconceptionId: 'zero-force-enough', key: true },
+      { value: 'A', mistake: 'Took zero net force as enough, and thought the torques of a couple cancel', why: 'The sum of the torques must be zero as well. The two torques of a couple are in the same sense and add, so a couple turns a body although its forces cancel.', misconceptionId: 'zero-force-enough', key: true },
       { value: 'C', mistake: 'Saw that a couple has a torque, but still trusted the forces alone', why: 'If a couple has a torque, then a body with zero net force can start to turn, so A is false.', misconceptionId: 'zero-force-enough' },
     ],
   }),
