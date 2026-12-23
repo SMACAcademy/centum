@@ -37,3 +37,8 @@ So the freezes are on the computer, not in Centum, and they come and go. They pr
 stalls above: threads start far fewer programs, so they meet the freezes less often. **Suspected, not proven:** the AVG
 antivirus, whose drivers check new connections and new programs; it installed new definitions at 09:56 and 10:14.
 If the browser tests time out again, run them again before looking for a fault in the code, and note the time.
+
+10:17 to 10:18, the next full check, with the probes beside it: connections froze four times (about 10 s each) and one
+program start for 28 s. All 4,614 tests passed, but the clean-up step of `static-server.test.ts` met its 10 s limit in that
+window, so the check failed. Set-up and clean-up steps now have 60 s (`hookTimeout`), like the tests: only a hang meets it.
+AVG installed no new definitions at that time, which weakens that part of the suspicion.
