@@ -13,8 +13,9 @@ beforeAll(async () => {
   mkdirSync(join(dir, 'home'));
   writeFileSync(join(dir, 'home', 'index.txt'), 'payload');
   const server = createStaticServer(dir, '/centum');
-  await new Promise<void>((done) => server.listen(0, done));
-  origin = `http://localhost:${(server.address() as AddressInfo).port}`;
+  // By address, not as localhost: looking the name up waited past 10 s on a full machine (23 Dec).
+  await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+  origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   close = () => server.close();
 });
 afterAll(() => close());

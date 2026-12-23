@@ -12,7 +12,7 @@
     "dev": "pnpm --filter @centum/web dev",
     "build": "pnpm --filter @centum/web build",
     "build:pages": "cross-env NEXT_PUBLIC_BASE_PATH=/centum pnpm build",
-    "test": "vitest run",
+    "test": "vitest run --pool=threads --maxWorkers=50%",
     "test:watch": "vitest",
     "lint": "eslint .",
     "typecheck": "pnpm -r --parallel typecheck",

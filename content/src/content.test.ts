@@ -41,6 +41,7 @@ import { describe, expect, it } from 'vitest';
 import { FIXTURE_CHAPTERS } from './fixtures';
 import { FIXTURE_RULES } from './fixtures/rules';
 import { coverageGaps } from './coverage';
+import { SHARES, shareOf } from './harness/share';
 import { templateHashes } from './hash';
 import { CHAPTERS } from './registry';
 import { STAGED } from './staged';
@@ -97,9 +98,10 @@ describe('real chapters (registered and staged)', () => {
     }
   });
 
-  it.each(REAL.map((c) => [c.id, c] as const))('%s templates pass the harness at 300 seeds', async (_id, entry) => {
-    const { templates } = await entry.load();
-    expect(runHarness(templates, { seeds: 300 }).issues).toEqual([]);
+  it('every chapter’s generators are in one share of the 300-seed test, and every share has its file (content/src/harness)', () => {
+    const shares = Array.from({ length: SHARES }, (_, i) => i + 1);
+    expect(shares.flatMap((k) => shareOf(k).map((c) => c.id)).sort()).toEqual(REAL.map((c) => c.id).sort());
+    for (const k of shares) expect(readFileSync(join(here, 'harness', `share${k}.test.ts`), 'utf8')).toContain(`testShare(${k});`);
   });
 
   it.each(REAL.map((c) => [c.id, c] as const))('%s: every misconceptionId names a misconception of the question’s own concept (§11.2)', async (_id, entry) => {
