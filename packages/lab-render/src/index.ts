@@ -45,3 +45,5 @@ export { rotationRenderer, computeRotationLayout, type RotationLayout } from './
 export { rollingRenderer, computeRollingLayout, type RollingLayout } from './rolling/renderer';
 export { orbitsRenderer, computeOrbitsLayout, type OrbitsLayout } from './orbits/renderer';
 export { orbitFieldRenderer, computeOrbitFieldLayout, orbitFieldSci, type OrbitFieldLayout } from './orbitfield/renderer';
+export { materialsRenderer, computeMaterialsLayout, elasticFactor, materialsFigures, materialsLoadPlane, materialsMagnification, type MaterialsLayout } from './materials/renderer';
+export { moduliRenderer, computeModuliLayout, moduliBar, moduliFigures, moduliShearFactor, moduliSqueezeFactor, moduliStretchFactor, type ModuliLayout } from './moduli/renderer';

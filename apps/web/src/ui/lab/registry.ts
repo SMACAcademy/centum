@@ -40,4 +40,6 @@ export const LAB_MODELS: Record<string, () => Promise<LabModule>> = {
   rolling: () => import('./models/rolling').then((m) => m.rollingLab),
   orbits: () => import('./models/orbits').then((m) => m.orbitsLab),
   orbitfield: () => import('./models/orbitfield').then((m) => m.orbitFieldLab),
+  materials: () => import('./models/materials').then((m) => m.materialsLab),
+  moduli: () => import('./models/moduli').then((m) => m.moduliLab),
 };

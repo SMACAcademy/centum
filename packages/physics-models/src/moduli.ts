@@ -251,7 +251,8 @@ export const moduliModel: SimulationModel<ModuliState, ModuliParams, ModuliResul
       faceArea: blockSide ** 2,
       shearStress: shearStress / 1e6,
       shearStrain,
-      slide: shearStrain * blockSide * 1e4, // cm to µm
+      // cm to µm; rounded so that 10 µm is not 9.999999999999998, which would print a fourth figure.
+      slide: Number((shearStrain * blockSide * 1e4).toPrecision(12)),
       shearModulus: shear / 1e9,
       flows: ELASTIC_BULKS[block].fluid ? 1 : 0,
 
