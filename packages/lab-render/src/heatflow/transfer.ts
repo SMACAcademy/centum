@@ -220,7 +220,7 @@ export function drawRadiation(v: FlowView) {
   line(v, px, py, px, rect.y + rect.height, theme.secant, 1.5, [4, 4]);
   disc(v, px, py, 4.5, theme.secant);
   words(v, "wavelength, µm", rect.x + rect.width, rect.y + rect.height + 29, theme.text, "right");
-  words(v, "W/m² per µm", 6, rect.y - 14, theme.text);
+  words(v, "W/m² per µm", 6, rect.y - 19, theme.text);
   caption(v, "From mark to mark: 10 times along, 100 times up", 2, theme.muted);
   if (!numbers) return;
   caption(v, `strongest at ${flowFigures(peak)} µm: ${BANDS[Math.round(r("peakBand"))]}`, 1);
