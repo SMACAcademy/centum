@@ -46,4 +46,6 @@ export const LAB_MODELS: Record<string, () => Promise<LabModule>> = {
   flow: () => import('./models/flow').then((m) => m.flowLab),
   thermal: () => import('./models/thermal').then((m) => m.thermalLab),
   heatflow: () => import('./models/heatflow').then((m) => m.heatflowLab),
+  gasprocess: () => import('./models/gasprocess').then((m) => m.gasprocessLab),
+  heatengine: () => import('./models/heatengine').then((m) => m.heatengineLab),
 };
