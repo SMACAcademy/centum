@@ -172,7 +172,7 @@ const springLab: LabSpec = {
     quantity('circleA', 'a', 'Acceleration of the shadow', 'The part of the point’s acceleration along the diameter.', 'm/s2', num(2), 'angle'),
     quantity('circleSpeed', 'ωA', 'Speed of the point', 'Always the same: it is the greatest speed of the shadow.', 'm/s', num(2), 'secant'),
     quantity('circlePull', 'ω²A', 'Acceleration of the point', 'Always towards the centre, always this large.', 'm/s2', num(2), 'angle'),
-    quantity('energyKe', 'KE', 'Kinetic energy', '½mv².', 'J', num(3), 'secant', { headline: true }),
+    quantity('energyKe', 'KE', 'Kinetic energy', '½mv².', 'J', num(3), 'curve', { headline: true }),
     quantity('energyPe', 'PE', 'Potential energy of the spring', '½kx².', 'J', num(3), 'cosine', { headline: true }),
     quantity('energyTotal', 'E', 'Total energy', '½kA², the same at every moment.', 'J', num(3), 'neutral', { headline: true }),
     quantity('energyX', 'x', 'Displacement', 'Distance from the middle, with a sign.', 'm', num(3), 'sine'),
@@ -323,7 +323,7 @@ const springLab: LabSpec = {
       layers: ['energy', 'labels'],
       graphs: [],
       equations: ['energy-total', 'energy-sum'],
-      swatches: [{ color: 'secant', dash: 'dashed' }, { color: 'cosine', dash: 'solid' }],
+      swatches: [{ color: 'curve', dash: 'dashed' }, { color: 'cosine', dash: 'solid' }],
     },
     {
       id: 'springs',

@@ -194,7 +194,7 @@ function drawEnergy(v: FlowView, { chart, compact, width }: SpringLayout) {
   const [A, m, k, t, x] = [r("energyAmp", 0.1), r("energyMass", 0.5), r("energyK", 40), r("energyT"), r("energyX")];
   const [ke, pe, total, T] = [r("energyKe"), r("energyPe"), r("energyTotal", 0.2), r("energyPeriod", 0.7)];
   title(v, "Energy goes to and fro, the total stays");
-  const inks = { ke: theme.secant, pe: theme.cosine, total: theme.text };
+  const inks = { ke: theme.curve, pe: theme.cosine, total: theme.text };
   const top = SPRING_AXES.energy;
 
   // Against x, right under the block.
