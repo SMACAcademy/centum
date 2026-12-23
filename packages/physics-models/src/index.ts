@@ -22,3 +22,6 @@ export * from "./collisions";
 export * from "./cmass";
 export * from "./rotation";
 export * from "./rolling";
+export * from "./gravity-constants";
+export * from "./orbits";
+export * from "./orbitfield";
