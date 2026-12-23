@@ -1055,7 +1055,8 @@
   }
   .lab-values {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    /* Wide enough for "5.0 × 10²²" and "semiconductor" on one line; never fewer than two in a row on a phone. */
+    grid-template-columns: repeat(auto-fit, minmax(min(160px, calc(50% - 4px)), 1fr));
     gap: 8px;
   }
   .lab-value {
@@ -1074,6 +1075,10 @@
   .lab-value-number {
     font: 600 22px var(--font-mono);
     font-variant-numeric: tabular-nums;
+  }
+  /* One font for all raised digits: the number font has only three of them (RaisedText). */
+  .lab-raised {
+    font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
   }
   /* A readout that is a phrase ("goes all the way round") reads as text; in the large figures it stacked up. */
   .lab-value-words {

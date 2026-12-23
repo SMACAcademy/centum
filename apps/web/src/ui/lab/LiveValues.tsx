@@ -4,7 +4,7 @@
 
 import type { LabSpec, Mode, Quantity } from '@centum/lab';
 import { useEffect, useRef, useState } from 'react';
-import { LabSymbol } from './LabSymbol';
+import { LabSymbol, RaisedText } from './LabSymbol';
 import { formatQuantity } from './format';
 import { useLab } from './lab-context';
 import { useLabSelector, useLabSnapshot } from './useLabSession';
@@ -96,7 +96,7 @@ function HeadlineValue({ quantity }: { quantity: Quantity }) {
       <div className="lab-value-name">
         <span className="lab-symbol"><LabSymbol text={quantity.symbol} /></span> <span className="soft small">{quantity.name}</span>
       </div>
-      <div className={quantity.format.kind === 'label' ? 'lab-value-words' : 'lab-value-number'}>{formatQuantity(quantity, snap.results, ui.angleUnit)}</div>
+      <div className={quantity.format.kind === 'label' ? 'lab-value-words' : 'lab-value-number'}><RaisedText text={formatQuantity(quantity, snap.results, ui.angleUnit)} /></div>
     </div>
   );
 }
@@ -123,7 +123,7 @@ function ResultRow({ quantity, value }: { quantity: Quantity; value: string }) {
       <dt>
         <span className="lab-symbol"><LabSymbol text={quantity.symbol} /></span> <span className="soft small">{quantity.name}</span>
       </dt>
-      <dd>{value}</dd>
+      <dd><RaisedText text={value} /></dd>
     </div>
   );
 }
