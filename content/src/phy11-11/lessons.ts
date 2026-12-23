@@ -178,7 +178,7 @@ export const lessons: ChapterPack['lessons'] = [
           { value: 'd', mistake: 'Added the work that the gas did', why: 'This work took energy out of the gas, so it is subtracted.', misconceptionId: 'sign-of-work' },
         ],
       }),
-      { type: 'exam', md: '“Internal energy is a state variable; heat and work are not” earns **1 mark** with a reason: ΔU depends on the two states only, ΔQ and ΔW also on the path. Write T in kelvin and V in m³ on a line of their own before you use PV = μRT. Our questions take R = 8.31 J/(mol K); the labs work with 8.314 and write n for the number of moles.' },
+      { type: 'exam', md: '“Internal energy is a state variable; heat and work are not” earns **1 mark** with a reason: ΔU depends on the two states only, ΔQ and ΔW also on the path. Write T in kelvin and V in m³ on a line of their own before you use PV = μRT. Our questions take R = 8.31 J/(mol K); the labs work with 8.314, so their last figure may differ a little.' },
     ],
   },
   {

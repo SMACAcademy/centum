@@ -25,7 +25,7 @@ Choices the chapter makes:
 - **Twelve concepts**, with the ids that the labs use. The P–V diagram has a concept of its own, before the processes.
 - **Signs.** ΔQ = ΔU + ΔW with ΔW the work done by the gas, printed in every item that needs it. The chemistry form
   ΔU = q + w is explained once (lesson `first-law`, hw 8).
-- **μ is the number of moles**, as in the reprint and in XI-10. The labs' sliders name it in words.
+- **μ is the number of moles**, as in the reprint, in XI-10 and in the labs.
 - **R = 8.31 J/(mol K)** is printed in the questions, as in XI-10. It is `R_gas` (8.314) of `@centum/facts`, rounded; the
   labs show 8.314, and the lesson `internal-energy` says so.
 - **T in K = t in °C + 273** is printed in every numerical that needs it. 1 kPa × 1 litre = 1 J is printed where it is used.
