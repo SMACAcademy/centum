@@ -5,6 +5,7 @@
 import type { Equation, EquationToken, Results } from '@centum/lab';
 import { type AngleUnit, formatNumber } from '@centum/units';
 import { Icon } from '@/ui/primitives/Icon';
+import { LabSymbol } from './LabSymbol';
 import { formatQuantity, formatVariable, splitSymbolForPower, superscript } from './format';
 import { useLab } from './lab-context';
 import { useHighlight } from './LiveValues';
@@ -84,14 +85,14 @@ function Token({ token, mode, results, angleUnit }: { token: EquationToken; mode
   const variable = spec.variables.find((v) => v.id === token.id);
   if (mode === 'symbolic') {
     const symbol = token.symbolic ?? quantity?.symbol ?? variable?.symbol ?? token.id;
-    let content: React.ReactNode = symbol;
+    let content: React.ReactNode = <LabSymbol text={symbol} />;
     if (token.power !== undefined && token.symbolic === undefined) {
       const { head, tail } = splitSymbolForPower(symbol);
       content = (
         <>
-          {head}
+          <LabSymbol text={head} />
           <sup>{token.power}</sup>
-          {tail && <> {tail}</>}
+          {tail && <> <LabSymbol text={tail} /></>}
         </>
       );
     }

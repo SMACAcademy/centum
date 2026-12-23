@@ -1079,6 +1079,11 @@
     font-style: italic;
     font-weight: 600;
   }
+  /* A subscript must not push its line apart from the lines without one. */
+  .lab-symbol sub {
+    font-size: 0.75em;
+    line-height: 0;
+  }
   .lab-results {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));

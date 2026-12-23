@@ -6,6 +6,7 @@
 import type { ChoiceControl, RangeControl, Variable } from '@centum/lab';
 import { UNITS } from '@centum/units';
 import { type KeyboardEvent, useId, useRef, useState } from 'react';
+import { LabSymbol } from './LabSymbol';
 import { displayDigits, displayUnitFor, formatControlValue, fromDisplay, spansFullTurn, toDisplay } from './format';
 import { useLab } from './lab-context';
 import { Panel } from './Panel';
@@ -63,7 +64,7 @@ function VariableHeading({ id, variable, value }: { id: string; variable: Variab
   return (
     <div className="lab-var-head">
       <label htmlFor={id}>
-        <span className="lab-symbol">{variable.symbol}</span> <span className="lab-var-name">{variable.name}</span>
+        <span className="lab-symbol"><LabSymbol text={variable.symbol} /></span> <span className="lab-var-name">{variable.name}</span>
       </label>
       {value !== undefined && <output htmlFor={id}>{value}</output>}
     </div>
@@ -217,7 +218,7 @@ function ChoiceVariable({ variable, control }: { variable: Variable; control: Ch
     <div className="lab-var">
       <p className="lab-var-head" id={id}>
         <span>
-          <span className="lab-symbol">{variable.symbol}</span> <span className="lab-var-name">{variable.name}</span>
+          <span className="lab-symbol"><LabSymbol text={variable.symbol} /></span> <span className="lab-var-name">{variable.name}</span>
         </span>
       </p>
       <div role="group" aria-labelledby={id} className="lab-seg">

@@ -4,6 +4,7 @@
 
 import type { LabSpec, Mode, Quantity } from '@centum/lab';
 import { useEffect, useRef, useState } from 'react';
+import { LabSymbol } from './LabSymbol';
 import { formatQuantity } from './format';
 import { useLab } from './lab-context';
 import { useLabSelector, useLabSnapshot } from './useLabSession';
@@ -93,7 +94,7 @@ function HeadlineValue({ quantity }: { quantity: Quantity }) {
   return (
     <div tabIndex={quantity.highlight ? 0 : undefined} {...handlers} title={quantity.meaning} className={`lab-value${hidden ? ' lab-dim' : ''}`} style={{ '--role': `var(--lab-${quantity.color})` } as React.CSSProperties}>
       <div className="lab-value-name">
-        <span className="lab-symbol">{quantity.symbol}</span> <span className="soft small">{quantity.name}</span>
+        <span className="lab-symbol"><LabSymbol text={quantity.symbol} /></span> <span className="soft small">{quantity.name}</span>
       </div>
       <div className="lab-value-number">{formatQuantity(quantity, snap.results, ui.angleUnit)}</div>
     </div>
@@ -120,7 +121,7 @@ function ResultRow({ quantity, value }: { quantity: Quantity; value: string }) {
   return (
     <div tabIndex={quantity.highlight ? 0 : undefined} {...handlers} title={quantity.meaning} className="lab-result">
       <dt>
-        <span className="lab-symbol">{quantity.symbol}</span> <span className="soft small">{quantity.name}</span>
+        <span className="lab-symbol"><LabSymbol text={quantity.symbol} /></span> <span className="soft small">{quantity.name}</span>
       </dt>
       <dd>{value}</dd>
     </div>
