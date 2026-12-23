@@ -5,7 +5,7 @@
  * appendix (2026-27 reprint). Re-check every session (docs/content-plan.md §1).
  */
 
-export type FactId = 'e' | 'c' | 'h' | 'eps0' | 'k' | 'mu0' | 'me' | 'mp' | 'NA' | 'u_MeV' | 'g' | 'n_cu' | 'D_near' | 'u' | 'mp_u' | 'mn_u' | 'mH_u' | 'G' | 'M_earth' | 'R_earth';
+export type FactId = 'e' | 'c' | 'h' | 'eps0' | 'k' | 'mu0' | 'me' | 'mp' | 'NA' | 'u_MeV' | 'g' | 'n_cu' | 'D_near' | 'u' | 'mp_u' | 'mn_u' | 'mH_u' | 'G' | 'M_earth' | 'R_earth' | 'P_atm';
 
 export interface Fact {
   id: FactId;
@@ -24,6 +24,7 @@ const APPENDIX = 'NCERT Physics 2026-27 reprint, appendix and text';
 const CHECKED = '2026-11-27';
 const NUCLEI = 'NCERT Physics Part II 2026-27 reprint, chapter 13 (atomic masses)';
 const GRAVITATION = 'NCERT Physics Part I 2026-27 reprint, chapter 7 (Gravitation)';
+const FLUIDS = 'NCERT Physics Part II 2026-27 reprint, chapter 9 (Mechanical Properties of Fluids)';
 
 export const FACTS: Record<FactId, Fact> = {
   e: { id: 'e', symbol: 'e', value: 1.6e-19, unit: 'C', tex: 'e = 1.6\\times10^{-19}\\,\\mathrm{C}', source: SQP, checked: CHECKED },
@@ -142,6 +143,16 @@ export const FACTS: Record<FactId, Fact> = {
     unit: 'm',
     tex: 'R_E = 6.4\\times10^{6}\\,\\mathrm{m}',
     source: GRAVITATION,
+    checked: '2026-12-23',
+  },
+  // The value the chapter's worked numbers use for 1 atm (its text also gives 1.013 × 10⁵ Pa). Questions print it.
+  P_atm: {
+    id: 'P_atm',
+    symbol: 'P₀',
+    value: 1.01e5,
+    unit: 'Pa',
+    tex: 'P_0 = 1.01\\times10^{5}\\,\\mathrm{Pa}',
+    source: FLUIDS,
     checked: '2026-12-23',
   },
 };

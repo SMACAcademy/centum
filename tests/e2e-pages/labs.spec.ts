@@ -28,7 +28,7 @@ function errorsOf(page: Page): string[] {
   return errors;
 }
 
-const LABS = ['phy11-02', 'phy11-03', 'phy11-04', 'phy11-05', 'phy11-06', 'phy11-07', 'phy11-08', 'phy12-01', 'phy12-02', 'phy12-03', 'phy12-04', 'phy12-05', 'phy12-06', 'phy12-07', 'phy12-09', 'phy12-10', 'phy12-11', 'phy12-12', 'phy12-13', 'phy12-14'];
+const LABS = ['phy11-02', 'phy11-03', 'phy11-04', 'phy11-05', 'phy11-06', 'phy11-07', 'phy11-08', 'phy11-09', 'phy12-01', 'phy12-02', 'phy12-03', 'phy12-04', 'phy12-05', 'phy12-06', 'phy12-07', 'phy12-09', 'phy12-10', 'phy12-11', 'phy12-12', 'phy12-13', 'phy12-14'];
 
 for (const chapter of LABS) {
   // Heavy: each test draws every mode of a full simulation. On the emulated phone, beside three other browsers, page

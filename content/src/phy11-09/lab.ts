@@ -33,12 +33,12 @@ const CONCEPTS = {
   pascal: 'pascals-law',
   continuity: 'continuity',
   bernoulli: 'bernoulli',
-  efflux: 'torricelli',
+  efflux: 'bernoulli-uses',
   viscosity: 'viscosity',
   stokes: 'stokes-law',
   critical: 'critical-velocity',
   tension: 'surface-tension',
-  excess: 'excess-pressure',
+  excess: 'drops-bubbles',
   capillary: 'capillary-rise',
 };
 
