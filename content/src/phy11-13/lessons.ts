@@ -361,7 +361,7 @@ export const lessons: ChapterPack['lessons'] = [
       {
         type: 'example',
         title: 'Worked example',
-        md: 'The net force on a body of 1.2 kg is F = −30x, in N and m. So $a = -\\dfrac{30}{1.2}\\,x = -25\\,x$, and comparing with $a = -\\omega^2x$ gives ω = 5.0 rad/s and $T = \\dfrac{6.28}{5.0} = 1.26$ s.\n\nWith an additional steady force of 6 N, F = −30x + 6 = −30(x − 0.2). The body now swings about x = 0.2 m, with the **same** period.',
+        md: 'The net force on a body of 1.4 kg is F = −35x, in N and m. So $a = -\\dfrac{35}{1.4}\\,x = -25\\,x$, and comparing with $a = -\\omega^2x$ gives ω = 5.0 rad/s and $T = \\dfrac{6.28}{5.0} = 1.26$ s.\n\nWith an additional steady force of 7 N, F = −35x + 7 = −35(x − 0.2). The body now swings about x = 0.2 m, with the **same** period.',
       },
       check(6, 'shm-force-law', ALL, {
         prompt: 'A small ball slides to and fro in a groove with two straight sides that form a V. On each side the force along the way always has the same size and points down to the middle. Is this SHM?',
@@ -642,7 +642,7 @@ export const lessons: ChapterPack['lessons'] = [
       {
         type: 'example',
         title: 'Worked examples',
-        md: '**On a wire.** A disc of 1.5 kg and radius 0.12 m hangs level from a wire with κ = 0.27 N m/rad. $I = \\tfrac{1}{2}mR^2 = 0.0108\\ \\text{kg m}^2$, so $T = 6.28\\times\\sqrt{\\dfrac{0.0108}{0.27}} = 6.28\\times0.20 = 1.26$ s.\n\n**On a nail.** An even rod of 0.90 m turns about a point 0.30 m from its centre. $\\dfrac{I}{m} = \\dfrac{0.90^2}{12} + 0.30^2 = 0.1575\\ \\text{m}^2$, and $\\dfrac{I}{md} = \\dfrac{0.1575}{0.30} = 0.525$ m. With g = 9.8 m/s², $T = 6.28\\times\\sqrt{\\dfrac{0.525}{9.8}} = 1.45$ s.',
+        md: '**On a wire.** A disc of 1.5 kg and radius 0.12 m hangs level from a wire with κ = 0.27 N m/rad. $I = \\tfrac{1}{2}mR^2 = 0.0108\\ \\text{kg m}^2$, so $T = 6.28\\times\\sqrt{\\dfrac{0.0108}{0.27}} = 6.28\\times0.20 = 1.26$ s.\n\n**On a nail.** An even rod of 0.96 m turns about a point 0.20 m from its centre. $\\dfrac{I}{m} = \\dfrac{0.96^2}{12} + 0.20^2 = 0.1168\\ \\text{m}^2$, and $\\dfrac{I}{md} = \\dfrac{0.1168}{0.20} = 0.584$ m. With g = 9.8 m/s², $T = 6.28\\times\\sqrt{\\dfrac{0.584}{9.8}} = 1.53$ s.',
       },
       check(12, 'angular-shm', ADVANCED, {
         prompt: 'A flat disc and a thin ring have the same mass and the same radius. Each is hung level from the same wire, one after the other, and twisted a little. Which one turns to and fro more slowly?',

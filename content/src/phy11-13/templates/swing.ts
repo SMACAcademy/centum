@@ -314,7 +314,7 @@ const drivenErrors = (m: number, w0: number, w: number, b: number, F: number) =>
   const [p, q] = [Math.abs(m * (w0 * w0 - w * w)), b * w];
   return (w === w0 ? [m * w0 * w0, b, b * w0 * w0] : [m * w0 * w0, p, q, p + q]).map((d) => (100 * F) / d);
 };
-for (const m of [0.2, 0.4, 0.5, 0.8, 1.5])
+for (const m of [0.2, 0.4, 0.8, 1.2, 1.5])
   for (const w0 of [5, 8, 10, 12])
     for (const w of [4, 5, 6, 8, 9, 10, 11, 12, 13])
       for (const b of [0.3, 0.6, 0.8, 1.2, 1.5, 2, 2.4])
@@ -425,8 +425,8 @@ export const torsionAdded: Template<NumericQuestion> = {
 
 /** Length of the simple pendulum with the same period, as a part of the size, and the parts that the mistakes give. */
 const BODIES = {
-  ring: { story: (s: string) => `A thin ring with a radius of ${s} cm hangs over a nail and swings in its own plane.`, equal: [2, 1], wrong: [1, 1], point: null, size: null, I: 'I = mR^2 + mR^2 = 2mR^2', d: 'd = R', sizes: [20, 25, 30, 35, 40, 45, 60] },
-  disc: { story: (s: string) => `An even round disc with a radius of ${s} cm swings in its own plane about a nail through a point at its edge.`, equal: [3, 2], wrong: [1, 2], point: [1, 1], size: [2, 1], I: 'I = \\tfrac{1}{2}mR^2 + mR^2 = \\tfrac{3}{2}mR^2', d: 'd = R', sizes: [15, 25, 30, 40, 50, 60] },
+  ring: { story: (s: string) => `A thin ring with a radius of ${s} cm hangs over a nail and swings in its own plane.`, equal: [2, 1], wrong: [1, 1], point: null, size: null, I: 'I = mR^2 + mR^2 = 2mR^2', d: 'd = R', sizes: [20, 25, 30, 35, 40, 45, 50, 60] },
+  disc: { story: (s: string) => `An even round disc with a radius of ${s} cm swings in its own plane about a nail through a point at its edge.`, equal: [3, 2], wrong: [1, 2], point: [1, 1], size: [2, 1], I: 'I = \\tfrac{1}{2}mR^2 + mR^2 = \\tfrac{3}{2}mR^2', d: 'd = R', sizes: [15, 25, 30, 40, 45, 50, 60] },
   rod: { story: (s: string) => `A thin even rod ${s} cm long swings about a pin that goes through it at a quarter of its length from the upper end.`, equal: [7, 12], wrong: [1, 3], point: [1, 4], size: [3, 4], I: 'I = \\tfrac{1}{12}mL^2 + m\\left(\\tfrac{L}{4}\\right)^2 = \\tfrac{7}{48}mL^2', d: 'd = \\tfrac{L}{4}', sizes: [80, 90, 120, 140, 180, 200, 240] },
 } as const;
 type Body = keyof typeof BODIES;

@@ -272,12 +272,13 @@ export const placeAtTime: Template<NumericQuestion> = {
     const angle = (th[0] * Math.PI) / th[1];
     const x = A * Math.cos(angle);
     const [degrees, sine, noPhase] = placeErrors(A, w, f, t);
+    const g = hcf(w[0] * t, w[1]);
     return numeric({
       prompt: `A body oscillates with x = ${A} cos(${w[0] === 1 ? '' : w[0]}πt/${w[1]} ${phaseText(f[0], f[1])}), with x in cm and t in s. Where is it at t = ${t} s? Give x in cm, with its sign.`,
       conventions: ['The phase is in radians.', TRIG_NOTE, sig3],
       hints: ['Put in t and add the two parts of the phase.', 'In which quarter of the circle does this angle lie?'],
       working: [
-        { title: 'Phase', text: `$${piTex(w[0] * t, w[1])} ${f[0] < 0 ? '-' : '+'} ${piTex(Math.abs(f[0]), f[1])} = ${piTex(th[0], th[1])}$` },
+        { title: 'Phase', text: `$${piTex((w[0] * t) / g, w[1] / g)} ${f[0] < 0 ? '-' : '+'} ${piTex(Math.abs(f[0]), f[1])} = ${piTex(th[0], th[1])}$` },
         { title: 'Displacement', text: `$x = ${A}\\cos\\left(${piTex(th[0], th[1])}\\right) = ${A}\\times${x < 0 ? `(${byHand(Math.cos(angle))})` : byHand(Math.cos(angle))} = ${t3(x)}$ cm` },
       ],
       explanation: x < 0 ? 'The minus sign says that the body is on the negative side of the middle.' : 'The body is on the positive side of the middle.',
@@ -675,6 +676,7 @@ for (const v of [0.2, 0.3, 0.4, 0.5, 0.75, 0.9, 1.2, 1.5])
     for (const ask of ['amplitude', 'period'] as const) {
       const a = v * w;
       const [exact, hand] = ask === 'amplitude' ? [(100 * v) / w, (100 * v) / w] : [(2 * Math.PI) / w, (2 * PI) / w];
+      if (v === 0.5 && w === 20) continue; // the coin on the plate in the hand-written questions
       if (tidy(a, 1) && v / w <= 0.25 && ok(exact, maximaErrors(v, a, ask), hand)) MAXIMA.push({ v, a, ask });
     }
 

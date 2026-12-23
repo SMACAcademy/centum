@@ -17,7 +17,7 @@ const free = (m: number, k: number) => ![0.5, 1, 2].includes(m) && !LAB_PAIRS.so
 
 const LAWS: { m: number; c: number }[] = [];
 const lawErrors = (m: number, c: number) => [c / m, Math.sqrt(m / c), Math.sqrt(c)];
-for (const m of [0.15, 0.3, 0.4, 0.7, 0.8, 1.5, 2.5, 3])
+for (const m of [0.15, 0.35, 0.4, 0.7, 0.8, 1.5, 2.5, 3])
   for (const w of [2, 3, 4, 5, 6, 7, 9, 11, 12]) {
     const c = Number((m * w * w).toFixed(6));
     if (tidy(c, 1) && free(m, c) && ok(w, lawErrors(m, c))) LAWS.push({ m, c });
@@ -60,7 +60,7 @@ const lineErrors = (w: number) => [TWO_PI / (w * w), TWO_PI * w, 1 / w];
 for (const w of [2, 3, 4, 5, 6, 7, 10, 12, 15, 20]) for (const X of [0.02, 0.05, 0.1, 0.2]) if (w * w * X >= 0.8 && w * w * X <= 40 && ok(TWO_PI / w, lineErrors(w), (2 * PI) / w)) LINES.push({ w, X });
 function forceLine(w: number, X: number): GraphFigure {
   const top = Number((w * w * X).toFixed(3));
-  const step = top > 20 ? 10 : top > 8 ? 5 : top > 3 ? 1 : 0.5;
+  const step = top > 20 ? 10 : top > 8 ? 5 : top > 3 ? 2 : top > 1.5 ? 1 : 0.5;
   const high = Math.ceil((top * 1.1) / step) * step;
   return {
     type: 'graph',
@@ -68,7 +68,7 @@ function forceLine(w: number, X: number): GraphFigure {
     yLabel: 'acceleration a',
     xUnit: 'm',
     yUnit: 'm/s²',
-    x: [Number((-1.25 * X).toFixed(4)), Number((1.25 * X).toFixed(4))],
+    x: [Number((-1.5 * X).toFixed(4)), Number((1.5 * X).toFixed(4))], // in steps of X/2, so that zero is on the axis
     y: [-high, high],
     gridStep: [X / 2, step],
     series: [{ label: '', points: [[-X, top], [X, -top]], style: 'solid' }],
@@ -207,7 +207,7 @@ export const springChange: Template<McqQuestion> = {
 
 const SAGS: { m: number; s: number }[] = [];
 const sagErrors = (s: number) => [TWO_PI * Math.sqrt(s / G10), Math.sqrt(s / 100 / G10), TWO_PI * Math.sqrt(G10 / (s / 100))];
-for (const s of [2.5, 3.6, 4.9, 6.4, 8.1, 10, 12.1, 14.4, 16.9, 19.6, 22.5, 25.6, 28.9, 32.4, 36.1, 40]) if (ok(TWO_PI * Math.sqrt(s / 1000), sagErrors(s), 2 * PI * Math.sqrt(s / 1000))) for (const m of [0.3, 0.7, 1.4]) SAGS.push({ m, s });
+for (const s of [2.5, 3.6, 4.9, 6.4, 8.1, 12.1, 14.4, 16.9, 19.6, 22.5, 25.6, 28.9, 32.4, 36.1, 40]) if (ok(TWO_PI * Math.sqrt(s / 1000), sagErrors(s), 2 * PI * Math.sqrt(s / 1000))) for (const m of [0.3, 0.7, 1.4]) SAGS.push({ m, s });
 
 export const hangingPeriod: Template<NumericQuestion> = {
   ...meta('hanging-period', 'spring-oscillator', 'medium'),
@@ -559,7 +559,7 @@ export const totalEnergy: Template<NumericQuestion> = {
 type Share = 'kinetic' | 'potential';
 const SHARES: { E: number; A: number; x: number; ask: Share }[] = [];
 const shareErrors = (E: number, f: number, ask: Share) => (ask === 'kinetic' ? [E * (1 - f), E * f * f, E * Math.sqrt(1 - f * f)] : [E * f, E * (1 - f * f), E * f * f * f]);
-for (const E of [0.25, 0.4, 0.6, 0.8, 1.5, 2.4])
+for (const E of [0.3, 0.4, 0.6, 0.8, 1.5, 2.4])
   for (const [A, x] of [[5, 1], [10, 2], [10, 3], [5, 2], [10, 7], [20, 14], [10, 9], [8, 2], [12, 9], [8, 6], [20, 6], [15, 6]] as const)
     for (const ask of ['kinetic', 'potential'] as const) {
       const f = x / A;
