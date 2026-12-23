@@ -25,6 +25,7 @@ export interface ChapterEntry {
  * XI-9 was examined once on 23 Dec 2026: READY (docs/plans/rulings-xi-9.md).
  * XI-10 was examined once on 23 Dec 2026: READY (docs/plans/rulings-xi-10.md).
  * XI-11 was examined once on 23 Dec 2026: READY (docs/plans/rulings-xi-11.md).
+ * XI-12 was examined once on 23 Dec 2026: READY (docs/plans/rulings-xi-12.md).
  */
 export const CHAPTERS: ChapterEntry[] = [
   { id: 'phy11-02', subject: 'physics', classLevel: 'XI', number: 2, title: 'Motion in a Straight Line', load: () => import('./phy11-02') },
@@ -37,6 +38,7 @@ export const CHAPTERS: ChapterEntry[] = [
   { id: 'phy11-09', subject: 'physics', classLevel: 'XI', number: 9, title: 'Mechanical Properties of Fluids', load: () => import('./phy11-09') },
   { id: 'phy11-10', subject: 'physics', classLevel: 'XI', number: 10, title: 'Thermal Properties of Matter', load: () => import('./phy11-10') },
   { id: 'phy11-11', subject: 'physics', classLevel: 'XI', number: 11, title: 'Thermodynamics', load: () => import('./phy11-11') },
+  { id: 'phy11-12', subject: 'physics', classLevel: 'XI', number: 12, title: 'Kinetic Theory', load: () => import('./phy11-12') },
   { id: 'phy12-01', subject: 'physics', classLevel: 'XII', number: 1, title: 'Electric Charges and Fields', load: () => import('./phy12-01') },
   { id: 'phy12-02', subject: 'physics', classLevel: 'XII', number: 2, title: 'Electrostatic Potential and Capacitance', load: () => import('./phy12-02') },
   { id: 'phy12-03', subject: 'physics', classLevel: 'XII', number: 3, title: 'Current Electricity', load: () => import('./phy12-03') },
