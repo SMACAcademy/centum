@@ -178,7 +178,7 @@ export function numeric(o: {
   const seen: number[] = [];
   const errors = o.errors.filter((e) => {
     if (!Number.isFinite(e.value)) return false;
-    if (seen.some((v) => Math.abs(v - e.value) <= 1e-9 * Math.max(Math.abs(v), Math.abs(e.value), 1e-12))) return false;
+    if (seen.some((v) => Math.abs(v - e.value) <= 1e-9 * Math.max(Math.abs(v), Math.abs(e.value)))) return false; // no floor: energies here are of the order of 10⁻²¹ J
     seen.push(e.value);
     return true;
   });

@@ -57,7 +57,7 @@ export const countFreedom: Template<McqQuestion> = {
           3: [{ value: '2', key: true as const, ...missed }, { value: '6', mistake: 'Counted the translations as well', why: 'Three of these six belong to the motion from place to place.', misconceptionId: 'directions-miscounted' }, { value: '1', ...missed }],
         }[turns];
     return mcq(rng, {
-      prompt: `Each molecule of ${g} consists of ${text}. ${all ? 'How many degrees of freedom does such a molecule have' : 'How many of the degrees of freedom of such a molecule are rotations'}?`,
+      prompt: `${turns === 0 ? `The molecules of ${g} are ${text}.` : `Each molecule of ${g} consists of ${text}.`} ${all ? 'How many degrees of freedom does such a molecule have' : 'How many of the degrees of freedom of such a molecule are rotations'}?`,
       conventions: [turns === 0 ? 'Room temperature.' : 'Room temperature. The molecule does not vibrate.'],
       hints: ['Every molecule can move along three directions.', 'About how many axes does a turn count?'],
       working: [

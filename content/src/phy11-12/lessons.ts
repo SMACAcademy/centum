@@ -212,7 +212,7 @@ export const lessons: ChapterPack['lessons'] = [
       {
         type: 'example',
         title: 'Worked examples',
-        md: '**Shares.** A vessel holds 10 g of hydrogen (2 g/mol) and 32 g of oxygen (32 g/mol) at 180 kPa. This is 5 mol and 1 mol. Hydrogen has $\\tfrac{5}{6}\\times180 = 150$ kPa, oxygen 30 kPa, although the oxygen has the larger mass.\n\n**A tap.** 3 litres of a gas at 200 kPa and 5 litres of another gas at 120 kPa have the same temperature. The tap is opened. First gas: $200\\times\\dfrac{3}{8} = 75$ kPa. Second gas: $120\\times\\dfrac{5}{8} = 75$ kPa. Together 150 kPa. The plain mean, 160 kPa, is wrong, because the vessels differ in size.',
+        md: '**Shares.** A vessel holds 10 g of hydrogen (2 g/mol) and 32 g of oxygen (32 g/mol) at 180 kPa. This is 5 mol and 1 mol. Hydrogen has $\\tfrac{5}{6}\\times180 = 150$ kPa, oxygen 30 kPa, although the oxygen has the larger mass.\n\n**A tap.** 3 litres of a gas at 220 kPa and 5 litres of another gas at 100 kPa have the same temperature. The tap is opened. First gas: $220\\times\\dfrac{3}{8} = 82.5$ kPa. Second gas: $100\\times\\dfrac{5}{8} = 62.5$ kPa. Together 145 kPa. The plain mean, 160 kPa, is wrong, because the vessels differ in size.',
       },
       check(4, 'partial-pressures', ALL, {
         prompt: 'In a tank nitrogen has a partial pressure of 60 kPa and oxygen one of 30 kPa. What does this say about the numbers of the molecules?',
@@ -508,7 +508,7 @@ export const lessons: ChapterPack['lessons'] = [
       {
         type: 'example',
         title: 'Worked examples',
-        md: '**Heat.** 0.50 mol of neon is warmed by 60 °C at a constant pressure: $Q = 0.50\\times\\tfrac{5}{2}\\times8.31\\times60 = 623$ J.\n\n**A mixture** (for the entrance papers). 3 mol of helium and 5 mol of nitrogen. The heats add up, so average the heat capacities over the moles: $C_V = \\dfrac{3\\times\\tfrac{3}{2}R + 5\\times\\tfrac{5}{2}R}{8} = 2.125\\,R$. Then $C_P = 3.125\\,R$ and $\\gamma = \\dfrac{3.125}{2.125} = 1.47$. Never average γ itself.',
+        md: '**Heat.** 0.50 mol of neon is warmed by 55 °C at a constant pressure: $Q = 0.50\\times\\tfrac{5}{2}\\times8.31\\times55 = 571$ J.\n\n**A mixture** (for the entrance papers). 3 mol of helium and 5 mol of nitrogen. The heats add up, so average the heat capacities over the moles: $C_V = \\dfrac{3\\times\\tfrac{3}{2}R + 5\\times\\tfrac{5}{2}R}{8} = 2.125\\,R$. Then $C_P = 3.125\\,R$ and $\\gamma = \\dfrac{3.125}{2.125} = 1.47$. Never average γ itself.',
       },
       check(10, 'gas-heat-capacities', ALL, {
         prompt: 'One mole of helium and one mole of nitrogen are in two rigid vessels at the same temperature. Both get the same small amount of heat. Which gas becomes hotter?',
@@ -578,7 +578,7 @@ export const lessons: ChapterPack['lessons'] = [
           { value: 'd', mistake: 'Took a root as for the speed', why: 'The root belongs to the rms speed and T. The free path goes with 1/n itself.', misconceptionId: 'path-with-speed' },
         ],
       }),
-      { type: 'exam', md: 'Definition with formula: **2 marks**. Say what n and d mean, and do not take d for a radius. For “how does l change?” write n = P/(k_BT) first; an answer without “at constant volume” or “at constant pressure” is worth nothing. CBSE, JEE Main and NEET name the mean free path; JEE Advanced does not.' },
+      { type: 'exam', md: 'Definition with formula: **2 marks**. Say what n and d mean, and do not take d for a radius. For “how does l change?” write n = P/(k_BT) first; the answer depends on what is held fixed, so say “at constant volume” or “at constant pressure”. CBSE, JEE Main and NEET name the mean free path; JEE Advanced does not.' },
     ],
   },
 ];

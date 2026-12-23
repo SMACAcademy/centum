@@ -474,7 +474,7 @@ export const rmsTemperature: Template<NumericQuestion> = {
 
 const EQUAL_SPEEDS: { a: Gas; b: Gas; t: number }[] = [];
 const equalErrors = (T: number, x: number) => [T / x - ZERO, (T - ZERO) * x, T * x];
-for (const [a, b] of [['hydrogen', 'helium'], ['helium', 'methane'], ['methane', 'neon'], ['neon', 'nitrogen'], ['methane', 'oxygen'], ['nitrogen', 'oxygen'], ['oxygen', 'argon'], ['argon', 'carbon dioxide'], ['oxygen', 'nitrogen'], ['oxygen', 'methane'], ['argon', 'neon'], ['neon', 'methane']] as const)
+for (const [a, b] of [['hydrogen', 'helium'], ['helium', 'methane'], ['methane', 'neon'], ['neon', 'nitrogen'], ['methane', 'oxygen'], ['nitrogen', 'oxygen'], ['oxygen', 'argon'], ['argon', 'carbon dioxide'], ['oxygen', 'nitrogen'], ['oxygen', 'methane'], ['neon', 'methane']] as const)
   for (const t of [-53, -33, 7, 27, 47, 77]) {
     const x = GASES[b].M / GASES[a].M;
     const T = t + ZERO;

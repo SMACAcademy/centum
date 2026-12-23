@@ -114,7 +114,7 @@ const REAL_GAS: GraphFigure = {
   xLabel: 'pressure P',
   yLabel: 'PV/(μRT)',
   xUnit: 'MPa',
-  yUnit: '',
+  yUnit: 'no unit',
   x: [0, 12],
   y: [0.6, 1.2],
   gridStep: [2, 0.1],
