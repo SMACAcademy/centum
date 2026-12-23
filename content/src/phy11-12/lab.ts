@@ -102,7 +102,6 @@ const quantity = (
 });
 
 const num = (digits: number): Quantity['format'] => ({ kind: 'number', digits });
-const names = (labels: Record<string, string>): Quantity['format'] => ({ kind: 'label', labels });
 const SIG3: Quantity['format'] = { kind: 'sig', figures: 3 };
 const compare = (quantity: string, op: 'eq' | 'neq' | 'gt' | 'gte' | 'lt' | 'lte', value: number, tolerance?: number): Condition => ({ type: 'compare', quantity, op, value, ...(tolerance !== undefined ? { tolerance } : {}) });
 const inMode = (mode: string): Condition => ({ type: 'mode', is: mode });
