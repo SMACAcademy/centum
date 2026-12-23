@@ -5,7 +5,7 @@ import { agrees, apart, chosen, ENTRANCE, given, lead, mcq, meta, n, near, nt, n
 /**
  * Expansion of solids and liquids, and thermal stress (reprint 10.5). Every item prints the coefficient it needs, since
  * printed tables differ. No table holds a case, or the ratio of a case, that a lesson, a check, a card or a hand-written
- * question works: 4 m of aluminium or 40 K for a rod (nor 280 m K, the pipe of the case study), a copper sheet, a ring 75 cm wide, a clock 30 K too hot, rods of
+ * question works: 4 m of aluminium or 40 K for a rod (nor 280 m K, the pipe of the case study, or 400 m K, the bar of the labs), a copper sheet, a ring 75 cm wide, a clock 30 K too hot, rods of
  * brass and glass, a flask of 600 cm³, a bulb of 250 mm³, a vessel whose mercury fills 1/20 of it, a clamped copper rod, an
  * aluminium rod with a gap.
  */
@@ -27,7 +27,7 @@ const rodErrors = (a: number, L: number, t1: number, dT: number) => [t1 + dT, dT
 for (const rod of RODS)
   for (const L of rod.lengths)
     for (const t1 of [5, 10, 15, 20])
-      for (const dT of [15, 20, 25, 30, 35, 45]) if (L * dT !== 280 && ok(1000 * rod.a * E5 * L * dT, rodErrors(rod.a, L, t1, dT))) ROD_CASES.push({ rod, L, t1, dT });
+      for (const dT of [15, 20, 25, 30, 35, 45]) if (L * dT !== 280 && L * dT !== 400 && ok(1000 * rod.a * E5 * L * dT, rodErrors(rod.a, L, t1, dT))) ROD_CASES.push({ rod, L, t1, dT });
 
 export const rodExpansion: Template<NumericQuestion> = {
   ...meta('rod-expansion', 'solid-expansion', 'easy'),
@@ -332,7 +332,7 @@ for (const l of LIQUIDS)
   for (const v of VESSELS)
     for (const V of [200, 250, 400, 500, 800, 1000])
       for (const t1 of [15, 20])
-        for (const dT of [15, 20, 25, 30]) if (ok(spill(l.g - v.vol, V, dT), spillErrors(l.g, v, V, dT))) SPILLS.push({ l, v, V, t1, dT });
+        for (const dT of [15, 20, 25, 30]) if (V * dT !== 10_000 && ok(spill(l.g - v.vol, V, dT), spillErrors(l.g, v, V, dT))) SPILLS.push({ l, v, V, t1, dT });
 
 export const overflow: Template<NumericQuestion> = {
   ...meta('overflow', 'liquid-expansion', 'medium'),
@@ -383,7 +383,7 @@ for (const V of [150, 180, 200, 240, 300, 400])
   for (const A of [0.02, 0.025, 0.03, 0.04, 0.05])
     for (const dT of [10, 15, 20, 25, 30, 40, 50]) {
       const x = thread(15.5, V, A, dT);
-      if (x >= 10 && x <= 150 && ok(x, [thread(18.2, V, A, dT), thread(17.3, V, A, dT), thread(20.9, V, A, dT)])) THREADS.push({ V, A, dT });
+      if (V * dT !== 10_000 && x >= 10 && x <= 150 && ok(x, [thread(18.2, V, A, dT), thread(17.3, V, A, dT), thread(20.9, V, A, dT)])) THREADS.push({ V, A, dT });
     }
 
 export const thermometerThread: Template<NumericQuestion> = {

@@ -25,7 +25,7 @@ const WARM_CASES: { w: (typeof WARMED)[number]; m: number; t1: number; t2: numbe
 const kJ = (m: number, s: number, dT: number) => (m * s * dT) / 1000;
 for (const w of WARMED)
   for (const m of w.m)
-    for (const t1 of w.t1) for (const t2 of w.t2) if (ok(kJ(m, w.s, t2 - t1), [kJ(m, w.s, t2), kJ(m, w.s, t2 - t1 + ZERO), kJ(1, w.s, t2 - t1)])) WARM_CASES.push({ w, m, t1, t2 });
+    for (const t1 of w.t1) for (const t2 of w.t2) if (m * (t2 - t1) !== 450 && ok(kJ(m, w.s, t2 - t1), [kJ(m, w.s, t2), kJ(m, w.s, t2 - t1 + ZERO), kJ(1, w.s, t2 - t1)])) WARM_CASES.push({ w, m, t1, t2 });
 
 export const heatNeeded: Template<NumericQuestion> = {
   ...meta('heat-needed', 'specific-heat', 'easy'),
@@ -138,10 +138,10 @@ export const gasHeat: Template<NumericQuestion> = {
     return numeric({
       prompt: `${mol} mol of ${g.gas} is heated from ${t1} °C to ${t1 + dT} °C ${p ? 'in a cylinder whose piston moves freely, so that the pressure stays the same' : 'in a closed steel bottle, so that the volume stays the same'}. How much heat does the gas take in, in J?`,
       conventions: [`For ${g.gas} the molar specific heat capacities are Cₚ = ${n(g.cp)} J/(mol K) and Cᵥ = ${n(g.cv)} J/(mol K).`, sig3],
-      hints: ['Q = nCΔT. Which of the two capacities belongs to this heating?', p ? 'The gas pushes the piston out while it warms.' : 'The gas cannot expand.'],
+      hints: ['Q = μCΔT. Which of the two capacities belongs to this heating?', p ? 'The gas pushes the piston out while it warms.' : 'The gas cannot expand.'],
       working: [
         { title: 'Which capacity', text: p ? 'The pressure stays the same, so use $C_p$.' : 'The volume stays the same, so use $C_v$.' },
-        { title: 'Heat', text: `$Q = nC_${sub}\\Delta T = ${mol}\\times${C}\\times${dT} = ${t3(Q)}$ J` },
+        { title: 'Heat', text: `$Q = \\mu C_${sub}\\Delta T = ${mol}\\times${C}\\times${dT} = ${t3(Q)}$ J` },
       ],
       explanation: 'At a constant pressure the gas also does work on the piston, so it needs more heat for the same rise.',
       exact: Q,
@@ -277,21 +277,21 @@ export const findCapacity: Template<NumericQuestion> = {
     const s = ((W + w) * S_WATER * (t2 - t1)) / (M * (T - t2));
     const [noCup, wrongDrop, swapped] = pieceErrors(c);
     return numeric({
-      prompt: `A piece of metal with a mass of ${M} g is heated to ${T} °C and quickly put into a calorimeter with ${W} g of water at ${t1} °C. The water equivalent of the calorimeter is ${w} g. The highest temperature reached is ${t2} °C. What is the specific heat capacity of the metal, in J/(kg K)?`,
+      prompt: `A piece of an alloy with a mass of ${M} g is heated to ${T} °C and quickly put into a calorimeter with ${W} g of water at ${t1} °C. The water equivalent of the calorimeter is ${w} g. The highest temperature reached is ${t2} °C. What is the specific heat capacity of the alloy, in J/(kg K)?`,
       conventions: [S_NOTE, NO_LOSS, 'The water equivalent is the mass of water that would take in as much heat as the calorimeter does.', sig3],
-      hints: [`The water and the calorimeter together act like ${W + w} g of water.`, 'Heat lost by the metal = heat gained by the water and the calorimeter.'],
+      hints: [`The water and the calorimeter together act like ${W + w} g of water.`, 'Heat lost by the alloy = heat gained by the water and the calorimeter.'],
       working: [
         { title: 'Heat gained', text: `$(${W} + ${w})\\times10^{-3}\\times${S_WATER}\\times(${t2} - ${t1}) = ${nt(((W + w) * S_WATER * (t2 - t1)) / 1000, 6)}$ J` },
         { title: 'Heat lost', text: `$${nt(M / 1000)}\\times s\\times(${T} - ${t2}) = ${nt((M * (T - t2)) / 1000, 6)}\\,s$` },
         { title: 'Answer', text: `$s = \\dfrac{${nt(((W + w) * S_WATER * (t2 - t1)) / 1000, 6)}}{${nt((M * (T - t2)) / 1000, 6)}} = ${t3(s)}\\ \\text{J kg}^{-1}\\,\\text{K}^{-1}$` },
       ],
-      explanation: 'The metal falls through a much larger change of temperature than the water rises, because its heat capacity is smaller.',
+      explanation: 'The alloy cools by many more degrees than the water warms, because its heat capacity is smaller.',
       exact: s,
       unit: 'J/(kg K)',
       errors: [
         { value: noCup!, mistake: 'Left out the calorimeter', why: `It warms together with the water: count ${w} g of water for it.`, key: true, misconceptionId: 'calorimeter-ignored' },
-        { value: wrongDrop!, mistake: 'Let the metal cool to the first temperature of the water', why: `The metal stops cooling at the final temperature, ${t2} °C.`, misconceptionId: 'wrong-end-temperature' },
-        { value: swapped!, mistake: 'Exchanged the two changes of temperature', why: `The metal cools by ${T - t2} K; the water warms by ${t2 - t1} K.`, misconceptionId: 'changes-swapped' },
+        { value: wrongDrop!, mistake: 'Let the alloy cool to the first temperature of the water', why: `The alloy stops cooling at the final temperature, ${t2} °C.`, misconceptionId: 'wrong-end-temperature' },
+        { value: swapped!, mistake: 'Exchanged the two changes of temperature', why: `The alloy cools by ${T - t2} K; the water warms by ${t2 - t1} K.`, misconceptionId: 'changes-swapped' },
       ],
     });
   },
@@ -340,7 +340,7 @@ export const mixMetal: Template<NumericQuestion> = {
       unit: '°C',
       errors: [
         { value: byMass!, mistake: 'Weighted the temperatures by the masses alone', why: 'One kilogram of water takes in far more heat per kelvin than one kilogram of the block. Use ms.', key: true, misconceptionId: 'capacity-ignored' },
-        { value: plain!, mistake: 'Took the plain average of the temperatures', why: 'That needs equal heat capacities. Here the water has the larger one.', misconceptionId: 'plain-average' },
+        { value: plain!, mistake: 'Took the plain average of the temperatures', why: `That needs equal heat capacities. Here the ${b > a ? 'water' : 'block'} has the larger one.`, misconceptionId: 'plain-average' },
         { value: notCooled!, mistake: 'Let the block cool all the way to the first temperature of the water', why: 'Both end at the same temperature t, so the block cools only by T − t.', misconceptionId: 'wrong-end-temperature' },
       ],
     });

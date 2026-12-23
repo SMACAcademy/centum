@@ -103,7 +103,6 @@ export const concepts: Concept[] = [
       { id: 'vessel-added', text: 'Adds the expansion of the vessel instead of subtracting it.' },
       { id: 'empty-part-given', text: 'Gives the empty part of a vessel for the filled part.' },
       { id: 'water-regular', text: 'Thinks that water expands at every temperature when it is warmed.' },
-      { id: 'freezes-from-below', text: 'Thinks that a lake freezes from the bottom, or that its coldest water sinks all through the winter.' },
       { id: 'density-volume-mixed', text: 'Mixes up the smallest volume of water with its smallest density.' },
     ],
   },
@@ -163,7 +162,6 @@ export const concepts: Concept[] = [
       { id: 'changes-swapped', text: 'Exchanges the fall of one temperature and the rise of the other.' },
       { id: 'capacity-ignored', text: 'Compares only the masses and leaves out the specific heat capacities.' },
       { id: 'loss-direction', text: 'Judges the effect of a loss of heat on the result in the wrong direction.' },
-      { id: 'results-averaged', text: 'Combines the results of two mixtures by adding or averaging their temperatures.' },
     ],
   },
   {
@@ -223,7 +221,6 @@ export const concepts: Concept[] = [
     misconceptions: [
       { id: 'warm-sinks', text: 'Lets the warm fluid sink or the cold fluid rise.' },
       { id: 'heat-always-rises', text: 'Thinks that heat itself, and not the warm fluid, rises.' },
-      { id: 'breeze-swapped', text: 'Swaps the directions of the breeze by day and by night.' },
       { id: 'convection-everywhere', text: 'Thinks that convection happens in solids, in a vacuum or without gravity.' },
       { id: 'water-conducts-well', text: 'Thinks that water is a good conductor of heat.' },
     ],

@@ -32,7 +32,8 @@ for (const s of [
     for (const d of s.d)
       for (const [hot, cold] of s.pairs) {
         const slab: Slab = { rod: s.rod, what: s.what, name: s.name, K: s.K, A, d, hot, cold };
-        if (ok(flow(slab), slabErrors(slab))) SLABS.push(slab);
+        // Not the 576 W of the labs' wall.
+        if (!near(flow(slab), 576, 0.01) && ok(flow(slab), slabErrors(slab))) SLABS.push(slab);
       }
 
 export const heatCurrent: Template<NumericQuestion> = {
@@ -176,7 +177,7 @@ for (const K of [0.02, 0.03, 0.04])
       for (const T of [25, 30, 32, 35, 37])
         for (const h of [4, 6, 8, 10, 12]) {
           const x = iceLost(K, A, d, T, h);
-          if (tidy((K * A * T * 100) / d, 2) && x >= 0.2 && x <= 9 && ok(x, [x / 60, x / 100, iceLost(K, A, d, T + ZERO, h)])) BOXES.push({ K, A, d, T, h });
+          if (tidy((K * A * T * 100) / d, 2) && x >= 0.2 && x <= 9 && !near(x, 0.973, 0.005) && ok(x, [x / 60, x / 100, iceLost(K, A, d, T + ZERO, h)])) BOXES.push({ K, A, d, T, h });
         }
 
 export const iceBox: Template<NumericQuestion> = {
