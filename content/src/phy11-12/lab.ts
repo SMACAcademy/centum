@@ -492,8 +492,8 @@ const boxLab: LabSpec = {
   ],
   examForm: [
     { title: 'Formula', modes: ['box'], md: '$PV = \\mu RT$ and average kinetic energy of a molecule $= \\dfrac{3}{2}kT$' },
-    { title: 'Substitution', modes: ['box'], md: '0.16 g of helium (4.0 g/mol) is in a 2.0 L flask at 290 K. $\\mu = \\dfrac{0.16}{4.0} = 0.040$ mol; $P = \\dfrac{0.040 \\times 8.314 \\times 290}{2.0 \\times 10^{-3}}$ Pa; energy $= 1.5 \\times 1.38 \\times 10^{-23} \\times 290$ J' },
-    { title: 'Answer', modes: ['box'], md: '$P = 4.8 \\times 10^4$ Pa; $6.0 \\times 10^{-21}$ J for each molecule. The energy would be the same for any other gas at 290 K' },
+    { title: 'Substitution', modes: ['box'], md: '0.16 g of helium (4.0 g/mol) is in a 2.5 L flask at 280 K. $\\mu = \\dfrac{0.16}{4.0} = 0.040$ mol; $P = \\dfrac{0.040 \\times 8.314 \\times 280}{2.5 \\times 10^{-3}}$ Pa; energy $= 1.5 \\times 1.38 \\times 10^{-23} \\times 280$ J' },
+    { title: 'Answer', modes: ['box'], md: '$P = 3.7 \\times 10^4$ Pa; $5.8 \\times 10^{-21}$ J for each molecule. The energy would be the same for any other gas at 280 K' },
     { title: 'Formula', modes: ['laws'], md: 'Same gas, two states: $\\dfrac{P_1V_1}{T_1} = \\dfrac{P_2V_2}{T_2}$; volume fixed: $\\dfrac{P_1}{T_1} = \\dfrac{P_2}{T_2}$' },
     { title: 'Substitution', modes: ['laws'], md: 'A sealed steel bottle holds a gas at $1.50 \\times 10^5$ Pa and 15 °C. It is warmed to 51 °C. $T_1 = 288$ K, $T_2 = 324$ K: $P_2 = 1.50 \\times 10^5 \\times \\dfrac{324}{288}$ Pa' },
     { title: 'Answer', modes: ['laws'], md: '$P_2 = 1.69 \\times 10^5$ Pa. With 15 and 51 in place of the kelvins the result would be more than three times too large' },
