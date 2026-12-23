@@ -57,7 +57,7 @@ Choices the chapter makes:
 | `reflection` | Reflection of waves | `superposition` | cbse11, jee-main, neet | full | 14.6 | 1–2 | `phy11-14.lab.wave` mode `reflect` |
 | `standing-waves` | Standing waves | `superposition`, `reflection` | all | derivation-required | 14.6.1 | 1–5 | `phy11-14.lab.sound` mode `standing` |
 | `string-harmonics` | Harmonics of a string | `standing-waves`, `wave-speed-string` | all (with √(T/μ): not jee-adv) | full | 14.6.1 | 1–3 | `phy11-14.lab.sound` mode `standing` |
-| `pipe-harmonics` | Organ pipes and the resonance tube | `standing-waves`, `sound-speed` | all (pipe in water: entrance) | derivation-required | 14.6.1 | 1–3 | `phy11-14.lab.sound` mode `standing`, then `tube` |
+| `pipe-harmonics` | Organ pipes and the resonance tube | `standing-waves`, `sound-speed` | all (pipe in water: entrance) | derivation-required | 14.6.1 | 1–3 | `phy11-14.lab.sound` mode `standing` |
 | `beats` | Beats | `superposition`, `pipe-harmonics` | all | full | 14.7 | 1–3 | `phy11-14.lab.sound` mode `beats` |
 | `doppler` | The Doppler effect in sound (JEE Advanced) | `sound-speed`, `beats`, `phy11-02:relative-velocity-1d` | jee-adv | full | not in the textbook | 4 (entrance) | `phy11-14.lab.sound` mode `doppler` |
 
@@ -132,8 +132,8 @@ Long answers without a storyboard: Newton's formula and Laplace's correction (3 
 Two labs, in `content/src/phy11-14/lab.ts`:
 `phy11-14.lab.wave` (modes `travelling`, `string`, `air`, `reflect`, `superpose`) and `phy11-14.lab.sound` (modes `standing`,
 `tube`, `beats`, `doppler`). Every lesson opens on the lab mode the concept table names: `travelling` and
-`standing` serve three lessons each, the other modes one each. `pipe-harmonics` opens on `standing` (the pipes and their missing
-harmonics) and shows `tube` as a second lab before the resonance tube is worked out. The Discover level opens `phy11-14.lab.wave`.
+`standing` serve three lessons each, `tube` none, the other modes one each. `pipe-harmonics` opens on `standing` (the pipes and their missing
+harmonics); its worked example points to the mode `tube`. The Discover level opens `phy11-14.lab.wave`.
 
 ## Open points for the examiner
 

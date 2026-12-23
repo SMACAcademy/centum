@@ -48,23 +48,23 @@ found 13 pairs of common numbers near each other there, such as 5 and 12, and no
 
 ## The controller's points
 
-- **`pipe-harmonics` opens `standing`**, and shows `tube` as a second lab before the resonance tube is worked out (Fixed 4). —
-  **Why:** the lesson, its derivation and most of its questions are about the harmonics of open and closed pipes, and the mode
-  `tube` cannot show a missing harmonic. A second lab in a lesson is not new: `energy-levels` of XII-12 has it. — **Cost if
-  wrong:** "See it in the lab" after a `tube-speed` question opens `standing`, one tap from the tube.
+- **`pipe-harmonics` opens `standing`**, not `tube` (Fixed 4). — **Why:** the lesson, its derivation and most of its questions
+  are about the harmonics of open and closed pipes, and the mode `tube` cannot show a missing harmonic. The tube as a second lab
+  in the lesson was tried: it makes one block more than `content:check` allows. — **Cost if wrong:** "See it in the lab" after a
+  `tube-speed` question opens `standing`, and the learner has to change the mode there.
 - **General statements** were read one by one: medium and source, particle speed and its sign, the phase change at both kinds of
   end for displacement and pressure, nodes, harmonics and overtones, energy, beats, pressure and temperature, end correction,
   wax and filing, moving source against moving listener. Right, but for the phase in the lab (Fixed 3).
 - **Tags and wording:** the Doppler effect carries `jee-adv` only and says "JEE Advanced" in lesson, card, quick sheet, lab and
   questions. No conflict was found.
-- **Labs and lessons** use the same signs: v_y = −v × slope for a wave towards +x, and speeds of source and listener positive
-  towards each other.
+- **Labs and lessons** use the same signs: a wave towards +x has unlike signs before x and t, a point on a falling slope of it
+  rises (hw and model agree), and the speeds of source and listener are positive towards each other.
 
 ## Other rulings
 
 - **Ruling:** `string-change` may ask for half the diameter (answer 2), though the lab shows that four times the mass per length
   halves the speed. — **Why:** the step from the diameter to the mass per length is the question. — **Cost if wrong:** one case.
-- **Ruling:** three `beat-tune` cases with a fork of 256 Hz stay, though a learner can set 256 and 250 Hz in the lab. — **Why:** the
+- **Ruling:** the `beat-tune` cases with a fork of 256 Hz stay, though a learner can set 256 and 250 Hz in the lab. — **Why:** the
   lab does not say on which side the second note lies; that is the question. — **Cost if wrong:** a few rows.
 
 ## Fixed
@@ -77,7 +77,7 @@ found 13 pairs of common numbers near each other there, such as 5 and 12, and no
   first, but the lab said "ahead", at the slider, at the phase of the sum and in the drawing. — `lab.ts`,
   `packages/lab-render/src/wave/renderer.ts`
 - **Fixed 4:** The lesson on pipes opened the resonance tube, while it teaches open and closed pipes first. It opens `standing`,
-  tells the learner to choose a pipe, and has `tube` as a second lab. — `lessons.ts`
+  tells the learner to choose a pipe, and points to the tube where it is worked out. — `lessons.ts`
 - **Fixed 5:** `speaker-silence` raised a pitch "from zero". It is now "from a very low note". — `templates/standing.ts`
 - **Fixed 6:** `beat-pipes` needed two long divisions to three decimals. A hint now gives the form with one division. —
   `templates/heard.ts`

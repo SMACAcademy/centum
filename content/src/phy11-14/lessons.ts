@@ -518,11 +518,10 @@ export const lessons: ChapterPack['lessons'] = [
           ['Neighbours differ by', '$f_1 = v/2L$', '$2f_1 = v/2L$'],
         ],
       },
-      { type: 'lab', labId: `${CH}.lab.sound`, mode: 'tube' },
       {
         type: 'example',
         title: 'The resonance tube, and worked examples',
-        md: '**The resonance tube.** A fork sounds above a tube with water in it. The water surface is a closed end that can be moved. The air resounds when its length is λ/4, 3λ/4, 5λ/4 … So from one resonance to the next the water falls by **λ/2**, and $$v = f\\lambda = 2f(l_2 - l_1).$$ Why two lengths? The antinode does not lie exactly at the rim but a little above it. So each length is too short by the same small piece, the **end correction**. In the difference it cancels.\n\nExtra, named in no syllabus: this piece is about 0.3 times the diameter of the tube.\n\n**Closed pipe.** 38 cm long, v = 342 m/s: $f_1 = \\dfrac{342}{4\\times0.38} = 225$ Hz. Its overtones are 675 Hz and 1125 Hz. **Opened**, the same pipe has 450, 900, 1350 Hz …\n\n**Speed of sound.** With a fork of 470 Hz the tube resounds at 17.2 cm and at 53.5 cm. $\\dfrac{\\lambda}{2} = 36.3$ cm, so $v = 470\\times0.726 = 341$ m/s. The first length alone would give $4\\times0.172\\times470 = 323$ m/s, which is too small.',
+        md: '**The resonance tube.** A fork sounds above a tube with water in it. The water surface is a closed end that can be moved. The air resounds when its length is λ/4, 3λ/4, 5λ/4 … So from one resonance to the next the water falls by **λ/2**, and $$v = f\\lambda = 2f(l_2 - l_1).$$ Why two lengths? The antinode does not lie exactly at the rim but a little above it. So each length is too short by the same small piece, the **end correction**. In the difference it cancels. In the lab, choose “Resonance tube” to try it.\n\nExtra, named in no syllabus: this piece is about 0.3 times the diameter of the tube.\n\n**Closed pipe.** 38 cm long, v = 342 m/s: $f_1 = \\dfrac{342}{4\\times0.38} = 225$ Hz. Its overtones are 675 Hz and 1125 Hz. **Opened**, the same pipe has 450, 900, 1350 Hz …\n\n**Speed of sound.** With a fork of 470 Hz the tube resounds at 17.2 cm and at 53.5 cm. $\\dfrac{\\lambda}{2} = 36.3$ cm, so $v = 470\\times0.726 = 341$ m/s. The first length alone would give $4\\times0.172\\times470 = 323$ m/s, which is too small.',
       },
       check(10, 'pipe-harmonics', ALL, {
         prompt: 'A pipe open at both ends sounds its fundamental. Now one end is closed with the hand, and it is blown again. What happens to the fundamental?',
