@@ -48,3 +48,9 @@ timeouts, in the second run only one of 153, in a freeze that lasted from 10:39:
 the computer in 63 of that run's 74 samples, frozen or not, so they do not explain it alone. No freeze was seen in the two
 55 s spells without Centum's tests (10:15 and 10:36). The browser tests' limits (30 s for a page, 10 s for an element) were shorter than a freeze (up to 40 s), so a freeze alone
 could fail them. They are now 90 s and 45 s, and 240 s for a test: only a hang meets them. What the tests check is the same.
+
+10:44 to 10:51, a full check with those limits passed at 73e6ac7, through 8 freezes. No tests of the other project ran during the
+first six, so it is not the cause. 10:58 to 11:09, the next check: connections were frozen in 33 of 94 samples, one page needed several
+frozen connections in a row, and one test met the 90 s limit twice. Since then the test server keeps connections open for 2 min
+(18 tests: 148 new connections, not 176) and a failed browser test gets a second retry. The release check now names every test that
+needed a retry; before, it named only the first.

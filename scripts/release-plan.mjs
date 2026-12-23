@@ -26,7 +26,7 @@ export function releaseSteps({ quick }) {
   ];
   const browser = quick
     ? []
-    : [[pnpm('build:pages:test', 'build:pages:test')], [pnpm('browser tests', 'test:e2e:pages', '--project=phone', '--project=laptop', '--workers=3', '--retries=1')]];
+    : [[pnpm('build:pages:test', 'build:pages:test')], [pnpm('browser tests', 'test:e2e:pages', '--project=phone', '--project=laptop', '--workers=3', '--retries=2')]];
   const production = { ...pnpm('build:pages', 'build:pages'), after: { name: 'no test code', cmd: 'node', args: ['scripts/check-no-test-code.mjs', 'apps/web/out'] } };
   return [checks, ...browser, [production]];
 }

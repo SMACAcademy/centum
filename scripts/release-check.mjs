@@ -46,8 +46,8 @@ function runStep(step) {
         return done(false);
       }
       console.log(`✓ ${step.name} (${secs(started)})`);
-      // Browser tests retry once; a test that needed the retry is named, so a flake is never hidden.
-      const flaky = text.match(/^\s+\d+ flaky\n([^]*?)(?:\n\s+\d+ passed|$)/m);
+      // Browser tests retry twice (a freeze of this computer can outlast one retry); every test that needed one is named, so a flake is never hidden.
+      const flaky = text.match(/^\s+\d+ flaky\r?\n((?:\s+\[.*(?:\r?\n|$))+)/m);
       if (flaky) console.log(`  ⚠ passed only on a retry (flaky):\n${flaky[1].trimEnd()}`);
       done(step.after ? await runStep(step.after) : true);
     });
