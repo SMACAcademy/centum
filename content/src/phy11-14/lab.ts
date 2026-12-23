@@ -159,7 +159,7 @@ const waveLab: LabSpec = {
     clock('reflectT', 'ms', 200, 1),
     slider('superA1', 'a_1', 'Amplitude of the first wave', 'The solid curve.', 'mm', [1, 5, 0.5], 'curve', { presets: [1, 3, 4, 5] }),
     slider('superA2', 'a_2', 'Amplitude of the second wave', 'The dashed curve.', 'mm', [1, 5, 0.5], 'secant', { presets: [1, 3, 4, 5] }),
-    slider('superPhi', 'φ', 'Phase difference', 'How far the second wave is ahead of the first.', 'rad', PHASE, 'angle', { presets: [0, Math.PI / 2, (2 * Math.PI) / 3, Math.PI] }),
+    slider('superPhi', 'φ', 'Phase difference', 'It is added to kx − ωt. With φ > 0 the second wave runs behind the first.', 'rad', PHASE, 'angle', { presets: [0, Math.PI / 2, (2 * Math.PI) / 3, Math.PI] }),
     clock('superT', 'ms', 25, 0.1),
   ],
   quantities: [
@@ -188,7 +188,7 @@ const waveLab: LabSpec = {
     quantity('reflectY', 'y', 'Displacement of the end now', 'The point where the pulse is reflected.', 'mm', num(2), 'sine'),
     quantity('reflectPass', '1 + r', 'Height that goes on ÷ height sent', 'On the second string.', undefined, num(2), 'angle', { unavailable: [{ when: compare('reflectEnd', 'lte', 1), text: 'there is no second string' }] }),
     quantity('superAmp', 'A', 'Amplitude of the sum', 'The third side of the triangle of amplitudes.', 'mm', num(2), 'sine', { headline: true }),
-    quantity('superLead', 'δ', 'Phase of the sum', 'How far the sum is ahead of the first wave.', 'rad', ANGLE, 'angle', { headline: true }),
+    quantity('superLead', 'δ', 'Phase of the sum', 'It is added to kx − ωt. With δ > 0 the sum runs behind the first wave.', 'rad', ANGLE, 'angle', { headline: true }),
     quantity('superY', 'y', 'Sum at x = 1 m', 'y₁ + y₂, with their signs.', 'mm', num(2), 'sine', { headline: true }),
     quantity('superY1', 'y_1', 'First wave at x = 1 m', 'Its displacement now.', 'mm', num(2), 'curve'),
     quantity('superY2', 'y_2', 'Second wave at x = 1 m', 'Its displacement now.', 'mm', num(2), 'secant'),

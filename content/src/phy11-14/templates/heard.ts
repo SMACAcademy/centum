@@ -16,6 +16,7 @@ for (const f of [262, 294, 330, 349, 392, 415, 440, 494])
 
 export const beatCount: Template<NumericQuestion> = {
   ...meta('beat-count', 'beats', 'easy'),
+  version: 2,
   kind: 'numeric',
   marks: 1,
   generate(rng) {
@@ -32,7 +33,7 @@ export const beatCount: Template<NumericQuestion> = {
         { title: 'Beats in a second', text: `$|f_1 - f_2| = ${high} - ${low} = ${gap}$ in each second` },
         count ? { title: 'In the given time', text: `$${gap}\\times${t} = ${x}$` } : { title: 'Time between two', text: `$\\dfrac{1}{${gap}} = ${t3(x)}$ s` },
       ],
-      explanation: 'After this time one string has done exactly one oscillation more than the other, and they are in step again.',
+      explanation: 'From one loud moment to the next, one string does exactly one oscillation more than the other. Then they are in step again.',
       exact: x,
       sig: count ? (x < 10 ? 1 : 2) : 3,
       unit: count ? '1' : 's',
@@ -122,6 +123,7 @@ for (const open of [true, false])
 
 export const beatPipes: Template<NumericQuestion> = {
   ...meta('beat-pipes', 'beats', 'complex'),
+  version: 2,
   kind: 'numeric',
   marks: 3,
   generate(rng) {
@@ -133,7 +135,7 @@ export const beatPipes: Template<NumericQuestion> = {
     return numeric({
       prompt: `Two pipes, both ${open ? 'open at both ends' : 'closed at one end'}, are ${a} cm and ${b} cm long. They sound their fundamentals together. How many beats are heard in a second, in Hz?`,
       conventions: [`Speed of sound in both pipes: ${v} m/s. No end correction.`, 'The number need not be whole: it is a mean over a longer time.', sig3],
-      hints: ['Find the two fundamentals and keep enough decimals.', open ? 'f = v/2L for an open pipe.' : 'f = v/4L for a pipe closed at one end.'],
+      hints: ['Find the two fundamentals and keep enough decimals.', open ? 'f = v/2L for an open pipe.' : 'f = v/4L for a pipe closed at one end.', `By hand it is shorter to subtract first: f₁ − f₂ = v(L₂ − L₁)/(${c}L₁L₂).`],
       working: [
         { title: 'First pipe', text: `$f_1 = \\dfrac{v}{${c}L_1} = \\dfrac{${v}}{${c}\\times${nt(a / 100)}} = ${fa.toFixed(3)}$ Hz` },
         { title: 'Second pipe', text: `$f_2 = \\dfrac{${v}}{${c}\\times${nt(b / 100)}} = ${fb.toFixed(3)}$ Hz` },

@@ -216,7 +216,7 @@ export const lessons: ChapterPack['lessons'] = [
       },
       {
         type: 'why',
-        md: '**The units leave no choice.** T has the unit N = kg m/s², μ the unit kg/m. Their quotient has the unit m²/s², so only its square root can be a speed. Units cannot tell whether a pure number stands before the root. The full derivation shows that it is 1.\n\n**Thick and thin strings.** For one material μ grows with the cross-section, that is with the **square** of the diameter. So with the same tension a string of three times the diameter has nine times the mass per length, and the wave is three times slower. This is why the bass strings of a guitar are thick.',
+        md: '**The units leave no choice.** T has the unit N = kg m/s², μ the unit kg/m. Their quotient has the unit m²/s², so only its square root can be a speed. Units cannot tell whether a pure number stands before the root. The full derivation shows that it is 1.\n\n**Thick and thin strings.** For one material μ grows with the cross-section, that is with the **square** of the diameter. So with the same tension a string of six times the diameter has 36 times the mass per length, and the wave is six times slower. This is why the bass strings of a guitar are thick.',
       },
       {
         type: 'example',
@@ -492,10 +492,10 @@ export const lessons: ChapterPack['lessons'] = [
   {
     conceptId: 'pipe-harmonics',
     blocks: [
-      { type: 'lab', labId: `${CH}.lab.sound`, mode: 'tube' },
+      { type: 'lab', labId: `${CH}.lab.sound`, mode: 'standing' },
       {
         type: 'text',
-        md: 'The air in a pipe has standing waves too. Here the ends decide again. At a **closed** end the air cannot move: a **node** of the displacement. At an **open** end it moves freely: an **antinode**.\n\n**Open at both ends:** an antinode at each end, so whole half waves fit, as on a string: $$f_n = \\dfrac{nv}{2L}, \\qquad n = 1, 2, 3 \\ldots$$ All harmonics are there.\n\n**Closed at one end:** a node at one end and an antinode at the other. The next steps show what fits.\n\n**The pressure** does the opposite. Where the displacement has a node, the pressure has an antinode. At the open end the pressure stays that of the air outside.',
+        md: 'The air in a pipe has standing waves too. Here the ends decide again. At a **closed** end the air cannot move: a **node** of the displacement. At an **open** end it moves freely: an **antinode**.\n\n**Open at both ends:** an antinode at each end, so whole half waves fit, as on a string: $$f_n = \\dfrac{nv}{2L}, \\qquad n = 1, 2, 3 \\ldots$$ All harmonics are there.\n\n**Closed at one end:** a node at one end and an antinode at the other. The next steps show what fits.\n\n**The pressure** does the opposite. Where the displacement has a node, the pressure has an antinode. At the open end the pressure stays that of the air outside.\n\nIn the lab choose one of the two pipes and step through its vibrations.',
       },
       {
         type: 'storyboard',
@@ -518,6 +518,7 @@ export const lessons: ChapterPack['lessons'] = [
           ['Neighbours differ by', '$f_1 = v/2L$', '$2f_1 = v/2L$'],
         ],
       },
+      { type: 'lab', labId: `${CH}.lab.sound`, mode: 'tube' },
       {
         type: 'example',
         title: 'The resonance tube, and worked examples',

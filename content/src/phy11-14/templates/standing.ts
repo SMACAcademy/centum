@@ -62,6 +62,7 @@ for (const v of [336, 340, 344, 350])
 
 export const speakerSilence: Template<NumericQuestion> = {
   ...meta('speaker-silence', 'superposition', 'complex', ENTRANCE),
+  version: 2,
   kind: 'numeric',
   marks: 4,
   generate(rng) {
@@ -69,7 +70,7 @@ export const speakerSilence: Template<NumericQuestion> = {
     const f = ((second ? 3 : 1) * v) / (2 * gap);
     const [loud, other] = hushErrors(v, gap, second);
     return numeric({
-      prompt: `Two small loudspeakers are fed with the same tone, so that they swing in step. A microphone stands ${n(close)} m from one and ${n(close + gap)} m from the other. The pitch is raised slowly from zero. At which frequency does the microphone record almost nothing for the ${second ? 'second' : 'first'} time, in Hz?`,
+      prompt: `Two small loudspeakers are fed with the same tone, so that they swing in step. A microphone stands ${n(close)} m from one and ${n(close + gap)} m from the other. The pitch is raised slowly from a very low note. At which frequency does the microphone record almost nothing for the ${second ? 'second' : 'first'} time, in Hz?`,
       conventions: [`Speed of sound: ${v} m/s. No reflections. The two sounds are almost equally loud at the microphone.`, sig3],
       hints: ['Which path difference makes the two sounds arrive in opposite phase?', second ? 'Silence comes at λ/2, 3λ/2, 5λ/2 … Take the second one.' : 'The first silence comes when the path difference is λ/2.'],
       working: [

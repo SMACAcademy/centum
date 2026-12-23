@@ -427,7 +427,7 @@ function drawSuper(v: FlowView, { chart, compact }: WaveLayout) {
     const x = compact ? 14 : 500;
     const row = compact ? 596 : 330;
     words(v, `amplitude of the sum: A = ${gasFixed(amp, 2)} mm`, x, row, theme.sine, "left", true);
-    if (!compact) words(v, `φ = ${gasFixed(phi, 2)} rad${amp < 0.05 ? "" : Math.abs(lead) < 0.005 ? "; the sum is in step with y₁" : `; the sum is ${gasFixed(Math.abs(lead), 2)} rad ${lead < 0 ? "behind" : "ahead of"} y₁`}`, x, row + 20, theme.text);
+    if (!compact) words(v, `φ = ${gasFixed(phi, 2)} rad${amp < 0.05 ? "" : Math.abs(lead) < 0.005 ? "; the sum is in step with y₁" : `; the sum is ${gasFixed(Math.abs(lead), 2)} rad ${lead < 0 ? "ahead of" : "behind"} y₁`}`, x, row + 20, theme.text);
   }
   const [most, least] = [a1 + a2, Math.abs(a1 - a2)];
   caption(
