@@ -8,7 +8,7 @@ const CBSE = ['cbse11', 'jee-main', 'jee-adv', 'neet'] as SyllabusLine['exams'];
  * Every CBSE 2026-27 content line of the chapter (docs/research/cbse-physics.md §2.1, Class XI row 6), with the pack
  * items that cover them (master prompt §5.3), then the two Entrance extras of content-plan §3.1 row 6. Levels: L01
  * discover, L02 lesson, L03 cards, L04 recognition, L05 easy, L07 medium, L08 complex, L09 board form, L10 entrance
- * form, L13 checkpoint. The lab ids are added when the chapter's labs are merged.
+ * form, L13 checkpoint.
  */
 export const syllabus: SyllabusLine[] = [
   { line: 'Centre of mass of a two-particle system', exams: CBSE, covers: ['centre-of-mass', L(1), L(2), L(4), L(5), L(9)] },
